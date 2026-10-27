@@ -1,0 +1,12 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Input documents written by others (teammates' proposals, challenge spec, third-party paper).
+# Remove a line here only if its author agrees to it being public.
+/IAS CHALLENGE — TSYP14.pdf
+/Smart-Poultry-Guardian.pdf
+/alaproposal.pdf
+/Poultry_Disease_Detection_Using_Machine_Learning_A.pdf
