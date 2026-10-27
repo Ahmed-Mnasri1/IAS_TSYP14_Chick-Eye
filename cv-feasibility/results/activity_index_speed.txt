@@ -1,0 +1,3 @@
+480px: 24.6 ms/frame-pair -> 41 fps; zone activity (px/frame-pair): [np.float32(0.49), np.float32(1.56), np.float32(0.57)]
+960px: 135.7 ms/frame-pair -> 7 fps; zone activity (px/frame-pair): [np.float32(0.78), np.float32(2.56), np.float32(0.99)]
+frame-difference index: 0.71 ms/pair, value=11.12

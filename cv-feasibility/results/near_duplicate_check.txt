@@ -1,0 +1,5 @@
+val images with a train image within Hamming 10/256: 68 / 452 (15%)
+val images with a train image within Hamming 20/256: 92 / 452 (20%)
+val images with a train image within Hamming 30/256: 123 / 452 (27%)
+median nearest distance: 53
+clean val list: C:/Users/ahmed/AppData/Local/Temp/claude/c--Users-ahmed-Desktop-IAS-TSYP/97bbe673-f792-4e77-a481-f0f97d6ec1a9/scratchpad/runs\val_clean.txt 329 images

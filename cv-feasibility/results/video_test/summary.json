@@ -1,0 +1,14 @@
+{
+ "source_fps": 30.0,
+ "sample_fps": 5.0,
+ "video_seconds_processed": 180.0,
+ "wall_seconds": 110.3,
+ "real_time_factor": 0.61,
+ "per_sampled_frame_ms_median": 92.9,
+ "max_sustainable_sample_fps": 10.8,
+ "birds_per_frame_median": 245,
+ "track_ids_created": 2236,
+ "track_lifetime_s_median": 5.8,
+ "tracks_lasting_over_60s_pct": 11.5,
+ "immobile_flags_median_per_frame_after_30s": 131.0
+}

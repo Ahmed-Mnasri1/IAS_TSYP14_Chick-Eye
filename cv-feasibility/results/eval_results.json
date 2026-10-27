@@ -1,0 +1,25 @@
+{
+ "val_mAP50": 0.882,
+ "val_mAP50_95": 0.528,
+ "val_precision": 0.879,
+ "val_recall": 0.805,
+ "clean_val_mAP50": 0.888,
+ "clean_val_mAP50_95": 0.539,
+ "count_MAE_birds": {
+  "C": 26.5,
+  "P": 14.5,
+  "all": 21.6
+ },
+ "count_MAPE_pct": 19.1,
+ "gt_birds_per_val_image_mean": 163.4,
+ "zero_shot_coco_detected_fraction_pct": 0.1,
+ "latency_ms_gpu_640": 87.3,
+ "latency_ms_gpu_1280": 80.6,
+ "latency_ms_cpu_640": 65.1,
+ "test2025_counts": [
+  293,
+  340,
+  346,
+  292
+ ]
+}
