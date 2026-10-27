@@ -1,0 +1,7 @@
+# PIO dataset config for Ultralytics. Set `path` to the folder that contains images/ and labels/
+# (the `data` folder inside PIO's data.rar from https://doi.org/10.5281/zenodo.16686320).
+path: D:/datasets/pio/data
+train: images/train
+val: images/val
+nc: 1
+names: ['broiler']

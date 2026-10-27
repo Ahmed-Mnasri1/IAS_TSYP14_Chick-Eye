@@ -1,0 +1,5 @@
+# Install torch first from the CUDA index (or the CPU wheel if there is no NVIDIA GPU):
+#   pip install torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cu121
+ultralytics==8.3.40
+numpy==2.2.6          # ultralytics 8.3.40 calls np.trapz, which newer NumPy removed
+opencv-python
