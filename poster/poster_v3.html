@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Poultry Guardian</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0f2a3f;
+    --navy-2: #173b57;
+    --ink: #13222e;
+    --muted: #4f6070;
+    --line: #d4dce3;
+    --panel: #f4f7f9;
+    --heat: #d9480f;
+    --heat-2: #b33a0b;
+    --heat-soft: #fdeee5;
+    --cold: #2f6fa3;
+    --cold-soft: #e1ecf6;
+    --teal: #0b7a6f;
+    --teal-soft: #e3f3f1;
+    --amber: #c98a06;
+    --amber-soft: #fdf3dc;
+    --bg: #ffffff;
+  }
+  @page { size: 594mm 841mm; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #8a96a0; }
+  body { font-family: "Inter", "Segoe UI", Arial, sans-serif; color: var(--ink);
+         -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .poster { width: 594mm; height: 841mm; margin: 0 auto; background: var(--bg);
+            display: flex; flex-direction: column; overflow: hidden; font-size: 5.3mm; line-height: 1.38; }
+  @media print { html, body { background: #fff; } }
+
+  /* header */
+  header { background: linear-gradient(120deg, var(--navy) 0%, var(--navy-2) 70%, #1d4a6b 100%); color: #fff;
+           padding: 10mm 14mm 8mm; display: grid; grid-template-columns: 1fr auto; gap: 8mm; align-items: end; position: relative; }
+  header::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2.2mm;
+                  background: linear-gradient(90deg, var(--heat) 0 33%, var(--amber) 33% 50%, var(--teal) 50% 100%); }
+  .kicker { font-size: 4mm; letter-spacing: .5mm; text-transform: uppercase; font-weight: 700; color: #9fc3dc; }
+  h1 { font-size: 19mm; line-height: 1; margin: 2.2mm 0 2.6mm; font-weight: 900; letter-spacing: -.4mm; }
+  .sub { font-size: 6.6mm; line-height: 1.2; font-weight: 500; color: #e5eef5; max-width: 410mm; }
+  .sub b { color: #7fe0d3; font-weight: 700; }
+  .loop { margin-top: 3mm; display: flex; gap: 2mm; align-items: center; font-size: 4.6mm; font-weight: 800; }
+  .loop span { padding: 1.2mm 3.4mm; border-radius: 10mm; background: rgba(255,255,255,.1); border: .35mm solid rgba(255,255,255,.35); }
+  .loop span.cam { background: var(--teal); border-color: var(--teal); }
+  .loop i { font-style: normal; color: #9fc3dc; }
+  .team { margin-top: 3.4mm; font-size: 4.1mm; color: #c7d8e5; }
+  .team b { color: #fff; }
+  .badge-col { text-align: right; display: flex; flex-direction: column; gap: 2.2mm; align-items: flex-end; }
+  .event { font-size: 5mm; font-weight: 800; }
+  .event small { display: block; font-size: 3.6mm; font-weight: 500; color: #9fc3dc; }
+  .tag { display: inline-block; padding: 1.3mm 3.4mm; border-radius: 10mm; font-size: 3.6mm; font-weight: 700; border: .35mm solid rgba(255,255,255,.4); }
+  .tag.primary { background: var(--teal); border-color: var(--teal); }
+  .tag.sec { background: rgba(255,255,255,.08); }
+
+  /* stats */
+  .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4mm; padding: 5mm 14mm 0; }
+  .stat { background: var(--heat-soft); border-left: 1.6mm solid var(--heat); padding: 2.6mm 3.6mm 2.8mm; border-radius: 1.5mm; }
+  .stat .n { font-size: 8.6mm; font-weight: 900; color: var(--heat-2); line-height: 1.05; letter-spacing: -.2mm; }
+  .stat .t { font-size: 3.95mm; line-height: 1.28; margin-top: 1mm; }
+  .stat.gap { background: var(--panel); border-left-color: var(--navy); } .stat.gap .n { color: var(--navy); }
+  sup.r, .stat sup { font-size: 2.4mm; color: var(--muted); font-weight: 600; }
+
+  /* grid */
+  main { flex: 1; min-height: 0; display: grid; gap: 5mm 7mm; padding: 5mm 14mm 0;
+         grid-template-columns: 1fr 1fr 1fr; grid-template-rows: auto auto auto; align-content: space-between;
+         grid-template-areas: "prob asis asis" "sota expl tobe" "valid valid road"; }
+  section { min-height: 0; }
+  .prob { grid-area: prob; } .asis { grid-area: asis; } .sota { grid-area: sota; }
+  .expl { grid-area: expl; } .tobe { grid-area: tobe; } .valid { grid-area: valid; } .road { grid-area: road; }
+
+  h2 { margin: 0 0 2.8mm; font-size: 7mm; line-height: 1.1; font-weight: 800; color: var(--navy);
+       display: flex; align-items: center; gap: 2.4mm; padding-bottom: 1.6mm; border-bottom: .5mm solid var(--line); }
+  h2 .num { flex: none; width: 8mm; height: 8mm; border-radius: 50%; background: var(--navy); color: #fff;
+            display: inline-flex; align-items: center; justify-content: center; font-size: 4.2mm; font-weight: 800; }
+  h2.heat .num { background: var(--heat); } h2.teal .num { background: var(--teal); }
+  h2 .crit { margin-left: auto; font-size: 2.9mm; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .2mm; text-align: right; }
+  h3 { margin: 3.2mm 0 1.5mm; font-size: 5.4mm; font-weight: 800; color: var(--navy-2); }
+  p { margin: 0 0 1.8mm; }
+  ul { margin: 0 0 1.8mm; padding-left: 4.4mm; } li { margin: 0 0 .8mm; }
+  .small { font-size: 4.55mm; line-height: 1.36; }
+  .tiny { font-size: 3.75mm; line-height: 1.3; }
+  .muted { color: var(--muted); }
+  b.t { color: var(--teal); } b.h { color: var(--heat-2); } b.c { color: var(--cold); }
+
+  .callout { background: var(--panel); border-radius: 1.6mm; padding: 2.4mm 3.4mm; margin: 2mm 0; }
+  .callout.heat { background: var(--heat-soft); border-left: 1.2mm solid var(--heat); }
+  .callout.teal { background: var(--teal-soft); border-left: 1.2mm solid var(--teal); }
+  .callout.navy { background: var(--navy); color: #fff; }
+  .callout.navy b { color: #7fe0d3; } .callout.navy sup.r { color: #9fc3dc; }
+  .q { margin-top: 1.6mm; padding-top: 1.6mm; border-top: .35mm dashed #e3b49a; }
+
+  table { border-collapse: collapse; width: 100%; font-size: 4.3mm; line-height: 1.3; }
+  th, td { padding: 1.4mm 1.8mm; border-bottom: .3mm solid var(--line); vertical-align: top; text-align: left; }
+  th { background: var(--navy); color: #fff; font-weight: 700; font-size: 4mm; }
+  td.c, th.c { text-align: center; }
+  tr.total td { font-weight: 800; border-top: .5mm solid var(--navy); border-bottom: none; background: var(--panel); }
+  .win { background: var(--teal-soft); font-weight: 700; color: var(--teal); }
+  th.win { background: var(--teal); color: #fff; }
+  .bn { display: inline-flex; align-items: center; justify-content: center; min-width: 6.8mm; height: 5.6mm; padding: 0 1.2mm;
+        border-radius: 3mm; background: var(--heat); color: #fff; font-weight: 800; font-size: 3.3mm; margin-right: 1.2mm; vertical-align: .2mm; }
+  .twocol { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+
+  .alts { display: grid; gap: 1.5mm; }
+  .alt { display: grid; grid-template-columns: 9mm 1fr; gap: 2.2mm; align-items: start; padding: 1.6mm 2.2mm; background: var(--panel); border-radius: 1.4mm; }
+  .alt .k { font-weight: 900; font-size: 4.4mm; color: var(--navy); line-height: 1.1; }
+  .alt.ours { background: var(--teal-soft); outline: .45mm solid var(--teal); } .alt.ours .k { color: var(--teal); }
+  .alt .d { font-size: 4.45mm; line-height: 1.32; }
+
+  .resp { font-size: 3.95mm; }
+  .resp td { padding: 1.1mm 1.5mm; }
+  .resp td:first-child { font-weight: 700; }
+  .tier { display: inline-block; padding: .2mm 1.6mm; border-radius: 2mm; font-size: 3.2mm; font-weight: 800; color: #fff; white-space: nowrap; }
+  .tier.auto { background: var(--teal); } .tier.semi { background: var(--amber); } .tier.human { background: var(--heat); }
+
+  .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.6mm; margin: 1mm 0 2.4mm; }
+  .metric { background: var(--teal-soft); border-radius: 1.4mm; padding: 2mm 2.6mm; border-top: 1.2mm solid var(--teal); }
+  .metric .n { font-size: 9mm; font-weight: 900; color: var(--teal); line-height: 1.05; }
+  .metric .t { font-size: 4mm; line-height: 1.26; margin-top: .6mm; }
+  .metric.warn { background: var(--heat-soft); border-top-color: var(--heat); } .metric.warn .n { color: var(--heat-2); }
+  .validgrid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 6mm; }
+  figure { margin: 0; }
+  figure img { width: 100%; display: block; border-radius: 1.2mm; border: .3mm solid var(--line); }
+  figcaption { font-size: 3.75mm; color: var(--muted); margin-top: 1mm; line-height: 1.28; }
+  .imgpair { display: grid; grid-template-columns: 1fr 1fr; gap: 2.6mm; }
+
+  .steps { list-style: none; padding: 0; margin: 1mm 0 2mm; display: grid; gap: 1.2mm; }
+  .steps li { display: grid; grid-template-columns: 25mm 1fr; gap: 2.6mm; align-items: center; margin: 0; font-size: 4.4mm; line-height: 1.3; }
+  .steps .tm { background: var(--navy); color: #fff; font-weight: 800; text-align: center; border-radius: 1.2mm; padding: .9mm 0; font-size: 3.2mm; }
+  .steps .tm.p2 { background: var(--teal); } .steps .tm.p3 { background: #7d8b97; }
+
+  svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: "Inter", "Segoe UI", Arial, sans-serif; }
+  .legend { display: flex; gap: 5mm; flex-wrap: wrap; font-size: 3.6mm; color: var(--muted); margin-top: 1mm; }
+  .legend i { display: inline-block; width: 9mm; height: 0; border-top: .6mm solid var(--ink); vertical-align: middle; margin-right: 1.5mm; }
+  .legend i.miss { border-top: .6mm dashed var(--heat); }
+  .legend i.hl { border-top: .8mm solid var(--heat-2); } .legend i.ctx { border-top: .6mm solid #7d8b97; }
+  .legend i.sp { border-top: .6mm dashed var(--navy); }
+  .legend i.sw { width: 4.5mm; height: 3mm; border: none; border-radius: .6mm; vertical-align: -.4mm; }
+  .figtitle { font-size: 4.3mm; font-weight: 800; color: var(--navy); margin: 1.4mm 0 .4mm; }
+  .figtitle span { font-weight: 500; color: var(--muted); font-size: 3.6mm; }
+
+  footer { padding: 3.4mm 14mm 6mm; }
+  .refs { columns: 3; column-gap: 7mm; font-size: 3.3mm; line-height: 1.28; color: #33424f; border-top: .5mm solid var(--line); padding-top: 2.2mm; }
+  .refs p { margin: 0 0 .7mm; break-inside: avoid; }
+  .refs b { color: var(--navy); }
+</style>
+</head>
+<body>
+<div class="poster">
+
+  <header>
+    <div>
+      <div class="kicker">IEEE TSYP14 · IAS Challenge · Phase 1 Technical Poster</div>
+      <h1>Smart Poultry Guardian</h1>
+      <div class="sub"><b>Vision-in-the-loop climate control</b> for broiler houses: a camera detects abnormal flock behaviour, the house corrects it through <b>temperature and humidity</b>, and the same camera checks that the birds recovered</div>
+      <div class="loop"><span class="cam">See · camera</span><i>→</i><span>Diagnose · T + RH</span><i>→</i><span>Act on T &amp; RH</span><i>→</i><span class="cam">Verify · camera</span></div>
+      <div class="team"><b>Rana Touati · Ala Jouili</b> · [Member 3] · [Member 4] &nbsp;—&nbsp; IEEE IAS Chapter SUP'COM &nbsp;·&nbsp; Field partner: broiler farm, Zaghouan*</div>
+    </div>
+    <div class="badge-col">
+      <div class="event">Engineering Industry for a Dynamic Future<small>Focus areas addressed</small></div>
+      <span class="tag primary">Resilient Industrial Systems</span>
+      <span class="tag sec">Digitalised Industrial Systems</span>
+      <span class="tag sec">Efficient &amp; Sustainable Systems</span>
+    </div>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><div class="n">≈13 %</div><div class="t">of national broiler output (≈2,100 t) lost by 22 Jul 2026 to extreme heat, humidity and power cuts<sup>[1]</sup></div></div>
+    <div class="stat"><div class="n">up to 100 %</div><div class="t">flock mortality in some small &amp; medium units (Zaghouan, Nabeul)<sup>[2][3]</sup></div></div>
+    <div class="stat"><div class="n">100 % RH</div><div class="t">humidity reached inside poultry houses during the 2026 heat wave (professional's account)<sup>[1]</sup></div></div>
+    <div class="stat"><div class="n">−9 °C</div><div class="t">change in the temperature that keeps day-old chicks equally comfortable when RH goes 40 → 80 %<sup>[4]</sup></div></div>
+    <div class="stat gap"><div class="n">2× / day</div><div class="t">minimum flock inspection in EU broiler law; between rounds and at night, no one reads the birds<sup>[5]</sup></div></div>
+  </div>
+
+  <main>
+    <!-- 1 PROBLEM -->
+    <section class="prob">
+      <h2 class="heat"><span class="num">1</span>Industrial problem<span class="crit">Relevance</span></h2>
+      <p class="small"><b>Process.</b> A broiler house is a continuous, climate-controlled production process (~6-week cycle, thousands of birds) run by fans, inlets, evaporative pads or foggers and heaters. What it must really control is the <b>thermal comfort of the flock</b>, set by temperature <b>and</b> humidity, air speed and age<sup class="r">[4]</sup>.</p>
+      <div class="figtitle">Same comfort, different temperature <span>· dry-bulb °C giving equal comfort vs RH, Aviagen<sup class="r">[4]</sup></span></div>
+      <svg viewBox="0 0 640 292" role="img" aria-label="Equal-comfort temperature falls as relative humidity rises, at every age; a fixed temperature setpoint matches a day-15 flock only at 60 % RH">
+        <!-- x(RH)=70+(RH-40)*12 ; y(T)=250-(T-16)*10 -->
+        <g stroke="#e6ebef" stroke-width="1">
+          <line x1="70" y1="230" x2="550" y2="230"/><line x1="70" y1="190" x2="550" y2="190"/><line x1="70" y1="150" x2="550" y2="150"/>
+          <line x1="70" y1="110" x2="550" y2="110"/><line x1="70" y1="70" x2="550" y2="70"/>
+        </g>
+        <line x1="70" y1="252" x2="550" y2="252" stroke="#9aa7b2" stroke-width="1.5"/>
+        <g font-size="13" fill="#4f6070" text-anchor="end">
+          <text x="62" y="234">18</text><text x="62" y="194">22</text><text x="62" y="154">26</text><text x="62" y="114">30</text><text x="62" y="74">34 °C</text>
+        </g>
+        <g font-size="13" fill="#4f6070" text-anchor="middle">
+          <text x="70" y="270">40</text><text x="190" y="270">50</text><text x="310" y="270">60</text><text x="430" y="270">70</text><text x="550" y="270">80</text>
+          <text x="310" y="289" font-weight="600">relative humidity (%)</text>
+        </g>
+        <!-- mismatch zones for a day-15 flock vs a fixed T setpoint (24.8 °C) -->
+        <path d="M70,120 L190,142 L310,162 L70,162 Z" fill="#e1ecf6"/>
+        <path d="M310,162 L430,180 L550,190 L550,162 Z" fill="#f9d6c2"/>
+        <text x="132" y="156" font-size="12.5" font-weight="700" fill="#2f6fa3" text-anchor="middle">birds too cold</text>
+        <text x="497" y="179" font-size="12.5" font-weight="700" fill="#b33a0b" text-anchor="middle">birds too hot</text>
+        <!-- context ages -->
+        <g fill="none" stroke="#7d8b97" stroke-width="2" stroke-linejoin="round">
+          <polyline points="70,50 190,78 310,102 430,118 550,140"/>
+          <polyline points="70,162 190,183 310,203 430,217 550,230"/>
+        </g>
+        <g fill="#7d8b97" stroke="#fff" stroke-width="2">
+          <circle cx="70" cy="50" r="4.5"/><circle cx="190" cy="78" r="4.5"/><circle cx="310" cy="102" r="4.5"/><circle cx="430" cy="118" r="4.5"/><circle cx="550" cy="140" r="4.5"/>
+          <circle cx="190" cy="183" r="4.5"/><circle cx="310" cy="203" r="4.5"/><circle cx="430" cy="217" r="4.5"/><circle cx="550" cy="230" r="4.5"/>
+        </g>
+        <!-- fixed setpoint -->
+        <line x1="70" y1="162" x2="550" y2="162" stroke="#0f2a3f" stroke-width="2" stroke-dasharray="7 5"/>
+        <text x="548" y="156" font-size="12.5" font-weight="700" fill="#0f2a3f" text-anchor="end">fixed T setpoint 24.8 °C</text>
+        <!-- highlighted day-15 flock -->
+        <polyline points="70,120 190,142 310,162 430,180 550,190" fill="none" stroke="#b33a0b" stroke-width="3" stroke-linejoin="round"/>
+        <g fill="#b33a0b" stroke="#fff" stroke-width="2">
+          <circle cx="70" cy="120" r="5"/><circle cx="190" cy="142" r="5"/><circle cx="310" cy="162" r="5"/><circle cx="430" cy="180" r="5"/><circle cx="550" cy="190" r="5"/>
+        </g>
+        <circle cx="70" cy="162" r="4.5" fill="#7d8b97" stroke="#fff" stroke-width="2"/>
+        <!-- direct labels -->
+        <g font-size="13" font-weight="700">
+          <text x="558" y="144" fill="#4f6070">day-old</text>
+          <text x="558" y="194" fill="#b33a0b">day 15</text>
+          <text x="558" y="234" fill="#4f6070">day 27</text>
+        </g>
+        <g font-size="12" fill="#4f6070">
+          <text x="76" y="44">36.0</text><text x="544" y="132" text-anchor="end">27.0</text>
+        </g>
+      </svg>
+      <div class="legend" style="margin-top:.4mm"><span><i class="hl"></i>day-15 flock</span><span><i class="ctx"></i>other ages</span><span><i class="sp"></i>thermostat on T only</span><span><i class="sw" style="background:#f9d6c2"></i>too hot</span><span><i class="sw" style="background:#e1ecf6"></i>too cold</span></div>
+      <p class="small" style="margin-top:2mm"><b>The birds show their state first.</b> Too hot: they pant, raise their wings, move to walls and inlets, drink more. Too cold: they huddle under the heaters<sup class="r">[4][6]</sup>. "Changes in behaviour will be seen before a drop in production occurs"<sup class="r">[4]</sup>.</p>
+      <div class="callout heat small"><b>Problem statement.</b> Breeder guidance says fans, cooling and heating must follow <b>bird behaviour, temperature and humidity together</b><sup class="r">[4]</sup>. On farms the loop is open: the controller tracks one thermometer against a fixed setpoint, humidity is rarely an input, and the flock's behaviour, the earliest sign of heat or cold stress, is read only on walk-throughs. Stress is caught late and corrected by guesswork. In a heat wave like summer 2026, too late.
+        <div class="q"><b>Our question:</b> can a camera detect abnormal flock behaviour in real time and trigger a <b>safe, verified correction of temperature and humidity</b>?</div></div>
+      <p class="tiny muted"><b>Why IAS:</b> closed-loop process control, machine vision and sensor fusion, supervision and alarm management, motor-driven ventilation loads and their energy use in an agro-industrial process.</p>
+    </section>
+
+    <!-- 2 AS-IS -->
+    <section class="asis">
+      <h2 class="heat"><span class="num">2</span>AS-IS process mapping: how the house climate is controlled today<span class="crit">Flows · resources · constraints · bottlenecks</span></h2>
+      <svg viewBox="0 0 1400 520" role="img" aria-label="AS-IS swimlane of the climate control loop">
+        <defs>
+          <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#13222e"/></marker>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d9480f"/></marker>
+        </defs>
+        <rect x="0" y="0" width="1400" height="42" fill="#0f2a3f"/>
+        <g fill="#fff" font-size="18" font-weight="700" text-anchor="middle">
+          <text x="85" y="28">Lane</text><text x="272" y="28">① Disturbance</text><text x="477" y="28">② Controller reacts</text>
+          <text x="682" y="28">③ Birds react</text><text x="887" y="28">④ Detection</text><text x="1092" y="28">⑤ Correction</text><text x="1297" y="28">⑥ Outcome</text>
+        </g>
+        <g>
+          <rect x="0" y="42" width="1400" height="95" fill="#f4f7f9"/><rect x="0" y="137" width="1400" height="95" fill="#fff"/>
+          <rect x="0" y="232" width="1400" height="95" fill="#f4f7f9"/><rect x="0" y="327" width="1400" height="95" fill="#fff"/>
+          <rect x="0" y="422" width="1400" height="95" fill="#f4f7f9"/>
+          <g stroke="#d4dce3" stroke-width="1.5">
+            <line x1="170" y1="42" x2="170" y2="517"/><line x1="375" y1="42" x2="375" y2="517"/><line x1="580" y1="42" x2="580" y2="517"/>
+            <line x1="785" y1="42" x2="785" y2="517"/><line x1="990" y1="42" x2="990" y2="517"/><line x1="1195" y1="42" x2="1195" y2="517"/>
+          </g>
+          <g font-size="17" font-weight="800" fill="#0f2a3f">
+            <text x="14" y="84">Outside</text><text x="14" y="104">&amp; flock age</text>
+            <text x="14" y="179">House climate</text><text x="14" y="199">&amp; equipment</text>
+            <text x="14" y="274">Thermostat /</text><text x="14" y="294">controller</text>
+            <text x="14" y="379">Flock</text>
+            <text x="14" y="464">Farmer &amp;</text><text x="14" y="484">records</text>
+          </g>
+        </g>
+        <g font-size="15" fill="#13222e" text-anchor="middle">
+          <!-- outside -->
+          <rect x="180" y="54" width="185" height="70" rx="8" fill="#fff" stroke="#13222e" stroke-width="2"/>
+          <text x="272" y="83" font-weight="700">Heat wave, humid</text><text x="272" y="104">or cold night; birds grow</text>
+          <!-- house climate -->
+          <rect x="180" y="149" width="185" height="70" rx="8" fill="#fff" stroke="#13222e" stroke-width="2"/>
+          <text x="272" y="178" font-weight="700">House T &amp; RH drift,</text><text x="272" y="199">uneven across zones</text>
+          <rect x="385" y="149" width="185" height="70" rx="8" fill="#fff" stroke="#13222e" stroke-width="2"/>
+          <text x="477" y="178" font-weight="700">Fans, heater, pads</text><text x="477" y="199">stepped on T only</text>
+          <!-- controller -->
+          <rect x="385" y="244" width="185" height="70" rx="8" fill="#fff" stroke="#13222e" stroke-width="2"/>
+          <text x="477" y="273" font-weight="700">One T probe vs a</text><text x="477" y="294">fixed age setpoint</text>
+          <rect x="1000" y="244" width="185" height="70" rx="8" fill="#fff" stroke="#13222e" stroke-width="2"/>
+          <text x="1092" y="273" font-weight="700">Setpoint, inlets, pads</text><text x="1092" y="294">changed by hand</text>
+          <!-- flock -->
+          <rect x="590" y="339" width="185" height="70" rx="8" fill="#fdeee5" stroke="#d9480f" stroke-width="2"/>
+          <text x="682" y="368" font-weight="700">Birds pant, spread to</text><text x="682" y="389">walls, huddle, crowd</text>
+          <rect x="1205" y="339" width="185" height="70" rx="8" fill="#d9480f" stroke="#b33a0b" stroke-width="2"/>
+          <text x="1297" y="368" font-weight="800" fill="#fff">Less feed &amp; growth;</text><text x="1297" y="389" fill="#fff">deaths if too late</text>
+          <!-- farmer -->
+          <rect x="795" y="434" width="185" height="70" rx="8" fill="#fff" stroke="#13222e" stroke-width="2"/>
+          <text x="887" y="463" font-weight="700">Walk-through 2–3×</text><text x="887" y="484">a day; none at night</text>
+          <rect x="1000" y="434" width="185" height="70" rx="8" fill="#fff" stroke="#13222e" stroke-width="2"/>
+          <text x="1092" y="463" font-weight="700">Guesses the cause:</text><text x="1092" y="484" font-size="13.5">hot? cold? draught? sick?</text>
+          <rect x="1205" y="434" width="185" height="70" rx="8" fill="#fff" stroke="#13222e" stroke-width="2"/>
+          <text x="1297" y="463" font-weight="700">Dead birds counted;</text><text x="1297" y="484">paper log, no check</text>
+        </g>
+        <g stroke="#13222e" stroke-width="2.4" fill="none">
+          <line x1="272" y1="124" x2="272" y2="146" marker-end="url(#ar)"/>
+          <path d="M365,200 H375 V279 H382" marker-end="url(#ar)"/>
+          <line x1="477" y1="244" x2="477" y2="222" marker-end="url(#ar)"/>
+          <line x1="385" y1="170" x2="368" y2="170" marker-end="url(#ar)"/>
+          <path d="M272,219 V386 H587" marker-end="url(#ar)"/>
+          <line x1="775" y1="374" x2="1202" y2="374" marker-end="url(#ar)"/>
+          <line x1="980" y1="469" x2="997" y2="469" marker-end="url(#ar)"/>
+          <line x1="1092" y1="434" x2="1092" y2="317" marker-end="url(#ar)"/>
+          <path d="M1000,279 H573" marker-end="url(#ar)"/>
+          <line x1="1185" y1="469" x2="1202" y2="469" marker-end="url(#ar)"/>
+          <line x1="1297" y1="409" x2="1297" y2="431" marker-end="url(#ar)"/>
+        </g>
+        <g font-size="13" font-weight="600" fill="#4f6070" text-anchor="middle">
+          <text x="477" y="406">heat + humidity load</text>
+          <text x="890" y="366">stress continues</text>
+          <text x="795" y="272">manual override</text>
+        </g>
+        <!-- missing flows -->
+        <g fill="none" stroke="#d9480f" stroke-width="3" stroke-dasharray="7 5">
+          <path d="M590,352 H520 V318"/>
+          <path d="M682,409 V469 H792"/>
+        </g>
+        <g>
+          <circle cx="520" cy="336" r="11" fill="#fff" stroke="#d9480f" stroke-width="2.5"/>
+          <path d="M514.5,330.5 L525.5,341.5 M525.5,330.5 L514.5,341.5" stroke="#d9480f" stroke-width="3"/>
+          <circle cx="737" cy="469" r="11" fill="#fff" stroke="#d9480f" stroke-width="2.5"/>
+          <path d="M731.5,463.5 L742.5,474.5 M742.5,463.5 L731.5,474.5" stroke="#d9480f" stroke-width="3"/>
+          <text x="398" y="346" font-size="13.5" font-weight="700" fill="#d9480f">controller blind</text>
+          <text x="398" y="362" font-size="13.5" font-weight="700" fill="#d9480f">to the birds</text>
+          <text x="672" y="436" font-size="13.5" font-weight="700" fill="#d9480f" text-anchor="end">read by no one</text>
+          <text x="672" y="452" font-size="13.5" font-weight="700" fill="#d9480f" text-anchor="end">between rounds</text>
+          <text x="672" y="468" font-size="13.5" font-weight="700" fill="#d9480f" text-anchor="end">or at night</text>
+        </g>
+        <g font-size="15" font-weight="800" fill="#fff" text-anchor="middle">
+          <rect x="530" y="232" width="44" height="24" rx="12" fill="#d9480f"/><text x="552" y="249">B1</text>
+          <rect x="530" y="137" width="44" height="24" rx="12" fill="#d9480f"/><text x="552" y="154">B2</text>
+          <rect x="940" y="422" width="44" height="24" rx="12" fill="#d9480f"/><text x="962" y="439">B3</text>
+          <rect x="1145" y="422" width="44" height="24" rx="12" fill="#d9480f"/><text x="1167" y="439">B4</text>
+          <rect x="1350" y="422" width="44" height="24" rx="12" fill="#d9480f"/><text x="1372" y="439">B5</text>
+        </g>
+      </svg>
+      <div class="legend"><span><i></i>physical / control / information flow</span><span><i class="miss"></i>missing information flow</span><span><span class="bn">B#</span>bottleneck</span></div>
+      <div class="twocol" style="margin-top:2mm">
+        <div class="small">
+          <div><span class="bn">B1</span><b>Controller blind to the birds</b>: regulates air T at one probe against a fixed age curve; hot and cold zones go unseen</div>
+          <div><span class="bn">B2</span><b>Humidity not in the loop</b>: same setpoint at 40 % or 80 % RH; pads run on T or a timer and add humidity even when RH is high<sup class="r">[4]</sup></div>
+          <div><span class="bn">B3</span><b>Behaviour sampled by hand</b>: a few walk-throughs a day, none at night</div>
+          <div><span class="bn">B4</span><b>Diagnosis by guesswork</b>: the same behaviour can mean heat, cold, draught, wet litter or illness</div>
+          <div><span class="bn">B5</span><b>No verification, no data</b>: nobody checks the fix worked; losses counted afterwards on paper</div>
+        </div>
+        <table>
+          <tr><th>Resources</th><th>Constraints</th></tr>
+          <tr><td>1–2 workers, rarely on site at night</td><td>Thin margins; no integrator budget</td></tr>
+          <tr><td>Fans in stages, inlets or curtains, pads or foggers, heaters</td><td>36–40 °C summers, RH up to 100 % in houses, power cuts<sup class="r">[1]</sup></td></tr>
+          <tr><td>Thermostat or basic controller, one T probe</td><td>Dust, humidity, low light; up to ~500 birds per camera view<sup class="r">[13]</sup></td></tr>
+          <tr><td>Mobile phone; CCTV on some farms</td><td>Weak rural internet; few labelled poultry datasets<sup class="r">[13]</sup></td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3 SOTA -->
+    <section class="sota">
+      <h2><span class="num">3</span>Research &amp; state of the art<span class="crit">Literature · standards · patents · practice</span></h2>
+      <h3 style="margin-top:0">Literature</h3>
+      <ul class="small">
+        <li><b>Behaviour is the thermal signal.</b> Heat-stressed broilers pant, raise their wings, walk less and drink more<sup class="r">[6]</sup>; chicks crowd at walls when hot and huddle under heaters when cold<sup class="r">[4]</sup>.</li>
+        <li><b>Humidity changes the target.</b> At high RH, evaporative heat loss is limited and birds feel hotter than the thermometer reads<sup class="r">[4]</sup>. THVI combines T, RH and air speed<sup class="r">[7]</sup> but models an average bird, not the flock in view.</li>
+        <li><b>Vision reads behaviour.</b> Activity and distribution indices as an early warning<sup class="r">[8]</sup>; real-time detection, tracking, huddling and inactivity<sup class="r">[9]</sup>; trajectory-based activity<sup class="r">[10]</sup>; panting via small-object YOLO<sup class="r">[11]</sup>.</li>
+        <li><b>Vision alone is ambiguous:</b> group indices do not reliably separate thermal states<sup class="r">[12]</sup> → <b class="t">fuse with zone T &amp; RH</b>. Data: PIO, 1,487 overhead images, 327k labelled broilers, raw CCTV<sup class="r">[13]</sup>.</li>
+      </ul>
+      <h3>Standards &amp; regulation</h3>
+      <table>
+        <tr><th style="width:36%">Reference</th><th>Requirement → use in our design</th></tr>
+        <tr><td><b>EU Dir. 2007/43/EC</b><sup class="r">[5]</sup></td><td>Inspect ≥ 2×/day; ventilate against overheating and moisture; NH₃ ≤ 20 ppm, CO₂ ≤ 3,000 ppm; T<sub>in</sub> ≤ T<sub>out</sub> + 3 °C above 30 °C; RH ≤ 70 % (48 h) below 10 °C → <b>hard bounds &amp; KPIs</b></td></tr>
+        <tr><td><b>EU Dir. 98/58/EC</b> §13<sup class="r">[14]</sup></td><td>Back-up ventilation + tested alarm → safe fallback</td></tr>
+        <tr><td><b>ISA-18.2 / IEC 62682</b><sup class="r">[15]</sup></td><td>Alarm priorities, suppression, false-alarm KPI</td></tr>
+        <tr><td><b>ISA-95 / IEC 62264</b><sup class="r">[16]</sup></td><td>Levels: AI supervises (L2), deterministic control (L1)</td></tr>
+      </table>
+      <h3>Patents &amp; industrial practice</h3>
+      <ul class="small">
+        <li><b>US 11,744,223 B2</b> (Zhejiang Univ., 2023): camera detects presence and standing/lying per pen and steers air outlets; T/RH drives cooling. No comfort behaviour, no cause diagnosis, no check of the result<sup class="r">[17]</sup>.</li>
+        <li><b>US 4,986,469</b> ventilating an animal enclosure in response to temperature; <b>NZ325522A</b> activity measurement to detect discomfort or disease<sup class="r">[17]</sup>.</li>
+        <li>Practice: climate controllers act on T/RH probes; camera systems (Fancom eYeNamic) report activity and distribution; ceiling robots (ChickenBoy) flag dead birds<sup class="r">[8][18]</sup>.</li>
+      </ul>
+      <div class="callout navy small"><b>Gap:</b> controllers act on temperature and humidity but never see the birds; cameras see the birds but do not act. We found no low-cost retrofit that turns <b>flock-comfort behaviour</b> into <b>bounded T &amp; RH actions</b> and then checks, with the same camera, that the birds recovered.</div>
+    </section>
+
+    <!-- 4-5 ALTERNATIVES + MATRIX -->
+    <section class="expl">
+      <h2><span class="num">4</span>Solution exploration<span class="crit">Alternatives</span></h2>
+      <div class="alts">
+        <div class="alt"><div class="k">A0</div><div class="d"><b>Thermostat on T + walk-throughs</b> (AS-IS). Cheap; humidity ignored; birds read only by eye.</div></div>
+        <div class="alt"><div class="k">A1</div><div class="d"><b>Integrated climate controller</b> with T + RH curves. Acts on both, but never sees the birds; costly.</div></div>
+        <div class="alt"><div class="k">A2</div><div class="d"><b>Commercial camera monitoring</b>. Sees behaviour; reports and alarms only, no action; priced for integrators.</div></div>
+        <div class="alt"><div class="k">A3</div><div class="d"><b>Dense T/RH probe grid + heat-stress index</b> (THVI). Zone-aware and cheap; infers comfort from a model, cannot see huddling, draught or non-climate causes.</div></div>
+        <div class="alt ours"><div class="k">A4</div><div class="d"><b>Vision-in-the-loop T &amp; RH control</b>: camera detects the anomaly → zone T/RH gives the cause → bounded T/RH action → same camera verifies.</div></div>
+      </div>
+      <h2 style="margin-top:3.6mm"><span class="num">5</span>Comparative analysis<span class="crit">Weighted matrix</span></h2>
+      <table>
+        <tr><th>Criterion (weight)</th><th class="c">A0</th><th class="c">A1</th><th class="c">A2</th><th class="c">A3</th><th class="c win">A4</th></tr>
+        <tr><td>Sees bird discomfort directly (25 %)</td><td class="c">2</td><td class="c">1</td><td class="c">4</td><td class="c">2</td><td class="c win">4</td></tr>
+        <tr><td>Acts on both T and RH (20 %)</td><td class="c">1</td><td class="c">5</td><td class="c">1</td><td class="c">4</td><td class="c win">4</td></tr>
+        <tr><td>Cost for a small farm (20 %)</td><td class="c">5</td><td class="c">2</td><td class="c">1</td><td class="c">4</td><td class="c win">4</td></tr>
+        <tr><td>Verifies the correction (10 %)</td><td class="c">2</td><td class="c">2</td><td class="c">2</td><td class="c">2</td><td class="c win">4</td></tr>
+        <tr><td>Retrofit on existing equipment (10 %)</td><td class="c">5</td><td class="c">2</td><td class="c">3</td><td class="c">4</td><td class="c win">4</td></tr>
+        <tr><td>Validatable by Dec 2026 (10 %)</td><td class="c">5</td><td class="c">3</td><td class="c">3</td><td class="c">4</td><td class="c win">3</td></tr>
+        <tr><td>Explainability (5 %)</td><td class="c">5</td><td class="c">4</td><td class="c">3</td><td class="c">4</td><td class="c win">4</td></tr>
+        <tr class="total"><td>Weighted score / 5</td><td class="c">3.15</td><td class="c">2.55</td><td class="c">2.35</td><td class="c">3.30</td><td class="c win">3.90</td></tr>
+      </table>
+      <p class="tiny muted" style="margin-top:1.2mm">Preliminary team scores (1–5), to be re-scored with farm data. Sensitivity: A4 stays first when any single weight is scaled 0×–3× (re-normalised); lowest margin +0.13 (over A3, when "sees discomfort" is weighted 0).</p>
+      <div class="callout teal small"><b>Selected: A4.</b> Not a new "controller for everything": a camera-driven supervisory layer that makes the farm's existing fans, pads and heaters respond to what the birds show, within safe limits.</div>
+    </section>
+
+    <!-- 6 TO-BE -->
+    <section class="tobe">
+      <h2 class="teal"><span class="num">6</span>Proposed TO-BE system<span class="crit">Closed loop · response</span></h2>
+      <svg viewBox="0 0 600 352" role="img" aria-label="TO-BE closed loop: camera sees, diagnosis with temperature and humidity, action on temperature and humidity, verification by the camera">
+        <defs>
+          <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0b7a6f"/></marker>
+          <marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f2a3f"/></marker>
+        </defs>
+        <!-- ① SEE -->
+        <rect x="64" y="2" width="534" height="76" rx="8" fill="#0b7a6f"/>
+        <g fill="#fff">
+          <rect x="78" y="24" width="34" height="24" rx="4"/><rect x="112" y="30" width="10" height="12" rx="2"/>
+          <circle cx="95" cy="36" r="7.5" fill="#0b7a6f"/><circle cx="95" cy="36" r="3.5"/>
+        </g>
+        <text x="134" y="24" font-size="15" font-weight="800" fill="#fff">① SEE · overhead camera + vision AI (edge)</text>
+        <text x="134" y="45" font-size="12.5" fill="#fff">YOLO11n detect + track → zone indices: spread, clustering,</text>
+        <text x="134" y="63" font-size="12.5" fill="#fff">distance to walls &amp; heat source, activity, crowding at drinkers</text>
+        <line x1="331" y1="78" x2="331" y2="93" stroke="#0f2a3f" stroke-width="2.4" marker-end="url(#a3)"/>
+        <!-- ② DIAGNOSE -->
+        <rect x="64" y="96" width="534" height="72" rx="8" fill="#fff" stroke="#0b7a6f" stroke-width="2.4"/>
+        <text x="76" y="117" font-size="14" font-weight="800" fill="#0f2a3f">② DIAGNOSE · indices vs age &amp; hour baseline + zone T &amp; RH</text>
+        <g font-size="12" font-weight="700" text-anchor="middle">
+          <rect x="76" y="132" width="84" height="24" rx="12" fill="#fdeee5" stroke="#d9480f"/><text x="118" y="148.5" fill="#b33a0b">heat stress</text>
+          <rect x="166" y="132" width="84" height="24" rx="12" fill="#fdeee5" stroke="#d9480f"/><text x="208" y="148.5" fill="#b33a0b">humid heat</text>
+          <rect x="256" y="132" width="84" height="24" rx="12" fill="#e1ecf6" stroke="#2f6fa3"/><text x="298" y="148.5" fill="#2f6fa3">cold stress</text>
+          <rect x="346" y="132" width="66" height="24" rx="12" fill="#f4f7f9" stroke="#7d8b97"/><text x="379" y="148.5" fill="#13222e">draught</text>
+          <rect x="418" y="132" width="168" height="24" rx="12" fill="#d9480f"/><text x="502" y="148.5" fill="#fff">not climate → farmer</text>
+        </g>
+        <line x1="331" y1="168" x2="331" y2="183" stroke="#0f2a3f" stroke-width="2.4" marker-end="url(#a3)"/>
+        <!-- ③ ACT -->
+        <rect x="64" y="186" width="534" height="90" rx="8" fill="#0f2a3f"/>
+        <text x="76" y="207" font-size="14" font-weight="800" fill="#fff">③ ACT on temperature &amp; humidity · AI proposes, L1 disposes</text>
+        <text x="76" y="227" font-size="12.5" font-weight="700" fill="#7fe0d3">fan stage / air speed · inlets · pads or foggers (only if RH &lt; 75 %) · heaters</text>
+        <text x="76" y="247" font-size="12" fill="#e5eef5">L1 controller (ESP32 / PLC): bounded setpoints · minimum ventilation ·</text>
+        <text x="76" y="265" font-size="12" fill="#e5eef5">hysteresis + minimum switch time · interlocks · manual override · safe fallback</text>
+        <line x1="331" y1="276" x2="331" y2="291" stroke="#0f2a3f" stroke-width="2.4" marker-end="url(#a3)"/>
+        <!-- HOUSE -->
+        <rect x="64" y="294" width="534" height="56" rx="8" fill="#fdeee5" stroke="#d9480f" stroke-width="1.8"/>
+        <text x="76" y="316" font-size="14" font-weight="800" fill="#b33a0b">House climate (T, RH, air speed) → flock comfort → behaviour</text>
+        <text x="76" y="336" font-size="12" fill="#13222e">T/RH probes at bird height in each zone feed ② · fan current confirms ③ ran</text>
+        <!-- ④ VERIFY feedback -->
+        <path d="M64,322 H24 V40 H61" fill="none" stroke="#0b7a6f" stroke-width="4" marker-end="url(#a2)"/>
+        <text transform="translate(16,182) rotate(-90)" font-size="13" font-weight="800" fill="#0b7a6f" text-anchor="middle">④ VERIFY with the same camera</text>
+      </svg>
+      <p class="tiny muted" style="margin:.8mm 0 1.2mm"><b class="t">Verify:</b> behaviour back to baseline within N min, else the next step or an alarm. The AI never drives an actuator directly; it requests changes inside farmer-approved limits, and L1 keeps minimum ventilation.</p>
+      <svg viewBox="0 0 600 100" role="img" aria-label="What the camera reads: huddled means too cold, even spread means comfortable, birds at the walls mean too hot">
+        <g stroke="#d4dce3" stroke-width="1.5" fill="#f4f7f9">
+          <rect x="0" y="0" width="188" height="62" rx="6"/><rect x="206" y="0" width="188" height="62" rx="6"/><rect x="412" y="0" width="188" height="62" rx="6"/>
+        </g>
+        <g fill="none" stroke="#13222e" stroke-width="5.4" stroke-linecap="round">
+          <path transform="translate(2,2)" d="M68,23h0 M56,34h0 M100,11h0 M86,39h0 M98,19h0 M123,34h0 M130,24h0 M111,30h0 M77,31h0 M106,15h0 M75,16h0 M83,8h0 M95,43h0 M65,41h0 M114,9h0 M80,21h0 M88,50h0 M94,5h0 M107,48h0 M90,17h0 M76,48h0 M69,33h0 M103,39h0 M122,21h0 M63,15h0 M112,39h0 M79,38h0 M71,9h0 M105,24h0 M120,12h0 M62,30h0 M124,41h0 M54,25h0 M118,46h0"/>
+          <path transform="translate(208,2)" d="M8,7h0 M30,8h0 M52,5h0 M68,9h0 M90,6h0 M116,7h0 M135,7h0 M154,5h0 M175,9h0 M15,23h0 M37,20h0 M58,22h0 M75,19h0 M119,24h0 M139,24h0 M158,23h0 M179,24h0 M13,34h0 M28,35h0 M54,36h0 M72,35h0 M111,37h0 M134,38h0 M155,39h0 M176,39h0 M16,49h0 M38,53h0 M59,51h0 M78,50h0 M99,51h0 M116,49h0 M140,54h0 M156,53h0 M178,49h0"/>
+          <path transform="translate(414,2)" d="M6,49h0 M94,53h0 M20,6h0 M176,46h0 M9,32h0 M176,7h0 M176,18h0 M140,8h0 M126,50h0 M23,52h0 M162,49h0 M5,15h0 M112,54h0 M39,54h0 M50,54h0 M101,49h0 M175,36h0 M8,7h0 M91,6h0 M124,6h0 M176,27h0 M67,8h0 M82,5h0 M7,25h0 M133,9h0 M50,4h0 M137,53h0 M67,52h0 M151,53h0 M163,6h0 M58,54h0 M103,8h0 M118,49h0 M147,4h0"/>
+        </g>
+        <g fill="#d9480f" stroke="#fff" stroke-width="2">
+          <circle cx="94" cy="31" r="7"/><circle cx="300" cy="31" r="7"/><circle cx="506" cy="31" r="7"/>
+        </g>
+        <g font-size="13" font-weight="800" text-anchor="middle">
+          <text x="94" y="80" fill="#2f6fa3">Huddled at heat · too cold</text>
+          <text x="300" y="80" fill="#0b7a6f">Even spread · comfortable</text>
+          <text x="506" y="80" fill="#b33a0b">At the walls · too hot</text>
+        </g>
+        <g font-size="12.5" fill="#13222e" text-anchor="middle">
+          <text x="94" y="97">→ raise heat</text><text x="300" y="97">→ hold setpoints</text><text x="506" y="97">→ more air speed</text>
+        </g>
+      </svg>
+      <p class="tiny muted" style="margin:.4mm 0 1.4mm">What ① reads in a brooding zone (● heater), after Aviagen Fig. 4<sup class="r">[4]</sup>.</p>
+      <table class="resp">
+        <tr><th>Camera sees (vs baseline)</th><th>+ zone T / RH → cause</th><th>Action on T &amp; RH</th></tr>
+        <tr><td>Birds spread to walls &amp; inlets, low activity, panting</td><td>T above age band, RH &lt; 75 % → heat stress</td><td><span class="tier auto">AUTO</span> +fan stage / air speed, then pads</td></tr>
+        <tr><td>Same pattern</td><td>T above band, RH ≥ 75 % → humid heat; evaporation fails<sup class="r">[4]</sup></td><td><span class="tier auto">AUTO</span> max air speed, pads &amp; foggers OFF + SMS</td></tr>
+        <tr><td>Tight huddling under heaters</td><td>T below age band → cold stress</td><td><span class="tier auto">AUTO</span> +heat; fans to minimum ventilation</td></tr>
+        <tr><td>Huddling in one zone only</td><td>T in band, high air speed there → draught</td><td><span class="tier semi">SEMI</span> trim inlet / stage; inspect zone</td></tr>
+        <tr><td>Empty patch in a zone</td><td>Local RH high → wet litter or leak</td><td><span class="tier semi">SEMI</span> +min. ventilation &amp; heat; check drinker</td></tr>
+        <tr><td>Low activity or one bird immobile</td><td>T &amp; RH in band → not climate</td><td><span class="tier human">HUMAN</span> no climate change; clip → farmer / vet</td></tr>
+        <tr><td>No recovery after action</td><td>Fan current 0, T/RH unchanged</td><td><span class="tier human">HUMAN</span> critical alarm: actuator or power</td></tr>
+      </table>
+    </section>
+
+    <!-- 7 VALIDATION -->
+    <section class="valid">
+      <h2 class="teal"><span class="num">7</span>Methodology validation: vision sensor tested · closed-loop plan<span class="crit">Real data · real video</span></h2>
+      <div class="validgrid">
+        <div>
+          <div class="metrics">
+            <div class="metric"><div class="n">0.88</div><div class="t">mAP50 after 3 min fine-tuning (0.89 on leakage-free subset)</div></div>
+            <div class="metric"><div class="n">≈19 %</div><div class="t">counting error, mean 163 birds per image: enough for zone distribution</div></div>
+            <div class="metric"><div class="n">1.2–1.6×</div><div class="t">faster than real time: 3 min of 1080p CCTV in 110–150 s (5 fps)</div></div>
+            <div class="metric warn"><div class="n">0.1 %</div><div class="t">birds found by an off-the-shelf model: fine-tuning is mandatory</div></div>
+          </div>
+          <div class="imgpair">
+            <figure><img src="assets/detections_test2025.jpg" alt="Detections on an unseen 2025 flock"><figcaption>YOLO11n fine-tuned on PIO<sup class="r">[13]</sup>, unseen 2025 flock: 293 birds detected. Laptop RTX 3050; CPU 65 ms per frame.</figcaption></figure>
+            <figure><img src="assets/video_timeseries.png" alt="Video time series"><figcaption>Real CCTV stream: count, zone activity and immobility flags over 3 min. A light change at ≈104 s wakes the flock: the indices react within seconds.</figcaption></figure>
+          </div>
+        </div>
+        <div>
+          <h3 style="margin-top:0">Lessons that shape the design</h3>
+          <ul class="small">
+            <li><b>Read comfort per zone</b>: with ~245 look-alike birds, track IDs last ≈6 s (median); distribution and activity per zone are robust, individual claims are not.</li>
+            <li><b>Resting ≠ anomaly</b>: a fixed 30-s rule flags half the flock, so indices are compared with <b>age and hour baselines</b>.</li>
+            <li><b>Image-quality gate</b>: lighting changes spike every zone; hold T/RH actions briefly and log a lighting event.</li>
+            <li><b>No leakage</b>: 15 % of PIO val images have a near-twin in train, so farm data is split <b>by day or flock</b>.</li>
+          </ul>
+          <h3>Validation plan</h3>
+          <ol class="steps">
+            <li><span class="tm">Done</span><span>Detector + video pipeline on public data (left)</span></li>
+            <li><span class="tm p2">Phase 2</span><span>Zaghouan: synced video + zone T/RH; farmer labels each zone cold / comfortable / hot; day-split test</span></li>
+            <li><span class="tm p2">Phase 2</span><span>Bench house (heater as bird heat, fans, humidifier, T/RH): replayed video drives ② → ③; response and recovery logged</span></li>
+            <li><span class="tm p3">Phase 3</span><span>Farm shadow mode in winter brooding (real cold-stress cases): system proposes T/RH changes, farmer confirms; then one zone in bounded AUTO</span></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 KPIs + ROADMAP -->
+    <section class="road">
+      <h2><span class="num">8</span>KPIs, impact &amp; roadmap<span class="crit">Measured in Phases 2–3</span></h2>
+      <table>
+        <tr><th>KPI</th><th>AS-IS</th><th>Target</th></tr>
+        <tr><td>Time to detect heat / cold-stress behaviour</td><td>next walk-through</td><td><b class="t">&lt; 2 min</b></td></tr>
+        <tr><td>Detection → T/RH action</td><td>manual, by guess</td><td><b class="t">&lt; 1 min, bounded</b></td></tr>
+        <tr><td>Actions verified by behaviour</td><td>none</td><td><b class="t">all, recovery time logged</b></td></tr>
+        <tr><td>Comfort-state precision / recall (day split)</td><td>n/a</td><td><b class="t">reported</b></td></tr>
+        <tr><td>False alarms per monitored hour</td><td>n/a</td><td><b class="t">≤ 1 per 8 h</b></td></tr>
+        <tr><td>Hours outside the age T/RH band</td><td>not measured</td><td><b class="t">↓ vs baseline</b></td></tr>
+        <tr><td>Ventilation + heating energy per day</td><td>baseline</td><td><b class="t">measured</b></td></tr>
+      </table>
+      <p class="small" style="margin-top:1.8mm"><b>Impact to quantify:</b> avoided loss = birds × Δmortality × value per bird; growth and feed conversion vs a comparable flock; kWh saved by not over-ventilating or over-heating; payback = kit cost ÷ yearly avoided loss.</p>
+      <ol class="steps">
+        <li><span class="tm">30 Oct</span><span>Phase 1 poster</span></li>
+        <li><span class="tm p2">Nov</span><span>Farm data, comfort indices, L1 bench, replay loop, report + PoC</span></li>
+        <li><span class="tm p3">12 Dec</span><span>MVP: shadow → bounded AUTO on one zone, impact, pitch</span></li>
+      </ol>
+    </section>
+  </main>
+
+  <footer>
+    <div class="refs">
+      <p><b>[1]</b> I. Nouira, "Chaleur et coupures de courant : le cri de détresse des éleveurs de volailles," <i>Business News</i>, 25 Aug 2026.</p>
+      <p><b>[2]</b> W. Belhaj, "Canicule, coupures d'électricité et mortalité : l'aviculture tunisienne face à une crise sans précédent," <i>Webdo</i>, 8 Sep 2026.</p>
+      <p><b>[3]</b> "Élevage avicole : jusqu'à 100 % de mortalité dans certaines unités après la vague de chaleur," <i>La Presse de Tunisie</i>, 7 Sep 2026.</p>
+      <p><b>[4]</b> Aviagen, "Arbor Acres Service Bulletin: Broiler Management in Hot Weather," Jul 2016 (Table 2, Fig. 4).</p>
+      <p><b>[5]</b> Council Directive 2007/43/EC, minimum rules for the protection of chickens kept for meat production, Annex I §4, §8; Annex II §3.</p>
+      <p><b>[6]</b> L. J. Lara, M. H. Rostagno, "Impact of heat stress on poultry production," <i>Animals</i> 3(2):356–369, 2013.</p>
+      <p><b>[7]</b> X. Tao, H. Xin, "Acute synergistic effects of air temperature, humidity, and velocity on homeostasis of market-size broilers," <i>Trans. ASAE</i> 46(2):491–497, 2003.</p>
+      <p><b>[8]</b> M. Kashiha et al., "Development of an early warning system for a broiler house using computer vision," <i>Biosyst. Eng.</i> 116(1):36–45, 2013.</p>
+      <p><b>[9]</b> T. Z. Ehsan, S. M. Mohtavipour, "Broiler-Net: a deep convolutional framework for broiler behavior analysis in poultry houses," arXiv:2401.12176, 2024.</p>
+      <p><b>[10]</b> M. Campbell et al., "A computer vision approach to monitor activity in commercial broiler chickens using trajectory-based clustering analysis," <i>Comput. Electron. Agric.</i> 217:108591, 2024.</p>
+      <p><b>[11]</b> OM-YOLO open-mouth (panting) detection in caged broilers, <i>Animals</i> 15(18):2732, 2025.</p>
+      <p><b>[12]</b> "Estimating broiler heat stress using computer vision and machine learning," <i>IAES Int. J. Artif. Intell.</i>, 2025.</p>
+      <p><b>[13]</b> K. Boniche et al., "PIO, a large-scale dataset for broiler chicken detection under real poultry farming conditions," <i>Scientific Data</i>, 2026; Zenodo 10.5281/zenodo.16686320.</p>
+      <p><b>[14]</b> Council Directive 98/58/EC concerning the protection of animals kept for farming purposes, Annex §13.</p>
+      <p><b>[15]</b> ANSI/ISA-18.2 and IEC 62682, Management of alarm systems for the process industries.</p>
+      <p><b>[16]</b> ANSI/ISA-95 and IEC 62264, Enterprise-control system integration.</p>
+      <p><b>[17]</b> Patents US 11,744,223 B2 (Zhejiang Univ., 2023); US 4,986,469; NZ325522A.</p>
+      <p><b>[18]</b> Fancom eYeNamic; Faromatics ChickenBoy, <i>WATTPoultry</i>; Ultralytics YOLO11 Raspberry Pi 5 benchmark.</p>
+      <p class="tiny muted">*Visit and data collection planned for Nov 2026; the AS-IS map will be confirmed there. 2026 figures are press-reported estimates from professional bodies. Test code and data: cv-feasibility/ (YOLO11n, PIO, laptop RTX 3050).</p>
+    </div>
+  </footer>
+</div>
+</body>
+</html>
