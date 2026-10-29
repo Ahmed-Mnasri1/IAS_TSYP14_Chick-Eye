@@ -17,6 +17,7 @@
 - A camera detects abnormal chicken behaviour.
 - Temperature + humidity sensors tell us why (too hot, too humid, too cold, draught, or not a climate problem).
 - The system automatically adjusts fans, cooling, heating, then the camera checks that the chickens recovered.
+- A mobile app alerts the farmer to abnormal behaviour and keeps them updated on temperature, humidity and equipment ([overview.md](overview.md) §5).
 
 **Where power cuts fit**
 - Summer 2026 (heat + humidity + power cuts, ≈13 % of output lost) is our motivation and context.
@@ -59,6 +60,6 @@
 
    Replacing our assumptions with his answers is worth the most points.
 2. **A 1-hour patent search on Espacenet** to add 1–2 more relevant patents.
-3. **Fill in the team names** ([Member 3], [Member 4]).
+3. **Keep the poster anonymous**: no team or member names; submit the PDF.
 
 **Bottom line:** the framing is right for IAS and realistic to build. Confirming the AS-IS with the real farmer is what turns it from good into top-3.
