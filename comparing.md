@@ -1,9 +1,11 @@
 # Comparing the two Phase 1 posters
 
-*29 Oct 2026.*
-- *Ala's poster: `poster/TSYP14_IAS_Phase1_Poster_preview.pdf`, on branch `ala` (pushed 29 Oct, 20:35).*
+*29 Oct 2026. Updated the same evening with a third draft (the v2 pptx) and the final merged poster.*
+- *Ala's poster: [poster/TSYP14_IAS_Phase1_Poster_preview.pdf](poster/TSYP14_IAS_Phase1_Poster_preview.pdf).*
 - *Your poster: [poster/Smart-Poultry-Guardian_TSYP14_Poster.pdf](poster/Smart-Poultry-Guardian_TSYP14_Poster.pdf).*
-- *Both use the official template and its 9 sections. Ala's 18-page project note was also read; its English version is in [poster/](poster/).*
+- *Third draft: [poster/Smart_Poultry_Guardian_Phase1_Poster_v2.pptx](poster/Smart_Poultry_Guardian_Phase1_Poster_v2.pptx).*
+- *All three use the official template and its 9 sections. Ala's 18-page project note was also read; its English version is in [poster/](poster/).*
+- ***Final merged poster:** [poster/Smart-Poultry-Guardian_TSYP14_Poster_final.pdf](poster/Smart-Poultry-Guardian_TSYP14_Poster_final.pdf) (last section).*
 
 ---
 
@@ -137,22 +139,58 @@
 
 ---
 
-## Best of both (recommended)
+## The third draft (v2 pptx)
 
-**Base:** your poster.
-- It is anonymous.
-- The chosen solution wins its own table.
-- The TO-BE matches the AS-IS.
-- It has our test results.
+**Strongest points**
+- ✅ **The clearest wording of the three.** The title *"turning chicken behaviour into an automatic, safe correction of temperature and humidity"* and the line *"the controller never looks at the chickens"* say the problem in one breath.
+- ✅ **Simple approaches.** A, B and C are written so a non-specialist gets the difference at once.
+- ✅ **The most honest matrix.** C scores *lower* than A and B on safety and feasibility, and still wins (4.00). A judge trusts a table where the winner has visible weaknesses.
+- ✅ **A clear decision rule:** hot + panting → cool; cold + huddling → heat; otherwise alert the farmer.
+- ✅ **Power cuts in the right place:** one cause of climate failure, detected when the fans don't respond.
+- ✅ **A third relevant patent,** US 11,350,610 B2. I checked it: a camera compares behaviour with normal images, then zooms on the abnormal area.
 
-**Add from Ala's:**
-- **Section 2:** the farmer's baselines (2–4 checks/day, 2–6 h delay).
-- **Section 4:** WOAH ch. 7.10 and Guo et al. 2026.
-- **Section 8:** one line on the mobile app and the "works without AI" safety layer.
-- **Sections 7 or 9:** the 5-chick pen as the first validation step, then one zone.
+**Weak points (honest)**
+- ❌ **Not anonymous:**
+  - "[Team Name]" is still in the header;
+  - reference [11] names a team member ("A. Jouili, scoping note");
+  - the hidden author is "Iskandar Ghorbel", from the template.
+- ❌ **Text overflows** in sections 1, 2 and 4: lines run into the next box when printed.
+- ⚠️ **Impact has no numbers:** "time in range", "loss avoided", "kWh" are labels only.
+- ⚠️ **The TO-BE is an architecture diagram**, not a map in the AS-IS notation.
+- ⚠️ **Baselines are weak:** "~10 min" and "+3 °C max" are literature and law, not the farm's numbers.
+- ⚠️ **No own results**, and "over 90 % of one Bizerte flock" rests on one press article that we haven't checked.
 
-**One team decision is needed before tomorrow: which test scope do we show?**
-- **Ala's 5-chick pen:** realistic and agreed with the farm, but small.
-- **Your one zone of the house:** industrial, but not yet agreed.
+---
 
-The safest story is to show both as steps.
+## Final poster: what came from where (built)
+
+**Files:**
+- [poster/Smart-Poultry-Guardian_TSYP14_Poster_final.pdf](poster/Smart-Poultry-Guardian_TSYP14_Poster_final.pdf) (submit this);
+- [poster/Smart-Poultry-Guardian_TSYP14_Poster_final.pptx](poster/Smart-Poultry-Guardian_TSYP14_Poster_final.pptx) (editable);
+- [poster/Smart-Poultry-Guardian_TSYP14_Poster_final_preview.png](poster/Smart-Poultry-Guardian_TSYP14_Poster_final_preview.png) (preview).
+
+**Base:** your poster (template use, swimlanes in the same notation, our evidence, impact in numbers, anonymity).
+
+**From Ala's:**
+- the farmer's baselines in section 2: **2–4 checks a day, none at night; 2–6 h to react**;
+- WOAH ch. 7.10 (it literally lists huddling, panting and wing spreading as signs of thermal discomfort) and Guo et al. 2026;
+- the fail-safe: "C is built on A, so with the AI off, A still runs";
+- the pen pilot as step 1 of the scope (pen → one zone → whole house);
+- the app as the top layer, now a "farmer + app" lane in the TO-BE and one line in section 8.
+
+**From the v2 pptx:**
+- the plain-language subtitle and problem sentence;
+- the simple A/B/C wording, plus a ✓/✗ line for each: *sees the birds · fixes T & RH itself · checks birds recover*;
+- its honest matrix structure (C weaker on safety), with criteria tied to B1–B4: **C 4.00, B 3.45, A 3.25**;
+- the decision rule, turned into a table in section 8;
+- power cut as one cause (in B4 and the decision table), Malone's "~10 min" and US 11,350,610 B2.
+
+**From poster v3 (computer vision):**
+- **section 1:** three chick-distribution panels, all with the same thermostat reading of 26 °C: huddled (too cold), spread (comfortable), at the walls (too hot). This is the problem in one picture.
+- **section 7:** our detector on a real, unseen flock, with the share of birds per zone and four evidence tiles.
+- **section 8:** small versions of the same panels in the decision table, so the reader sees how a camera picture becomes an action.
+
+**Still open:**
+- **The pen vs zone decision** is now shown as a path: pen first, then one zone.
+- **The farmer's numbers** must be documented at the visit.
+- **Fill in the TSYP code.**

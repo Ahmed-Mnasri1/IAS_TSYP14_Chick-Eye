@@ -1,6 +1,6 @@
 # Smart Poultry Guardian: project overview for the IEEE TSYP14 IAS Challenge
 
-*v3, 29 Oct 2026. Rewritten to match [problem.md](problem.md): **the core is chicken behaviour → automatic temperature and humidity control. Power cuts are context.** This version also adds the farmer's mobile app (§5). Phase 1 deadline: **30 Oct 2026** (tomorrow).*
+*v4, 29 Oct 2026. Matches [problem.md](problem.md): **the core is chicken behaviour → automatic temperature and humidity control. Power cuts are context.** v3 added the farmer's mobile app (§5). v4 aligns everything with the **final Phase 1 poster**, which merges the team's three drafts (§3.1, §7). Phase 1 deadline: **30 Oct 2026** (tomorrow).*
 
 *Companions:*
 - *[problem.md](problem.md): the problem in simple words and how it scores.*
@@ -11,6 +11,9 @@
 - *`IAS CHALLENGE — TSYP14.pdf`: the specification book.*
 - *`Smart-Poultry-Guardian.pdf`: Rana Touati's proposal.*
 - *`alaproposal.pdf`: Ala Jouili's proposal.*
+- *Ala's Phase 1 poster and project note, in [poster/](poster/) (with an English translation of the note).*
+- *`poster/Smart_Poultry_Guardian_Phase1_Poster_v2.pptx`: a third poster draft.*
+- *[comparing.md](comparing.md): honest comparison of the three drafts.*
 - *Public sources, listed in §13.*
 
 ---
@@ -102,6 +105,17 @@
   - evaluation is per event, with **no leakage between train and test days or flocks**;
   - planned, done and validated features are reported separately.
 - **Safe control principles** (§4.3).
+
+### 3.1 Three Phase 1 drafts, one final poster (29 Oct)
+
+Three posters were drafted on the official template. The final poster keeps the best of each; [comparing.md](comparing.md) has the detailed review.
+
+| Draft | Kept in the final poster | Left out |
+|---|---|---|
+| **Ahmed's template poster** | Base layout and method · AS-IS and TO-BE as swimlanes in the same notation · our detector results · impact in numbers · humidity as its own bottleneck · anonymity | The literature-only baselines (74 %, EU 2-per-day minimum) |
+| **Ala's poster and note** | The farmer's baselines (**2–4 checks a day, none at night; 2–6 h to react**) · WOAH ch. 7.10 · Guo et al. 2026 · the fail-safe ("C is built on A; with the AI off, A still runs") · the pen pilot as step 1 · the app as the top layer | The matrix whose winner wasn't selected · the "heat stress only" title · names and affiliation (not anonymous) · the wrong reading of US 11,744,223 B2 |
+| **v2 pptx** | Plain-language title and problem ("the thermostat never looks at the chickens") · simple approaches A/B/C · honest matrix where C scores **lower** on safety · decision rule (hot + panting → cool; cold + huddling → heat; else alert) · power cut as one cause, detected when fans don't respond · US 11,350,610 B2 · Malone's "~10 min" | "[Team Name]", the reference naming a member, overflowing text, impact without numbers, an architecture diagram in place of a TO-BE map |
+| **Poster v3 (A1, earlier)** | The computer-vision figures: the **chick-distribution panels** (huddled = too cold, spread = comfortable, at the walls = too hot) and our **detector on a real, unseen flock** | The A1 portrait format |
 
 ---
 
@@ -273,26 +287,35 @@ A farmer who gets 30 notifications a night turns the app off. Few alerts, each w
 
 ## 7. Phase 1: where we stand
 
-**The poster is done** on the official TSYP14 template and is **anonymous**: no team or member names, and metadata scrubbed. Files are listed in §12.
+**The final poster is done** on the official TSYP14 template and is **anonymous**: no team or member names, an empty team box and QR box, and scrubbed metadata. Files are listed in §12.
 
-**Our score estimate: ≈ 20–22 / 25** (ours, not official; details in [problem.md](problem.md) §2).
+**What each section now says, in one line:**
 
-**Strengths:**
-- ✅ One clear problem.
-- ✅ Industrial relevance.
-- ✅ Standards (EU 2007/43/EC, ISA-18.2 / IEC 62682).
-- ✅ Three distinct approaches.
-- ✅ Weighted matrix with sensitivity: C 4.15 vs A 3.35 and B 3.05. C stays first when any single weight is scaled from 0× to 3×.
+| § | Content |
+|---|---|
+| 1 Problem | "The thermostat never looks at the chickens." A 3-panel figure shows the **same 26 °C reading with three flocks**: huddled (too cold), evenly spread (comfortable), at the walls (too hot). Our question, in a box: *can a camera spot abnormal flock behaviour in real time and trigger a safe, verified T & RH correction?* Scope: pen pilot → one house zone. |
+| 2 Context | Zaghouan farm · summer 2026 (≈13 % output lost) · 80 % RH = 9 °C cooler air needed · ~10 min to heat stress if fans stop · **baselines from the farmer: 2–4 checks/day, none at night; 2–6 h to react** |
+| 3 AS-IS | Swimlane (house · controller · flock · farmer) with KPIs and B1–B4: blind controller, humidity out of the loop, checks by eye, cause guessed and power cut found late |
+| 4 Research | Literature (Lara, Ma, Kashiha, Guo 2026, Agung) · 3 patents (US 11,744,223 B2 closest, US 11,350,610 B2, US 10,321,665 B2) · EU 2007/43/EC + 98/58/EC · **WOAH 7.10: huddling, panting, wing spreading = thermal discomfort** · ISA-18.2 · gap statement |
+| 5 Approaches | A smarter controller · B camera that alerts · C closed loop, each with a ✓/✗ line: *sees the birds · fixes T & RH itself · checks birds recover* |
+| 6 Matrix | Criteria tied to B1–B4: **C 4.00, B 3.45, A 3.25**. C is scored *lower* on safety (3 vs 4). Sensitivity: C stays first with any weight tripled, equal weights (3.80 vs 3.60) or safety doubled; A wins only if seeing the birds weighs < 12 %. |
+| 7 Solution | C selected · fail-safe: "C is built on A, so with the AI off, A still runs" · **our detector on an unseen flock** (293 birds boxed, share per zone ≈ 30/15/15/40 %) + tiles: mAP50 0.88, 65 ms/frame CPU, ≈19 % count error |
+| 8 TO-BE | Swimlane in the AS-IS notation with a camera lane and a "farmer + app" lane · decision table (camera sees + T/RH → cause → bounded action) · farmer app line |
+| 9 Impact | < 2 min to detect (vs 2–6 h) · ≈ 4,400 TND/yr · ≈ 825 kg/yr · 24/7 watch · labelled as estimates, plus the pilot target ≥ 90 % of time in band |
 
-**Weak spots:**
-- ⚠️ **AS-IS accuracy.** The map rests on assumptions (one temperature probe, pads on a timer) until the farmer confirms it.
-- ⚠️ **Patents.** US 11,744,223 B2 is close to our idea. That patent uses a camera to see presence and standing/lying per pen, then steers air outlets. Our difference:
+**Our score estimate: ≈ 21–23 / 25** (ours, not official; [problem.md](problem.md) §2 has the scoring logic). It moved up because the AS-IS now uses the farmer's numbers, the standards include WOAH, and three patents are described correctly.
+
+**Remaining weak spots:**
+- ⚠️ **The farmer's numbers are estimates**, labelled "to confirm on site". The farm visit must document them.
+- ⚠️ **US 11,744,223 B2 is close prior art.** It uses a camera to see presence and standing/lying per pen, then steers air outlets. Our difference:
   - zone T/RH diagnoses the cause;
   - we act on fans, pads and heater within L1 limits;
   - the camera verifies the result;
   - it is a low-cost retrofit for a floor broiler house.
+- ⚠️ **Impact numbers borrow a 16.5 % mortality cut from another study.** They are labelled as estimates on the poster.
+- ⚠️ **The TO-BE map's text is small** (≈12 pt when printed). Readable at 1 m, but not from further away.
 
-**The app on the poster.** The poster doesn't name the app yet. Its farmer lane already shows "alert + clip to farmer" and "confirm or reject", so it is consistent. One line could be added to section 7 or 8 if there is room.
+**The zone shares on the detector photo** (≈ 30 / 15 / 15 / 40 %) come from 249 of the 293 boxes, recovered from the saved prediction image. They are rounded, and the caption asks the honest question: *heat, or just the feeders? Zone T & RH decide.*
 
 ---
 
@@ -302,9 +325,12 @@ A farmer who gets 30 notifications a night turns the app off. Few alerts, each w
 - **Cold cases are real:** chicks huddling under heaters during winter brooding give us real cold-stress events to test safely.
 - **Heat cases are on the bench:** heat and humidity scenarios are run on the bench.
 
+**Scale-up path shown on the poster:** small pen → one house zone → whole house.
+
 | Where | What | Output |
 |---|---|---|
 | **Zaghouan farm** | Interview + survey · synced video and zone T/RH · farmer labels each zone cold / comfortable / hot · test split by day | Real AS-IS, local labels, baselines |
+| **Pen pilot** (Ala's plan, agreed with the farm) | About 5 chicks in a 0.5 m² pen for 2 weeks · approach A alone vs C on the same pen | First closed-loop data · time in band (target ≥ 90 %) · detection latency · manual interventions, A vs C |
 | **Bench** | Scale-model house: a heater stands in for the birds' heat, plus fans, a humidifier and T/RH probes. Replayed video drives detection → diagnosis; the controller acts and recovery is logged | AS-IS vs TO-BE curves, response time, time in band |
 | **Farm, MVP** | Shadow mode in winter brooding: the system proposes, and the farmer confirms in the app. Then bounded AUTO on one zone | Detection time, false alarms per hour, confirm rate, alert latency |
 
@@ -341,6 +367,10 @@ A farmer who gets 30 notifications a night turns the app off. Few alerts, each w
 | "What if there is no internet?" | Control runs locally on L1. Critical alarms go out by SMS. The app shows the time of the last update. |
 | "Can you detect disease?" | We don't claim to. Abnormal behaviour with no climate cause becomes a warning with a clip for the farmer, and the vet decides. |
 | "Real data?" | Public PIO dataset now, plus the Zaghouan partner farm from November. *(Only say "partner farm" with the farmer's consent.)* |
+| "Isn't US 11,744,223 B2 the same thing?" | It uses a camera to see presence and standing/lying per pen, then steers air outlets. It doesn't use zone T/RH to find the cause, doesn't choose between air, cooling and heating, and doesn't check that the birds recovered. Ours is also a low-cost retrofit with deterministic limits. |
+| "Why does C score lower on safety?" | Because a new loop is unproven. That's why C is built on A: with the AI off, the controller still runs A, and the existing thermostat stays as backup. Shadow mode comes before AUTO. |
+| "Five chicks in a pen isn't industrial." | Agreed. The pen is step 1 to prove the loop safely; then one zone of a real house, then the whole house. |
+| "Your detector photo shows birds at the sides. Is that heat stress?" | Not necessarily: feeders and drinkers also attract birds. That's exactly why the camera alone doesn't decide; zone T & RH give the cause. |
 
 ---
 
@@ -348,7 +378,7 @@ A farmer who gets 30 notifications a night turns the app off. Few alerts, each w
 
 | When | Task |
 |---|---|
-| **29–30 Oct** | Fill in the TSYP code. **Submit the PDF**, not a re-saved .pptx, to keep it anonymous. If Ala reaches the farmer before then, update the AS-IS line. |
+| **29–30 Oct** | Team check of the final poster (§12). Fill in the TSYP code. **Submit the PDF**, not a re-saved .pptx, to keep it anonymous. If the farmer confirms the AS-IS before then, drop "to confirm on site". |
 | **Early Nov** | Farm visit (checklist §11) · Espacenet search for 1–2 more patents · start the Telegram bot alert prototype |
 | **Nov** | Farm video + T/RH data · comfort indices and baselines · L1 bench · replay loop · Phase 2 report + PoC |
 | **By 12 Dec** | Flutter app · shadow mode, then bounded AUTO on one zone · impact numbers · user manual · pitch |
@@ -383,34 +413,45 @@ A farmer who gets 30 notifications a night turns the app off. Few alerts, each w
 
 ## 12. Poster files
 
-**Submission, on the official template:**
-- [poster/Smart-Poultry-Guardian_TSYP14_Poster.pdf](poster/Smart-Poultry-Guardian_TSYP14_Poster.pdf): submit this one.
-- [poster/Smart-Poultry-Guardian_TSYP14_Poster.pptx](poster/Smart-Poultry-Guardian_TSYP14_Poster.pptx): editable. Re-saving it in PowerPoint writes your name into the metadata.
-- [poster/Smart-Poultry-Guardian_TSYP14_Poster_preview.png](poster/Smart-Poultry-Guardian_TSYP14_Poster_preview.png): preview.
+**Final submission, on the official template:**
+- [poster/Smart-Poultry-Guardian_TSYP14_Poster_final.pdf](poster/Smart-Poultry-Guardian_TSYP14_Poster_final.pdf): **submit this one**.
+- [poster/Smart-Poultry-Guardian_TSYP14_Poster_final.pptx](poster/Smart-Poultry-Guardian_TSYP14_Poster_final.pptx): editable. Re-saving it in PowerPoint writes your name into the metadata, so clear it (File → Info → Inspect Document) before exporting again.
+- [poster/Smart-Poultry-Guardian_TSYP14_Poster_final_preview.png](poster/Smart-Poultry-Guardian_TSYP14_Poster_final_preview.png): preview.
 
-**Earlier A1 portrait version** (same framing, more detail, 21 references): [poster/poster_v3.html](poster/poster_v3.html) → [poster/Smart-Poultry-Guardian_Poster_v3_A1.pdf](poster/Smart-Poultry-Guardian_Poster_v3_A1.pdf).
+**Earlier drafts** (kept for reference; don't submit):
+- Ahmed's first template version: [poster/Smart-Poultry-Guardian_TSYP14_Poster.pdf](poster/Smart-Poultry-Guardian_TSYP14_Poster.pdf) (+ .pptx, preview).
+- Ala's version: [poster/TSYP14_IAS_Phase1_Poster_preview.pdf](poster/TSYP14_IAS_Phase1_Poster_preview.pdf) (not anonymous).
+- The v2 pptx: [poster/Smart_Poultry_Guardian_Phase1_Poster_v2.pptx](poster/Smart_Poultry_Guardian_Phase1_Poster_v2.pptx) (still has "[Team Name]" and a reference naming a member).
+- A1 portrait version (more detail, 21 references): [poster/poster_v3.html](poster/poster_v3.html) → [poster/Smart-Poultry-Guardian_Poster_v3_A1.pdf](poster/Smart-Poultry-Guardian_Poster_v3_A1.pdf).
 
 ---
 
 ## 13. Sources
 
-**Cited on the template poster:**
+**Cited on the final poster** (same numbers as on the poster):
 
-1. I. Nouira, *Business News*, 25 Aug 2026: ≈13 % of output lost by 22 July, RH up to 100 %, cuts of 2–4 h.
-2. W. Belhaj, *Webdo*, 8 Sep 2026: 16 → 11 kt, up to 100 % mortality in some units, Zaghouan named.
-3. Aviagen, *Arbor Acres Service Bulletin: Broiler Management in Hot Weather*, 2016: at 80 % RH day-old chicks need air 9 °C cooler than at 40 %; behaviour is the first stress sign.
-4. K. F. Daniel et al., *Animals* 14(23):3430, 2024: better ventilation control, mortality −16.5 %, temperature optimal only 74 % of the time.
-5. Council Directive 2007/43/EC, Annexes I–II.
+1. Aviagen, *Ross Broiler Management Handbook*, 2018 (chick distribution while brooding: huddled, spread, at the walls) and *Arbor Acres Service Bulletin: Broiler Management in Hot Weather*, 2016 (at 80 % RH day-old chicks need air 9 °C cooler than at 40 %; behaviour is the first stress sign).
+2. I. Nouira, *Business News*, 25 Aug 2026: ≈13 % of output lost by 22 July, RH up to 100 %, cuts of 2–4 h.
+3. W. Belhaj, *Webdo*, 8 Sep 2026: 16 → 11 kt, up to 100 % mortality in some units, Zaghouan named.
+4. B. Malone, *Developing a catastrophic mortality plan for broiler farms*, Univ. of Delaware: heat stress starts within ~10 min without ventilation.
+5. Interview with the partner farmer, Zaghouan, Oct 2026 (Ala): 2–4 checks a day, none at night; 2–6 h from stress onset to reaction. *Estimates, to be documented at the visit.*
 6. L. J. Lara, M. H. Rostagno, *Animals* 3:356–369, 2013.
-7. M. Kashiha et al., *Biosyst. Eng.* 116:36–45, 2013.
-8. T. Z. Ehsan, S. M. Mohtavipour, Broiler-Net, arXiv:2401.12176, 2024.
-9. M. I. A. Agung et al., *IAES IJ-AI* 14(4), 2025: behaviour indices alone can't separate high and low THI.
-10. US 11,744,223 B2 (Zhejiang Univ., 2023) · US 10,321,665 B2 (Agrieosip, 2019).
-11. Fancom eYeNamic (product documentation).
-12. ANSI/ISA-18.2 and IEC 62682 (alarm management).
-13. Z. Zhou et al., *Poult. Sci.* 104(8):105371, 2025: panting-graded ventilation, panting −65 %.
-14. K. Boniche et al., PIO dataset, *Scientific Data* 13, 2026, plus our test in [cv-feasibility/](cv-feasibility/README.md).
-15. *Webdo*, 19 Aug 2026: poultry price ceilings.
+7. Y. Ma et al., *Animals* 15(18):2732, 2025: open-mouth (panting) detection.
+8. M. Kashiha et al., *Biosyst. Eng.* 116:36–45, 2013.
+9. Y. Guo et al., *J. Agric. Eng.* 57(3):2110, 2026: panting rate corrects apparent temperature.
+10. M. I. A. Agung et al., *IAES IJ-AI* 14(4), 2025: behaviour indices alone can't separate high and low THI.
+11. K. F. Daniel et al., *Animals* 14(23):3430, 2024: better ventilation control, mortality −16.5 %.
+12. Patents, checked on Google Patents on 29 Oct:
+    - US 11,744,223 B2 (Zhejiang Univ., 2023): a camera sees presence and standing/lying per pen and steers air outlets. **Closest prior art.**
+    - US 11,350,610 B2 (LG Innotek, 2022): a camera compares behaviour with normal-state images, then zooms on the abnormal area. No T/RH loop in the claim.
+    - US 10,321,665 B2 (Agrieosip, 2019, expired): claim 1 is temperature-driven vents and fans; sound-based stress analysis is in dependent claim 3.
+13. Big Dutchman, Vento III; Fancom, eYeNamic (product documentation).
+14. Council Directive 2007/43/EC, Annexes I–II (NH₃ ≤ 20 ppm, CO₂ ≤ 3,000 ppm, inside T ≤ outside + 3 °C above 30 °C); Directive 98/58/EC, Annex §13 (backup and alarm for artificial ventilation).
+15. WOAH, *Terrestrial Animal Health Code*, ch. 7.10: "changes in the spatial distribution (e.g. huddling) of the birds may indicate thermal discomfort"; "excessive panting and wing spreading indicates heat stress"; backup power and alarm for artificial ventilation.
+16. ANSI/ISA-18.2 and IEC 62682 (alarm management).
+17. Z. Zhou et al., *Poult. Sci.* 104(8):105371, 2025: panting-graded ventilation, panting −65 %.
+18. K. Boniche et al., PIO dataset, *Scientific Data* 13, 2026, plus our test in [cv-feasibility/](cv-feasibility/README.md).
+19. *Webdo*, 19 Aug 2026: poultry price ceilings.
 
 **Also used:**
 - La Presse, 7 Sep 2026.
@@ -418,11 +459,10 @@ A farmer who gets 30 notifications a night turns the app off. Few alerts, each w
 - Tao & Xin 2003 (THVI).
 - Massari et al. 2022 (vision indices).
 - Campbell et al. 2024.
-- Ma et al. 2025 (OM-YOLO).
+- Ehsan & Mohtavipour, Broiler-Net, 2024.
 - ISA-95 / IEC 62264.
-- Malone (U. Delaware): heat stress starts within ~10 min without ventilation.
 
-**Caveat:** the 2026 figures are press-reported estimates from professional bodies, not final statistics. The AS-IS map is to be confirmed at the farm.
+**Caveat:** the 2026 figures are press-reported estimates from professional bodies, not final statistics. The AS-IS map and the farmer's numbers are to be confirmed at the farm.
 
 Links:
 [Business News](https://businessnews.com.tn/2026/08/25/chaleur-et-coupures-de-courant-le-cri-de-detresse-des-eleveurs-de-volailles/1415446/) ·
@@ -430,15 +470,20 @@ Links:
 [Webdo price ceiling](https://www.webdo.tn/fr/actualite/national/poulet-le-prix-plafond-passe-a-8950-dt-le-kilo/402766/) ·
 [La Presse](https://www.lapresse.tn/2026/09/07/elevage-avicole-jusqua-100-de-mortalite-dans-certaines-unites-apres-la-vague-de-chaleur) ·
 [Kapitalis](https://kapitalis.com/tunisie/2026/08/31/coupures-electriques-grosses-pertes-chez-les-industriels-de-la-volaille/) ·
+[Malone, U. Delaware](https://www.udel.edu/content/dam/udelImages/canr/pdfs/extension/factsheets/Developing-a-Catastrophic-Mortality-Plan-for-Broiler-Farms-B.-Malone.pdf) ·
 [Lara & Rostagno 2013](https://pmc.ncbi.nlm.nih.gov/articles/PMC4494392/) ·
+[Ma et al. 2025 (OM-YOLO)](https://www.mdpi.com/2076-2615/15/18/2732) ·
 [Kashiha 2013 (KU Leuven)](https://lirias.kuleuven.be/retrieve/546170) ·
-[Broiler-Net](https://arxiv.org/abs/2401.12176) ·
+[Guo et al. 2026](https://www.agroengineering.org/jae/article/view/2110) ·
 [Agung et al. 2025](https://ijai.iaescore.com/index.php/IJAI/article/view/26431) ·
-[Massari et al. 2022](https://www2.mdpi.com/2076-2615/12/7/846) ·
-[OM-YOLO](https://www.mdpi.com/2076-2615/15/18/2732) ·
+[US 11,744,223 B2](https://patents.google.com/patent/US11744223B2) ·
+[US 11,350,610 B2](https://patents.google.com/patent/US11350610B2) ·
+[US 10,321,665 B2](https://patents.google.com/patent/US10321665B2) ·
+[Big Dutchman Vento III](https://cdn.bigdutchman.com/fileadmin/content/egg-poultry-pig/products/en/Poultry-production-Pig-production-Climate-control-Vento-Big-Dutchman-en.pdf) ·
+[Directive 2007/43/EC annexes](https://legislation.gov.uk/eudr/2007/43/annexes/data.xht) ·
+[WOAH ch. 7.10](https://www.woah.org/fileadmin/Home/eng/Health_standards/tahc/current/en_chapitre_aw_broiler_chicken.htm) ·
 [PIO paper](https://www.nature.com/articles/s41597-026-07114-5) ·
 [PIO data](https://doi.org/10.5281/zenodo.16686320) ·
-[Tao & Xin 2003](https://agris.fao.org/search/en/records/65df49616eef00c2cea25a05) ·
-[Malone, U. Delaware](https://www.udel.edu/content/dam/udelImages/canr/pdfs/extension/factsheets/Developing-a-Catastrophic-Mortality-Plan-for-Broiler-Farms-B.-Malone.pdf) ·
-[US 11,744,223 B2](https://patents.google.com/patent/US11744223B2) ·
-[US 10,321,665 B2](https://patents.google.com/patent/US10321665B2)
+[Massari et al. 2022](https://www2.mdpi.com/2076-2615/12/7/846) ·
+[Broiler-Net](https://arxiv.org/abs/2401.12176) ·
+[Tao & Xin 2003](https://agris.fao.org/search/en/records/65df49616eef00c2cea25a05)

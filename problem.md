@@ -37,12 +37,12 @@
 
 **Yes, it's a strong and promising direction, but not a guaranteed top score.** Here's an honest view against the score sheet. The point estimates are ours, not official.
 
-**Phase 1: poster (25 pts), estimate ≈ 20–22**
+**Phase 1: poster (25 pts), estimate ≈ 21–23** (final merged poster, see [overview.md](overview.md) §7)
 - ✅ **Problem clarity:** strong now; one clear problem, one clear question.
 - ✅ **Industrial relevance:** good, since the summer 2026 crisis plus "process control" framing fits IAS.
-- ⚠️ **AS-IS accuracy:** the weakest point. Our map is based on assumptions (one thermometer, pads on a timer), not on a real farm.
+- ⚠️ **AS-IS accuracy:** still the weakest point, but better. The final poster uses the farmer's estimates (2–4 checks a day, none at night; 2–6 h to react). The equipment details (one thermometer, pads on a timer) still need confirming on site.
 - ✅ **Standards and alternatives:** solid (EU limits, ISA alarms, weighted matrix with sensitivity).
-- ⚠️ **Patents:** only 3, from a quick search. One of them (US 11,744,223 B2) is close to our idea, so we must explain the difference well.
+- ⚠️ **Patents:** 3, each checked on Google Patents. One of them (US 11,744,223 B2) is close to our idea, so we must explain the difference well (overview §7).
 
 **Phases 2–3 (75 pts): promising, because**
 - ✅ The hardest part already works: chicken detection in real time on real video.
