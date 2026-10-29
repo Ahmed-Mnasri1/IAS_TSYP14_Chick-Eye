@@ -145,7 +145,7 @@
   .figtitle span { font-weight: 500; color: var(--muted); font-size: 3.6mm; }
 
   footer { padding: 3.4mm 14mm 6mm; }
-  .refs { columns: 3; column-gap: 7mm; font-size: 3.3mm; line-height: 1.28; color: #33424f; border-top: .5mm solid var(--line); padding-top: 2.2mm; }
+  .refs { columns: 3; column-gap: 7mm; font-size: 3.05mm; line-height: 1.24; color: #33424f; border-top: .5mm solid var(--line); padding-top: 2.2mm; }
   .refs p { margin: 0 0 .7mm; break-inside: avoid; }
   .refs b { color: var(--navy); }
 </style>
@@ -157,7 +157,7 @@
     <div>
       <div class="kicker">IEEE TSYP14 · IAS Challenge · Phase 1 Technical Poster</div>
       <h1>Smart Poultry Guardian</h1>
-      <div class="sub"><b>Vision-in-the-loop climate control</b> for broiler houses: a camera detects abnormal flock behaviour, the house corrects it through <b>temperature and humidity</b>, and the same camera checks that the birds recovered</div>
+      <div class="sub"><b>Vision-in-the-loop climate control</b> for broiler houses: we turn chicken behaviour into an <b>automatic, safe correction of temperature and humidity</b>, checked by the same camera</div>
       <div class="loop"><span class="cam">See · camera</span><i>→</i><span>Diagnose · T + RH</span><i>→</i><span>Act on T &amp; RH</span><i>→</i><span class="cam">Verify · camera</span></div>
       <div class="team"><b>Rana Touati · Ala Jouili</b> · [Member 3] · [Member 4] &nbsp;—&nbsp; IEEE IAS Chapter SUP'COM &nbsp;·&nbsp; Field partner: broiler farm, Zaghouan*</div>
     </div>
@@ -170,10 +170,10 @@
   </header>
 
   <div class="stats">
-    <div class="stat"><div class="n">≈13 %</div><div class="t">of national broiler output (≈2,100 t) lost by 22 Jul 2026 to extreme heat, humidity and power cuts<sup>[1]</sup></div></div>
-    <div class="stat"><div class="n">up to 100 %</div><div class="t">flock mortality in some small &amp; medium units (Zaghouan, Nabeul)<sup>[2][3]</sup></div></div>
-    <div class="stat"><div class="n">100 % RH</div><div class="t">humidity reached inside poultry houses during the 2026 heat wave (professional's account)<sup>[1]</sup></div></div>
-    <div class="stat"><div class="n">−9 °C</div><div class="t">change in the temperature that keeps day-old chicks equally comfortable when RH goes 40 → 80 %<sup>[4]</sup></div></div>
+    <div class="stat"><div class="n">≈13 %</div><div class="t">of national broiler output (≈2,100 t) lost to extreme heat and power cuts, as of 22 Jul 2026<sup>[1]</sup></div></div>
+    <div class="stat"><div class="n">up to 100 %</div><div class="t">flock mortality reported in some units, notably in Nabeul and Zaghouan<sup>[2][3]</sup></div></div>
+    <div class="stat"><div class="n">100 % RH</div><div class="t">humidity reported inside poultry houses during the 2026 heat wave<sup>[1]</sup></div></div>
+    <div class="stat"><div class="n">−9 °C</div><div class="t">in air temperature keeps day-old chicks' effective temperature when RH goes 40 → 80 %<sup>[4]</sup></div></div>
     <div class="stat gap"><div class="n">2× / day</div><div class="t">minimum flock inspection in EU broiler law; between rounds and at night, no one reads the birds<sup>[5]</sup></div></div>
   </div>
 
@@ -182,8 +182,8 @@
     <section class="prob">
       <h2 class="heat"><span class="num">1</span>Industrial problem<span class="crit">Relevance</span></h2>
       <p class="small"><b>Process.</b> A broiler house is a continuous, climate-controlled production process (~6-week cycle, thousands of birds) run by fans, inlets, evaporative pads or foggers and heaters. What it must really control is the <b>thermal comfort of the flock</b>, set by temperature <b>and</b> humidity, air speed and age<sup class="r">[4]</sup>.</p>
-      <div class="figtitle">Same comfort, different temperature <span>· dry-bulb °C giving equal comfort vs RH, Aviagen<sup class="r">[4]</sup></span></div>
-      <svg viewBox="0 0 640 292" role="img" aria-label="Equal-comfort temperature falls as relative humidity rises, at every age; a fixed temperature setpoint matches a day-15 flock only at 60 % RH">
+      <div class="figtitle">Same effective temperature, different thermometer reading <span>· Aviagen Table 2<sup class="r">[4]</sup></span></div>
+      <svg viewBox="0 30 640 262" role="img" aria-label="Equal-comfort temperature falls as relative humidity rises, at every age; a fixed temperature setpoint matches a day-15 flock only at 60 % RH">
         <!-- x(RH)=70+(RH-40)*12 ; y(T)=250-(T-16)*10 -->
         <g stroke="#e6ebef" stroke-width="1">
           <line x1="70" y1="230" x2="550" y2="230"/><line x1="70" y1="190" x2="550" y2="190"/><line x1="70" y1="150" x2="550" y2="150"/>
@@ -213,7 +213,7 @@
         </g>
         <!-- fixed setpoint -->
         <line x1="70" y1="162" x2="550" y2="162" stroke="#0f2a3f" stroke-width="2" stroke-dasharray="7 5"/>
-        <text x="548" y="156" font-size="12.5" font-weight="700" fill="#0f2a3f" text-anchor="end">fixed T setpoint 24.8 °C</text>
+        <text x="548" y="156" font-size="12.5" font-weight="700" fill="#0f2a3f" text-anchor="end">example fixed T setpoint 24.8 °C</text>
         <!-- highlighted day-15 flock -->
         <polyline points="70,120 190,142 310,162 430,180 550,190" fill="none" stroke="#b33a0b" stroke-width="3" stroke-linejoin="round"/>
         <g fill="#b33a0b" stroke="#fff" stroke-width="2">
@@ -231,10 +231,13 @@
         </g>
       </svg>
       <div class="legend" style="margin-top:.4mm"><span><i class="hl"></i>day-15 flock</span><span><i class="ctx"></i>other ages</span><span><i class="sp"></i>thermostat on T only</span><span><i class="sw" style="background:#f9d6c2"></i>too hot</span><span><i class="sw" style="background:#e1ecf6"></i>too cold</span></div>
-      <p class="small" style="margin-top:2mm"><b>The birds show their state first.</b> Too hot: they pant, raise their wings, move to walls and inlets, drink more. Too cold: they huddle under the heaters<sup class="r">[4][6]</sup>. "Changes in behaviour will be seen before a drop in production occurs"<sup class="r">[4]</sup>.</p>
-      <div class="callout heat small"><b>Problem statement.</b> Breeder guidance says fans, cooling and heating must follow <b>bird behaviour, temperature and humidity together</b><sup class="r">[4]</sup>. On farms the loop is open: the controller tracks one thermometer against a fixed setpoint, humidity is rarely an input, and the flock's behaviour, the earliest sign of heat or cold stress, is read only on walk-throughs. Stress is caught late and corrected by guesswork. In a heat wave like summer 2026, too late.
-        <div class="q"><b>Our question:</b> can a camera detect abnormal flock behaviour in real time and trigger a <b>safe, verified correction of temperature and humidity</b>?</div></div>
-      <p class="tiny muted"><b>Why IAS:</b> closed-loop process control, machine vision and sensor fusion, supervision and alarm management, motor-driven ventilation loads and their energy use in an agro-industrial process.</p>
+      <ul class="small" style="margin-top:2mm">
+        <li><b>The thermostat never looks at the chickens.</b> It follows one air temperature; humidity is rarely an input. One commercial house kept temperature optimal only 74&nbsp;% of a year<sup class="r">[6]</sup>.</li>
+        <li><b>The chickens show it first</b> (panting, wings raised, at the walls when hot; huddled under heaters when cold<sup class="r">[4][7]</sup>), "often … before a drop in production"<sup class="r">[4]</sup>. Between rounds and at night, nobody sees it.</li>
+        <li><b>So stress is caught late and fixed by guessing.</b> Summer 2026 was the extreme case; a power cut is one more climate failure.</li>
+      </ul>
+      <div class="callout heat small"><b>Problem statement.</b> Guidance says fans, cooling and heating must follow <b>bird behaviour, temperature and humidity together</b><sup class="r">[4]</sup>; on farms that loop is open. <b>Our question:</b> can a camera detect abnormal flock behaviour in real time and trigger a <b>safe, verified T &amp; RH correction</b>?</div>
+      <p class="tiny muted"><b>Why IAS:</b> closed-loop control of an industrial process; camera + T/RH → controller → fans, pads, heaters with safety limits; alarms, motor loads, energy.</p>
     </section>
 
     <!-- 2 AS-IS -->
@@ -339,7 +342,7 @@
       <div class="twocol" style="margin-top:2mm">
         <div class="small">
           <div><span class="bn">B1</span><b>Controller blind to the birds</b>: regulates air T at one probe against a fixed age curve; hot and cold zones go unseen</div>
-          <div><span class="bn">B2</span><b>Humidity not in the loop</b>: same setpoint at 40 % or 80 % RH; pads run on T or a timer and add humidity even when RH is high<sup class="r">[4]</sup></div>
+          <div><span class="bn">B2</span><b>Humidity not in the loop</b>: same setpoint at 40 % or 80 % RH; pads switched on T or a timer, though guidance says never on T alone and off above 75 % RH<sup class="r">[4]</sup></div>
           <div><span class="bn">B3</span><b>Behaviour sampled by hand</b>: a few walk-throughs a day, none at night</div>
           <div><span class="bn">B4</span><b>Diagnosis by guesswork</b>: the same behaviour can mean heat, cold, draught, wet litter or illness</div>
           <div><span class="bn">B5</span><b>No verification, no data</b>: nobody checks the fix worked; losses counted afterwards on paper</div>
@@ -347,9 +350,9 @@
         <table>
           <tr><th>Resources</th><th>Constraints</th></tr>
           <tr><td>1–2 workers, rarely on site at night</td><td>Thin margins; no integrator budget</td></tr>
-          <tr><td>Fans in stages, inlets or curtains, pads or foggers, heaters</td><td>36–40 °C summers, RH up to 100 % in houses, power cuts<sup class="r">[1]</sup></td></tr>
-          <tr><td>Thermostat or basic controller, one T probe</td><td>Dust, humidity, low light; up to ~500 birds per camera view<sup class="r">[13]</sup></td></tr>
-          <tr><td>Mobile phone; CCTV on some farms</td><td>Weak rural internet; few labelled poultry datasets<sup class="r">[13]</sup></td></tr>
+          <tr><td>Fans in stages, inlets or curtains, pads or foggers, heaters</td><td>36–40 °C highs, RH up to 100 % in houses, power cuts<sup class="r">[1]</sup></td></tr>
+          <tr><td>Thermostat or basic controller, one T probe</td><td>Dust, humidity, low light; up to 1,151 birds in one image<sup class="r">[8]</sup></td></tr>
+          <tr><td>Mobile phone; CCTV on some farms</td><td>Weak rural internet; few labelled poultry datasets<sup class="r">[8]</sup></td></tr>
         </table>
       </div>
     </section>
@@ -359,26 +362,25 @@
       <h2><span class="num">3</span>Research &amp; state of the art<span class="crit">Literature · standards · patents · practice</span></h2>
       <h3 style="margin-top:0">Literature</h3>
       <ul class="small">
-        <li><b>Behaviour is the thermal signal.</b> Heat-stressed broilers pant, raise their wings, walk less and drink more<sup class="r">[6]</sup>; chicks crowd at walls when hot and huddle under heaters when cold<sup class="r">[4]</sup>.</li>
-        <li><b>Humidity changes the target.</b> At high RH, evaporative heat loss is limited and birds feel hotter than the thermometer reads<sup class="r">[4]</sup>. THVI combines T, RH and air speed<sup class="r">[7]</sup> but models an average bird, not the flock in view.</li>
-        <li><b>Vision reads behaviour.</b> Activity and distribution indices as an early warning<sup class="r">[8]</sup>; real-time detection, tracking, huddling and inactivity<sup class="r">[9]</sup>; trajectory-based activity<sup class="r">[10]</sup>; panting via small-object YOLO<sup class="r">[11]</sup>.</li>
-        <li><b>Vision alone is ambiguous:</b> group indices do not reliably separate thermal states<sup class="r">[12]</sup> → <b class="t">fuse with zone T &amp; RH</b>. Data: PIO, 1,487 overhead images, 327k labelled broilers, raw CCTV<sup class="r">[13]</sup>.</li>
+        <li><b>Behaviour is the thermal signal.</b> Heat-stressed broilers pant, raise their wings, walk less and drink more<sup class="r">[7]</sup>; chicks crowd at walls when hot, huddle under heaters when cold<sup class="r">[4]</sup>.</li>
+        <li><b>Humidity changes the target.</b> At high RH evaporative heat loss is limited, so birds feel hotter than the thermometer reads<sup class="r">[4]</sup>; THVI combines T, RH and air speed<sup class="r">[9]</sup> but models an average bird.</li>
+        <li><b>Vision reads behaviour.</b> Activity and distribution as early warning<sup class="r">[10]</sup>; real-time inactivity and huddling<sup class="r">[11]</sup>; trajectory activity<sup class="r">[12]</sup>; open-mouth panting<sup class="r">[13]</sup>; cluster and unrest indices shift under heat stress<sup class="r">[14]</sup>.</li>
+        <li><b>Closest work:</b> camera-detected panting grades ventilation in layer houses (panting −65 % after re-tuning)<sup class="r">[15]</sup>. But indices alone cannot separate high and low THI<sup class="r">[16]</sup> → <b class="t">fuse with zone T &amp; RH</b>.</li>
       </ul>
       <h3>Standards &amp; regulation</h3>
       <table>
         <tr><th style="width:36%">Reference</th><th>Requirement → use in our design</th></tr>
-        <tr><td><b>EU Dir. 2007/43/EC</b><sup class="r">[5]</sup></td><td>Inspect ≥ 2×/day; ventilate against overheating and moisture; NH₃ ≤ 20 ppm, CO₂ ≤ 3,000 ppm; T<sub>in</sub> ≤ T<sub>out</sub> + 3 °C above 30 °C; RH ≤ 70 % (48 h) below 10 °C → <b>hard bounds &amp; KPIs</b></td></tr>
-        <tr><td><b>EU Dir. 98/58/EC</b> §13<sup class="r">[14]</sup></td><td>Back-up ventilation + tested alarm → safe fallback</td></tr>
-        <tr><td><b>ISA-18.2 / IEC 62682</b><sup class="r">[15]</sup></td><td>Alarm priorities, suppression, false-alarm KPI</td></tr>
-        <tr><td><b>ISA-95 / IEC 62264</b><sup class="r">[16]</sup></td><td>Levels: AI supervises (L2), deterministic control (L1)</td></tr>
+        <tr><td><b>EU Dir. 2007/43/EC</b><sup class="r">[5]</sup></td><td>Inspect ≥ 2×/day; NH₃ ≤ 20 ppm, CO₂ ≤ 3,000 ppm; T<sub>in</sub> ≤ T<sub>out</sub> + 3 °C above 30 °C; RH ≤ 70 % (48 h) below 10 °C → <b>hard bounds &amp; KPIs</b></td></tr>
+        <tr><td><b>EU Dir. 98/58/EC</b> §13<sup class="r">[17]</sup></td><td>Back-up ventilation + tested alarm → safe fallback</td></tr>
+        <tr><td><b>ISA-18.2 / IEC 62682</b><sup class="r">[18]</sup></td><td>Alarm priorities, suppression, false-alarm KPI</td></tr>
+        <tr><td><b>ISA-95 / IEC 62264</b><sup class="r">[19]</sup></td><td>Levels: AI supervises (L2), deterministic control (L1)</td></tr>
       </table>
       <h3>Patents &amp; industrial practice</h3>
       <ul class="small">
-        <li><b>US 11,744,223 B2</b> (Zhejiang Univ., 2023): camera detects presence and standing/lying per pen and steers air outlets; T/RH drives cooling. No comfort behaviour, no cause diagnosis, no check of the result<sup class="r">[17]</sup>.</li>
-        <li><b>US 4,986,469</b> ventilating an animal enclosure in response to temperature; <b>NZ325522A</b> activity measurement to detect discomfort or disease<sup class="r">[17]</sup>.</li>
-        <li>Practice: climate controllers act on T/RH probes; camera systems (Fancom eYeNamic) report activity and distribution; ceiling robots (ChickenBoy) flag dead birds<sup class="r">[8][18]</sup>.</li>
+        <li><b>US 11,744,223 B2</b> (Zhejiang Univ., 2023): camera sees presence and standing/lying per pen, steers air outlets. <b>US 10,321,665 B2</b> (Agrieosip, 2019, expired): stress from <i>sound</i> adjusts fans and vents. <b>US 4,986,469</b> (1990): ventilation modes switched on temperature only<sup class="r">[20]</sup>.</li>
+        <li>Practice: controllers act on T/RH probes; Fancom eYeNamic reports activity and distribution<sup class="r">[10][21]</sup>.</li>
       </ul>
-      <div class="callout navy small"><b>Gap:</b> controllers act on temperature and humidity but never see the birds; cameras see the birds but do not act. We found no low-cost retrofit that turns <b>flock-comfort behaviour</b> into <b>bounded T &amp; RH actions</b> and then checks, with the same camera, that the birds recovered.</div>
+      <div class="callout navy small"><b>Gap:</b> behaviour already drives ventilation in parts (sound, presence<sup class="r">[20]</sup>, panting in layer houses<sup class="r">[15]</sup>). We found none that fuses <b>visual comfort indices with zone T &amp; RH</b> to choose air speed, cooling or heating inside deterministic limits and <b>verifies recovery with the same camera</b>, as a low-cost retrofit for small broiler farms.</div>
     </section>
 
     <!-- 4-5 ALTERNATIVES + MATRIX -->
@@ -421,9 +423,9 @@
           <rect x="78" y="24" width="34" height="24" rx="4"/><rect x="112" y="30" width="10" height="12" rx="2"/>
           <circle cx="95" cy="36" r="7.5" fill="#0b7a6f"/><circle cx="95" cy="36" r="3.5"/>
         </g>
-        <text x="134" y="24" font-size="15" font-weight="800" fill="#fff">① SEE · overhead camera + vision AI (edge)</text>
-        <text x="134" y="45" font-size="12.5" fill="#fff">YOLO11n detect + track → zone indices: spread, clustering,</text>
-        <text x="134" y="63" font-size="12.5" fill="#fff">distance to walls &amp; heat source, activity, crowding at drinkers</text>
+        <text x="134" y="24" font-size="14.5" font-weight="800" fill="#fff">① SEE · overhead camera + YOLO11n detect &amp; track (edge)</text>
+        <text x="134" y="45" font-size="12" fill="#fff"><tspan font-weight="800">Tested:</tspan> bird count, activity (optical flow), immobility per zone</text>
+        <text x="134" y="63" font-size="12" fill="#fff"><tspan font-weight="800">Planned:</tspan> cluster index [16], distance to walls &amp; heater, drinker crowding</text>
         <line x1="331" y1="78" x2="331" y2="93" stroke="#0f2a3f" stroke-width="2.4" marker-end="url(#a3)"/>
         <!-- ② DIAGNOSE -->
         <rect x="64" y="96" width="534" height="72" rx="8" fill="#fff" stroke="#0b7a6f" stroke-width="2.4"/>
@@ -476,7 +478,7 @@
       <p class="tiny muted" style="margin:.4mm 0 1.4mm">What ① reads in a brooding zone (● heater), after Aviagen Fig. 4<sup class="r">[4]</sup>.</p>
       <table class="resp">
         <tr><th>Camera sees (vs baseline)</th><th>+ zone T / RH → cause</th><th>Action on T &amp; RH</th></tr>
-        <tr><td>Birds spread to walls &amp; inlets, low activity, panting</td><td>T above age band, RH &lt; 75 % → heat stress</td><td><span class="tier auto">AUTO</span> +fan stage / air speed, then pads</td></tr>
+        <tr><td>Birds at the walls, away from heat; low activity, panting</td><td>T above age band, RH &lt; 75 % → heat stress</td><td><span class="tier auto">AUTO</span> +fan stage / air speed, then pads</td></tr>
         <tr><td>Same pattern</td><td>T above band, RH ≥ 75 % → humid heat; evaporation fails<sup class="r">[4]</sup></td><td><span class="tier auto">AUTO</span> max air speed, pads &amp; foggers OFF + SMS</td></tr>
         <tr><td>Tight huddling under heaters</td><td>T below age band → cold stress</td><td><span class="tier auto">AUTO</span> +heat; fans to minimum ventilation</td></tr>
         <tr><td>Huddling in one zone only</td><td>T in band, high air speed there → draught</td><td><span class="tier semi">SEMI</span> trim inlet / stage; inspect zone</td></tr>
@@ -493,12 +495,12 @@
         <div>
           <div class="metrics">
             <div class="metric"><div class="n">0.88</div><div class="t">mAP50 after 3 min fine-tuning (0.89 on leakage-free subset)</div></div>
-            <div class="metric"><div class="n">≈19 %</div><div class="t">counting error, mean 163 birds per image: enough for zone distribution</div></div>
+            <div class="metric"><div class="n">≈19 %</div><div class="t">mean per-image counting error (163 birds per image): enough for zone indices</div></div>
             <div class="metric"><div class="n">1.2–1.6×</div><div class="t">faster than real time: 3 min of 1080p CCTV in 110–150 s (5 fps)</div></div>
             <div class="metric warn"><div class="n">0.1 %</div><div class="t">birds found by an off-the-shelf model: fine-tuning is mandatory</div></div>
           </div>
           <div class="imgpair">
-            <figure><img src="assets/detections_test2025.jpg" alt="Detections on an unseen 2025 flock"><figcaption>YOLO11n fine-tuned on PIO<sup class="r">[13]</sup>, unseen 2025 flock: 293 birds detected. Laptop RTX 3050; CPU 65 ms per frame.</figcaption></figure>
+            <figure><img src="assets/detections_test2025.jpg" alt="Detections on an unseen 2025 flock"><figcaption>YOLO11n fine-tuned on PIO<sup class="r">[8]</sup>, unseen 2025 flock: 293 birds detected. Laptop RTX 3050; CPU 65 ms per frame.</figcaption></figure>
             <figure><img src="assets/video_timeseries.png" alt="Video time series"><figcaption>Real CCTV stream: count, zone activity and immobility flags over 3 min. A light change at ≈104 s wakes the flock: the indices react within seconds.</figcaption></figure>
           </div>
         </div>
@@ -534,7 +536,7 @@
         <tr><td>Hours outside the age T/RH band</td><td>not measured</td><td><b class="t">↓ vs baseline</b></td></tr>
         <tr><td>Ventilation + heating energy per day</td><td>baseline</td><td><b class="t">measured</b></td></tr>
       </table>
-      <p class="small" style="margin-top:1.8mm"><b>Impact to quantify:</b> avoided loss = birds × Δmortality × value per bird; growth and feed conversion vs a comparable flock; kWh saved by not over-ventilating or over-heating; payback = kit cost ÷ yearly avoided loss.</p>
+      <p class="small" style="margin-top:1.8mm"><b>Impact to quantify:</b> avoided loss = birds × Δmortality × value per bird; growth and feed conversion vs a comparable flock; kWh saved by not over-ventilating or over-heating; payback = kit cost ÷ yearly avoided loss. <b>Order of magnitude:</b> better ventilation control alone cut mortality by 16.5 % and tunnel-fan use to 52 % in a commercial broiler house<sup class="r">[6]</sup>.</p>
       <ol class="steps">
         <li><span class="tm">30 Oct</span><span>Phase 1 poster</span></li>
         <li><span class="tm p2">Nov</span><span>Farm data, comfort indices, L1 bench, replay loop, report + PoC</span></li>
@@ -545,25 +547,28 @@
 
   <footer>
     <div class="refs">
-      <p><b>[1]</b> I. Nouira, "Chaleur et coupures de courant : le cri de détresse des éleveurs de volailles," <i>Business News</i>, 25 Aug 2026.</p>
+      <p><b>[1]</b> I. Nouira, "Chaleur et coupures de courant : le cri de détresse des éleveurs de volailles," <i>Business News</i>, 25 Aug 2026 (13 % figure: B. Nefzaoui, poultry traders' chamber, 22 Jul).</p>
       <p><b>[2]</b> W. Belhaj, "Canicule, coupures d'électricité et mortalité : l'aviculture tunisienne face à une crise sans précédent," <i>Webdo</i>, 8 Sep 2026.</p>
       <p><b>[3]</b> "Élevage avicole : jusqu'à 100 % de mortalité dans certaines unités après la vague de chaleur," <i>La Presse de Tunisie</i>, 7 Sep 2026.</p>
       <p><b>[4]</b> Aviagen, "Arbor Acres Service Bulletin: Broiler Management in Hot Weather," Jul 2016 (Table 2, Fig. 4).</p>
-      <p><b>[5]</b> Council Directive 2007/43/EC, minimum rules for the protection of chickens kept for meat production, Annex I §4, §8; Annex II §3.</p>
-      <p><b>[6]</b> L. J. Lara, M. H. Rostagno, "Impact of heat stress on poultry production," <i>Animals</i> 3(2):356–369, 2013.</p>
-      <p><b>[7]</b> X. Tao, H. Xin, "Acute synergistic effects of air temperature, humidity, and velocity on homeostasis of market-size broilers," <i>Trans. ASAE</i> 46(2):491–497, 2003.</p>
-      <p><b>[8]</b> M. Kashiha et al., "Development of an early warning system for a broiler house using computer vision," <i>Biosyst. Eng.</i> 116(1):36–45, 2013.</p>
-      <p><b>[9]</b> T. Z. Ehsan, S. M. Mohtavipour, "Broiler-Net: a deep convolutional framework for broiler behavior analysis in poultry houses," arXiv:2401.12176, 2024.</p>
-      <p><b>[10]</b> M. Campbell et al., "A computer vision approach to monitor activity in commercial broiler chickens using trajectory-based clustering analysis," <i>Comput. Electron. Agric.</i> 217:108591, 2024.</p>
-      <p><b>[11]</b> OM-YOLO open-mouth (panting) detection in caged broilers, <i>Animals</i> 15(18):2732, 2025.</p>
-      <p><b>[12]</b> "Estimating broiler heat stress using computer vision and machine learning," <i>IAES Int. J. Artif. Intell.</i>, 2025.</p>
-      <p><b>[13]</b> K. Boniche et al., "PIO, a large-scale dataset for broiler chicken detection under real poultry farming conditions," <i>Scientific Data</i>, 2026; Zenodo 10.5281/zenodo.16686320.</p>
-      <p><b>[14]</b> Council Directive 98/58/EC concerning the protection of animals kept for farming purposes, Annex §13.</p>
-      <p><b>[15]</b> ANSI/ISA-18.2 and IEC 62682, Management of alarm systems for the process industries.</p>
-      <p><b>[16]</b> ANSI/ISA-95 and IEC 62264, Enterprise-control system integration.</p>
-      <p><b>[17]</b> Patents US 11,744,223 B2 (Zhejiang Univ., 2023); US 4,986,469; NZ325522A.</p>
-      <p><b>[18]</b> Fancom eYeNamic; Faromatics ChickenBoy, <i>WATTPoultry</i>; Ultralytics YOLO11 Raspberry Pi 5 benchmark.</p>
-      <p class="tiny muted">*Visit and data collection planned for Nov 2026; the AS-IS map will be confirmed there. 2026 figures are press-reported estimates from professional bodies. Test code and data: cv-feasibility/ (YOLO11n, PIO, laptop RTX 3050).</p>
+      <p><b>[5]</b> Council Directive 2007/43/EC, minimum rules for the protection of chickens kept for meat production, Annex I §8; Annex II §3.</p>
+      <p><b>[6]</b> K. F. Daniel et al., "Preliminary evaluation of an advanced ventilation-control algorithm to optimise microclimate in a commercial broiler house," <i>Animals</i> 14(23):3430, 2024.</p>
+      <p><b>[7]</b> L. J. Lara, M. H. Rostagno, "Impact of heat stress on poultry production," <i>Animals</i> 3(2):356–369, 2013.</p>
+      <p><b>[8]</b> K. Boniche et al., "PIO, a large-scale dataset for broiler chicken detection under real poultry farming conditions," <i>Scientific Data</i> 13, 2026; Zenodo 10.5281/zenodo.16686320.</p>
+      <p><b>[9]</b> X. Tao, H. Xin, "Acute synergistic effects of air temperature, humidity, and velocity on homeostasis of market-size broilers," <i>Trans. ASAE</i> 46(2):491–497, 2003.</p>
+      <p><b>[10]</b> M. Kashiha, A. Pluk, C. Bahr, E. Vranken, D. Berckmans, "Development of an early warning system for a broiler house using computer vision," <i>Biosyst. Eng.</i> 116:36–45, 2013.</p>
+      <p><b>[11]</b> T. Z. Ehsan, S. M. Mohtavipour, "Broiler-Net: a deep convolutional framework for broiler behavior analysis in poultry houses," arXiv:2401.12176, 2024.</p>
+      <p><b>[12]</b> M. Campbell et al., "A computer vision approach to monitor activity in commercial broiler chickens using trajectory-based clustering analysis," <i>Comput. Electron. Agric.</i> 217:108591, 2024.</p>
+      <p><b>[13]</b> Ma et al., "Development of a tool to detect open-mouthed respiration in caged broilers" (OM-YOLO), <i>Animals</i> 15(18):2732, 2025.</p>
+      <p><b>[14]</b> J. M. Massari et al., "Computer-vision-based indexes for analyzing broiler response to rearing environment: a proof of concept," <i>Animals</i> 12(7):846, 2022.</p>
+      <p><b>[15]</b> Z. Zhou et al., "A panting behavior-driven assessment framework for summer ventilation quality optimization in layer houses," <i>Poult. Sci.</i> 104(8):105371, 2025.</p>
+      <p><b>[16]</b> M. I. A. Agung, E. M. Budi, M. I. Mandasari, "Estimating broiler heat stress using computer vision and machine learning," <i>IAES Int. J. Artif. Intell.</i> 14(4):2922–2934, 2025.</p>
+      <p><b>[17]</b> Council Directive 98/58/EC concerning the protection of animals kept for farming purposes, Annex §13.</p>
+      <p><b>[18]</b> ANSI/ISA-18.2 and IEC 62682, Management of alarm systems for the process industries.</p>
+      <p><b>[19]</b> ANSI/ISA-95 and IEC 62264, Enterprise-control system integration.</p>
+      <p><b>[20]</b> Patents US 11,744,223 B2 (Zhejiang Univ., 2023); US 10,321,665 B2 (Agrieosip LLC, 2019); US 4,986,469 (J. A. Sutton, 1990).</p>
+      <p><b>[21]</b> Fancom eYeNamic camera-based broiler activity and distribution monitoring (product documentation).</p>
+      <p class="tiny muted">*Visit and data collection planned for Nov 2026; the AS-IS map will be confirmed there. 2026 figures are press-reported estimates. Our test numbers: cv-feasibility/results (YOLO11n, PIO, laptop RTX 3050).</p>
     </div>
   </footer>
 </div>
