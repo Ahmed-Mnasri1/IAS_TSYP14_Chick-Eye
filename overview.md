@@ -30,6 +30,7 @@
 - Temperature + humidity sensors tell us why: too hot, too humid, too cold, draught, or not a climate problem.
 - The system automatically adjusts fans, cooling or heating. The camera then checks that the chickens recovered.
 - **A mobile app tells the farmer whenever the chickens behave abnormally, and keeps them updated on the farm's temperature, humidity and equipment** (§5).
+- **The same camera also watches single chickens.** Collective behaviour (huddling, crowding at the walls) triggers a temperature or humidity correction. A **single chicken acting strangely** (staying still while the others move, sitting apart from the group, limping, beak open while the air is fine) gets a red box, and the app sends the farmer a short video clip. It may be sick: the farmer checks, the vet decides, and the system never names a disease (§4.5).
 
 ```
   SEE              DIAGNOSE             ACT                     VERIFY               INFORM
@@ -86,7 +87,7 @@
 |---|---|---|
 | Idea | Battery bridge + generator auto-start during power cuts, with app and SMS alerts | Camera detects early signs of health problems and alerts the farmer, who confirms or rejects |
 | **Kept** | The summer 2026 crisis figures (motivation) · app + SMS alerts | The camera pipeline, **re-aimed at thermal comfort** · the **Zaghouan farm partner** · evaluation rigour · control-safety rules · the farm questionnaire |
-| **Dropped** | Power backup as the core: auto-start panels, transfer switches and UPS units already exist, and a cut by itself doesn't involve the birds · "AI predicts power cuts" · 13 features | Disease detection as the goal: it can't be validated by 12 Dec, and notifiable diseases are for a vet to diagnose |
+| **Dropped** | Power backup as the core: auto-start panels, transfer switches and UPS units already exist, and a cut by itself doesn't involve the birds · "AI predicts power cuts" · 13 features | Disease detection as the *goal*: it can't be validated by 12 Dec, and notifiable diseases are for a vet to diagnose. (Spotting single chickens acting strangely came back on 30 Oct as a second camera job with app alerts, §4.5.) |
 
 **Why v3 reverses the v2 recommendation.** v2 put Rana's power continuity at the core and treated the camera as an add-on. Poster v2 showed what went wrong: the story drifted toward a crowded product category and away from what is new, which is **putting the birds in the control loop**. v3 puts behaviour → T/RH control at the core. The crisis stays as motivation, and power cuts are handled only as an alarm.
 
@@ -144,7 +145,7 @@ Three posters were drafted on the official template. The final poster keeps the 
 | Birds avoid one area | Local T low or air speed high | Draught | None (inlet trim later) | Warning "inspect zone" + clip | Area re-occupied |
 | Any stress pattern | Fans commanded but drawing no current | Fan failure or power cut | Standby fan if there is one | **Critical**: push + SMS | Fan current and behaviour recover |
 | Stress persists after the action | — | Action not enough | Hold at the limit; no further steps | **Critical** | — |
-| Immobile group, empty patch, crowding at a drinker | T & RH normal | Not climate | None | Warning + clip; confirm or reject | The farmer's answer is logged |
+| **One chicken acting strangely:** still while its zone is active, apart from the group, limping, beak open in normal air · also: immobile group, empty patch, crowding at a drinker | T & RH normal | Not climate (may be illness) | None | Warning + clip with a red box; farmer confirms, rejects or marks "not sure" | The answer is logged and becomes a training label |
 
 **Tested indices:**
 - bird count;
@@ -181,6 +182,39 @@ Full details in [anomaly-detection-plan.md](anomaly-detection-plan.md) §4 and [
 - In a dense flock, individual track IDs last ≈6 s.
 - So the claims stay **zone-level and baselined**.
 
+### 4.5 Single-chicken anomaly alerts (added 30 Oct)
+
+The camera has **two jobs**:
+1. **The flock (the core):** collective behaviour such as huddling or crowding at the walls is diagnosed with zone T & RH and corrected automatically (§4.2).
+2. **Single chickens (the second job):** a chicken that behaves strangely on its own gets a **red box** and a **short video clip on the farmer's app**. It never changes the climate.
+
+This comes from Ala's proposal (`alaproposal.pdf`, §4, §5, §8 and §10) and from what the Zaghouan farmer told Ala. When a chicken is ill, the farmer sees lower activity, long immobility, isolation from the group, less eating and drinking, and open-beak or noisy breathing.
+
+- **What it flags** (each compared with that zone's normal behaviour for the birds' age and the time of day, so resting is not an alert):
+  - how long a bird stays still while the rest of its zone is active;
+  - distance from the group (isolation);
+  - limping or abnormal posture, and an open beak while T & RH are normal, if the image quality allows reliable labels;
+  - visits to the drinker and feeder.
+- **What the alert shows:**
+  - a red box if the bird is still tracked, otherwise the zone;
+  - the clip, how long it has lasted, and the local T & RH;
+  - buttons: Confirm / Reject / Not sure.
+
+  Example: *"Zone B: low activity and isolation for 25 min. Inspection recommended."*
+- **What it doesn't do:** name a disease. A behaviour confirmed by the farmer is not a confirmed illness. Any vet diagnosis is recorded separately, and notifiable diseases (avian flu, Newcastle) go through the vet.
+- **Closest paper:** Broiler-Net (Ehsan & Mohtavipour 2024) uses the same three blocks: detect the chickens, track individuals across frames, flag abnormal behaviour such as inactivity. It's on the poster as [8].
+- **Training and test data:**
+  - our PIO-trained detector, which already finds the birds;
+  - public posture labels (Elmessery et al. 2023: lethargic, lame, open beak…; access to be requested);
+  - the farmer's own answers in the app, which become local labels;
+  - testing at the partner farm, split by day.
+  - Could: a droppings-photo check with the Machuve Zenodo dataset.
+- **Honest limits from our own video test:**
+  - in a dense flock, a track ID lasts about 6 s, so following one bird for 25 min needs a higher frame rate, re-identification or a closer camera;
+  - otherwise the alert falls back to the zone.
+  - A simple "not moving for 30 s" rule flagged half the flock while resting, so the rules must be relative and baselined.
+  - Few birds get sick in a healthy flock, so by 12 Dec we report the cases we actually see.
+
 ---
 
 ## 5. The mobile app (new)
@@ -198,7 +232,7 @@ Alerts follow industrial alarm management (ISA-18.2 / IEC 62682). Every alert ha
 | Priority | When | How it reaches the farmer | Example |
 |---|---|---|---|
 | **Critical** | Birds not back to baseline after the action · fans not responding (power cut, fan failure) · T or RH outside the safe limits | Push with sound + **SMS from the controller's GSM module** (works without internet) · repeats until acknowledged | "Zone 2: birds still at the walls 10 min after +1 fan stage. Fan 3 draws no current." |
-| **Warning** | Abnormal behaviour with no climate cause: immobile group, empty patch, crowding at a drinker | Push with a 10-s clip, the zone, and current T/RH · "Inspect zone 2" | "Zone 1: group immobile for 25 min while the zone is active. T and RH normal." |
+| **Warning** | One chicken acting strangely · abnormal behaviour with no climate cause: immobile group, empty patch, crowding at a drinker | Push with a 10-s clip (red box on the bird), the zone, and current T/RH · "Inspect zone 2" | "Zone B: one chicken has stayed still and apart from the group for 25 min while the zone is active. T and RH normal. Inspection recommended." |
 | **Info** | Automatic correction done and verified | Silent entry in the event feed + daily summary | "06:12 chicks huddling, T 2 °C under the band → heater +1 → spread again at 06:21." |
 
 **Every alert answers four questions, then asks one:**
@@ -279,9 +313,9 @@ A farmer who gets 30 notifications a night turns the app off. Few alerts, each w
 | Priority | Features |
 |---|---|
 | **Must** (PoC, Phase 2) | Camera detection + zone indices (activity, distribution) with age-and-hour baselines · T/RH per zone · cause rules (heat / humid / cold / not climate) · L1 controller with bounded steps on fans, pads, heater (bench) · camera verification · fan-state feedback · alerts to the phone (Telegram bot) + critical SMS · event log · safe fallback |
-| **Should** (MVP, Phase 3) | **Mobile app** (alerts with clip and cause, live T/RH and equipment status, confirm/reject, daily summary, mortality entry) · farm shadow mode, then bounded AUTO on one zone · cluster index, distance to walls and heater, drinker crowding · energy metering |
-| **Could** | Close camera for panting · NH₃/CO₂ · water meter · pre-cooling from the STEG schedule + weather forecast |
-| **Won't** (this challenge) | Disease diagnosis · power backup / battery bridge (alarm only) · any automatic medication or culling |
+| **Should** (MVP, Phase 3) | **Single-chicken anomaly alerts** with red box and clip (§4.5) · **Mobile app** (alerts with clip and cause, live T/RH and equipment status, confirm/reject, daily summary, mortality entry) · farm shadow mode, then bounded AUTO on one zone · cluster index, distance to walls and heater, drinker crowding · energy metering |
+| **Could** | Close camera for panting · droppings photo in the app, screened with the public PCR-labelled dataset [Machuve] · NH₃/CO₂ · water meter · pre-cooling from the STEG schedule + weather forecast |
+| **Won't** (this challenge) | Naming a disease (the vet does that) · power backup / battery bridge (alarm only) · any automatic medication or culling |
 
 ---
 
@@ -293,8 +327,8 @@ A farmer who gets 30 notifications a night turns the app off. Few alerts, each w
 
 | § | Content |
 |---|---|
-| 1 Problem | "The thermostat never looks at the chickens." A 3-panel figure shows the **same 26 °C reading with three flocks**: huddled (too cold), evenly spread (comfortable), at the walls (too hot). Our question, in a box: *can a camera spot abnormal flock behaviour in real time and trigger a safe, verified T & RH correction?* Scope: pen pilot → one house zone. |
-| 2 Context | Zaghouan farm · summer 2026 (≈13 % output lost) · 80 % RH = 9 °C cooler air needed · ~10 min to heat stress if fans stop · **baselines from the farmer: 2–4 checks/day, none at night; 2–6 h to react** |
+| 1 Problem | Written so anyone can follow it: what a broiler house is, then "the thermostat reads the air temperature but never looks at the chickens". A 3-panel figure is titled *"In all three houses the thermostat reads 26 °C and says OK. The chickens disagree"*: too cold (squeeze under the heater), just right (spread out), too hot (move to the walls and pant). Our question, in a box: *can a camera watch the chickens all the time, see when they are uncomfortable, and make the fans, cooling and heaters fix the air, safely?* Scope: small pen → part of a real house. |
+| 2 Context | Plain sentences: how the Zaghouan farm works today · why it matters (summer 2026, ≈13 % of poultry production lost) · where it goes wrong (humid air misleads the thermometer, 10 min to suffer if fans stop, nobody at night) · **baselines from the farmer: 2–4 checks/day, never at night; 2–6 h until someone reacts**. T and RH are spelled out here. |
 | 3 AS-IS | Swimlane (house · controller · flock · farmer) with KPIs and B1–B4: blind controller, humidity out of the loop, checks by eye, cause guessed and power cut found late |
 | 4 Research | Literature (Lara, Ma, Kashiha, Guo 2026, Agung) · 3 patents (US 11,744,223 B2 closest, US 11,350,610 B2, US 10,321,665 B2) · EU 2007/43/EC + 98/58/EC · **WOAH 7.10: huddling, panting, wing spreading = thermal discomfort** · ISA-18.2 · gap statement |
 | 5 Approaches | A smarter controller · B camera that alerts · C closed loop, each with a ✓/✗ line: *sees the birds · fixes T & RH itself · checks birds recover* |
@@ -333,6 +367,7 @@ A farmer who gets 30 notifications a night turns the app off. Few alerts, each w
 | **Pen pilot** (Ala's plan, agreed with the farm) | About 5 chicks in a 0.5 m² pen for 2 weeks · approach A alone vs C on the same pen | First closed-loop data · time in band (target ≥ 90 %) · detection latency · manual interventions, A vs C |
 | **Bench** | Scale-model house: a heater stands in for the birds' heat, plus fans, a humidifier and T/RH probes. Replayed video drives detection → diagnosis; the controller acts and recovery is logged | AS-IS vs TO-BE curves, response time, time in band |
 | **Farm, MVP** | Shadow mode in winter brooding: the system proposes, and the farmer confirms in the app. Then bounded AUTO on one zone | Detection time, false alarms per hour, confirm rate, alert latency |
+| **Farm, single-chicken alerts** | Every alert is confirmed, rejected or marked "not sure" by the farmer in the app; any vet diagnosis is recorded separately | Events found, missed and false alarms per monitored hour; the answers become local training labels |
 
 **Impact formulas:**
 - Avoided loss = birds per year × baseline mortality × reduction × live weight × price.
@@ -365,7 +400,7 @@ A farmer who gets 30 notifications a night turns the app off. Few alerts, each w
 | "What about power cuts?" | When fans are commanded but draw no current, the system raises a critical alarm by push and SMS. Backup power is out of scope, and existing generators stay in place. |
 | "Why an app, not just SMS?" | SMS carries critical alarms only, and works without internet. The app carries the clip, the cause, the action and whether it worked, plus live T/RH and equipment status. The farmer's confirm/reject answers measure our accuracy. |
 | "What if there is no internet?" | Control runs locally on L1. Critical alarms go out by SMS. The app shows the time of the last update. |
-| "Can you detect disease?" | We don't claim to. Abnormal behaviour with no climate cause becomes a warning with a clip for the farmer, and the vet decides. |
+| "Can you detect sick chickens?" | We spot **single chickens acting strangely** (still while the others move, apart from the group, limping, beak open in normal air), which is what the farmer told us sick birds do. The app sends a clip with a red box. We train on public data and test at the partner farm. We don't name the disease: that's the vet's job, and some diseases must be reported by law. |
 | "Real data?" | Public PIO dataset now, plus the Zaghouan partner farm from November. *(Only say "partner farm" with the farmer's consent.)* |
 | "Isn't US 11,744,223 B2 the same thing?" | It uses a camera to see presence and standing/lying per pen, then steers air outlets. It doesn't use zone T/RH to find the cause, doesn't choose between air, cooling and heating, and doesn't check that the birds recovered. Ours is also a low-cost retrofit with deterministic limits. |
 | "Why does C score lower on safety?" | Because a new loop is unproven. That's why C is built on A: with the AI off, the controller still runs A, and the existing thermostat stays as backup. Shadow mode comes before AUTO. |
@@ -428,16 +463,16 @@ A farmer who gets 30 notifications a night turns the app off. Few alerts, each w
 
 ## 13. Sources
 
-**Cited on the final poster** (same numbers as on the poster):
+**Cited on the final poster** (same numbers as on the poster). In [poster/final.pdf](poster/final.pdf), every [n] in the text jumps to the reference list, and each reference links to the source online:
 
-1. Aviagen, *Ross Broiler Management Handbook*, 2018 (chick distribution while brooding: huddled, spread, at the walls) and *Arbor Acres Service Bulletin: Broiler Management in Hot Weather*, 2016 (at 80 % RH day-old chicks need air 9 °C cooler than at 40 %; behaviour is the first stress sign).
+1. Aviagen, *Ross Broiler Management Handbook*, 2025 ([PDF](https://aviagen.com/assets/Tech_Center/Ross_Broiler/Aviagen-ROSS-Broiler-Handbook-EN.pdf); chick distribution while brooding: huddled, spread, at the walls) and *Arbor Acres Service Bulletin: Broiler Management in Hot Weather*, 2016 (at 80 % RH day-old chicks need air 9 °C cooler than at 40 %; behaviour is the first stress sign).
 2. I. Nouira, *Business News*, 25 Aug 2026: ≈13 % of output lost by 22 July, RH up to 100 %, cuts of 2–4 h.
 3. W. Belhaj, *Webdo*, 8 Sep 2026: 16 → 11 kt, up to 100 % mortality in some units, Zaghouan named.
 4. B. Malone, *Developing a catastrophic mortality plan for broiler farms*, Univ. of Delaware: heat stress starts within ~10 min without ventilation.
 5. Interview with the partner farmer, Zaghouan, Oct 2026 (Ala): 2–4 checks a day, none at night; 2–6 h from stress onset to reaction. *Estimates, to be documented at the visit.*
 6. L. J. Lara, M. H. Rostagno, *Animals* 3:356–369, 2013.
-7. Y. Ma et al., *Animals* 15(18):2732, 2025: open-mouth (panting) detection.
-8. M. Kashiha et al., *Biosyst. Eng.* 116:36–45, 2013.
+7. Y. Ma et al., *Animals* 15(18):2732, 2025: open-mouth (panting) detection · W. M. Elmessery et al., *Agriculture* 13(8):1527, 2023: YOLO on 10,000 visual and thermal images labelled lethargic, slipped tendon, diseased eyes, open beak, pendulous crop or healthy.
+8. M. Kashiha et al., *Biosyst. Eng.* 116:36–45, 2013 · T. Z. Ehsan, S. M. Mohtavipour, Broiler-Net, arXiv:2401.12176, 2024: detects broilers, **tracks individuals across frames and flags abnormal behaviour (inactivity, huddling)** as a sign of health problems. Reviewed in Sambo et al. 2025 (`Poultry_Disease_Detection_Using_Machine_Learning_A.pdf` in the repo).
 9. Y. Guo et al., *J. Agric. Eng.* 57(3):2110, 2026: panting rate corrects apparent temperature.
 10. M. I. A. Agung et al., *IAES IJ-AI* 14(4), 2025: behaviour indices alone can't separate high and low THI.
 11. K. F. Daniel et al., *Animals* 14(23):3430, 2024: better ventilation control, mortality −16.5 %.
@@ -459,7 +494,7 @@ A farmer who gets 30 notifications a night turns the app off. Few alerts, each w
 - Tao & Xin 2003 (THVI).
 - Massari et al. 2022 (vision indices).
 - Campbell et al. 2024.
-- Ehsan & Mohtavipour, Broiler-Net, 2024.
+- D. Machuve et al., *Machine Learning Dataset for Poultry Diseases Diagnostics*, Zenodo, 2021 (doi 10.5281/zenodo.4628934): droppings images, PCR-labelled.
 - ISA-95 / IEC 62264.
 
 **Caveat:** the 2026 figures are press-reported estimates from professional bodies, not final statistics. The AS-IS map and the farmer's numbers are to be confirmed at the farm.
@@ -473,6 +508,8 @@ Links:
 [Malone, U. Delaware](https://www.udel.edu/content/dam/udelImages/canr/pdfs/extension/factsheets/Developing-a-Catastrophic-Mortality-Plan-for-Broiler-Farms-B.-Malone.pdf) ·
 [Lara & Rostagno 2013](https://pmc.ncbi.nlm.nih.gov/articles/PMC4494392/) ·
 [Ma et al. 2025 (OM-YOLO)](https://www.mdpi.com/2076-2615/15/18/2732) ·
+[Elmessery et al. 2023](https://doaj.org/article/fd5ad39b0b374e5a9786e8d2a40119f8) ·
+[Machuve droppings dataset](https://doi.org/10.5281/zenodo.4628934) ·
 [Kashiha 2013 (KU Leuven)](https://lirias.kuleuven.be/retrieve/546170) ·
 [Guo et al. 2026](https://www.agroengineering.org/jae/article/view/2110) ·
 [Agung et al. 2025](https://ijai.iaescore.com/index.php/IJAI/article/view/26431) ·

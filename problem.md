@@ -18,6 +18,7 @@
 - Temperature + humidity sensors tell us why (too hot, too humid, too cold, draught, or not a climate problem).
 - The system automatically adjusts fans, cooling, heating, then the camera checks that the chickens recovered.
 - A mobile app alerts the farmer to abnormal behaviour and keeps them updated on temperature, humidity and equipment ([overview.md](overview.md) §5).
+- The camera also spots a single chicken acting strangely (still, alone, limping, beak open while the air is fine), puts a red box on it and sends the farmer a video clip on the app. The farmer checks it; we don't name diseases ([overview.md](overview.md) §4.5).
 
 **Where power cuts fit**
 - Summer 2026 (heat + humidity + power cuts, ≈13 % of output lost) is our motivation and context.
