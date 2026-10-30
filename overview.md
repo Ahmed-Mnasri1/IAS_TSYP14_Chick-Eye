@@ -128,7 +128,7 @@ Three posters were drafted on the official template. The final poster keeps the 
 |---|---|---|
 | **L0** sensors and actuators | Overhead camera per zone · T/RH probe per zone · current sensor on each fan · fans, pad pump, heater | IP camera (RTSP) · SHT3x-type probes · CT clamps · existing house equipment |
 | **L1** deterministic controller | Age-based T/RH band, staged outputs, interlocks, **minimum ventilation always**, manual mode, safe fallback · GSM module for critical SMS | ESP32 or small PLC + relays |
-| **L2** edge AI supervisor | Detection, zone indices vs age-and-hour baseline, cause diagnosis, requests for bounded actions, verification, event log | Mini PC or Raspberry Pi 5 |
+| **L2** edge AI supervisor | Detection, zone indices vs age-and-hour baseline, cause diagnosis, requests for bounded actions, verification, single-chicken alerts, event log | **Raspberry Pi 5 (8 GB)**, one per camera: YOLO11n runs at ≈ 7 frames/s (Ultralytics benchmark, ONNX, 640 px), and behaviour needs 1–5. Add the **Raspberry Pi AI HAT+** (Hailo accelerator) only if single-chicken tracking needs more frames per second. Training stays on the laptop. |
 | **L3** supervision | **Mobile app**: alerts, live status, history, farmer feedback | Farmer's phone + small backend |
 
 **Golden rule: the AI proposes, L1 disposes.**
@@ -321,7 +321,7 @@ A farmer who gets 30 notifications a night turns the app off. Few alerts, each w
 
 ## 7. Phase 1: where we stand
 
-**The final poster is done** on the official TSYP14 template and is **anonymous**: no team or member names, an empty team box and QR box, and scrubbed metadata. Files are listed in §12.
+**The final poster is done** on the official TSYP14 template: [poster/final.pdf](poster/final.pdf). It shows the team name **Chick-Eye** (added 30 Oct) but **no member names**; the QR box is empty, no TSYP code was issued, and the file metadata is scrubbed. Files are listed in §12.
 
 **What each section now says, in one line:**
 
