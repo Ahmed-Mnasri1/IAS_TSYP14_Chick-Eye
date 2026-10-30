@@ -5,7 +5,7 @@
 - *Your poster: [poster/Smart-Poultry-Guardian_TSYP14_Poster.pdf](poster/Smart-Poultry-Guardian_TSYP14_Poster.pdf).*
 - *Third draft: [poster/Smart_Poultry_Guardian_Phase1_Poster_v2.pptx](poster/Smart_Poultry_Guardian_Phase1_Poster_v2.pptx).*
 - *All three use the official template and its 9 sections. Ala's 18-page project note was also read; its English version is in [poster/](poster/).*
-- ***Final merged poster:** [poster/Smart-Poultry-Guardian_TSYP14_Poster_final.pdf](poster/Smart-Poultry-Guardian_TSYP14_Poster_final.pdf) (last section).*
+- ***Final merged poster:** [poster/final.pdf](poster/final.pdf) (last section).*
 
 ---
 
@@ -165,7 +165,7 @@
 ## Final poster: what came from where (built)
 
 **Files:**
-- [poster/Smart-Poultry-Guardian_TSYP14_Poster_final.pdf](poster/Smart-Poultry-Guardian_TSYP14_Poster_final.pdf) (submit this);
+- [poster/final.pdf](poster/final.pdf) (submit this);
 - [poster/Smart-Poultry-Guardian_TSYP14_Poster_final.pptx](poster/Smart-Poultry-Guardian_TSYP14_Poster_final.pptx) (editable);
 - [poster/Smart-Poultry-Guardian_TSYP14_Poster_final_preview.png](poster/Smart-Poultry-Guardian_TSYP14_Poster_final_preview.png) (preview).
 

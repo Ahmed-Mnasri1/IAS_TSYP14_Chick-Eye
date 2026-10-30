@@ -414,7 +414,7 @@ A farmer who gets 30 notifications a night turns the app off. Few alerts, each w
 ## 12. Poster files
 
 **Final submission, on the official template:**
-- [poster/Smart-Poultry-Guardian_TSYP14_Poster_final.pdf](poster/Smart-Poultry-Guardian_TSYP14_Poster_final.pdf): **submit this one**.
+- [poster/final.pdf](poster/final.pdf): **submit this one**.
 - [poster/Smart-Poultry-Guardian_TSYP14_Poster_final.pptx](poster/Smart-Poultry-Guardian_TSYP14_Poster_final.pptx): editable. Re-saving it in PowerPoint writes your name into the metadata, so clear it (File → Info → Inspect Document) before exporting again.
 - [poster/Smart-Poultry-Guardian_TSYP14_Poster_final_preview.png](poster/Smart-Poultry-Guardian_TSYP14_Poster_final_preview.png): preview.
 
