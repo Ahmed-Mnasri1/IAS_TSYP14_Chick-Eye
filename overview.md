@@ -321,7 +321,7 @@ A farmer who gets 30 notifications a night turns the app off. Few alerts, each w
 
 ## 7. Phase 1: where we stand
 
-**The final poster is done** on the official TSYP14 template: [poster/final.pdf](poster/final.pdf). It shows the team name **Chick-Eye** (added 30 Oct) but **no member names**; the QR box is empty, no TSYP code was issued, and the file metadata is scrubbed. Under each section title, the template's grey instructions to authors ("Which process you improve…") were replaced by our own one-line key message in the same grey italic style (30 Oct); the References line "Every source cited on this poster, IEEE style" stays. Files are listed in §12.
+**The final poster is done** on the official TSYP14 template: [poster/final.pdf](poster/final.pdf). It shows the team name **Chick-Eye** (added 30 Oct) but **no member names**; the footer QR code (added 30 Oct, from poster/qrcode_….png) opens the Google Drive folder "IAS_Challenge_1st_phase_submissionQRcode" through the me-qr.com link q.me-qr.com/usakpneg and is also clickable in the PDF; no TSYP code was issued, and the file metadata is scrubbed. Under each section title, the template's grey instructions to authors ("Which process you improve…") were replaced by our own one-line key message in the same grey italic style (30 Oct); the References line "Every source cited on this poster, IEEE style" stays. Files are listed in §12.
 
 **What each section now says, in one line:**
 
@@ -332,10 +332,10 @@ A farmer who gets 30 notifications a night turns the app off. Few alerts, each w
 | 3 AS-IS | Swimlane (house · controller · flock · farmer) with KPIs and B1–B4: blind controller, humidity out of the loop, checks by eye, cause guessed and power cut found late |
 | 4 Research | Literature (Lara, Ma, Kashiha, Guo 2026, Agung) · 3 patents (US 11,744,223 B2 closest, US 11,350,610 B2, US 10,321,665 B2) · EU 2007/43/EC + 98/58/EC · **WOAH 7.10: huddling, panting, wing spreading = thermal discomfort** · ISA-18.2 · gap statement |
 | 5 Approaches | A smarter controller · B camera that alerts · C closed loop, each with a ✓/✗ line: *sees the birds · fixes T & RH itself · checks birds recover* |
-| 6 Matrix | Criteria tied to B1–B4: **C 4.00, B 3.45, A 3.25**. C is scored *lower* on safety (3 vs 4). Sensitivity: C stays first with any weight tripled, equal weights (3.80 vs 3.60) or safety doubled; A wins only if seeing the birds weighs < 12 %. |
+| 6 Matrix | Criteria tied to B1–B4: **C 4.15, B 3.45, A 3.25**. C is scored *lower* on safety (3 vs 4) and on cost (3). Its feasibility by Dec 2026 was raised from 3 to **4** on 30 Oct: the public datasets and our trained detector let us pre-test before the farm. It stays below A (5), because C needs everything A needs plus the camera. Sensitivity: C stays first with any weight tripled, equal weights (4.00 vs 3.60) or safety doubled; A wins only if seeing the birds weighs < 10 %. |
 | 7 Solution | C selected · fail-safe: "C is built on A, so with the AI off, A still runs" · **our detector on an unseen flock** (293 birds boxed, share per zone ≈ 30/15/15/40 %) + tiles: mAP50 0.88, 65 ms/frame CPU, ≈19 % count error |
 | 8 TO-BE | Swimlane in the AS-IS notation with a camera lane and a "farmer + app" lane · decision table (camera sees + T/RH → cause → bounded action) · farmer app line |
-| 9 Impact | < 2 min to detect (vs 2–6 h) · ≈ 4,400 TND/yr · ≈ 825 kg/yr · 24/7 watch · labelled as estimates, plus the pilot target ≥ 90 % of time in band |
+| 9 Impact | < 2 min to detect (today 2–6 hours) · ≈ 4,400 TND/yr (of ≈ 26,500 lost today) · ≈ 1,100 kg feed/yr not wasted [20] · 24/7 watch (today 2–4 checks a day) · labelled as estimates, plus the pilot target ≥ 90 % of time in band |
 
 **Our score estimate: ≈ 21–23 / 25** (ours, not official; [problem.md](problem.md) §2 has the scoring logic). It moved up because the AS-IS now uses the farmer's numbers, the standards include WOAH, and three patents are described correctly.
 
@@ -377,9 +377,10 @@ A farmer who gets 30 notifications a night turns the app off. Few alerts, each w
   - 16.5 % reduction, as in Daniel et al. 2024;
   - 2 kg per bird;
   - 5.3 TND/kg.
-- **Result:** **≈ 825 kg/yr** of live weight, worth **≈ 4,400 TND/yr**.
+- **Result:** ≈ 410 birds kept alive, **≈ 825 kg/yr** of live weight, worth **≈ 4,400 TND/yr**, out of **≈ 26,500 TND/yr** lost to deaths today (2,500 birds × 2 kg × 5.3 TND/kg).
+- Every saved bird is counted at the full 2 kg, so this is an upper estimate for deaths that happen early in the flock.
 - Replace the farm figures with the Zaghouan farmer's real numbers.
-- **Environmental:** the live weight no longer lost, with the feed, water and energy it used. Ventilation and heat are driven by actual comfort, and energy is measured if a meter is fitted.
+- **Environmental (poster, 30 Oct):** feed no longer wasted on birds that die: ≈ 410 birds × 2.7 kg = **≈ 1,100 kg feed/yr**. 2.7 kg is the feed a Ross 308 eats to reach 2 kg (day 32: 1,999 g, cumulative feed 2,684 g, FCR 1.343, Aviagen 2022 objectives [20]); real farms use more, so this is conservative. It replaced the old "825 kg live weight" row, which counted the same benefit as the economic row. Ventilation and heat are driven by actual comfort, and energy is measured if a meter is fitted.
 
 **Team split (4 members max):**
 - vision and data, including the farm partnership and data protocol (Ala);
@@ -487,6 +488,7 @@ A farmer who gets 30 notifications a night turns the app off. Few alerts, each w
 17. Z. Zhou et al., *Poult. Sci.* 104(8):105371, 2025: panting-graded ventilation, panting −65 %.
 18. K. Boniche et al., PIO dataset, *Scientific Data* 13, 2026, plus our test in [cv-feasibility/](cv-feasibility/README.md).
 19. *Webdo*, 19 Aug 2026: poultry price ceilings.
+20. Aviagen, *Ross 308/308 FF Broiler Performance Objectives*, 2022: as-hatched, day 32, 1,999 g, cumulative feed 2,684 g. [PDF](https://aviagen.com/assets/Tech_Center/Ross_Broiler/RossxRoss308-BroilerPerformanceObjectives2022-EN.pdf)
 
 **Also used:**
 - La Presse, 7 Sep 2026.

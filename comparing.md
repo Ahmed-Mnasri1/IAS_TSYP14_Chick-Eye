@@ -181,7 +181,7 @@
 **From the v2 pptx:**
 - the plain-language subtitle and problem sentence;
 - the simple A/B/C wording, plus a ✓/✗ line for each: *sees the birds · fixes T & RH itself · checks birds recover*;
-- its honest matrix structure (C weaker on safety), with criteria tied to B1–B4: **C 4.00, B 3.45, A 3.25**;
+- its honest matrix structure (C weaker on safety), with criteria tied to B1–B4: **C 4.15, B 3.45, A 3.25** (C feasibility raised to 4 on 30 Oct);
 - the decision rule, turned into a table in section 8;
 - power cut as one cause (in B4 and the decision table), Malone's "~10 min" and US 11,350,610 B2.
 
