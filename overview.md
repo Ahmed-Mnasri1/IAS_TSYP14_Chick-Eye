@@ -321,7 +321,7 @@ A farmer who gets 30 notifications a night turns the app off. Few alerts, each w
 
 ## 7. Phase 1: where we stand
 
-**The final poster is done** on the official TSYP14 template: [poster/final.pdf](poster/final.pdf). It shows the team name **Chick-Eye** (added 30 Oct) but **no member names**; the QR box is empty, no TSYP code was issued, and the file metadata is scrubbed. Files are listed in §12.
+**The final poster is done** on the official TSYP14 template: [poster/final.pdf](poster/final.pdf). It shows the team name **Chick-Eye** (added 30 Oct) but **no member names**; the QR box is empty, no TSYP code was issued, and the file metadata is scrubbed. Under each section title, the template's grey instructions to authors ("Which process you improve…") were replaced by our own one-line key message in the same grey italic style (30 Oct); the References line "Every source cited on this poster, IEEE style" stays. Files are listed in §12.
 
 **What each section now says, in one line:**
 
