@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://spg.local/schemas/event.schema.json",
+  "title": "Event, the shared record (edge -> backend/app). Topic: farm/{farm}/events",
+  "description": "What was seen, the diagnosed cause, the actions taken, whether it recovered, and the farmer verdict. Pilot KPIs are computed from these records.",
+  "type": "object",
+  "required": ["id", "zone", "type", "priority", "state", "source", "onset_at", "detected_at",
+               "observed", "diagnosis", "actions", "outcome", "verdict", "updated_at"],
+  "properties": {
+    "id": {"type": "string"},
+    "zone": {"$ref": "common.schema.json#/$defs/zone"},
+    "type": {"$ref": "common.schema.json#/$defs/event_type"},
+    "priority": {"$ref": "common.schema.json#/$defs/priority"},
+    "state": {"enum": ["ACTIVE_UNACK", "ACTIVE_ACK", "RTN_UNACK", "CLOSED"],
+              "description": "ISA-18.2 alarm states; CLOSED = returned to normal and acknowledged"},
+    "source": {"enum": ["agent", "controller", "vision", "farmer"]},
+    "onset_at": {"$ref": "common.schema.json#/$defs/ts", "description": "first time the raw condition was true"},
+    "detected_at": {"$ref": "common.schema.json#/$defs/ts", "description": "condition confirmed (after on-delay)"},
+    "alerted_at": {"type": ["string", "null"], "format": "date-time", "description": "push notification published"},
+    "delivered_at": {"type": ["string", "null"], "format": "date-time", "description": "phone confirmed receipt"},
+    "acked_at": {"type": ["string", "null"], "format": "date-time"},
+    "acked_by": {"type": ["string", "null"]},
+    "cleared_at": {"type": ["string", "null"], "format": "date-time"},
+    "observed": {"type": "object", "description": "sensor/vision snapshot at detection"},
+    "diagnosis": {"type": "object", "required": ["cause", "text"], "properties": {
+      "cause": {"type": "string"}, "text": {"type": "string"}}},
+    "actions": {"type": "array", "items": {"type": "object", "required": ["ts", "action", "reason"], "properties": {
+      "ts": {"$ref": "common.schema.json#/$defs/ts"}, "action": {"type": "string"}, "reason": {"type": "string"}}}},
+    "outcome": {"type": "object", "required": ["status"], "properties": {
+      "status": {"enum": ["pending", "recovered", "not_recovered"]},
+      "recovered_at": {"type": ["string", "null"], "format": "date-time"},
+      "time_to_recover_s": {"type": ["number", "null"]}}},
+    "verdict": {"type": "object", "required": ["value"], "properties": {
+      "value": {"enum": ["none", "confirmed", "rejected"]},
+      "by": {"type": ["string", "null"]},
+      "at": {"type": ["string", "null"], "format": "date-time"},
+      "comment": {"type": ["string", "null"]}}},
+    "media": {"type": "object", "properties": {"clip_url": {"type": ["string", "null"]}}},
+    "occurrences": {"type": "integer", "minimum": 1, "description": "re-activations folded into this event"},
+    "updated_at": {"$ref": "common.schema.json#/$defs/ts"}
+  }
+}

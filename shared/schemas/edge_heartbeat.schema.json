@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://spg.local/schemas/edge_heartbeat.schema.json",
+  "title": "Edge heartbeat (edge -> ESP32, retained, LWT = {\"alive\": false}). Topic: farm/{farm}/edge/heartbeat",
+  "description": "Tells the controller the edge box is alive and whether it can reach the cloud. If not, critical alarms go out by SMS after sms.if_app_unreachable_after_s.",
+  "type": "object",
+  "required": ["ts", "alive", "cloud_ok"],
+  "properties": {
+    "ts": {"$ref": "common.schema.json#/$defs/ts"},
+    "alive": {"type": "boolean"},
+    "cloud_ok": {"type": "boolean"},
+    "agent_level": {"type": "string"}
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://spg.local/schemas/manual_command.schema.json",
+  "title": "Manual command from the app (backend -> ESP32). Topic: farm/{farm}/zone/{zone}/cmd/manual",
+  "description": "mode=MANUAL holds fan_pct until an explicit mode=AUTO. Hard limits still apply.",
+  "type": "object",
+  "required": ["ts", "zone", "mode", "user"],
+  "properties": {
+    "ts": {"$ref": "common.schema.json#/$defs/ts"},
+    "zone": {"$ref": "common.schema.json#/$defs/zone"},
+    "mode": {"enum": ["MANUAL", "AUTO"]},
+    "fan_pct": {"$ref": "common.schema.json#/$defs/pct"},
+    "user": {"type": "string", "minLength": 1},
+    "reason": {"type": "string"}
+  },
+  "if": {"properties": {"mode": {"const": "MANUAL"}}},
+  "then": {"required": ["fan_pct"]}
+}

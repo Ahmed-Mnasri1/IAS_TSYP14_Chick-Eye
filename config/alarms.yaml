@@ -1,0 +1,28 @@
+# Event / alarm policy (ISA-18.2 / IEC 62682 principles): every alarm needs an operator action,
+# has one priority, is not repeated while active, and floods are suppressed.
+
+priorities:            # critical > high > medium > low
+  fan_stopped: critical
+  power_loss: critical
+  sensor_failure: critical
+  heat_emergency: critical
+  cold_emergency: critical
+  heat_stress: high
+  cold_stress: high
+  health_alert: medium
+  high_humidity: medium
+  sensor_degraded: medium
+  fallback_mode: medium
+  fan_stuck_on: medium
+  behaviour_not_climate: low
+  low_humidity: low
+  manual_override: low
+
+notify:
+  push_min_priority: medium     # low-priority events are logged and shown in the app, not pushed
+  escalate_unrecovered: true    # push again (once) when an event is not recovered within recovery.window_s
+
+flood:
+  window_s: 600
+  max_push_per_zone: 3          # more pushes in the window are held and sent as one summary
+  reopen_within_s: 600          # same zone+type coming back this soon reuses the event (no new alarm)

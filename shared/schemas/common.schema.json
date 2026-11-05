@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://spg.local/schemas/common.schema.json",
+  "title": "Common definitions",
+  "$defs": {
+    "ts": {"type": "string", "format": "date-time", "description": "ISO-8601 UTC timestamp"},
+    "zone": {"type": "integer", "minimum": 1},
+    "pct": {"type": "number", "minimum": 0, "maximum": 100},
+    "mode": {"enum": ["AUTO", "MANUAL", "FALLBACK"]},
+    "priority": {"enum": ["critical", "high", "medium", "low"]},
+    "event_type": {"enum": [
+      "fan_stopped", "power_loss", "sensor_failure", "heat_emergency", "cold_emergency",
+      "heat_stress", "cold_stress", "high_humidity", "low_humidity", "health_alert", "sensor_degraded",
+      "fallback_mode", "fan_stuck_on", "behaviour_not_climate", "manual_override", "farmer_reported"
+    ]}
+  }
+}

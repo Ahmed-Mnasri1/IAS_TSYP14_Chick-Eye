@@ -1,0 +1,130 @@
+"""Load and validate the YAML configuration in /config. Values live there, never in code."""
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_CONFIG_DIR = REPO_ROOT / "config"
+SCHEMA_DIR = REPO_ROOT / "shared" / "schemas"
+
+
+class ConfigError(ValueError):
+    pass
+
+
+def load_yaml(path: Path) -> dict[str, Any]:
+    with open(path, encoding="utf-8") as f:
+        data = yaml.safe_load(f)
+    if not isinstance(data, dict):
+        raise ConfigError(f"{path}: expected a mapping at top level")
+    return data
+
+
+def require(cfg: dict, dotted: str) -> Any:
+    """Fetch a nested key ('a.b.c') or fail with a readable message."""
+    node: Any = cfg
+    for part in dotted.split("."):
+        if not isinstance(node, dict) or part not in node:
+            raise ConfigError(f"missing config key: {dotted}")
+        node = node[part]
+    return node
+
+
+@dataclass(frozen=True)
+class AgeTarget:
+    day: float
+    target_c: float
+    band_low_c: float
+    band_high_c: float
+    rh_min: float
+    rh_max: float
+    min_vent_pct: float
+    max_fan_pct: float
+
+    @property
+    def t_low(self) -> float:
+        return self.target_c - self.band_low_c
+
+    @property
+    def t_high(self) -> float:
+        return self.target_c + self.band_high_c
+
+
+class AgeCurve:
+    FIELDS = ("target_c", "band_low_c", "band_high_c", "rh_min", "rh_max", "min_vent_pct", "max_fan_pct")
+
+    def __init__(self, points: list[dict], reference_rh_pct: float):
+        if not points:
+            raise ConfigError("age_curve: no points")
+        days = [p.get("day") for p in points]
+        if any(d is None for d in days) or days != sorted(days) or len(set(days)) != len(days):
+            raise ConfigError("age_curve: 'day' must be present, unique and increasing")
+        for p in points:
+            for f in self.FIELDS:
+                if f not in p:
+                    raise ConfigError(f"age_curve day {p['day']}: missing {f}")
+            if p["band_low_c"] <= 0 or p["band_high_c"] <= 0:
+                raise ConfigError(f"age_curve day {p['day']}: bands must be > 0")
+            if not 0 <= p["min_vent_pct"] <= p["max_fan_pct"] <= 100:
+                raise ConfigError(f"age_curve day {p['day']}: need 0 <= min_vent_pct <= max_fan_pct <= 100")
+            if not 0 <= p["rh_min"] < p["rh_max"] <= 100:
+                raise ConfigError(f"age_curve day {p['day']}: need 0 <= rh_min < rh_max <= 100")
+        self.points = points
+        self.reference_rh_pct = float(reference_rh_pct)
+
+    @classmethod
+    def from_dict(cls, d: dict) -> "AgeCurve":
+        return cls(require(d, "points"), require(d, "reference_rh_pct"))
+
+    def at(self, day: float) -> AgeTarget:
+        pts = self.points
+        if day <= pts[0]["day"]:
+            return self._target(pts[0], day)
+        if day >= pts[-1]["day"]:
+            return self._target(pts[-1], day)
+        for a, b in zip(pts, pts[1:]):
+            if a["day"] <= day <= b["day"]:
+                w = (day - a["day"]) / (b["day"] - a["day"])
+                vals = {f: a[f] + w * (b[f] - a[f]) for f in self.FIELDS}
+                return AgeTarget(day=day, **vals)
+        raise AssertionError("unreachable")
+
+    def _target(self, p: dict, day: float) -> AgeTarget:
+        return AgeTarget(day=day, **{f: float(p[f]) for f in self.FIELDS})
+
+
+@dataclass
+class Config:
+    farm: dict
+    age_curve: AgeCurve
+    agent: dict
+    safety: dict
+    alarms: dict
+    config_dir: Path
+
+    @classmethod
+    def load(cls, config_dir: str | Path | None = None) -> "Config":
+        d = Path(config_dir or os.environ.get("SPG_CONFIG_DIR") or DEFAULT_CONFIG_DIR)
+        return cls(
+            farm=load_yaml(d / "farm.yaml"),
+            age_curve=AgeCurve.from_dict(load_yaml(d / "age_curve.yaml")),
+            agent=load_yaml(d / "agent.yaml"),
+            safety=load_yaml(d / "safety.yaml"),
+            alarms=load_yaml(d / "alarms.yaml"),
+            config_dir=d,
+        )
+
+    @property
+    def timing(self) -> dict:
+        return require(self.farm, "timing")
+
+    def zone(self, zone_id: int) -> dict:
+        for z in require(self.farm, "zones"):
+            if z["id"] == zone_id:
+                return z
+        raise ConfigError(f"zone {zone_id} not in farm.yaml")

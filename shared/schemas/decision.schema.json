@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://spg.local/schemas/decision.schema.json",
+  "title": "Agent decision log record. Topic: farm/{farm}/zone/{zone}/agent/decision",
+  "description": "One record per agent cycle, with its inputs and the reason for the output.",
+  "type": "object",
+  "required": ["id", "ts", "zone", "level", "age_days", "target_c", "inputs", "index", "error_c",
+               "stage", "desired_stage", "fan_pct", "changed", "reasons", "explanation"],
+  "properties": {
+    "id": {"type": "string"},
+    "ts": {"$ref": "common.schema.json#/$defs/ts"},
+    "zone": {"$ref": "common.schema.json#/$defs/zone"},
+    "level": {"type": "string", "description": "L1-rules | L2-predictive | L3-behaviour"},
+    "age_days": {"type": "number"},
+    "target_c": {"type": "number"},
+    "band_c": {"type": "array", "items": {"type": "number"}},
+    "rh_band_pct": {"type": "array", "items": {"type": "number"}},
+    "inputs": {"type": "object", "properties": {
+      "t_air_c": {"type": ["number", "null"]},
+      "rh_pct": {"type": ["number", "null"]},
+      "controller_mode": {"$ref": "common.schema.json#/$defs/mode"},
+      "sensor_status": {"type": "string"},
+      "fan_pct": {"type": ["number", "null"]},
+      "behaviour": {"type": ["object", "null"]}}},
+    "index": {"type": ["number", "null"], "description": "stress index value (apparent T or THI)"},
+    "index_method": {"type": "string"},
+    "error_c": {"type": ["number", "null"]},
+    "stage": {"type": "integer"},
+    "desired_stage": {"type": "integer"},
+    "fan_pct": {"type": ["number", "null"], "description": "null = no command sent"},
+    "changed": {"type": "boolean"},
+    "reasons": {"type": "array", "items": {"type": "string"}},
+    "explanation": {"type": "string"}
+  }
+}

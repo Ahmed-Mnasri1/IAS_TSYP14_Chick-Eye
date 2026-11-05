@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://spg.local/schemas/agent_command.schema.json",
+  "title": "Agent fan command (edge -> ESP32). Topic: farm/{farm}/zone/{zone}/cmd/agent",
+  "description": "Ignored by the controller after ttl_s. The controller clamps it to its safety limits.",
+  "type": "object",
+  "required": ["ts", "zone", "seq", "fan_pct", "stage", "ttl_s", "decision_id"],
+  "properties": {
+    "ts": {"$ref": "common.schema.json#/$defs/ts"},
+    "zone": {"$ref": "common.schema.json#/$defs/zone"},
+    "seq": {"type": "integer", "minimum": 0},
+    "fan_pct": {"$ref": "common.schema.json#/$defs/pct"},
+    "stage": {"type": "integer", "minimum": 0},
+    "ttl_s": {"type": "number", "exclusiveMinimum": 0},
+    "decision_id": {"type": "string"}
+  }
+}

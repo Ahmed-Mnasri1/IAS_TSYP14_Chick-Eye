@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://spg.local/schemas/vision.schema.json",
+  "title": "Vision output per zone (vision -> edge). Topic: farm/{farm}/zone/{zone}/vision",
+  "description": "Draft contract with the vision model. thermal_behaviour is optional: the agent runs on sensors alone without it.",
+  "type": "object",
+  "required": ["ts", "zone", "bird_count"],
+  "properties": {
+    "ts": {"$ref": "common.schema.json#/$defs/ts"},
+    "zone": {"$ref": "common.schema.json#/$defs/zone"},
+    "bird_count": {"type": "integer", "minimum": 0},
+    "model": {"type": "string", "description": "e.g. yolo11n-pio-v1"},
+    "health_alerts": {"type": "array", "items": {
+      "type": "object", "required": ["type", "confidence"],
+      "properties": {
+        "bird_box": {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4,
+                     "description": "[x, y, w, h] in pixels"},
+        "track_id": {"type": ["integer", "null"]},
+        "type": {"type": "string", "description": "inactive | lame | isolated | ..."},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "clip_url": {"type": ["string", "null"]}}}},
+    "thermal_behaviour": {"type": ["object", "null"], "properties": {
+      "huddling_index": {"type": "number", "minimum": 0, "maximum": 1},
+      "at_walls_ratio": {"type": "number", "minimum": 0, "maximum": 1},
+      "panting_score": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+      "activity_index": {"type": "number", "minimum": 0, "maximum": 1}}}
+  }
+}

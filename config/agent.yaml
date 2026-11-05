@@ -1,0 +1,62 @@
+# Intelligent control agent (runs on the edge box). All values are tunable with the farm partner.
+
+level: L1   # L1 = rule-based band control. L2 (predictive) and L3 (behaviour) come later.
+
+stress_index:
+  # How "felt" temperature is computed from air T and RH. The error the agent regulates is
+  #   error_c = index(T, RH) - index(target_c, reference_rh_pct)
+  # so both methods give an error in degC-equivalent around the age target.
+  method: rh_adjusted          # rh_adjusted | thi_broiler
+  rh_adjusted:
+    # apparent T = T + k * (RH - reference RH). Aviagen's RH table for young birds implies
+    # roughly 9 degC between 40 % and 80 % RH, i.e. k ~ 0.22 degC per % RH.
+    k_c_per_pct_rh: 0.22
+    rh_clamp_pct: [30, 90]
+    # Below the reference RH, Aviagen also asks for warmer air. Fans cannot heat or humidify,
+    # so by default dry air does not count as "cold" here (it would raise standing alarms the
+    # fans cannot clear). Dry air is reported separately as the low_humidity advisory.
+    apply_when_dry: false
+  # thi_broiler: THI = 0.85 Tdb + 0.15 Twb  (Tao & Xin, 2003). No parameters.
+
+staging:
+  # Stage 0 is minimum ventilation (min_vent_pct from the age curve). Stages 1..N are fan %.
+  # The controller still clamps everything to the age limits.
+  stage_pct: [null, 30, 45, 60, 80, 100]
+  # Error above which the agent wants to go from stage k to stage k+1 (one value per step up).
+  # threshold_unit: band_fraction -> multiples of the age band_high_c (so full ventilation is
+  # reached before the birds leave the band, whatever the age); celsius -> absolute degC.
+  threshold_unit: band_fraction
+  up_thresholds: [0.2, 0.4, 0.6, 0.8, 1.0]
+  hysteresis_c: 0.4       # to step down from k+1 to k, error must fall below threshold[k] - hysteresis
+  min_dwell_s: 180        # minimum time between two stage changes (anti-oscillation)
+  max_step: 1             # stages per change
+
+humidity:
+  enabled: true
+  on_margin_pct: 3        # humid when RH > rh_max + on_margin
+  off_margin_pct: 0       # no longer humid when RH < rh_max - off_margin
+  extra_stages: 1         # ventilation added on top of the temperature stage when humid
+  min_error_c: -0.5       # never ventilate for humidity when the birds are on the cold side
+
+# Climate conditions the agent reports as events (on/off delays per ISA-18.2: no chattering alarms).
+conditions:
+  # on_delay + agent_period must stay under the 2-min detection-to-alert target.
+  heat_stress:
+    margin_beyond_band_c: 1.0     # error > band_high + margin
+    on_delay_s: 60
+    off_delay_s: 300
+  cold_stress:
+    margin_beyond_band_c: 0.5     # error < -(band_low + margin)
+    on_delay_s: 60
+    off_delay_s: 300
+  high_humidity:
+    margin_pct: 5                 # RH > rh_max + margin
+    on_delay_s: 600
+    off_delay_s: 600
+  low_humidity:                   # advisory (low priority, not pushed): fans cannot fix it
+    margin_pct: 10                # RH < rh_min - margin
+    on_delay_s: 1800
+    off_delay_s: 1800
+
+recovery:
+  window_s: 1800    # an event not cleared this long after detection is marked "not recovered" and escalated

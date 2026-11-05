@@ -1,0 +1,24 @@
+name: manual_override
+description: Farmer forces the fan to 60 % from the app at 08:00 and returns to automatic at 09:00. Hard limits
+  and cold lockout still apply to manual mode.
+start: '2026-11-19T00:00:00Z'
+duration_h: 12
+placement_date: '2026-11-16'
+seed: 8
+initial:
+  t_c: 28.0
+  rh_pct: 65
+weather:
+  t_mean: 13.0
+  t_amp: 5.0
+  rh_mean: 75.0
+  rh_amp: 12.0
+  t_peak_hour: 14
+manual:
+- at_h: 8.0
+  mode: MANUAL
+  fan_pct: 60
+  user: farmer
+- at_h: 9.0
+  mode: AUTO
+  user: farmer

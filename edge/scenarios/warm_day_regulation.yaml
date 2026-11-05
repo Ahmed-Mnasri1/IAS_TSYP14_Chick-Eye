@@ -1,0 +1,15 @@
+name: warm_day_regulation
+description: 'Day 21 birds on a warm late-autumn day: the agent stages fans up at midday and back down at night.'
+start: '2026-12-07T00:00:00Z'
+duration_h: 48
+placement_date: '2026-11-16'
+seed: 2
+initial:
+  t_c: 22.0
+  rh_pct: 60
+weather:
+  t_mean: 16.0
+  t_amp: 6.0
+  rh_mean: 60.0
+  rh_amp: 20.0
+  t_peak_hour: 15

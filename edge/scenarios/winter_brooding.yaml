@@ -1,0 +1,16 @@
+name: winter_brooding
+description: 'Young chicks (day 2-4) in Zaghouan November weather. Cold is the main risk: the agent must hold minimum
+  ventilation and never chill; the farm heater does the heating.'
+start: '2026-11-18T00:00:00Z'
+duration_h: 48
+placement_date: '2026-11-16'
+seed: 1
+initial:
+  t_c: 28.5
+  rh_pct: 65
+weather:
+  t_mean: 13.0
+  t_amp: 5.0
+  rh_mean: 75.0
+  rh_amp: 12.0
+  t_peak_hour: 14

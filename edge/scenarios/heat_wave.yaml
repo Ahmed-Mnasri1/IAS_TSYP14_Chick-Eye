@@ -1,0 +1,21 @@
+name: heat_wave
+description: Stress test, older birds in a summer heat wave (not the pilot season). Fans alone cannot hold the band;
+  the test checks alarms, heat emergency and no oscillation.
+start: '2026-12-15T00:00:00Z'
+duration_h: 24
+placement_date: '2026-11-16'
+seed: 3
+initial:
+  t_c: 26.0
+  rh_pct: 55
+weather:
+  t_mean: 30.0
+  t_amp: 7.0
+  rh_mean: 50.0
+  rh_amp: 20.0
+  t_peak_hour: 15
+  offsets:
+  - from_h: 10
+    to_h: 16
+    dt_c: 3.0
+    drh_pct: 15

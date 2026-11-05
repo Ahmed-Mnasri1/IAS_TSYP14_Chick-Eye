@@ -1,0 +1,19 @@
+# Farm layout and timing. Set with the Zaghouan farm partner.
+farm_id: zaghouan-01
+timezone: Africa/Tunis
+
+zones:
+  - id: 1
+    name: "Pilot pen"
+    placement_date: "2026-11-16"   # day 0 of the flock (can be changed from the app)
+    bird_count: 300
+    sensors: [s1, s2]               # two T/RH probes per zone: lets the controller spot a bad probe
+    fans: 1
+
+timing:
+  controller_tick_s: 5        # ESP32 safety loop period
+  telemetry_period_s: 10      # ESP32 -> edge telemetry
+  agent_period_s: 30          # agent decision period
+  agent_command_ttl_s: 120    # an agent command older than this is ignored (-> fallback thermostat)
+  vision_period_s: 10         # expected vision publish period
+  vision_stale_s: 60          # vision older than this is ignored by the agent

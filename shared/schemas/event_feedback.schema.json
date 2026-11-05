@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://spg.local/schemas/event_feedback.schema.json",
+  "title": "Farmer feedback on an event (app -> backend -> edge). Topic: farm/{farm}/events/{id}/feedback",
+  "type": "object",
+  "required": ["ts", "event_id", "action", "user"],
+  "properties": {
+    "ts": {"$ref": "common.schema.json#/$defs/ts"},
+    "event_id": {"type": "string"},
+    "action": {"enum": ["ack", "delivered", "confirm", "reject"]},
+    "user": {"type": "string"},
+    "comment": {"type": ["string", "null"]}
+  }
+}

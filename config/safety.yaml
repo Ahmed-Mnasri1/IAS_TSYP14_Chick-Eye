@@ -1,0 +1,57 @@
+# Safety layer: runs on the ESP32 (reference implementation: edge/spg/controller/safety.py).
+# It works without the edge box, without the agent and without the internet. It always wins.
+
+sensors:
+  t_range_c: [-10, 60]
+  rh_range_pct: [1, 100]
+  stale_after_s: 60           # no valid reading for this long -> sensor invalid
+  stuck_after_s: 900          # exactly the same T and RH for this long -> sensor invalid
+  max_rate_c_per_min: 3.0     # faster change is treated as a glitch
+  max_disagreement_c: 2.0     # two valid probes further apart than this -> "degraded"
+  degraded_alarm_delay_s: 60  # "degraded" must last this long before it is alarmed (single glitches are filtered)
+
+limits:
+  # Applied in this order, after the mode (auto / manual / fallback) chose a fan %:
+  #  1. clamp to [min_vent_pct, max_fan_pct] of the age curve
+  #  2. cold lockout: air T < target - cold_lockout_margin -> fans capped at minimum ventilation
+  #  3. heat emergency: air T > target + heat_emergency_margin, or > absolute_max -> fans 100 %
+  #  4. slew limit on the fan %
+  cold_lockout_margin_c: 1.0
+  cold_lockout_applies_to_manual: true
+  cold_emergency_margin_c: 4.0      # alarm only (fans-only system: heater stays on the farm thermostat)
+  heat_emergency_margin_c: 5.0
+  absolute_max_air_c: 35.0
+  slew_pct_per_min: 30
+
+fallback:
+  # Plain thermostat on air temperature (no RH, no behaviour), same age curve.
+  # Used when the agent is silent for agent_command_ttl_s (farm.yaml) or the edge box is down.
+  return_after_good_cmds: 2         # fresh agent commands needed before leaving fallback
+  thermostat:
+    on_above_target_c: [1.0, 2.0, 3.0, 4.0, 5.0]
+    hysteresis_c: 1.0
+    stage_pct: [null, 30, 45, 60, 80, 100]
+
+no_valid_sensor:
+  # With no valid probe the controller cannot regulate: it holds the last fan %, never below
+  # minimum ventilation, and raises a critical alarm. Manual mode still works.
+  action: hold_last
+
+fan_monitor:
+  running_min_pct: 5
+  amps_per_pct: 0.02          # expected current ~ amps_per_pct * fan %; calibrate on the real fan
+  min_current_ratio: 0.4      # measured < ratio * expected for fault_delay_s -> fan_stopped
+  fault_delay_s: 20
+  stuck_on_amps: 0.3          # current above this while commanded off -> fan_stuck_on
+
+power:
+  loss_debounce_s: 2
+
+sms:
+  # SMS goes out from the farm (GSM module on the controller), so it works with no internet.
+  alarm_types: [fan_stopped, power_loss, sensor_failure, heat_emergency, cold_emergency]
+  if_unacked_after_s: 120     # farmer did not acknowledge in the app
+  if_app_unreachable_after_s: 30   # edge box down, or edge reports no internet: the app cannot be reached
+  repeat_s: 1800
+  edge_timeout_s: 90
+  recipients: ["+21600000000"]   # placeholder

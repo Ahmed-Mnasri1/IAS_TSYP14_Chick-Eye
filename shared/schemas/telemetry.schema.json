@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://spg.local/schemas/telemetry.schema.json",
+  "title": "Controller telemetry (ESP32 -> edge). Topic: farm/{farm}/zone/{zone}/telemetry",
+  "type": "object",
+  "required": ["ts", "zone", "mode", "age_days", "target_c", "t_air_c", "rh_pct", "sensor_status",
+               "fan_request_pct", "fan_pct", "fan_current_a", "fan_running", "mains_ok", "overrides"],
+  "properties": {
+    "ts": {"$ref": "common.schema.json#/$defs/ts"},
+    "zone": {"$ref": "common.schema.json#/$defs/zone"},
+    "mode": {"$ref": "common.schema.json#/$defs/mode"},
+    "age_days": {"type": "number", "minimum": 0},
+    "target_c": {"type": "number"},
+    "band_c": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+    "rh_band_pct": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+    "t_air_c": {"type": ["number", "null"], "description": "fused value of the valid probes, null if none"},
+    "rh_pct": {"type": ["number", "null"]},
+    "sensor_status": {"enum": ["ok", "degraded", "failed"]},
+    "sensors": {"type": "array", "items": {
+      "type": "object", "required": ["id", "valid"],
+      "properties": {"id": {"type": "string"}, "t_c": {"type": ["number", "null"]},
+                     "rh_pct": {"type": ["number", "null"]}, "valid": {"type": "boolean"},
+                     "fault": {"type": ["string", "null"]}}}},
+    "fan_request_pct": {"$ref": "common.schema.json#/$defs/pct", "description": "what the active mode asked for"},
+    "fan_pct": {"$ref": "common.schema.json#/$defs/pct", "description": "what the safety layer applied"},
+    "fan_current_a": {"type": ["number", "null"]},
+    "fan_running": {"type": "boolean"},
+    "mains_ok": {"type": "boolean"},
+    "edge_link": {"type": "boolean"},
+    "overrides": {"type": "array", "items": {"enum": [
+      "CLAMP_MIN_VENT", "CLAMP_MAX_FAN", "COLD_LOCKOUT", "HEAT_EMERGENCY", "SLEW_LIMIT", "NO_SENSOR_HOLD"]}},
+    "active_alarms": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/event_type"}}
+  }
+}

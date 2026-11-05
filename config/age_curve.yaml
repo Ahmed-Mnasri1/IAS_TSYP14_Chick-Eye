@@ -1,0 +1,30 @@
+# Age-dependent climate targets for one broiler flock.
+#
+# !! PLACEHOLDER VALUES !!
+# Shape follows the Aviagen Ross Broiler Handbook (whole-house brooding, RH 60-70 %),
+# but every number here must be confirmed with the Zaghouan farm partner and the
+# current Ross/Aviagen guide before the pilot. Nothing in the code depends on these values.
+#
+# Values are interpolated linearly between points and held constant after the last one.
+#
+#   target_c       air temperature target at the reference RH below
+#   band_low_c     tolerated deviation below target  (in-band = target - band_low .. target + band_high)
+#   band_high_c    tolerated deviation above target
+#   rh_min/rh_max  relative humidity band (%)
+#   min_vent_pct   minimum ventilation: fans never go below this (air quality, moisture)
+#   max_fan_pct    hard fan cap for this age (no draught on young chicks), except heat emergency
+
+reference_rh_pct: 60
+
+points:
+  - {day: 0,  target_c: 30.0, band_low_c: 1.0, band_high_c: 1.0, rh_min: 60, rh_max: 70, min_vent_pct: 5,  max_fan_pct: 30}
+  - {day: 3,  target_c: 28.0, band_low_c: 1.0, band_high_c: 1.0, rh_min: 60, rh_max: 70, min_vent_pct: 5,  max_fan_pct: 35}
+  - {day: 6,  target_c: 27.0, band_low_c: 1.0, band_high_c: 1.5, rh_min: 50, rh_max: 70, min_vent_pct: 7,  max_fan_pct: 45}
+  - {day: 9,  target_c: 26.0, band_low_c: 1.0, band_high_c: 1.5, rh_min: 50, rh_max: 70, min_vent_pct: 8,  max_fan_pct: 55}
+  - {day: 12, target_c: 25.0, band_low_c: 1.5, band_high_c: 1.5, rh_min: 50, rh_max: 70, min_vent_pct: 9,  max_fan_pct: 65}
+  - {day: 15, target_c: 24.0, band_low_c: 1.5, band_high_c: 1.5, rh_min: 50, rh_max: 70, min_vent_pct: 10, max_fan_pct: 75}
+  - {day: 18, target_c: 23.0, band_low_c: 1.5, band_high_c: 2.0, rh_min: 50, rh_max: 70, min_vent_pct: 11, max_fan_pct: 85}
+  - {day: 21, target_c: 22.0, band_low_c: 1.5, band_high_c: 2.0, rh_min: 50, rh_max: 70, min_vent_pct: 12, max_fan_pct: 100}
+  - {day: 24, target_c: 21.0, band_low_c: 1.5, band_high_c: 2.0, rh_min: 50, rh_max: 70, min_vent_pct: 14, max_fan_pct: 100}
+  - {day: 27, target_c: 20.0, band_low_c: 2.0, band_high_c: 2.0, rh_min: 50, rh_max: 70, min_vent_pct: 16, max_fan_pct: 100}
+  - {day: 42, target_c: 20.0, band_low_c: 2.0, band_high_c: 2.0, rh_min: 50, rh_max: 70, min_vent_pct: 20, max_fan_pct: 100}

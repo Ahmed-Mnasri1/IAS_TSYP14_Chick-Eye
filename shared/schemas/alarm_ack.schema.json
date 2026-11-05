@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://spg.local/schemas/alarm_ack.schema.json",
+  "title": "Farmer acknowledged a controller alarm (edge -> ESP32): stops the SMS escalation. Topic: farm/{farm}/zone/{zone}/alarm_ack",
+  "type": "object",
+  "required": ["ts", "zone", "type", "user"],
+  "properties": {
+    "ts": {"$ref": "common.schema.json#/$defs/ts"},
+    "zone": {"$ref": "common.schema.json#/$defs/zone"},
+    "type": {"$ref": "common.schema.json#/$defs/event_type"},
+    "user": {"type": "string"}
+  }
+}

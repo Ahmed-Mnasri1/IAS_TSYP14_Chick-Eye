@@ -1,0 +1,22 @@
+name: fan_failure
+description: Fan breaks at midday on a warm day (day 25). Expect a fan_stopped critical alarm within ~30 s and an
+  SMS if not acknowledged.
+start: '2026-12-11T00:00:00Z'
+duration_h: 24
+placement_date: '2026-11-16'
+seed: 4
+initial:
+  t_c: 21.0
+  rh_pct: 60
+weather:
+  t_mean: 19.0
+  t_amp: 8.0
+  rh_mean: 60.0
+  rh_amp: 20.0
+  t_peak_hour: 15
+faults:
+- kind: fan_failure
+  at_h: 12.0
+  until_h: 13.0
+farmer:
+  ack_after_s: 600

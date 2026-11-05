@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://spg.local/schemas/alarm.schema.json",
+  "title": "Controller alarm transition (ESP32 -> edge). Topic: farm/{farm}/zone/{zone}/alarm",
+  "type": "object",
+  "required": ["ts", "zone", "type", "active"],
+  "properties": {
+    "ts": {"$ref": "common.schema.json#/$defs/ts"},
+    "zone": {"$ref": "common.schema.json#/$defs/zone"},
+    "type": {"$ref": "common.schema.json#/$defs/event_type"},
+    "active": {"type": "boolean"},
+    "detail": {"type": "string"}
+  }
+}
