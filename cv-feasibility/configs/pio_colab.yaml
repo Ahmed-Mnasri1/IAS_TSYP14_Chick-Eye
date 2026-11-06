@@ -1,0 +1,6 @@
+# PIO config for Colab (data unpacked to /content/pio by test_colab.ipynb)
+path: /content/pio/data
+train: images/train
+val: images/val
+nc: 1
+names: ['broiler']
