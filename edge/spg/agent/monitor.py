@@ -91,11 +91,11 @@ class ClimateMonitor:
                                  f"{e:+.1f} C from target. Agent raises ventilation.")
         if name == "cold_stress":
             return "cold_air", (f"Air {t:.1f} C, felt {e:+.1f} C from target {tgt.target_c:.1f} C. "
-                                f"Fans held at minimum ventilation. Heating is under the farm thermostat: "
-                                f"check heater / gas / brooder.")
+                                f"Fans held at minimum ventilation. Heating is outside this system "
+                                f"(fan only): check the farm's heating.")
         if name == "low_humidity":
-            return "dry_air", (f"RH {rh:.0f} % below {tgt.rh_min:.0f} % (heated dry air). Chicks feel colder "
-                               f"and dehydrate faster; fans cannot fix this. Consider a slightly higher "
-                               f"heater setpoint or humidifying, per the breed guide.")
+            return "dry_air", (f"RH {rh:.0f} % below {tgt.rh_min:.0f} %. Chicks feel colder and dehydrate "
+                               f"faster; fans cannot fix this. Check the farm's heating and humidity, "
+                               f"per the breed guide.")
         return "humid_air", (f"RH {rh:.0f} % above {tgt.rh_max:.0f} %. Wet litter risk; "
                              f"agent adds ventilation when the birds are not cold.")

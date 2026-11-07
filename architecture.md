@@ -46,7 +46,7 @@ mortality gain is claimed anywhere.
 |---|---|---|---|---|
 | Config loader, age-curve interpolation | Ala | Implemented | `edge/spg/config.py`, `edge/tests/test_climate_config.py` | |
 | Psychrometrics, stress index (felt T, broiler THI) | Ala | Implemented | `edge/spg/climate.py` | Default `rh_adjusted`, with `apply_when_dry: false`. |
-| Hardware abstraction layer (5 interfaces) | Ala | Implemented (interfaces only) | `edge/spg/controller/hal.py` | Interfaces: THSensor, FanDriver, CurrentSensor, PowerMonitor, SmsModem. The `extra` dict for future actuators is **unused**. |
+| Hardware abstraction layer (5 interfaces) | Ala | Implemented (interfaces only) | `edge/spg/controller/hal.py` | Interfaces: THSensor, Actuator (fan), CurrentSensor, PowerMonitor, SmsModem. Actuator registry: only the `fan` kind is supported; other kinds are rejected until they have safety rules (ROADMAP Step 1). |
 | Safety controller, Python reference of the ESP32 logic | Ala | Implemented (runs in the simulator only) | `edge/spg/controller/safety.py`, `edge/tests/test_safety.py` | Sensor validation, modes, clamps, cold lockout, heat emergency, slew limit, fan and power supervision, SMS logic. |
 | ESP32 firmware (C++ port of `safety.py`) | Ala | Planned | `firmware/README.md` | Waits for hardware. No PlatformIO project yet. |
 | Real drivers: SHT31/DHT22, relay or MOSFET, ACS712/SCT-013, mains opto, SIM800L/A7670 | Ala | Planned | `firmware/README.md` (table) | No part is confirmed. |

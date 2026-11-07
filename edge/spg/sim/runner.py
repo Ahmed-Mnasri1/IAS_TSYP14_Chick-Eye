@@ -249,7 +249,7 @@ class Simulation:
         r.kpis = compute_kpis(r.telemetry, list(r.events.values()), r.sms, self.stress, tel_period,
                               self.cfg.age_curve, decisions=r.decisions)
         r.kpis["fault_detection"] = fault_detection(self.faults, self.start, list(r.events.values()), r.sms)
-        r.kpis["heater_runtime_h"] = round(self.house.heater_runtime_s / 3600, 2)
+        r.kpis["farm_heater_runtime_h"] = round(self.house.heater_runtime_s / 3600, 2)   # farm's, not ours
         return r
 
     def _handle_alarm(self, a: dict, tel: dict, now: float) -> None:

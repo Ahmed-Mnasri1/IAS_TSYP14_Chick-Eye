@@ -25,9 +25,17 @@ class THSensor(Protocol):
         """Latest reading, or None if the bus/read failed."""
 
 
-class FanDriver(Protocol):
+class Actuator(Protocol):
     def set_pct(self, pct: float) -> None:
         """0-100 %. A relay driver maps this to on/off (or stages); a MOSFET driver to PWM duty."""
+
+
+FanDriver = Actuator
+
+# Actuator kinds the safety controller has rules for. Today: fans only. Our system has no heater
+# and no cooling pads; the farm's own heating stays outside it. Adding a kind (e.g. "heater") means
+# writing its safety rules in controller/safety.py first, which is why unknown kinds are rejected.
+ACTUATOR_KINDS: tuple[str, ...] = ("fan",)
 
 
 class CurrentSensor(Protocol):
@@ -49,4 +57,16 @@ class ControllerHal:
     current: CurrentSensor
     power: PowerMonitor
     sms: SmsModem
-    extra: dict = field(default_factory=dict)   # future actuators (heater, pads) plug in here
+    # further actuators as (kind, driver), e.g. a second fan: [("fan", fan2)]
+    actuators: list[tuple[str, Actuator]] = field(default_factory=list)
+
+    def __post_init__(self) -> None:
+        self._by_kind: dict[str, list[Actuator]] = {k: [] for k in ACTUATOR_KINDS}
+        self._by_kind["fan"].append(self.fan)
+        for kind, driver in self.actuators:
+            if kind not in ACTUATOR_KINDS:
+                raise ValueError(f"actuator kind {kind!r} has no safety rules (supported: {ACTUATOR_KINDS})")
+            self._by_kind[kind].append(driver)
+
+    def actuators_of(self, kind: str) -> list[Actuator]:
+        return list(self._by_kind.get(kind, []))

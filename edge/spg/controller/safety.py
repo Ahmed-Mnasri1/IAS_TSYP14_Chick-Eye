@@ -263,7 +263,8 @@ class SafetyController:
                 t_air < tgt.target_c - lim["cold_emergency_margin_c"],
                 t_air > tgt.target_c - lim["cold_emergency_margin_c"] + 1.0)
             self._set_alarm("cold_emergency", cold_emergency, now,
-                            f"air {t_air:.1f} C, target {tgt.target_c:.1f} C: check heater")
+                            f"air {t_air:.1f} C, target {tgt.target_c:.1f} C: fans at minimum; "
+                            f"heating is outside this system, check the farm's heating")
             if heat_emergency:
                 pct = 100.0
                 overrides.append("HEAT_EMERGENCY")
@@ -275,7 +276,8 @@ class SafetyController:
         pct = clamp(pct, 0.0, 100.0)
 
         # 4. actuate and supervise
-        self.hal.fan.set_pct(pct)
+        for fan in self.hal.actuators_of("fan"):
+            fan.set_pct(pct)
         self.applied_pct = pct
         mains_ok = self.hal.power.mains_ok()
         amps = self.hal.current.read_amps()

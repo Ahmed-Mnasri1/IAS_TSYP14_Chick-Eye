@@ -90,6 +90,15 @@ def test_heater_failure_raises_cold_alarms_and_sms(cfg):
     assert any(s["alarm"] == "cold_emergency" for s in r.sms)
 
 
+def test_cold_without_farm_heater_keeps_min_vent_and_alerts(cfg):
+    r = run("cold_no_heater", cfg)
+    for t in r.telemetry:
+        assert t["fan_pct"] <= cfg.age_curve.at(t["age_days"]).min_vent_pct + 0.05
+    assert "cold_emergency" in r.kpis["alerting"]["events_by_type"]
+    assert any(s["alarm"] == "cold_emergency" for s in r.sms)
+    assert r.kpis["farm_heater_runtime_h"] == 0
+
+
 def test_heat_wave_goes_full_fan_and_escalates(cfg):
     r = run("heat_wave", cfg)
     assert r.kpis["operation"]["mean_fan_pct"] > 90
