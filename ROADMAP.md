@@ -25,13 +25,66 @@ Steps are in order. A step can start only when the steps and decisions it depend
 
 ---
 
+## 0. Handoff (read this first; state on 2026-11-08)
+
+**Where we are.** Steps 1, 3, 4, 5, 6, 7 are done and on branch `ala`, which `main` does not have yet (no pull request opened). **Next: Step 8 (Flutter app), started but no app code written, blocked by the Flutter SDK.** Step 2 is blocked by D1, D2, D3.
+
+**Firebase, project `smart-poultry-guardian` (Spark)**
+
+| Item | Status | How we know |
+|---|---|---|
+| Service-account key at `secrets/firebase-key.json` | **Done**, git-ignored | `check_key` passed |
+| Firestore database exists and the key can read it | **Done** | `check_key` passed |
+| `farms/zaghouan-01` with `members` | **Done**: 2 members | `check_key` counts them; the role values were not read |
+| Security rules deployed to the real project | **Pending, blocks the app**: until then clients get no access if the database is in Production mode | Needs `firebase login` first |
+| `firebase login` on this PC | **Pending**: no account logged in. Ala runs `cd firebase; npx firebase login` | `firebase login:list` |
+| Email/Password sign-in enabled | Not verified (console step given to Ala) | Check in the console |
+| FCM API (V1) enabled | Not verified (console step given to Ala) | Check in the console |
+| Database mode and location | Not verified; the location cannot be changed later | Check in the console |
+| Android app registered | **Pending**: `flutterfire configure` does it, once Flutter is installed | - |
+| Real push to a phone | **Never tested**: `FcmMessenger` has not sent a real message | Needs the app and a phone |
+
+Deploy the rules, only after Ala's go-ahead: `cd firebase; npx firebase deploy --only firestore:rules --project smart-poultry-guardian`. The default project in `firebase/.firebaserc` stays `demo-spg`, so nothing reaches production by accident. Tests always use the emulator.
+
+Check the key at any time (prints no key material): `edge/.venv/Scripts/python -m bridge.check_key`. Never read, print or commit `secrets/`.
+
+**Flutter status.** The SDK is **not installed** (not on PATH, not in the usual folders). The Android SDK is present (`AppData/Local/Android/Sdk`, platform 37). No phone is connected. After installing: `dart pub global activate flutterfire_cli`, then create `app/` and run `flutterfire configure --project=smart-poultry-guardian`. The Android package name is still to be chosen.
+
+**Open questions**
+
+| Question | Owner | Blocks |
+|---|---|---|
+| D1 pilot size, D2 how the chicks are heated, D3 fan type | Ala, partner | Step 2 |
+| D4 edge board (Pi 4 2 GB or laptop for vision) | Ala | Steps 10, 12 |
+| D7 vision contract with Ahmed | Ala, Ahmed | Steps 10, 11 |
+| D8 DS18B20 probes: **proposed**, confirm when parts are bought | Ala | Step 9, Step 12 |
+| D9 tolerance and A/C success thresholds, real trial dates (`comparison.enabled` is false) | Ala, partner | Step 11, pilot |
+| D10 GSM coverage (2G or 4G) | Ala | Step 12, buying parts |
+| Merge `ala` into `main`? | Ala | Nothing technical |
+| `IAS_TSYP14/` is a stray nested clone, never committed: keep or delete? | Ala | Nothing; do not `git add` it |
+
+**To remember**
+- ESP32 target never compiled (`pio run -e esp32dev`, large download): do it before Step 12. `firmware/src/main.cpp` still has stub drivers.
+- Before Step 12: real SMS numbers come from `config/secrets.local.yaml`, and `export_firmware_config.py` must stop writing recipients into its committed header. Everyone is texted at once (decided).
+- The chicks need a heat source: this is P9 in `design_system.md` and must be settled with the partner before they arrive.
+- `config/farm.yaml` still says 300 birds until D1.
+
+**This PC**
+- Python: use `edge/.venv/Scripts/python` (the system `py`/`python` launcher is broken). `backend` is installed in the same venv.
+- Native firmware tests need MSYS2 `ucrt64/bin` (`C:/msys64/ucrt64/bin`) on PATH, and `edge/tools/export_vectors.py` run first (the output is git-ignored).
+- MQTT tests start their own broker. Mosquitto also runs as a Windows service: never kill `mosquitto.exe` by name.
+- Firestore emulator port 8085, needs Java (installed).
+- PlatformIO and `firebase-admin` are in the venv; Firebase tools are in `firebase/node_modules` (`npm install` if missing).
+
+---
+
 ## 1. DONE
 
-Tests last run on 2026-11-08 (Mosquitto installed):
-- `cd edge && SPG_MQTT_ALL=1 .venv/Scripts/python -m pytest -q` → **139 passed** (12 min 51 s), including all 11 scenario replays over Mosquitto. Without `SPG_MQTT_ALL=1`: 131 tests, about 4 min.
-- `cd backend && ../edge/.venv/Scripts/python -m pytest -q` → **49 passed, 4 skipped** (the 4 need the emulator).
-- `cd firebase && npm test` → **7 passed** (security rules). `npm run test:bridge` → **4 passed** (bridge on the emulator).
-- `cd firmware && pio test -e native` (after `edge/tools/export_vectors.py`) → **32 passed**.
+Tests last run on 2026-11-08 (Mosquitto installed), all passing:
+- `cd edge && .venv/Scripts/python -m pytest -q` -> **131 passed** (5 min). `SPG_MQTT_ALL=1` adds the replays of all 11 scenarios over Mosquitto (139 passed, 13 min; last full run was just before the project-id commit).
+- `cd backend && ../edge/.venv/Scripts/python -m pytest -q` -> **56 passed, 4 skipped** (the 4 need the emulator).
+- `cd firebase && npm test` -> **7 passed** (security rules). `npm run test:bridge` -> **4 passed** (bridge on the emulator).
+- `cd firmware && pio test -e native` (after `edge/tools/export_vectors.py`) -> **32 passed**.
 
 | What | Files | Tests |
 |---|---|---|
@@ -137,7 +190,7 @@ Tests last run on 2026-11-08 (Mosquitto installed):
 - **Depends on**: Step 4, **D6**.
 
 ### [ ] Step 8 — Flutter app (minimal)
-- **BEFORE STARTING, remind Ala**: create the real Firebase Spark project. The service-account key must stay in a git-ignored file (`secrets/`, `firebase-key*.json`), never in the repo. Then set `cloud.project_id` in `config/farm.yaml`.
+- **In progress**: see section 0 for the Firebase and Flutter status. Key and farm document are done; rules deployment, `firebase login` and the Flutter SDK are pending.
 - **Goal**: screens for live data, alerts (ack, confirm/reject), manual control with return to AUTO, and history (fl_chart). An "offline since…" banner is shown, and commands are disabled while offline.
 - **Files**: `app/` (Flutter project), `app/lib/{screens,models,services}/`, `app/test/`.
 - **Tests**:
@@ -175,7 +228,7 @@ Tests last run on 2026-11-08 (Mosquitto installed):
 - **Depends on**: Steps 5, 10, **D9** (thresholds fixed before trials).
 
 ### [ ] Step 12 — Real hardware bring-up (Gate 1)
-- **BEFORE STARTING**: load the real SMS numbers from a git-ignored local file (`config/secrets.local.yaml`, already ignored), not from `config/safety.yaml`. Planned order: farmer first, then a helper on the farm, then a team member. `edge/tools/export_firmware_config.py` writes the recipients into a committed header, so it must stop doing that first. To decide: the controller currently texts every recipient at once, in list order; a true escalation (next person only if nobody acks) would need new logic in `safety.py` and the firmware.
+- **BEFORE STARTING**: load the real SMS numbers from a git-ignored local file (`config/secrets.local.yaml`, already ignored), not from `config/safety.yaml`. Recipients, in list order: farmer, a helper on the farm, a team member. `edge/tools/export_firmware_config.py` writes the recipients into a committed header, so it must stop doing that first. **Decided 2026-11-08: text everyone at once for the pilot** (the current behaviour): if the fan stops, the chicks suffer within about 10 minutes, so nobody should wait for someone else to answer.
 - **Goal**: replace the simulated HAL with real drivers (SHT31/DHT22, PWM fan + tachometer, ACS712, PC817, SIM800L) and prove safety on the bench before the chicks arrive.
 - **Files**: `firmware/src/drivers/*.cpp`, `firmware/README.md` (wiring), `docs/bench_gate1.md` (results).
 - **Tests** (on the bench, results recorded with n):
@@ -202,8 +255,14 @@ Tests last run on 2026-11-08 (Mosquitto installed):
 | D3 | Fan type: 12 V DC 4-wire PWM, or AC with relay | Steps 2 and 12 | Before Step 2 |
 | D4 | Edge board: Raspberry Pi 4 (2 GB), or a laptop for vision | Steps 10 and 12 | Before Step 10 |
 | D5 | **Decided 2026-11-07: wired UART** (115200 8N1, ESP32 GPIO19/23, JSON lines + CRC16, serial ↔ MQTT bridge on the Pi) | — | Done |
-| D6 | **Decided 2026-11-08**: emulator-only `demo-spg` for Step 7; real Spark project **before Step 8** (key in a git-ignored file). Roles: farmer (read, ack, confirm/reject, manual fan) and team (read, confirm/reject). SMS numbers from `config/secrets.local.yaml` **before Step 12**: farmer, then farm helper, then team member | Step 8 (real project), Step 12 (numbers) | See left |
+| D6 | **Decided 2026-11-08**: tests on the emulator (`demo-spg`); real Spark project `smart-poultry-guardian` (key in a git-ignored file). Roles: farmer (read, ack, confirm/reject, manual fan) and team (read, confirm/reject). SMS numbers from `config/secrets.local.yaml` **before Step 12**: farmer, farm helper, team member, all texted at once | Step 8 (real project), Step 12 (numbers) | See left |
 | D7 | Vision contract with Ahmed: indices, rate, quality flag | Steps 10 and 11 | Before Step 10 |
 | D8 | **Proposed** (to confirm when parts are bought): reference = DS18B20 waterproof probe at chick level, separate from the control probe, KPIs only; outdoor T = a second DS18B20 outside in the shade, same 1-Wire bus. Both optional (`t_ref_c`, `t_out_c` may be null) | Step 9 (outdoor T for L2), Step 12 (wiring) | Before buying parts |
 | D9 | Target-band tolerance and A/C success thresholds (fixed **before** trials) | Step 11, and the closed-loop pilot | Before Step 11 |
 | D10 | GSM coverage at the farm: 2G (SIM800L) or 4G (A7670E) | Step 12 | Before ordering parts |
+
+---
+
+## 4. Possible later improvements
+
+- **SMS escalation** (text the next person only if nobody acknowledges). Not for the pilot: a stopped fan harms the chicks within about 10 minutes, so everyone is texted at once. It would need new logic in `safety.py` and the firmware.

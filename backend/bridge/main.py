@@ -3,7 +3,7 @@
 Emulator (no account):
     FIRESTORE_EMULATOR_HOST=127.0.0.1:8085 python -m bridge.main --password <bridge pw>
 Real project: keep the service-account key OUTSIDE git (see .gitignore):
-    python -m bridge.main --key secrets/firebase-key.json --project <id> --password <bridge pw>
+    python -m bridge.main --key secrets/firebase-key.json --password <bridge pw>
 """
 from __future__ import annotations
 
@@ -19,6 +19,16 @@ from spg.runtime.topics import Topics
 from .cloud import FcmMessenger, FirestoreCloud, LogMessenger
 from .firebase_bridge import FirebaseBridge
 from .outbox import Outbox
+
+
+EMULATOR_PROJECT = "demo-spg"
+
+
+def choose_project(cli: str | None, configured: str, emulator: bool) -> str:
+    """With the emulator, only a demo-* project: a test can never address the real project."""
+    if emulator:
+        return cli if cli and cli.startswith("demo-") else EMULATOR_PROJECT
+    return cli or configured
 
 
 def _firestore(project: str, key: str | None):
@@ -51,7 +61,8 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     cfg = Config.load()
     t = Topics(cfg.farm["farm_id"])
-    client, messenger = _firestore(a.project or cfg.farm["cloud"]["project_id"], a.key)
+    project = choose_project(a.project, cfg.farm["cloud"]["project_id"], bool(os.environ.get("FIRESTORE_EMULATOR_HOST")))
+    client, messenger = _firestore(project, a.key)
     os.makedirs(os.path.dirname(a.outbox) or ".", exist_ok=True)
     bus = MqttBus("spg-bridge", a.host, a.port, "bridge", a.password,
                   will=(t.bridge_status, {"ts": None, "cloud_ok": False}))
