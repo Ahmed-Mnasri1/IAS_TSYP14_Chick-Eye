@@ -1,0 +1,67 @@
+"""Run the Firebase bridge on the edge box.
+
+Emulator (no account):
+    FIRESTORE_EMULATOR_HOST=127.0.0.1:8085 python -m bridge.main --password <bridge pw>
+Real project: keep the service-account key OUTSIDE git (see .gitignore):
+    python -m bridge.main --key secrets/firebase-key.json --project <id> --password <bridge pw>
+"""
+from __future__ import annotations
+
+import argparse
+import logging
+import os
+import time
+
+from spg.config import Config
+from spg.runtime.bus import MqttBus
+from spg.runtime.topics import Topics
+
+from .cloud import FcmMessenger, FirestoreCloud, LogMessenger
+from .firebase_bridge import FirebaseBridge
+from .outbox import Outbox
+
+
+def _firestore(project: str, key: str | None):
+    if os.environ.get("FIRESTORE_EMULATOR_HOST"):
+        from google.auth.credentials import AnonymousCredentials
+        from google.cloud import firestore
+
+        return firestore.Client(project=project, credentials=AnonymousCredentials()), LogMessenger()
+    if project.startswith("demo-"):
+        raise SystemExit(f"{project} is an emulator-only project: set FIRESTORE_EMULATOR_HOST, or use a real project")
+    if not key:
+        raise SystemExit("--key <service-account.json> is required for a real Firebase project")
+    import firebase_admin
+    from firebase_admin import credentials, firestore as admin_firestore
+
+    app = firebase_admin.initialize_app(credentials.Certificate(key), {"projectId": project})
+    return admin_firestore.client(app), FcmMessenger(app)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="SPG Firebase bridge")
+    ap.add_argument("--project", default=None)
+    ap.add_argument("--key", default=os.environ.get("SPG_FIREBASE_KEY"))
+    ap.add_argument("--outbox", default="data/outbox.sqlite")
+    ap.add_argument("--host", default="127.0.0.1")
+    ap.add_argument("--port", type=int, default=1883)
+    ap.add_argument("--password", default=os.environ.get("SPG_BRIDGE_PASSWORD"))
+    ap.add_argument("--zone", type=int, default=1)
+    a = ap.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    cfg = Config.load()
+    t = Topics(cfg.farm["farm_id"])
+    client, messenger = _firestore(a.project or cfg.farm["cloud"]["project_id"], a.key)
+    os.makedirs(os.path.dirname(a.outbox) or ".", exist_ok=True)
+    bus = MqttBus("spg-bridge", a.host, a.port, "bridge", a.password,
+                  will=(t.bridge_status, {"ts": None, "cloud_ok": False}))
+    cloud = FirestoreCloud(client)
+    bridge = FirebaseBridge(bus, cloud, messenger, Outbox(a.outbox), cfg, a.zone)
+    cloud.watch_commands(bridge.farm, bridge.handle_command)
+    while True:
+        bridge.step()
+        time.sleep(1.0)
+
+
+if __name__ == "__main__":
+    main()

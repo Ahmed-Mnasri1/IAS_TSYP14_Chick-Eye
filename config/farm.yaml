@@ -17,3 +17,14 @@ timing:
   agent_command_ttl_s: 120    # an agent command older than this is ignored (-> fallback thermostat)
   vision_period_s: 10         # expected vision publish period
   vision_stale_s: 60          # vision older than this is ignored by the agent
+
+cloud:
+  # Firebase bridge (ROADMAP Step 7). demo-spg = emulator only (D6); a real Spark project comes before Step 8.
+  project_id: demo-spg
+  state_period_s: 60          # zones/{z}/state/current: ~1,440 writes/day (Spark free quota: 20k/day)
+  history_bucket_s: 300       # 5-minute aggregates: 288 writes/day. Raw telemetry is never mirrored.
+  command_ttl_s: 60           # an app command older than this is expired, never applied
+  command_confirm_s: 30       # no telemetry confirmation by then -> "unconfirmed"
+  retry_s: 5                  # delay between attempts while the cloud is unreachable
+  status_period_s: 30         # bridge/status refresh for the edge
+  tokens_cache_s: 600         # how long the members' FCM tokens are cached

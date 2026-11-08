@@ -1,0 +1,28 @@
+name: ac_comparison
+description: Two days of the A vs C trial (4 half-days A, C, C, A) with the optional DS18B20 probes (proposed D8)
+  - reference T at chick level and outdoor T. Until L3 (Step 11) mode C behaves like A, so the two modes should
+  score about the same; the point here is the labelling, the exclusions and the per-mode KPIs.
+start: '2026-11-21T07:00:00Z'      # 08:00 local (UTC+1): the first half-day starts with the run
+duration_h: 48
+placement_date: '2026-11-16'
+seed: 21
+initial:
+  t_c: 27.5
+  rh_pct: 62
+# t_mean 21.5, not 22: at 22 the afternoon peak sits exactly on the heat_stress threshold (+2.5 C for
+# 60 s), and 0.04 C decides whether an event fires. This scenario tests labels and KPIs, not heat stress.
+weather:
+  t_mean: 21.5
+  t_amp: 7.0
+  rh_mean: 60.0
+  rh_amp: 15.0
+  t_peak_hour: 14
+probes: [t_ref, t_out]
+comparison:
+  enabled: true
+  start_date: '2026-11-21'
+  days: 2
+  half_day_start_h: [8, 20]
+  utc_offset_h: 1
+  first_mode: A
+  transition_exclude_min: 30

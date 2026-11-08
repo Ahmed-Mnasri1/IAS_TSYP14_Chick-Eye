@@ -17,15 +17,16 @@ import yaml
 
 from ..agent.monitor import ClimateMonitor
 from ..agent.rules import RuleAgent
+from ..agent.scheduler import ModeScheduler
 from ..climate import StressIndex
 from ..config import Config
 from ..controller.hal import ControllerHal
 from ..controller.safety import SafetyController
 from ..events import EventManager
-from ..kpi import compute_kpis, fault_detection
+from ..kpi import compute_kpis, compute_kpis_by_mode, fault_detection
 from ..timeutil import age_days, epoch_of, iso, parse_iso
 from .birds import SimFlock
-from .hal_sim import SimCurrentSensor, SimFan, SimPower, SimSms, SimTHSensor
+from .hal_sim import SimCurrentSensor, SimFan, SimPower, SimSms, SimTempProbe, SimTHSensor
 from .house import House, HouseParams, Weather
 
 CLIMATE_EVENT_TYPES = ("heat_stress", "cold_stress", "high_humidity")
@@ -90,7 +91,15 @@ class Simulation:
                         for i, sid in enumerate(zcfg["sensors"])]
         self.current = SimCurrentSensor(self.house, cfg.safety["fan_monitor"]["amps_per_pct"], self.rng, self.power)
         self.sms = SimSms()
-        hal = ControllerHal(self.sensors, self.fan, self.current, self.power, self.sms)
+        # optional KPI probes (proposed D8: DS18B20). Own random stream, so adding them does not
+        # change the rest of the run.
+        probes = set(scenario.get("probes", []))
+        prng = random.Random(scenario.get("seed", 0) + 7919)
+        self.t_out = self.weather.at(0.0, 0.0)[0]
+        self.ref_probe = SimTempProbe("ref", lambda: self.house.t, prng, bias=0.15) if "t_ref" in probes else None
+        self.outdoor_probe = SimTempProbe("out", lambda: self.t_out, prng, noise=0.1) if "t_out" in probes else None
+        hal = ControllerHal(self.sensors, self.fan, self.current, self.power, self.sms,
+                            ref_probe=self.ref_probe, outdoor_probe=self.outdoor_probe)
         age_of = lambda now: age_days(self.placement, now)  # noqa: E731
         self.controller = SafetyController(self.zone, cfg.safety, self.timing, cfg.age_curve, hal, age_of)
 
@@ -98,6 +107,8 @@ class Simulation:
         self.agent = RuleAgent(self.zone, cfg.agent, cfg.age_curve, self.stress, self.timing["agent_command_ttl_s"])
         self.monitor = ClimateMonitor(cfg.agent, cfg.age_curve, self.stress)
         self.em = EventManager(cfg.alarms, cfg.agent["recovery"]["window_s"])
+        # A vs C trial: a scenario can carry its own schedule, else the one in agent.yaml
+        self.schedule = ModeScheduler.from_config(scenario.get("comparison", cfg.agent.get("comparison")))
 
         vis = scenario.get("vision", {})
         self.vision_on = vis.get("enabled", True)
@@ -148,6 +159,7 @@ class Simulation:
             tgt = self.cfg.age_curve.at(age_days(self.placement, now))
             hod = datetime.fromtimestamp(now, tz=timezone.utc).hour + (now % 3600) / 3600.0
             t_out, rh_out = self.weather.at(hod, run_h)
+            self.t_out = t_out
             if i > 0:
                 self.house.step(dt, fan_cmd_pct=self.fan.cmd_pct, mains_ok=self.power.ok,
                                 fan_failed=self.flags["fan_failure"], heater_failed=self.flags["heater_failure"],
@@ -184,6 +196,7 @@ class Simulation:
             if edge_ok and not self.flags["agent_crash"] and now - last_agent >= agent_period:
                 last_agent = now
                 dec, cmd = self.agent.step(tel, now)
+                dec.update(self.schedule.label(now))
                 r.decisions.append(dec)
                 if cmd:
                     self.controller.on_agent_command(cmd, now)
@@ -249,6 +262,9 @@ class Simulation:
         r.kpis = compute_kpis(r.telemetry, list(r.events.values()), r.sms, self.stress, tel_period,
                               self.cfg.age_curve, decisions=r.decisions)
         r.kpis["fault_detection"] = fault_detection(self.faults, self.start, list(r.events.values()), r.sms)
+        if self.schedule.enabled:
+            r.kpis["by_mode"] = compute_kpis_by_mode(r.telemetry, list(r.events.values()), r.sms, self.stress,
+                                                     tel_period, self.cfg.age_curve, self.schedule, r.decisions)
         r.kpis["farm_heater_runtime_h"] = round(self.house.heater_runtime_s / 3600, 2)   # farm's, not ours
         return r
 

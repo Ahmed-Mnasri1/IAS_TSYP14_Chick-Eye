@@ -1,0 +1,68 @@
+rules_version = '2';
+// Smart Poultry Guardian. Roles live in farms/{farm}.members = {uid: "farmer" | "team"} and are
+// written only by the admin SDK. The bridge uses the admin SDK, which bypasses these rules.
+//   farmer: reads everything, acknowledges alerts, confirms/rejects events, manual fan control
+//   team:   reads everything, confirms/rejects events; cannot acknowledge alerts or command the fan
+// The app writes nothing except its own device tokens and new, immutable commands.
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    function role(farm) {
+      return get(/databases/$(db)/documents/farms/$(farm)).data.members.get(request.auth.uid, null);
+    }
+    function isMember(farm) { return request.auth != null && role(farm) in ['farmer', 'team']; }
+    function isFarmer(farm) { return request.auth != null && role(farm) == 'farmer'; }
+
+    function commandBase() {
+      let d = request.resource.data;
+      return d.uid == request.auth.uid && d.status == 'pending' && d.created_at == request.time;
+    }
+    function validManual(farm) {
+      let d = request.resource.data;
+      return isFarmer(farm) && commandBase() && d.type == 'manual'
+        && d.keys().hasAll(['type', 'uid', 'status', 'created_at', 'zone', 'mode'])
+        && d.keys().hasOnly(['type', 'uid', 'status', 'created_at', 'zone', 'mode', 'fan_pct', 'reason'])
+        && d.zone is int
+        && ((d.mode == 'AUTO' && !('fan_pct' in d))
+            || (d.mode == 'MANUAL' && d.fan_pct is number && d.fan_pct >= 0 && d.fan_pct <= 100))
+        && (!('reason' in d) || (d.reason is string && d.reason.size() <= 200));
+    }
+    function validFeedback(farm) {
+      let d = request.resource.data;
+      return isMember(farm) && commandBase() && d.type == 'feedback'
+        && d.keys().hasAll(['type', 'uid', 'status', 'created_at', 'event_id', 'action'])
+        && d.keys().hasOnly(['type', 'uid', 'status', 'created_at', 'event_id', 'action', 'comment'])
+        && d.event_id is string && d.event_id.size() <= 128
+        && d.action in ['ack', 'confirm', 'reject', 'delivered']
+        && (d.action != 'ack' || isFarmer(farm))
+        && (!('comment' in d) || (d.comment is string && d.comment.size() <= 500));
+    }
+
+    match /farms/{farm} {
+      allow read: if isMember(farm);
+      allow write: if false;
+      match /zones/{z}/{sub=**} {
+        allow read: if isMember(farm);
+        allow write: if false;
+      }
+      match /events/{id} {
+        allow read: if isMember(farm);
+        allow write: if false;
+      }
+      match /commands/{id} {
+        allow read: if isMember(farm);
+        allow create: if validManual(farm) || validFeedback(farm);
+        allow update, delete: if false;     // immutable for clients; the bridge sets the status
+      }
+    }
+
+    match /users/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['fcm_tokens', 'updated_at'])
+        && request.resource.data.fcm_tokens is list
+        && request.resource.data.fcm_tokens.size() <= 10;
+      allow delete: if false;
+    }
+  }
+}

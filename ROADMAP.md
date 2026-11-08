@@ -27,7 +27,11 @@ Steps are in order. A step can start only when the steps and decisions it depend
 
 ## 1. DONE
 
-Tests last run on 2026-11-07: `cd edge && .venv/Scripts/python -m pytest -q` → **66 passed** (60 s).
+Tests last run on 2026-11-08 (Mosquitto installed):
+- `cd edge && SPG_MQTT_ALL=1 .venv/Scripts/python -m pytest -q` → **139 passed** (12 min 51 s), including all 11 scenario replays over Mosquitto. Without `SPG_MQTT_ALL=1`: 131 tests, about 4 min.
+- `cd backend && ../edge/.venv/Scripts/python -m pytest -q` → **49 passed, 4 skipped** (the 4 need the emulator).
+- `cd firebase && npm test` → **7 passed** (security rules). `npm run test:bridge` → **4 passed** (bridge on the emulator).
+- `cd firmware && pio test -e native` (after `edge/tools/export_vectors.py`) → **32 passed**.
 
 | What | Files | Tests |
 |---|---|---|
@@ -42,6 +46,15 @@ Tests last run on 2026-11-07: `cd edge && .venv/Scripts/python -m pytest -q` →
 | Pilot KPIs from logs | `edge/spg/kpi.py` | `test_scenarios.py` ✔ |
 | Simulator: house physics, flock and vision, simulated HAL, faults, farmer | `edge/spg/sim/*.py` | — |
 | 10 scenarios (winter brooding, warm day, heat wave, fan failure, power cut offline, sensor faults, agent crash, manual override, farm-heater failure at night, cold with no farm heater). Farm heater in the simulator is optional (`house: {farm_heater: none | thermostat}`) and outside our system | `edge/scenarios/*.yaml`, `edge/spg/sim/house.py` | `edge/tests/test_scenarios.py` — 13 ✔ |
+| MQTT runtime: bus interface (in-memory broker + paho-mqtt), edge runtime (agent, monitor, events, heartbeat, alarm acks, `notify` topic for pushes), simulated world (house + ESP32 + camera + farmer) in lockstep with the edge (`sim/clock`), ESP32 alarm outbox + re-send on edge reconnect, replay harness | `edge/spg/runtime/{topics,bus,edge_main,esp32_sim_main,replay}.py` | `edge/tests/test_runtime_local.py` — 17 ✔ (10 scenarios match in-process KPIs) (Step 3) |
+| Mosquitto config + ACLs, one user per device (`esp32-z1`, `edge`, `vision`, `bridge`; `sim` dev only) | `edge/mosquitto/{mosquitto.conf,acl}` | `edge/tests/test_mqtt_runtime.py` — 4 ACL/auth + 3 replays ✔ by default, 10 replays with `SPG_MQTT_ALL=1` (Step 3) |
+| Edge storage + local API: SQLite store (WAL), ingest of every farm topic (`edge` user), FastAPI with bearer token: state, history (raw/bucketed), events, KPIs from SQLite, manual commands and feedback published as `bridge` | `backend/edge_api/{db,ingest,api,main}.py` | `backend/tests/test_api.py` — 20 ✔ (Step 4) |
+| A vs C trial schedule: half-days from 08:00/20:00 local (UTC+1), order reversed daily, transition excluded only where the mode really changes. Labels decisions (`ac_mode`, `ac_period`, `ac_transition`). Config placeholder, disabled | `edge/spg/agent/scheduler.py`, `config/agent.yaml` (`comparison`) | `edge/tests/test_scheduler.py` — 13 ✔ (Step 5) |
+| Optional KPI probes (proposed D8: DS18B20): `t_ref_c` (chick level) and `t_out_c` (outdoor) in telemetry, null when absent or invalid (85.0 C reset value rejected), never used to regulate. KPIs use `t_ref_c` when present and report the source. Per-mode KPIs with per-half-day lines and outdoor T. API: `GET /zones/{z}/kpis?by_mode=true` | `controller/hal.py`, `controller/safety.py`, `kpi.py`, `sim/hal_sim.py`, `scenarios/ac_comparison.yaml`, `shared/schemas/{telemetry,decision}.schema.json`, `backend/edge_api/api.py` | `edge/tests/test_kpi_modes.py` — 11 ✔, `backend/tests/test_api.py` +2 (Step 5) |
+| ESP32 safety firmware (C++, PlatformIO): 1:1 port of `safety.py`, config + age curve from generated JSON, HAL, UART framing with CRC16 (D5), `Node` (dispatch, ticks, telemetry, heartbeat clock sync, alarm outbox), boot to min ventilation, loop + hardware watchdog. `main.cpp` with stub drivers (not compiled for ESP32 yet) | `firmware/lib/spg_safety/src/*`, `firmware/src/main.cpp`, `firmware/platformio.ini`, `edge/tools/{export_vectors,export_firmware_config}.py` | `firmware/test/*` — 32 native ✔ (11 scenarios agree tick by tick with Python); `edge/tests/test_firmware_config.py` ✔ (Step 6) |
+| Serial ↔ MQTT bridge on the Pi (D5): same framing and golden values as the firmware, speaks as `esp32-z1` | `edge/spg/runtime/serial_link.py` | `edge/tests/test_serial_link.py` — 13 ✔ (Step 6) |
+| Firebase bridge (emulator only, `demo-spg`): state about 1/min, 5-min history, events, FCM pushes with alert → FCM latency log, durable outbox, commands from Firestore with a role check, 60 s expiry, `applied`/`clamped` only on telemetry confirmation, `bridge/status` to the edge | `backend/bridge/{firebase_bridge,outbox,cloud,main}.py`, `config/farm.yaml` (`cloud`), `spg/runtime/{topics,edge_main}.py`, `edge/mosquitto/acl` | `backend/tests/test_bridge.py` — 27 ✔, `test_bridge_emulator.py` — 4 ✔ (Step 7) |
+| Firestore security rules: farmer and team roles, immutable validated commands, no client write to farm data | `firebase/firestore.rules`, `firebase/firebase.json` | `firebase/tests/rules.test.js` — 7 ✔ (Step 7) |
 | Design docs | `architecture.md`, `docs/architecture.md`, `docs/vision-contract.md`, `design_system.md` | — |
 | Placeholders only (no code yet) | `firmware/README.md`, `backend/README.md`, `app/README.md` | — |
 
@@ -67,40 +80,49 @@ Tests last run on 2026-11-07: `cd edge && .venv/Scripts/python -m pytest -q` →
 - **Tests**: `test_scenarios.py` passes with the pen parameters. A new test checks that the minimum-ventilation airflow is within the pen's limits.
 - **Depends on**: Step 1, **D1**, **D2**, **D3**.
 
-### [ ] Step 3 — MQTT runtime
+### [x] Step 3 — MQTT runtime (done 2026-11-07)
 - **Goal**: the edge runtime (agent + monitor + events) runs against Mosquitto with ACLs. A simulated ESP32 process talks over the broker, so all 9 scenarios replay end to end.
 - **Files**: `edge/spg/runtime/{bus.py,edge_main.py,esp32_sim_main.py}`, `edge/mosquitto/mosquitto.conf`, `acl`, `edge/tests/test_mqtt_runtime.py`.
 - **Tests**:
   - KPIs over MQTT match the in-process KPIs within tolerance for each scenario.
   - The ESP32 falls back to FALLBACK when the agent stops publishing (TTL 120 s).
   - The test is skipped cleanly if no broker is installed.
+  - **Result**: all 10 scenarios match in-process KPIs over the in-memory bus and over Mosquitto (tolerance: ±2 points time-in-band and mean fan %, ±0.5 stage changes/h, same fault and climate event types, ≤ 30 s extra alert/SMS latency). ACLs tested: wrong password refused, ESP32 cannot send manual commands, camera cannot command the fan, ESP32 cannot read other zones or events. Edge and ESP32 also run as two separate processes (`edge_main --sim-clock` + `esp32_sim_main`).
+  - **Known limits**: an alarm transition that both starts and ends in the ≤ 25 s before the ESP32 notices the edge is gone is not replayed (active alarms are). The broker listens on 127.0.0.1 only; open it to the LAN with TLS in Step 12.
 - **Depends on**: Step 1.
 
-### [ ] Step 4 — Edge storage + API
+### [x] Step 4 — Edge storage + API (done 2026-11-07)
 - **Goal**: ingest everything into SQLite. The FastAPI service serves state, history, events, KPIs, manual commands and event feedback.
 - **Files**: `backend/edge_api/{db.py,ingest.py,api.py}`, `backend/tests/test_api.py`, `backend/README.md`.
 - **Tests** (FastAPI TestClient on a replayed scenario):
   - History matches the JSONL logs.
   - A manual command reaches the simulated ESP32 and is acknowledged.
   - KPIs are computed from SQLite.
+  - **Result**: 20 tests. Raw history equals the published telemetry; bucketed history aggregates correctly; events equal the edge event manager; KPIs from SQLite equal the replay KPIs (except `sms_sent`, null: SMS do not cross the bus). A manual command through the API reaches the simulated ESP32 (telemetry shows MANUAL, 70 %) and AUTO brings it back. An ack through the API stops the SMS escalation (control: without it the SMS goes out). Token required on every route; bad commands give 422. Also checked with the real service: uvicorn + Mosquitto + ACL, manual command ingested back through the broker.
+  - **Changes outside the plan**: `SimWorld.steps()` (step-by-step simulation for live API tests); ACL: the `edge` user may now read commands, decisions, events and `notify` (for the ingest), covered by a new MQTT test.
 - **Depends on**: Step 3.
 
-### [ ] Step 5 — A/C scheduler + reference thermometer + KPIs per mode
+### [x] Step 5 — A/C scheduler + reference thermometer + KPIs per mode (done 2026-11-07)
 - **Goal**: alternate A and C by half-day, reverse the order each day, mark transitions, and add a reference-T input. KPIs are computed per mode, with transitions excluded and on the reference probe.
 - **Files**: `edge/spg/agent/scheduler.py`, `shared/schemas/telemetry.schema.json` (add `t_ref`), `edge/spg/kpi.py`, `edge/tests/test_scheduler.py`, `test_kpi_modes.py`.
 - **Tests**:
   - The 14-day schedule is correct (order reversed daily).
   - Transition minutes are excluded.
   - KPIs use `t_ref` when present.
+  - **Result**: 13 scheduler tests (14-day schedule, 28 half-days, A/C balanced, each mode as many days as nights; transitions only on real mode changes: A C | C A gives no exclusion at C→C), 11 KPI tests (KPIs on `t_ref_c`, fallback to the control probe, per-mode split with exact sample counts, events in transitions excluded, outdoor T per half-day, probes never change the fan, bad DS18B20 readings → null), +2 API tests. New 2-day scenario `ac_comparison` (A, C, C, A): A 82.6 % vs C 80.1 % in band — the same within noise, as expected while C = A (L3 is Step 11). Daytime half-days score ~63 %, nights 100 %: this is why the daily reversal is needed.
+  - **Placeholders**: trial dates in `config/agent.yaml` (`comparison.enabled: false`, start 2026-11-21, 10 days, 30 min exclusion) until D9. Probe model per D8 (proposed).
 - **Depends on**: Step 4, **D8**.
 
-### [ ] Step 6 — ESP32 safety firmware (native, no hardware)
+### [x] Step 6 — ESP32 safety firmware (native, no hardware) (done 2026-11-07)
 - **Goal**: port `safety.py` to C++ (PlatformIO). Use the same HAL as C++ interfaces, with simulated drivers. JSON contract over the link chosen in D5.
 - **Files**: `firmware/platformio.ini`, `firmware/src/{safety.cpp,hal.h,link.cpp,sms.cpp,main.cpp}`, `firmware/test/test_vectors/`, `edge/tools/export_vectors.py`.
 - **Tests**: `pio test -e native` gives 100 % agreement with the Python safety outputs on vectors exported from the 9 scenarios. Watchdog and boot-to-minimum-ventilation are unit-tested.
+  - **Result**: 32 native test cases. `test_vectors`: 11 scenarios, about 220,000 ticks, agree tick by tick with the Python reference. Floats are exchanged as hex strings, so the comparison is exact. A mutation test (a planted 0.1 °C hysteresis bug) is caught in 3 scenarios, then reverted. Boot goes to minimum ventilation before any reading. The loop watchdog and the hardware task watchdog are wired; only the loop watchdog is unit-tested. With D5 = UART: `<json>*CRC16
+` framing in C++ and Python with shared golden frames, plus a serial ↔ MQTT bridge on the Pi (13 tests). The firmware config header is generated from `config/*.yaml`, and a test fails if it goes stale.
+  - **Not done**: the ESP32 build (`pio run -e esp32dev`) was not compiled: the toolchain is a large download. Do it before Step 12. `main.cpp` uses stub drivers (no reading, so it holds minimum ventilation and raises sensor_failure). Config update over the link is still open.
 - **Depends on**: Step 3, **D5**.
 
-### [ ] Step 7 — Firebase bridge
+### [x] Step 7 — Firebase bridge (done on the emulator 2026-11-08)
 - **Goal**: the edge pushes state, 5-min history and events to Firestore, and sends FCM from the edge (HTTP v1, service account). It listens for manual and ack commands. An outbox holds data while offline. Firestore rules use roles (farmer, team). No Cloud Functions.
 - **Files**: `backend/bridge/{firebase_bridge.py,outbox.py}`, `firebase/firestore.rules`, `firebase/firebase.json`, `backend/tests/test_bridge.py`, `firebase/tests/rules.test.js`.
 - **Tests** (Firebase emulator):
@@ -108,9 +130,14 @@ Tests last run on 2026-11-07: `cd edge && .venv/Scripts/python -m pytest -q` →
   - The outbox flushes after an internet cut.
   - The manual round trip works.
   - Alert → FCM latency is logged.
+  - **Result**: 7 rule tests, 27 logic tests, 4 tests on the real Firestore client and emulator (live listener). About 1,729 Firestore writes for a simulated day (Spark free quota: 20k). An internet cut loses nothing: the outbox delivers after it, and the alert → FCM delay is on record. A command older than 60 s is expired and never moves the fan. Only the farmer's ack stops the SMS (control: the team's ack is rejected and the SMS goes out).
+  - **Changes outside the plan**: manual commands and event feedback share `commands/{id}` (one listener, not the `events/{id}/feedback` proposed in `architecture.md`). New topic `bridge/status`, writable only by the `bridge` user. In production the edge now assumes the cloud is unreachable until the bridge says otherwise, so SMS escalation starts early.
+  - **Not proven**: the emulator has no FCM, so no real push has been sent (`FcmMessenger` is untested). Expired device tokens are not removed. Farm-offline is an in-app banner only (no push when the app is closed, Spark plan).
+  - **Seen while testing**: `sensor_status` flickers to `degraded` on single-sample noise (simulated noise at 5 s ticks can exceed the 3 °C/min plausibility limit). The 60 s alarm delay filters it. Check against real SHT31 noise in Step 12.
 - **Depends on**: Step 4, **D6**.
 
 ### [ ] Step 8 — Flutter app (minimal)
+- **BEFORE STARTING, remind Ala**: create the real Firebase Spark project. The service-account key must stay in a git-ignored file (`secrets/`, `firebase-key*.json`), never in the repo. Then set `cloud.project_id` in `config/farm.yaml`.
 - **Goal**: screens for live data, alerts (ack, confirm/reject), manual control with return to AUTO, and history (fl_chart). An "offline since…" banner is shown, and commands are disabled while offline.
 - **Files**: `app/` (Flutter project), `app/lib/{screens,models,services}/`, `app/test/`.
 - **Tests**:
@@ -148,6 +175,7 @@ Tests last run on 2026-11-07: `cd edge && .venv/Scripts/python -m pytest -q` →
 - **Depends on**: Steps 5, 10, **D9** (thresholds fixed before trials).
 
 ### [ ] Step 12 — Real hardware bring-up (Gate 1)
+- **BEFORE STARTING**: load the real SMS numbers from a git-ignored local file (`config/secrets.local.yaml`, already ignored), not from `config/safety.yaml`. Planned order: farmer first, then a helper on the farm, then a team member. `edge/tools/export_firmware_config.py` writes the recipients into a committed header, so it must stop doing that first. To decide: the controller currently texts every recipient at once, in list order; a true escalation (next person only if nobody acks) would need new logic in `safety.py` and the firmware.
 - **Goal**: replace the simulated HAL with real drivers (SHT31/DHT22, PWM fan + tachometer, ACS712, PC817, SIM800L) and prove safety on the bench before the chicks arrive.
 - **Files**: `firmware/src/drivers/*.cpp`, `firmware/README.md` (wiring), `docs/bench_gate1.md` (results).
 - **Tests** (on the bench, results recorded with n):
@@ -173,9 +201,9 @@ Tests last run on 2026-11-07: `cd edge && .venv/Scripts/python -m pytest -q` →
 | D2 | How the chicks are heated (farm heater? none?) — the system has no heater | Step 2 (simulator), and the start of the pilot | Before Step 2, and before the chicks arrive |
 | D3 | Fan type: 12 V DC 4-wire PWM, or AC with relay | Steps 2 and 12 | Before Step 2 |
 | D4 | Edge board: Raspberry Pi 4 (2 GB), or a laptop for vision | Steps 10 and 12 | Before Step 10 |
-| D5 | ESP32 ↔ edge link: wired UART, or Wi-Fi MQTT | Step 6 | Before Step 6 |
-| D6 | Firebase project owner, users and roles, SMS recipients | Steps 7 and 8 | Before Step 7 |
+| D5 | **Decided 2026-11-07: wired UART** (115200 8N1, ESP32 GPIO19/23, JSON lines + CRC16, serial ↔ MQTT bridge on the Pi) | — | Done |
+| D6 | **Decided 2026-11-08**: emulator-only `demo-spg` for Step 7; real Spark project **before Step 8** (key in a git-ignored file). Roles: farmer (read, ack, confirm/reject, manual fan) and team (read, confirm/reject). SMS numbers from `config/secrets.local.yaml` **before Step 12**: farmer, then farm helper, then team member | Step 8 (real project), Step 12 (numbers) | See left |
 | D7 | Vision contract with Ahmed: indices, rate, quality flag | Steps 10 and 11 | Before Step 10 |
-| D8 | Reference thermometer model, and outdoor-T source | Steps 5 and 9 | Before Step 5 |
+| D8 | **Proposed** (to confirm when parts are bought): reference = DS18B20 waterproof probe at chick level, separate from the control probe, KPIs only; outdoor T = a second DS18B20 outside in the shade, same 1-Wire bus. Both optional (`t_ref_c`, `t_out_c` may be null) | Step 9 (outdoor T for L2), Step 12 (wiring) | Before buying parts |
 | D9 | Target-band tolerance and A/C success thresholds (fixed **before** trials) | Step 11, and the closed-loop pilot | Before Step 11 |
 | D10 | GSM coverage at the farm: 2G (SIM800L) or 4G (A7670E) | Step 12 | Before ordering parts |

@@ -38,6 +38,13 @@ FanDriver = Actuator
 ACTUATOR_KINDS: tuple[str, ...] = ("fan",)
 
 
+class TempProbe(Protocol):
+    """Temperature-only probe. Proposed (D8): DS18B20 on the ESP32's 1-Wire bus."""
+    id: str
+
+    def read_c(self) -> float | None: ...
+
+
 class CurrentSensor(Protocol):
     def read_amps(self) -> float | None: ...
 
@@ -59,6 +66,9 @@ class ControllerHal:
     sms: SmsModem
     # further actuators as (kind, driver), e.g. a second fan: [("fan", fan2)]
     actuators: list[tuple[str, Actuator]] = field(default_factory=list)
+    # Optional probes reported in telemetry for the KPIs and for context. Never used to regulate.
+    ref_probe: TempProbe | None = None       # reference T at chick level, separate from the control probes
+    outdoor_probe: TempProbe | None = None   # outdoor T, in the shade
 
     def __post_init__(self) -> None:
         self._by_kind: dict[str, list[Actuator]] = {k: [] for k in ACTUATOR_KINDS}

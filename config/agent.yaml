@@ -60,3 +60,16 @@ conditions:
 
 recovery:
   window_s: 1800    # an event not cleared this long after detection is marked "not recovered" and escalated
+
+comparison:
+  # A vs C trial (project note): modes alternate by half-day, the order is reversed every day,
+  # and the minutes after a real mode change are excluded from the KPIs. Until Step 11 (L3),
+  # mode C behaves like mode A: the schedule only labels decisions and KPIs.
+  # PLACEHOLDER values: set the dates with the partner once gates 1 and 2 are passed (D9).
+  enabled: false
+  start_date: "2026-11-21"      # first closed-loop day (phase 3), local date
+  days: 10
+  half_day_start_h: [8, 20]     # local hours where the two 12 h periods start
+  utc_offset_h: 1               # Africa/Tunis: UTC+1, no daylight saving
+  first_mode: A                 # mode of the first period; reversed every day
+  transition_exclude_min: 30    # excluded from the comparison after each real mode change

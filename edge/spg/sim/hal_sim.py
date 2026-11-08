@@ -36,6 +36,21 @@ class SimTHSensor:
         return r
 
 
+class SimTempProbe:
+    """Temperature-only probe (DS18B20-like) reading a value from the simulation."""
+
+    def __init__(self, probe_id: str, source, rng: random.Random, noise: float = 0.05, bias: float = 0.0):
+        self.id, self.source, self.rng, self.noise, self.bias = probe_id, source, rng, noise, bias
+        self.fault: str | None = None     # None | dropout | power_on_reset
+
+    def read_c(self) -> float | None:
+        if self.fault == "dropout":
+            return None
+        if self.fault == "power_on_reset":
+            return 85.0
+        return round(self.source() + self.bias + self.rng.gauss(0, self.noise), 2)
+
+
 class SimFan:
     def __init__(self):
         self.cmd_pct = 0.0

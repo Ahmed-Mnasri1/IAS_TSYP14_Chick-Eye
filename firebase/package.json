@@ -1,0 +1,14 @@
+{
+  "name": "spg-firebase",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "firebase emulators:exec --only firestore --project demo-spg \"node --test tests/rules.test.js\"",
+    "test:bridge": "firebase emulators:exec --only firestore --project demo-spg \"node tests/run_bridge_pytest.mjs\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "firebase": "^13.2.0",
+    "firebase-tools": "^15.35.0"
+  }
+}
