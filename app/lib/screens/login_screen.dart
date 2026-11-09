@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_theme.dart';
+
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key, required this.signIn});
 
@@ -40,43 +42,66 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
+    final tone = context.status.tone(Severity.critical);
     return Scaffold(
-      appBar: AppBar(title: const Text('Smart Poultry Guardian')),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 360),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                TextField(
-                  key: const Key('email'),
-                  controller: _email,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(labelText: 'Email'),
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  key: const Key('password'),
-                  controller: _password,
-                  obscureText: true,
-                  decoration: const InputDecoration(labelText: 'Password'),
-                ),
-                const SizedBox(height: 16),
-                if (_error != null) ...[
-                  Text(_error!,
-                      style:
-                          TextStyle(color: Theme.of(context).colorScheme.error)),
-                  const SizedBox(height: 8),
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(Insets.xl),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 380),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  CircleAvatar(
+                    radius: 40,
+                    backgroundColor: colors.primaryContainer,
+                    child: Icon(Icons.shield_outlined, size: 44, color: colors.onPrimaryContainer),
+                  ),
+                  const SizedBox(height: Insets.l),
+                  Text('Smart Poultry Guardian',
+                      textAlign: TextAlign.center,
+                      style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+                  const SizedBox(height: Insets.xs),
+                  Text('Climate monitoring for your flock',
+                      textAlign: TextAlign.center,
+                      style: text.bodyLarge?.copyWith(color: colors.onSurfaceVariant)),
+                  const SizedBox(height: Insets.xxl),
+                  TextField(
+                    key: const Key('email'),
+                    controller: _email,
+                    keyboardType: TextInputType.emailAddress,
+                    autofillHints: const [AutofillHints.email],
+                    decoration: const InputDecoration(
+                        labelText: 'Email', prefixIcon: Icon(Icons.mail_outline)),
+                  ),
+                  const SizedBox(height: Insets.m),
+                  TextField(
+                    key: const Key('password'),
+                    controller: _password,
+                    obscureText: true,
+                    autofillHints: const [AutofillHints.password],
+                    decoration: const InputDecoration(
+                        labelText: 'Password', prefixIcon: Icon(Icons.lock_outline)),
+                  ),
+                  const SizedBox(height: Insets.l),
+                  if (_error != null) ...[
+                    Text(_error!, style: TextStyle(color: tone.color, fontWeight: FontWeight.w600)),
+                    const SizedBox(height: Insets.m),
+                  ],
+                  FilledButton(
+                    key: const Key('sign_in'),
+                    onPressed: _busy ? null : _submit,
+                    child: _busy
+                        ? const SizedBox.square(
+                            dimension: 24, child: CircularProgressIndicator(strokeWidth: 3))
+                        : const Text('Sign in'),
+                  ),
                 ],
-                FilledButton(
-                  key: const Key('sign_in'),
-                  onPressed: _busy ? null : _submit,
-                  child: const Text('Sign in'),
-                ),
-              ],
+              ),
             ),
           ),
         ),

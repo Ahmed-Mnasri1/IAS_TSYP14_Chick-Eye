@@ -19,7 +19,22 @@ class ZoneState {
     required this.activeAlarms,
     required this.edgeSeenAt,
     required this.explanation,
+    this.fanRequestPct,
+    this.overrides = const [],
+    this.errorC,
   });
+
+  final double? fanRequestPct;
+  final List<String> overrides;
+
+  /// Felt temperature minus target, from the agent's last decision. Absent until it has decided.
+  final double? errorC;
+
+  double? get feltC => errorC == null ? null : targetC + errorC!;
+
+  /// The age-curve band, or a narrow default when the farm did not send one.
+  double get bandLow => bandC?[0] ?? targetC - 1;
+  double get bandHigh => bandC?[1] ?? targetC + 1;
 
   final String mode;
   final double ageDays;
@@ -55,6 +70,9 @@ class ZoneState {
       activeAlarms: List<String>.from(d['active_alarms'] as List? ?? const []),
       edgeSeenAt: parseTime(d['edge_seen_at']),
       explanation: why is String ? why : null,
+      fanRequestPct: _num(d['fan_request_pct']),
+      overrides: List<String>.from(d['overrides'] as List? ?? const []),
+      errorC: decision is Map ? _num(decision['error_c']) : null,
     );
   }
 }

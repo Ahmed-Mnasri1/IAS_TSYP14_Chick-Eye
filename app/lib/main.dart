@@ -12,6 +12,7 @@ import 'screens/home_screen.dart';
 import 'screens/login_screen.dart';
 import 'services/farm_repository.dart';
 import 'services/push_tokens.dart';
+import 'theme/app_theme.dart';
 
 const farmId = 'zaghouan-01';
 const zone = 1;
@@ -45,13 +46,17 @@ Future<void> main() async {
 }
 
 class SpgApp extends StatelessWidget {
-  const SpgApp({super.key});
+  const SpgApp({super.key, this.themeMode = ThemeMode.system});
+
+  final ThemeMode themeMode;
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Smart Poultry Guardian',
-      theme: ThemeData(colorSchemeSeed: Colors.green),
+      theme: SpgTheme.light,
+      darkTheme: SpgTheme.dark,
+      themeMode: themeMode,
       home: StreamBuilder<User?>(
         stream: FirebaseAuth.instance.authStateChanges(),
         builder: (context, snap) {

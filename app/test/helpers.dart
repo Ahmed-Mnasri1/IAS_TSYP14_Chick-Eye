@@ -1,4 +1,18 @@
+import 'package:flutter/material.dart';
+import 'package:spg_guardian/theme/app_theme.dart';
+
 final t0 = DateTime.utc(2026, 11, 9, 10);
+
+/// The app's theme, with the endless animations (fan, skeleton) off so that pumpAndSettle ends.
+/// That is also what a phone set to "remove animations" gets.
+Widget testApp(Widget home, {ThemeData? theme}) => MaterialApp(
+      theme: theme ?? SpgTheme.light,
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(disableAnimations: true),
+        child: child!,
+      ),
+      home: home,
+    );
 
 String iso(DateTime t) => t.toUtc().toIso8601String();
 
@@ -9,6 +23,9 @@ Map<String, dynamic> stateDoc({
   double? tAir = 27.1,
   double? rh = 60.0,
   double fan = 30.0,
+  double? request,
+  List<String> overrides = const [],
+  double? errorC,
   List<String> alarms = const [],
 }) =>
     {
@@ -21,17 +38,18 @@ Map<String, dynamic> stateDoc({
       't_air_c': tAir,
       'rh_pct': rh,
       'sensor_status': 'ok',
-      'fan_request_pct': fan,
+      'fan_request_pct': request ?? fan,
       'fan_pct': fan,
       'fan_current_a': 0.6,
       'fan_running': true,
       'mains_ok': true,
-      'overrides': <String>[],
+      'overrides': overrides,
       'active_alarms': alarms,
       'decision': {
         'ts': iso(seenAt),
         'stage': 2,
         'fan_pct': fan,
+        'error_c': errorC,
         'explanation': 'In band, holding stage 2',
         'ac_mode': null,
       },

@@ -79,14 +79,20 @@ void main() {
     await mark('manual_tap');
     await tapKey(t, 'manual_apply');
     await tapKey(t, 'confirm_yes');
-    await untilFound(t, find.text('Mode: MANUAL'));
-    await untilFound(t, find.textContaining('Applied'));
+    await untilFound(t, find.text('MANUAL'));
+    await until(
+        t,
+        () =>
+            find.byKey(const Key('command_status')).evaluate().isNotEmpty &&
+            (t.widget<Text>(find.byKey(const Key('command_status'))).data ?? '')
+                .startsWith('Applied'),
+        'the manual command to be applied');
     await mark('manual_applied');
 
     await mark('auto_tap');
     await tapKey(t, 'auto_button');
     await tapKey(t, 'confirm_yes');
-    await untilFound(t, find.text('Mode: AUTO'));
+    await untilFound(t, find.text('AUTO'));
     await mark('auto_applied');
 
     // The farm loses the internet: real timings, so more than 3 minutes
@@ -135,13 +141,13 @@ void main() {
     // An alert reaches the app, and the farmer answers it
     await rig('fan_fail');
     await openTab(t, 'Alerts');
-    final alert = find.textContaining('CRITICAL: fan stopped');
+    final alert = find.text('Fan stopped');
     await untilFound(t, alert, timeout: const Duration(seconds: 150));
     await mark('alert_seen');
     // Other alerts can be open too (the simulated climate and flock raise their own).
     final ackButton = find.descendant(
         of: find.ancestor(of: alert, matching: find.byType(Card)),
-        matching: find.widgetWithText(TextButton, 'Acknowledge'));
+        matching: find.text('Acknowledge'));
     await t.tap(ackButton);
     await t.pump(const Duration(milliseconds: 500));
     await untilGone(t, ackButton);

@@ -593,6 +593,46 @@ La note limite le prototype à une version minimale : mesures, alertes et repris
 - La reprise en main : passage en mode manuel, puis retour à l'automatique.
 - Le comportement quand le réseau est coupé : la ventilation doit continuer.
 
+### 7.1 Interface visuelle
+
+Implémentation : `app/lib/theme/app_theme.dart` et `app/lib/widgets/`. L'éleveur utilise l'application dans le poulailler : lumière variable, mains occupées ou gantées, réseau parfois absent.
+
+**Principes**
+- La **température ressentie par rapport à la bande d'âge** est l'information principale. Tout le reste passe après.
+- Une couleur n'est jamais seule : elle s'accompagne toujours d'une icône ou d'un mot (« Au-dessus de la bande », « Critique »).
+- Si l'application ne sait pas, elle le dit : « -- », « Aucune mesure », « Ferme hors ligne ». Jamais de valeur inventée.
+- Une commande qu'on ne peut pas envoyer reste visible, grisée, avec sa raison.
+
+**Couleurs**
+
+| Rôle | Clair | Sombre | Sens |
+|---|---|---|---|
+| Marque | `#0F766E` (graine Material 3) | même graine | Vert sarcelle calme, actions principales |
+| OK | `#15803D` | `#4ADE80` | Dans la bande, en marche |
+| Avertissement | `#B45309` | `#FBBF24` | Hors bande de moins de 1,5 °C, priorité haute, mode secours |
+| Critique | `#B91C1C` | `#F87171` | Hors bande de plus de 1,5 °C, priorité critique, hors ligne |
+| Information | `#1D4ED8` | `#60A5FA` | Priorité moyenne, mode manuel |
+| Neutre | `#52606D` | `#9AA7B2` | Priorité basse, commandes verrouillées |
+
+Chaque couleur a un fond et un texte associés, avec un contraste d'au moins 4,5:1, vérifié par un test.
+
+**Typographie.** Manrope (400 à 800), **embarquée dans l'application** et non chargée à l'exécution, car le poulailler peut être sans réseau. Chiffres à largeur fixe pour les mesures.
+
+**Espacements et formes.** Échelle 4, 8, 12, 16, 24, 32 px. Rayons : puces 10, contrôles 14, cartes 18. Cartes plates, bordure fine, sans ombre. Zones tactiles principales de 56 px au moins.
+
+**Écrans**
+
+| Écran | Contenu |
+|---|---|
+| Temps réel | Cadran de la température ressentie avec la bande d'âge (vert, puis ambre et rouge), cartes air, humidité, âge, consigne, ventilateur animé selon le %, puce de mode, dernière décision de l'agent. Sans décision récente, le cadran affiche la température de l'air et l'indique |
+| Alertes | Cartes colorées selon la priorité, durée depuis le début, statut (active, acquittée, terminée). Acquitter : éleveur seulement. Confirmer ou fausse alerte : éleveur et équipe. Badge du nombre d'alertes actives |
+| Intervention | Grand curseur, confirmation en feuille basse, demandé contre appliqué, chaque limite de sécurité expliquée en mots, retour à AUTO. Verrouillé et grisé avec la raison pour l'équipe ou hors ligne |
+| Suivi | Température (bande d'âge ombrée), humidité, ventilateur sur 6 h, 24 h ou 7 jours, infobulles au toucher |
+
+**Mouvement.** Animations discrètes, 250 à 600 ms. Tout mouvement continu (ventilateur, squelettes de chargement) s'arrête si le téléphone demande de réduire les animations, et le ventilateur s'arrête sur les onglets masqués.
+
+**Coût Firestore (offre Spark).** La vue 7 jours lit un point toutes les 30 minutes (336 lectures au lieu de 2 016). Le suivi n'est lu qu'à l'ouverture de l'onglet.
+
 ---
 
 ## 8. Données et journal

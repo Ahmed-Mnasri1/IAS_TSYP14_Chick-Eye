@@ -49,6 +49,7 @@ class _Pending:
 class _Bucket:
     def __init__(self, start: int):
         self.start, self.n = start, 0
+        self.band: list[float] | None = None
         self.vals: dict[str, list[float]] = {"t": [], "rh": [], "fan": [], "felt_err": []}
 
     def add(self, key: str, v: float | None) -> None:
@@ -63,6 +64,7 @@ class _Bucket:
             out[f"{name}_min"] = round(min(xs), 2) if xs else None
             out[f"{name}_mean"] = round(sum(xs) / len(xs), 2) if xs else None
             out[f"{name}_max"] = round(max(xs), 2) if xs else None
+        out["band_c"] = self.band
         return out
 
 
@@ -121,7 +123,7 @@ class FirebaseBridge:
     # ------------------------------------------------------------------ edge -> cloud
     def _on_decision(self, _topic: str, m: dict) -> None:
         with self._lock:
-            self.decision = {k: m.get(k) for k in ("ts", "stage", "fan_pct", "explanation", "ac_mode")}
+            self.decision = {k: m.get(k) for k in ("ts", "stage", "fan_pct", "error_c", "explanation", "ac_mode")}
 
     def _on_telemetry(self, _topic: str, m: dict) -> None:
         with self._lock:
@@ -147,6 +149,7 @@ class FirebaseBridge:
             self._bucket = _Bucket(start)
         b = self._bucket
         b.n += 1
+        b.band = m.get("band_c", b.band)
         t, rh = m.get("t_air_c"), m.get("rh_pct")
         b.add("t", t)
         b.add("rh", rh)

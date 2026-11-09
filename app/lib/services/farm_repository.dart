@@ -53,6 +53,46 @@ class FarmRepository {
     return q.docs.reversed.map((d) => HistoryPoint.fromMap(d.data())).toList();
   }
 
+  /// A week of 5-minute points would cost 2,016 reads per view, so this reads one bucket every
+  /// [step] by its id (the bucket's start, in epoch seconds).
+  Future<List<HistoryPoint>> historySampled({
+    required DateTime now,
+    required Duration span,
+    Duration step = const Duration(minutes: 30),
+  }) async {
+    final history = _farm.collection('zones/$zone/history');
+    const bucketS = 300;
+    final latest = now.millisecondsSinceEpoch ~/ 1000 ~/ bucketS * bucketS;
+    final count = span.inSeconds ~/ step.inSeconds;
+    final docs = await Future.wait([
+      for (var i = count - 1; i >= 0; i--)
+        history.doc('${latest - i * step.inSeconds}').get(),
+    ]);
+    return docs
+        .where((d) => d.exists)
+        .map((d) => HistoryPoint.fromMap(d.data()!))
+        .toList();
+  }
+
+  /// Pull-to-refresh: asks the server, so it fails visibly when there is no connection.
+  Future<ZoneSnapshot> fetchZone() async {
+    final s = await _farm
+        .collection('zones/$zone/state')
+        .doc('current')
+        .get(const GetOptions(source: Source.server));
+    return ZoneSnapshot(s.exists ? ZoneState.fromMap(s.data()!) : null,
+        fromCache: false);
+  }
+
+  Future<List<FarmEvent>> fetchEvents({int limit = 50}) async {
+    final q = await _farm
+        .collection('events')
+        .orderBy('detected_at', descending: true)
+        .limit(limit)
+        .get(const GetOptions(source: Source.server));
+    return q.docs.map((d) => FarmEvent.fromMap(d.id, d.data())).toList();
+  }
+
   Stream<CommandStatus> watchCommand(String id) => _commands
       .doc(id)
       .snapshots()

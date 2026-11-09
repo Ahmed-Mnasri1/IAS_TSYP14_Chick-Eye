@@ -115,6 +115,7 @@ def test_state_history_stay_under_the_spark_quota(day):
     assert day.cloud.writes < 2000            # free quota: 20k/day; the design target is about 2k
     state = day.cloud.docs[day.state]
     assert state["zone"] == 1 and "edge_seen_at" in state and "explanation" in state["decision"]
+    assert isinstance(state["decision"]["error_c"], float)     # the app shows the felt temperature from it
 
 
 def test_history_is_five_minute_aggregates(day):
@@ -123,6 +124,7 @@ def test_history_is_five_minute_aggregates(day):
     h = hist[sorted(hist)[10]]
     assert h["bucket_s"] == 300 and h["n"] == 30                         # 10 s telemetry
     assert h["t_min"] <= h["t_mean"] <= h["t_max"] and h["fan_min"] <= h["fan_max"]
+    assert len(h["band_c"]) == 2 and h["band_c"][0] < h["band_c"][1]   # shaded on the app's chart
 
 
 def test_bridge_never_mirrors_raw_telemetry(day):

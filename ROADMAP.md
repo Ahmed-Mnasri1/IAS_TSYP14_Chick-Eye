@@ -29,6 +29,8 @@ Steps are in order. A step can start only when the steps and decisions it depend
 
 **Where we are.** Steps 1, 3, 4, 5, 6, 7 are done and on branch `ala`, which `main` does not have yet (no pull request opened). **Step 8 (Flutter app) is committed and has run on a real phone against the real project, with real pushes (2026-11-09).** **Step 2 (pilot pen model, on provisional D1, D2, D3), Step 9 (L2 agent, no gain over L1 in the pen, L1 stays the default), Step 10 (vision in shadow mode) and Step 11 (L3, off by default) are done in the simulator and on Ahmed's recording, on a provisional vision contract.** Step 12 is prepared without hardware (shopping list, wiring, bench procedure). It waits for the parts and D10.
 
+**App redesign (2026-11-09).** New look, light and dark, described in `design_system.md` §7.1. All tests pass. The release build is installed on the Xiaomi over the old one. Not yet checked by hand on the phone: the new screens against real data, haptics and touch tooltips. The felt temperature and the band shading of old history points need the updated bridge (`error_c`, `band_c`); without them the app shows the air temperature and the current band. The 7-day chart samples every 30 min (336 reads instead of 2,016).
+
 **To confirm at merge with Ahmed** (none of this has been agreed with him yet):
 - D7: contract v1 in `docs/vision-contract.md`: raw per-zone data, and the rate and topic. The list of open points is in that file.
 - D4: vision on a laptop, edge on the Pi, and the choice of camera.
@@ -57,7 +59,7 @@ Deploy the rules, only after Ala's go-ahead: `cd firebase; npx firebase deploy -
 
 Check the key at any time (prints no key material): `edge/.venv/Scripts/python -m bridge.check_key`. Never read, print or commit `secrets/`.
 
-**Flutter status.** Flutter 3.47.9 at `C:\src\flutter`, Android SDK at `C:\Android\Sdk`, NDK 28.2 installed. No phone is connected and no Android virtual device exists. Visual Studio is absent, so there is no Windows desktop target: the emulator test runs in Chrome. To install SDK packages use `android.exe --sdk=C:\Android\Sdk sdk install "ndk/<version>"`: the `sdkmanager` wrapper breaks on `;` in package names.
+**Flutter status.** Flutter 3.47.9 at `C:\src\flutter`, Android SDK at `C:\Android\Sdk`, NDK 28.2 installed. Phone for tests: Xiaomi `88b403e40701` over USB. To update it without losing the sign-in: `flutter build apk --release`, then `adb -s 88b403e40701 install -r build/app/outputs/flutter-apk/app-release.apk` (same PC, same signing key). No Android virtual device exists. Visual Studio is absent, so there is no Windows desktop target: the emulator test runs in Chrome. To install SDK packages use `android.exe --sdk=C:\Android\Sdk sdk install "ndk/<version>"`: the `sdkmanager` wrapper breaks on `;` in package names.
 
 **Open questions**
 
@@ -94,7 +96,7 @@ All passing, last run on 2026-11-09:
 - `cd edge && .venv/Scripts/python -m pytest -q` -> **244 passed** (14 min). `SPG_MQTT_ALL=1` adds the replays of all 11 scenarios over Mosquitto (not re-run since the pen model; before it: 139 passed, 13 min).
 - `cd backend && ../edge/.venv/Scripts/python -m pytest -q` -> **56 passed, 4 skipped** (the 4 need the emulator).
 - `cd firebase && npm test` -> **7 passed** (security rules). `npm run test:bridge` -> **4 passed** (bridge on the emulator). `npm run test:app` -> **passed** (real app in Chrome, 6 min, needs `CHROMEDRIVER`, see `app/README.md`).
-- `cd app && flutter test` -> **51 passed**.
+- `cd app && flutter test` -> **95 passed**.
 - `cd firmware && pio test -e native` (after `edge/tools/export_vectors.py`) -> **35 passed**.
 
 | What | Files | Tests |
@@ -124,7 +126,8 @@ All passing, last run on 2026-11-09:
 | Firebase bridge (emulator only, `demo-spg`): state about 1/min, 5-min history, events, FCM pushes with alert → FCM latency log, durable outbox, commands from Firestore with a role check, 60 s expiry, `applied`/`clamped` only on telemetry confirmation, `bridge/status` to the edge | `backend/bridge/{firebase_bridge,outbox,cloud,main}.py`, `config/farm.yaml` (`cloud`), `spg/runtime/{topics,edge_main}.py`, `edge/mosquitto/acl` | `backend/tests/test_bridge.py` — 27 ✔, `test_bridge_emulator.py` — 4 ✔ (Step 7) |
 | Firestore security rules: farmer and team roles, immutable validated commands, no client write to farm data | `firebase/firestore.rules`, `firebase/firebase.json` | `firebase/tests/rules.test.js` — 7 ✔ (Step 7) |
 | Design docs | `architecture.md`, `docs/architecture.md`, `docs/vision-contract.md`, `design_system.md` | — |
-| Flutter app: live, alerts (ack, confirm/false alarm), manual and back to automatic, history; offline banner; commands online-only; delivery report for the alert → phone KPI; FCM token registration | `app/lib/{screens,models,services,widgets}/`, `backend/tests/app_e2e_rig.py`, `firebase/tests/run_app_e2e.mjs` | `app/test/*` — 51 ✔, `app/integration_test/app_e2e_test.dart` ✔ (Step 8) |
+| Flutter app: live, alerts (ack, confirm/false alarm), manual and back to automatic, history; offline banner; commands online-only; delivery report for the alert → phone KPI; FCM token registration | `app/lib/{screens,models,services,widgets}/`, `backend/tests/app_e2e_rig.py`, `firebase/tests/run_app_e2e.mjs` | `app/test/*` — 95 ✔, `app/integration_test/app_e2e_test.dart` ✔ (Step 8, redesign) |
+| App visual system: Material 3 teal theme, status colours, light and dark, bundled Manrope, felt-temperature dial, animated fan, skeletons, empty states, offline banner, screenshot run | `app/lib/theme/`, `app/lib/widgets/`, `app/lib/screens/`, `app/tool/screenshots.ps1`, `design_system.md` §7.1 | `app/test/ui_logic_test.dart`, `app/test/screens_test.dart` ✔ |
 
 ---
 

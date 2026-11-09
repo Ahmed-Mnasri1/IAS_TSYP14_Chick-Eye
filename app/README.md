@@ -5,7 +5,7 @@ Flutter + fl_chart + Firebase (Auth, Firestore, FCM). The data contract is `back
 * **Live:** temperature, humidity, age target and band, fan % and mode, active alarms.
 * **Alerts:** priority and diagnosis, acknowledge (farmer only), confirm or false alarm.
 * **Control:** manual fan % and "back to automatic", each with a confirmation (farmer only).
-* **History:** temperature, humidity and fan over 6 h or 24 h.
+* **History:** temperature, humidity and fan over 6 h, 24 h or 7 days, with the target band shaded.
 
 A banner shows when the farm or the phone is offline, and commands are disabled meanwhile.
 Commands are sent in a Firestore transaction so that one made offline fails instead of being
@@ -27,6 +27,11 @@ flutter run -d chrome --dart-define=SPG_EMULATOR=true
   the simulated farm in real time (about 6 minutes). Writes the KPIs to `app/build/e2e_kpis.json`.
   Needs `CHROMEDRIVER` set to a chromedriver matching the installed Chrome:
   `npx @puppeteer/browsers install chromedriver@<chrome version>`.
+
+* `$env:CHROMEDRIVER='...'; ./tool/screenshots.ps1`: every screen in light and dark, in Chrome at phone size, with
+  demo data (no farm or Firebase needed). Writes to `build/screenshots/`.
+
+The visual system (colours, type, spacing, screens) is in `design_system.md` §7.1.
 
 ## Real project
 

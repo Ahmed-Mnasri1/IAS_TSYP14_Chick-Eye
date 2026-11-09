@@ -12,7 +12,20 @@ class FarmEvent {
     required this.deliveredAt,
     required this.diagnosis,
     required this.verdict,
+    this.onsetAt,
   });
+
+  final DateTime? onsetAt;
+
+  /// When the problem began; the detection time if the onset is unknown.
+  DateTime? get startedAt => onsetAt ?? detectedAt;
+
+  String get statusLabel => switch (state) {
+        'ACTIVE_UNACK' => 'Active',
+        'ACTIVE_ACK' => 'Acknowledged',
+        'RTN_UNACK' => 'Cleared, not acknowledged',
+        _ => 'Cleared',
+      };
 
   final String id;
   final String type;
@@ -37,6 +50,7 @@ class FarmEvent {
       deliveredAt: parseTime(d['delivered_at']),
       diagnosis: diagnosis is Map ? diagnosis['text'] as String? ?? '' : '',
       verdict: verdict is Map ? verdict['value'] as String? ?? 'none' : 'none',
+      onsetAt: parseTime(d['onset_at']),
     );
   }
 
