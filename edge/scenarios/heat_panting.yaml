@@ -1,0 +1,25 @@
+name: heat_panting
+description: 'Mode C, warm afternoon: the birds disperse and pant while the temperature is above target, so the
+  behaviour layer adds one stage (design_system.md 5.3).'
+start: '2026-12-07T07:00:00Z'      # 08:00 local: a C half-day starts with the run
+duration_h: 10
+placement_date: '2026-11-16'
+seed: 31
+initial:
+  t_c: 22.5
+  rh_pct: 50
+weather:
+  t_mean: 22.5
+  t_amp: 1.5
+  rh_mean: 45.0
+  rh_amp: 5.0
+  t_peak_hour: 14
+l3_mode: active
+comparison:
+  enabled: true
+  start_date: '2026-12-07'
+  days: 1
+  half_day_start_h: [8, 20]
+  utc_offset_h: 1
+  first_mode: C
+  transition_exclude_min: 30

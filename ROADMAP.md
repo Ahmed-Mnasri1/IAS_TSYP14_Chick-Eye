@@ -27,7 +27,15 @@ Steps are in order. A step can start only when the steps and decisions it depend
 
 ## 0. Handoff (read this first; state on 2026-11-09)
 
-**Where we are.** Steps 1, 3, 4, 5, 6, 7 are done and on branch `ala`, which `main` does not have yet (no pull request opened). **Step 8 (Flutter app) is done on the emulator and not committed yet; the real-project checks below still need a phone.** Next steps are blocked by decisions: Step 2 by D1, D2, D3 (and Step 9 by Step 2); Step 10 by D4, D7 and Ahmed's publisher.
+**Where we are.** Steps 1, 3, 4, 5, 6, 7 are done and on branch `ala`, which `main` does not have yet (no pull request opened). **Step 8 (Flutter app) is committed and has run on a real phone against the real project, with real pushes (2026-11-09).** **Step 2 (pilot pen model, on provisional D1, D2, D3), Step 9 (L2 agent, no gain over L1 in the pen, L1 stays the default), Step 10 (vision in shadow mode) and Step 11 (L3, off by default) are done in the simulator and on Ahmed's recording, on a provisional vision contract.** Step 12 is prepared without hardware (shopping list, wiring, bench procedure). It waits for the parts and D10.
+
+**To confirm at merge with Ahmed** (none of this has been agreed with him yet):
+- D7: contract v1 in `docs/vision-contract.md`: raw per-zone data, and the rate and topic. The list of open points is in that file.
+- D4: vision on a laptop, edge on the Pi, and the choice of camera.
+- His publisher does not exist. Only `edge/spg/runtime/vision_csv_adapter.py` feeds his recording in.
+- His recording has no boxes, so huddling and at-walls have never run on his real data, and no quality flag (the adapter infers it from a drop in detections).
+- Panting: the model cannot measure it, so `panting_fraction` is null on real data.
+- `config/agent.yaml` `vision` and `l3` thresholds: calibrate at Gate 2 on annotated video.
 
 **Firebase, project `smart-poultry-guardian` (Spark)**
 
@@ -35,15 +43,15 @@ Steps are in order. A step can start only when the steps and decisions it depend
 |---|---|---|
 | Service-account key at `secrets/firebase-key.json` | **Done**, git-ignored | `check_key` passed |
 | Firestore database exists and the key can read it | **Done** | `check_key` passed |
-| `farms/zaghouan-01` with `members` | **Done**: 2 members | `check_key` counts them; the role values were not read |
+| `farms/zaghouan-01` with `members` | **Done**: 2 members, one `farmer` and one `team` | `real_push_rig --check` (prints roles and token counts only) |
 | Security rules deployed to the real project | **Done** 2026-11-09, `firebase/firestore.rules` as committed | `firebase deploy` reported "released rules" |
 | `firebase login` on this PC | **Done** 2026-11-09 | `firebase login:list` |
-| Email/Password sign-in enabled | Not verified (console step given to Ala) | Check in the console |
-| FCM API (V1) enabled | Not verified (console step given to Ala) | Check in the console |
+| Email/Password sign-in enabled | **Done** | A real sign-in on the phone, 2026-11-09 |
+| FCM API (V1) enabled | **Done** | FCM accepted all 20 test pushes, 2026-11-09 |
 | Database mode and location | Not verified; the location cannot be changed later | Check in the console |
 | Android app registered | **Done** 2026-11-09: `tn.tsyp.spg_guardian` | `flutterfire configure` reported it; debug APK builds with this config |
-| App accounts match `members` | Not verified: each person's Firebase Auth UID must be a key in `farms/zaghouan-01.members`, with role `farmer` or `team` | Sign in on a phone |
-| Real push to a phone | **Never tested**: `FcmMessenger` has not sent a real message, and the app's token registration has never run | Needs a phone |
+| App accounts match `members` | **Half done**: the `team` account signed in on a phone and registered its token. The `farmer` account has no phone registered, so ack and manual control have not run on the real project | Sign in as the farmer on a phone |
+| Real push to a phone | **Done** 2026-11-09: 20 of 20 received on a Xiaomi 21121119SG (Android 13) | `backend/tests/real_push_rig.py`, Step 8 |
 
 Deploy the rules, only after Ala's go-ahead: `cd firebase; npx firebase deploy --only firestore:rules --project smart-poultry-guardian`. The default project in `firebase/.firebaserc` stays `demo-spg`, so nothing reaches production by accident. Tests always use the emulator.
 
@@ -55,17 +63,18 @@ Check the key at any time (prints no key material): `edge/.venv/Scripts/python -
 
 | Question | Owner | Blocks |
 |---|---|---|
-| D1 pilot size, D2 how the chicks are heated, D3 fan type | Ala, partner | Step 2 |
-| D4 edge board (Pi 4 2 GB or laptop for vision) | Ala | Steps 10, 12 |
-| D7 vision contract with Ahmed | Ala, Ahmed | Steps 10, 11 |
-| D8 DS18B20 probes: **proposed**, confirm when parts are bought | Ala | Step 9, Step 12 |
-| D9 tolerance and A/C success thresholds, real trial dates (`comparison.enabled` is false) | Ala, partner | Step 11, pilot |
+| D1 pilot size, D2 how the chicks are heated, D3 fan type: **provisional**, confirm with the partner. The pen's height, the fan model and the chicks' weights are also assumed | Ala, partner | Step 12, pilot |
+| D4 **provisional**: vision on a laptop, edge on the Pi. To confirm at merge | Ala, Ahmed | Step 12 |
+| D7 **provisional**: vision contract v1. To confirm at merge | Ala, Ahmed | Merge, Gate 2 |
+| D8 reference DS18B20 at chick level: **proposed**, confirm when parts are bought. No probe for the surrounding air (decided) | Ala | Step 12 |
+| Real A/C trial dates (`comparison.enabled` is false). D9 thresholds are fixed, see section 3 | Ala, partner | Pilot |
 | D10 GSM coverage (2G or 4G) | Ala | Step 12, buying parts |
 | Merge `ala` into `main`? | Ala | Nothing technical |
 | `IAS_TSYP14/` is a stray nested clone, never committed: keep or delete? | Ala | Nothing; do not `git add` it |
 
 **To remember**
 - ESP32 target never compiled (`pio run -e esp32dev`, large download): do it before Step 12. `firmware/src/main.cpp` still has stub drivers.
+- Before Step 12: fan-stopped detection still uses current (`fan_monitor` in `config/safety.yaml`, 2 A at 100 %). A 0.09 A PWM fan is too small to measure that way, so it must move to the tachometer in the controller, the firmware and their vectors.
 - Before Step 12: real SMS numbers come from `config/secrets.local.yaml`, and `export_firmware_config.py` must stop writing recipients into its committed header. Everyone is texted at once (decided).
 - The chicks need a heat source: this is P9 in `design_system.md` and must be settled with the partner before they arrive.
 - `config/farm.yaml` still says 300 birds until D1.
@@ -81,16 +90,20 @@ Check the key at any time (prints no key material): `edge/.venv/Scripts/python -
 
 ## 1. DONE
 
-All passing. Edge and firmware last run on 2026-11-08 (no edge or firmware code changed since); the rest on 2026-11-09:
-- `cd edge && .venv/Scripts/python -m pytest -q` -> **131 passed** (5 min). `SPG_MQTT_ALL=1` adds the replays of all 11 scenarios over Mosquitto (139 passed, 13 min; last full run was just before the project-id commit).
+All passing, last run on 2026-11-09:
+- `cd edge && .venv/Scripts/python -m pytest -q` -> **244 passed** (14 min). `SPG_MQTT_ALL=1` adds the replays of all 11 scenarios over Mosquitto (not re-run since the pen model; before it: 139 passed, 13 min).
 - `cd backend && ../edge/.venv/Scripts/python -m pytest -q` -> **56 passed, 4 skipped** (the 4 need the emulator).
 - `cd firebase && npm test` -> **7 passed** (security rules). `npm run test:bridge` -> **4 passed** (bridge on the emulator). `npm run test:app` -> **passed** (real app in Chrome, 6 min, needs `CHROMEDRIVER`, see `app/README.md`).
 - `cd app && flutter test` -> **51 passed**.
-- `cd firmware && pio test -e native` (after `edge/tools/export_vectors.py`) -> **32 passed**.
+- `cd firmware && pio test -e native` (after `edge/tools/export_vectors.py`) -> **35 passed**.
 
 | What | Files | Tests |
 |---|---|---|
 | Farm, age curve, agent, safety and alarm config | `config/farm.yaml`, `age_curve.yaml`, `agent.yaml`, `safety.yaml`, `alarms.yaml` | `edge/tests/test_climate_config.py` — 8 ✔ |
+| Pilot pen: 5 chicks, 0.24 m³, farm lamp on its own thermostat, 80 mm PWM fan, minimum ventilation 20 % | `config/farm.yaml`, `config/age_curve.yaml`, `edge/spg/sim/runner.py` | `edge/tests/test_pen_model.py` — 48 ✔ (Step 2) |
+| L2 agent: L1 rules acting on the error expected 7 min ahead, daily refit from the telemetry log, L1 on any doubt. Off by default (`level: L1`) | `edge/spg/agent/{l2,l2_model}.py`, `config/agent.yaml` | `edge/tests/test_l2.py` — 21 ✔ (Step 9) |
+| Vision contract v1, indices on the edge, staleness and quality gate, adapter for Ahmed's recording | `docs/vision-contract.md`, `edge/spg/agent/vision_ingest.py`, `edge/spg/runtime/vision_csv_adapter.py` | `edge/tests/test_vision_ingest.py` ✔ (Step 10) |
+| L3 behaviour layer: at most ±1 stage, C half-days only, shadow by default | `edge/spg/agent/l3.py`, `config/agent.yaml`, 3 scenarios | `edge/tests/test_l3.py` ✔ (Step 11) |
 | MQTT/JSON contract (11 schemas) | `shared/schemas/*.schema.json`, `edge/spg/schemas.py` | Validated in the scenario tests ✔ |
 | Psychrometrics and stress index (RH-adjusted felt T, broiler THI) | `edge/spg/climate.py`, `edge/spg/config.py` | `test_climate_config.py` ✔ |
 | Hardware abstraction layer (T/RH, actuators, current, mains, SMS). Actuator registry: `fan` is the only kind; other kinds are rejected until they have safety rules. Safety drives every registered fan (1 or 2) | `edge/spg/controller/hal.py`, `controller/safety.py` | `edge/tests/test_actuators.py` — 6 ✔ (Step 1) |
@@ -129,11 +142,15 @@ All passing. Edge and firmware last run on 2026-11-08 (no edge or firmware code 
   - All 59 existing tests still pass. **Result: 66 passed.**
 - **Depends on**: —
 
-### [ ] Step 2 — Pilot pen model
+### [x] Step 2 — Pilot pen model (done 2026-11-09, on provisional D1, D2, D3)
 - **Goal**: config and simulator describe the real pilot (5 chicks in 0.5 m² if D1 = pen): bird heat, pen volume, fan airflow and minimum ventilation.
-- **Files**: `config/farm.yaml`, `config/safety.yaml`, `edge/spg/sim/house.py`, `sim/birds.py`, scenario parameters.
+- **Files**: `config/farm.yaml`, `config/age_curve.yaml`, `edge/spg/sim/runner.py`, `firmware/include/spg_config_json.h` (generated), `edge/tests/test_pen_model.py`.
 - **Tests**: `test_scenarios.py` passes with the pen parameters. A new test checks that the minimum-ventilation airflow is within the pen's limits.
 - **Depends on**: Step 1, **D1**, **D2**, **D3**.
+  - **Result**: edge 179 passed (48 new), backend 56 passed and 4 skipped, firmware 32 passed on vectors exported again. Minimum ventilation at 20 % gives 8.1 m³/h: 0.40 m³/h is needed on day 0 and 2.33 on day 14 (Aviagen 2018 table). Mean air speed 0.0075 m/s, limit 0.15. The old 5 % would give 2.0 m³/h, too little by day 14, and may stall the fan.
+  - **Simulated behaviour**: winter brooding, 100 % of the time in the air-temperature band, 0.04 stage changes per hour, RH down to 23 % (advisory only). Heat wave, fan at 100 % but up to 41.4 °C: in a pen this light the air follows the surroundings, and fans cannot cool below them. No heater: down to 7.4 °C, cold emergency and SMS.
+  - **Not proven**: every pen parameter is an assumption (height 0.5 m, 40 m³/h, UA, thermal mass, 250 W lamp, infiltration, chick weights) until calibrated on the empty pen. Air speed is the pen's average: the jet at the fan and inlet is not modelled, so "no direct draught" and the 20 % stall limit still need the bench test in Gate 1. Not run: Mosquitto replays (`SPG_MQTT_ALL=1`).
+  - **Changes outside the plan**: minimum ventilation raised to 20 % at all ages in `config/age_curve.yaml` (the fan's limit, `PWM_min` in `design_system.md`), and that changes the firmware config. `config/safety.yaml` and `sim/birds.py` left unchanged: bird heat per chick still applies, and fan monitoring moves to the tachometer before Step 12.
 
 ### [x] Step 3 — MQTT runtime (done 2026-11-07)
 - **Goal**: the edge runtime (agent + monitor + events) runs against Mosquitto with ACLs. A simulated ESP32 process talks over the broker, so all 9 scenarios replay end to end.
@@ -204,12 +221,20 @@ All passing. Edge and firmware last run on 2026-11-08 (no edge or firmware code 
     | Manual → auto | Manual applied 4.4 s after the tap. Back to automatic: **10.0 s** from the tap until the app shows AUTO (includes the confirmation dialog and the 10 s telemetry period) |
     | Network cut → fan keeps running | Internet cut for 183.7 s: **fan running in all 18 telemetry samples**, steady at 7.8 %, mode AUTO. Banner 183.7 s after the cut (limit 180 s), gone 1.5 s after the link returned, commands disabled meanwhile |
   - Also proven: a command sent while the phone has no connection fails, and is still absent from the server after reconnection (`repo.sendManual(77)` over a cut TCP proxy).
-  - **Not proven**: the "alert → phone" figure has no FCM or mobile network in it, so the real figure is still to be measured. The app has not run on Android (the debug APK builds only), against the real project, or with a real push. It was not tested with the app closed: `delivered` is reported only once the app is open, so background alerts will show a longer latency than the real push delivery.
-  - **Decisions made here**: English UI, like the edge's alert text. `getToken` kept although deprecated: its replacement returns an installation ID and the bridge sends to registration tokens; change both after a real push test. "Farm offline" after 180 s of silence (3 missed state updates).
+  - **Real push, 2026-11-09** (`backend/tests/real_push_rig.py`): release build on a Xiaomi 21121119SG, Android 13, real project, real FCM, real bridge and edge logic on the simulated farm, phone locked, autostart on and battery "No restrictions". Time from the edge publishing the alert to the phone posting the notification (`notification_enqueue` read over adb, timed on the PC's clock). Fan fault → alert adds a further 21–25 s of detection.
+    | | Wi-Fi | Mobile data (LTE) |
+    |---|---|---|
+    | Received | 10 of 10 | 10 of 10 |
+    | All trials: median (min–max) | **1.14 s** (0.32–2.82) | **0.98 s** (0.36–3.07) |
+    | App in background | 1.00 s, n = 5 | 0.90 s, n = 4 |
+    | App process stopped | 1.21 s, n = 5 | 1.14 s, n = 6 |
+    | FCM accepted → phone, median | 0.27 s | 0.28 s |
+  - **Not proven**: the phone stayed on USB, so it never entered Doze: these are best-case figures for a phone idle on battery. One phone, one place, one afternoon. Only the PC side's network is fixed: the edge's uplink here is the development PC's, not the farm's. `notification_enqueue` is when the phone posts the notification, not when someone sees it. The `farmer` account has not signed in on a phone, so ack, manual control and the `delivered` report have not run on the real project. A process killed with `am kill` is not the same as a swipe from recents on MIUI, which was not tested.
+  - **Decisions made here**: English UI, like the edge's alert text. `getToken` kept although deprecated: its replacement returns an installation ID and the bridge sends to registration tokens; change both sides together. "Farm offline" after 180 s of silence (3 missed state updates).
   - **Changes outside the plan**: Auth emulator on port 9099 in `firebase/firebase.json`; `npm run test:app`.
 - **Depends on**: Step 7.
 
-### [ ] Step 9 — L2 adaptive and predictive agent
+### [x] Step 9 — L2 adaptive and predictive agent (done 2026-11-09: works, no gain over L1 in the pen)
 - **Goal**: a first-order or ARX model of felt-T response to fan %, recent trend and outdoor T. It is refitted daily from the SQLite logs and predicts 5–10 min ahead to change stage earlier. L1 stays as the fallback.
 - **Files**: `edge/spg/agent/l2_model.py`, `agent/l2.py`, `config/agent.yaml`, `edge/tests/test_l2.py`.
 - **Tests**:
@@ -217,8 +242,13 @@ All passing. Edge and firmware last run on 2026-11-08 (no edge or firmware code 
   - On simulator replay, L2 matches or beats L1 on time-in-band with no more stage changes per hour.
   - If the fit is bad or data is missing, it falls back to L1.
 - **Depends on**: Steps 2, 4, **D8**.
+  - **Result**: edge 200 passed (21 new), backend 56 passed and 4 skipped. On an open-loop run the fit recovers the pen's two rates within 25 %.
+  - **Replay, L1 against L2** (felt T in band, stage changes per hour, identical for both): warm day 100 %, 0.29. A/C comparison 86.9 %, 0.46. Fan failure 59.3 %, 1.25. Young chicks on warm days 58.1 %, 0.42. **L2 never beat L1**, even when active 39 % of the time with looser gates. Above the target the farm's heater is off and the pen follows the air around it, so changing stage earlier barely moves the temperature, and fans cannot cool below that air. L1 therefore stays the default.
+  - **Not proven**: closed-loop logs mostly fail the quality gates (the fitted decay is above 1 at low fan speed: the surroundings' drift, not the pen's response), so L2 was active only in the young-chicks replay (14 % of decisions). Only the simulator was used. L2 with the real SQLite log on the running edge box was not run, only the loader against a test database. Mosquitto replays not run. Firmware tests not re-run (its config did not change).
+  - **Decisions made here**: `min_fit_error_c` 0: the fit uses only samples above the target, because the farm's heater is invisible to us. No external library: the fit is a two-parameter least squares in plain Python. The prediction is never used on the cold side, in manual mode, or with a model over 72 h old.
+  - **Changes outside the plan**: `RuleAgent` gained a small hook for the error it acts on (no change for L1), `edge_main.py` a `--db` option, and the heartbeat now reports the level in use.
 
-### [ ] Step 10 — Vision integration (shadow mode)
+### [x] Step 10 — Vision integration (shadow mode) (done 2026-11-09, without Ahmed's publisher: to confirm at merge)
 - **Goal**: consume Ahmed's vision messages (huddling, at walls, panting, quality), handle staleness and the image-quality gate. The L3 output is logged but **not applied**.
 - **Files**: `docs/vision-contract.md` (agreed version), `shared/schemas/vision.schema.json`, `edge/spg/agent/vision_ingest.py`, `edge/tests/test_vision_ingest.py`.
 - **Tests**:
@@ -227,8 +257,10 @@ All passing. Edge and firmware last run on 2026-11-08 (no edge or firmware code 
   - Shadow decisions are logged without changing the fan.
   - The test runs on simulator vision and on one of Ahmed's recorded clips.
 - **Depends on**: Step 4, **D7**, Ahmed's publisher.
+  - **Result**: edge 244 passed. On Ahmed's recording (`cv-feasibility/results/video_test/timeseries.csv`, 180 s, about 245 birds), 18 contract v1 messages. His two lighting events (100–120 s) are flagged and suppressed, and the other 16 windows pass. The activity rise after the light change comes through (0.13 before, 0.49 at its peak). Stale data (> 60 s) is ignored. In shadow mode the fan commands are identical to a run with no vision.
+  - **Not proven, to confirm at merge**: no publisher exists. The recording is a commercial house, not the pen, so the flock-size check is switched off for it. It has no boxes (huddling and at-walls stay null on real data) and no quality flag (inferred by the adapter). Only the in-memory bus was used for the recording: the adapter's MQTT publishing was not run.
 
-### [ ] Step 11 — L3 behaviour agent (mode C active)
+### [x] Step 11 — L3 behaviour agent (mode C active) (done 2026-11-09 in the simulator; shadow by default until Gate 2)
 - **Goal**: vision indices are cross-checked with T/RH. The agent gives at most ±1 stage around L1/L2, never acts on behaviour alone, and never adds ventilation when birds are cold. It is active only in C half-days.
 - **Files**: `edge/spg/agent/l3.py`, `config/agent.yaml`, new scenarios `heat_panting.yaml`, `false_panting.yaml`, `huddle_cold.yaml`, `edge/tests/test_l3.py`.
 - **Tests**:
@@ -237,6 +269,9 @@ All passing. Edge and firmware last run on 2026-11-08 (no edge or firmware code 
   - Behaviour without T confirmation produces only an observation event.
   - The 3 new scenarios pass.
 - **Depends on**: Steps 5, 10, **D9** (thresholds fixed before trials).
+  - **Result**: all four tests pass, including a random property test of the ±1 stage limit over 30 runs. `heat_panting`: one extra stage in 119 of 1,201 decisions; felt T in band 24.0 % against 23.2 % in shadow, with more stage changes (1.3 against 0.5 per hour). `false_panting`: no correction, one low-priority observation, nothing pushed. `huddle_cold`: never adds ventilation.
+  - **Not proven, to confirm at merge**: the gain above is 0.8 point on a simulated flock whose behaviour curves are invented, so it is no evidence for real birds. On real data today only activity exists, which is not enough evidence for any correction. Weights and thresholds are the proposals of `design_system.md` §5.3, to calibrate at Gate 2 on annotated video. L3 acts through the edge's command, and is not ported to the ESP32 as the design proposed (`correction_c`). The Mosquitto replays were not run.
+  - **Changes outside the plan**: the simulator publishes contract v1 and accepts behaviour overrides. `RuleAgent` is unchanged. The test suite went from 5 to 14 min.
 
 ### [ ] Step 12 — Real hardware bring-up (Gate 1)
 - **BEFORE STARTING**: load the real SMS numbers from a git-ignored local file (`config/secrets.local.yaml`, already ignored), not from `config/safety.yaml`. Recipients, in list order: farmer, a helper on the farm, a team member. `edge/tools/export_firmware_config.py` writes the recipients into a committed header, so it must stop doing that first. **Decided 2026-11-08: text everyone at once for the pilot** (the current behaviour): if the fan stops, the chicks suffer within about 10 minutes, so nobody should wait for someone else to answer.
@@ -248,6 +283,8 @@ All passing. Edge and firmware last run on 2026-11-08 (no edge or firmware code 
   - Unplugging the probe or the Pi makes the system fall back to mode A.
   - Boot goes to minimum ventilation.
 - **Depends on**: Step 6, **D3**, **D4**, **D10**, parts bought.
+  - **Prepared without hardware, 2026-11-09**: `docs/shopping_list.md`, wiring diagram and pin map in `firmware/README.md`, `docs/bench_gate1.md` ready to fill in. Nothing has been wired, run or compiled for the ESP32.
+  - **Before Gate 1**: add a tachometer interface to the HAL and move fan-stopped detection to it (see section 0). Order the GSM module only after D10.
 
 ### [ ] Step 13 (optional) — RL agent in the simulator
 - **Goal**: train an RL policy in the simulator, behind the safety layer, and compare it with L1.
@@ -261,19 +298,20 @@ All passing. Edge and firmware last run on 2026-11-08 (no edge or firmware code 
 
 | # | Decision | Blocks | Needed by |
 |---|---|---|---|
-| D1 | Pilot size: 5-chick pen (note) or 300 birds (`config/farm.yaml`) | Step 2, then 9 and 13 | Before Step 2 |
-| D2 | How the chicks are heated (farm heater? none?) — the system has no heater | Step 2 (simulator), and the start of the pilot | Before Step 2, and before the chicks arrive |
-| D3 | Fan type: 12 V DC 4-wire PWM, or AC with relay | Steps 2 and 12 | Before Step 2 |
-| D4 | Edge board: Raspberry Pi 4 (2 GB), or a laptop for vision | Steps 10 and 12 | Before Step 10 |
+| D1 | **Provisional 2026-11-09**: 5-chick pen, project note version A. To confirm with the partner | Steps 9 and 13 | Before the pilot |
+| D2 | **Provisional 2026-11-09**: the farm provides a regulated lamp or brooder on its own independent thermostat, outside our system. We only monitor and alert on cold. To confirm with the partner | The start of the pilot | Before the chicks arrive |
+| D3 | **Provisional 2026-11-09**: one 12 V DC 4-wire PWM exhaust fan with tachometer, no direct draught on the chicks. To confirm with the partner | Step 12 | Before buying parts |
+| D4 | **Provisional 2026-11-09**: vision runs on a laptop, the edge on the Raspberry Pi. To confirm at merge with Ahmed | Step 12 | At merge |
 | D5 | **Decided 2026-11-07: wired UART** (115200 8N1, ESP32 GPIO19/23, JSON lines + CRC16, serial ↔ MQTT bridge on the Pi) | — | Done |
 | D6 | **Decided 2026-11-08**: tests on the emulator (`demo-spg`); real Spark project `smart-poultry-guardian` (key in a git-ignored file). Roles: farmer (read, ack, confirm/reject, manual fan) and team (read, confirm/reject). SMS numbers from `config/secrets.local.yaml` **before Step 12**: farmer, farm helper, team member, all texted at once | Step 8 (real project), Step 12 (numbers) | See left |
-| D7 | Vision contract with Ahmed: indices, rate, quality flag | Steps 10 and 11 | Before Step 10 |
-| D8 | **Proposed** (to confirm when parts are bought): reference = DS18B20 waterproof probe at chick level, separate from the control probe, KPIs only; outdoor T = a second DS18B20 outside in the shade, same 1-Wire bus. Both optional (`t_ref_c`, `t_out_c` may be null) | Step 9 (outdoor T for L2), Step 12 (wiring) | Before buying parts |
-| D9 | Target-band tolerance and A/C success thresholds (fixed **before** trials) | Step 11, and the closed-loop pilot | Before Step 11 |
+| D7 | **Provisional 2026-11-09**: contract v1 frozen on our side. Ahmed publishes raw per-zone data (bird count, detections or tracks, activity, image-quality flag), and the edge computes the indices. To confirm at merge | Merge, Gate 2 | At merge |
+| D8 | **Decided 2026-11-09: no probe for the surrounding air** (L2 infers it from the trend; `t_out_c` stays null). **Proposed** (to confirm when parts are bought): reference = DS18B20 waterproof probe at chick level, separate from the control probe, KPIs only, optional (`t_ref_c` may be null) | Step 12 (wiring) | Before buying parts |
+| D9 | **Decided 2026-11-09, before any trial**: time in band uses the age-curve band, on the reference probe. C is not inferior if C ≥ A − 5 percentage points. False alerts: C ≤ A, counts shown. Fan running time: C at most +10 % over A. Results described without statistical tests. The weights and thresholds of mode C are separate, fixed at Gate 2 | The closed-loop pilot | Done |
 | D10 | GSM coverage at the farm: 2G (SIM800L) or 4G (A7670E) | Step 12 | Before ordering parts |
 
 ---
 
 ## 4. Possible later improvements
 
+- **Surrounding-air probe for L2**: buy a DS18B20 beside the pen (D8 option 1), feed it to the L2 fit as the measured air around the pen (`t_out_c`), and re-run the Step 9 comparison. Closed-loop logs mostly failed the fit's quality gates because that air was not measured. **L2 stays disabled by default (`level: L1`) until it beats L1** on time in band with no more stage changes per hour. Caution: a better fit may not be enough. L2 also tied L1 when it was active (39 % of the time with looser gates), because above the target the pen follows the surrounding air and fans cannot cool below it. So this comparison should also include conditions where the fan has real leverage.
 - **SMS escalation** (text the next person only if nobody acknowledges). Not for the pilot: a stopped fan harms the chicks within about 10 minutes, so everyone is texted at once. It would need new logic in `safety.py` and the firmware.

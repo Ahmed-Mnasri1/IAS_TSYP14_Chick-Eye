@@ -16,7 +16,9 @@ from pathlib import Path
 import yaml
 
 from ..agent.monitor import ClimateMonitor
-from ..agent.rules import RuleAgent
+from ..agent.l2 import PredictiveAgent, make_agent
+from ..agent.l3 import BehaviourLayer
+from ..agent.vision_ingest import VisionIngest
 from ..agent.scheduler import ModeScheduler
 from ..climate import StressIndex
 from ..config import Config
@@ -80,7 +82,7 @@ class Simulation:
         self.n_birds = int(scenario.get("birds", zcfg["bird_count"]))
 
         init = scenario.get("initial", {})
-        self.house = House(HouseParams(**scenario.get("house", {})),
+        self.house = House(HouseParams(**{**zcfg.get("house", {}), **scenario.get("house", {})}),
                            init.get("t_c", cfg.age_curve.at(age_days(self.placement, self.start)).target_c),
                            init.get("rh_pct", 60.0))
         self.weather = Weather(**scenario["weather"])
@@ -104,7 +106,8 @@ class Simulation:
         self.controller = SafetyController(self.zone, cfg.safety, self.timing, cfg.age_curve, hal, age_of)
 
         self.stress = StressIndex(cfg.agent["stress_index"], cfg.age_curve.reference_rh_pct)
-        self.agent = RuleAgent(self.zone, cfg.agent, cfg.age_curve, self.stress, self.timing["agent_command_ttl_s"])
+        self.agent = make_agent(self.zone, {**cfg.agent, "level": scenario.get("agent_level", cfg.agent["level"])},
+                                cfg.age_curve, self.stress, self.timing["agent_command_ttl_s"])
         self.monitor = ClimateMonitor(cfg.agent, cfg.age_curve, self.stress)
         self.em = EventManager(cfg.alarms, cfg.agent["recovery"]["window_s"])
         # A vs C trial: a scenario can carry its own schedule, else the one in agent.yaml
@@ -113,7 +116,10 @@ class Simulation:
         vis = scenario.get("vision", {})
         self.vision_on = vis.get("enabled", True)
         self.flock = SimFlock(self.zone, self.n_birds, self.rng, vis.get("health_alerts_per_day", 2.0),
-                              produce_thermal=vis.get("thermal", True))
+                              produce_thermal=vis.get("thermal", True), vision_cfg=cfg.agent["vision"],
+                              overrides=vis.get("overrides"), start=self.start)
+        self.vision_ingest = VisionIngest(cfg.agent["vision"], self.timing["vision_stale_s"], self.n_birds)
+        self.l3 = BehaviourLayer(cfg.agent, cfg.age_curve, mode=scenario.get("l3_mode"))
         self.farmer = {"ack_after_s": 300, "verdict": "confirm", "delivery_latency_s": 3, **scenario.get("farmer", {})}
         self.faults = scenario.get("faults", [])
         self.manual = sorted(scenario.get("manual", []), key=lambda m: m["at_h"])
@@ -139,6 +145,8 @@ class Simulation:
     # ------------------------------------------------------------------ main loop
     def run(self) -> RunResult:
         r = RunResult(scenario=self.sc)
+        if isinstance(self.agent, PredictiveAgent):     # the run's own log stands in for the edge's SQLite
+            self.agent.load_telemetry = lambda start, end: [m for m in r.telemetry if start <= parse_iso(m["ts"]) <= end]
         dt = float(self.timing["controller_tick_s"])
         tel_period, agent_period = self.timing["telemetry_period_s"], self.timing["agent_period_s"]
         vis_period = self.timing["vision_period_s"]
@@ -197,11 +205,12 @@ class Simulation:
                 last_agent = now
                 dec, cmd = self.agent.step(tel, now)
                 dec.update(self.schedule.label(now))
+                behaviour = self.l3.step(dec, cmd, tel, self.vision_ingest.snapshot(now), self.agent, now)
                 r.decisions.append(dec)
                 if cmd:
                     self.controller.on_agent_command(cmd, now)
                     r.commands.append(cmd)
-                for ch in self.monitor.update(tel, now):
+                for ch in self.monitor.update(tel, now) + behaviour:
                     if ch.active:
                         self.em.activate(self.zone, ch.type, now, source="agent", observed=ch.observed,
                                          cause=ch.cause, text=ch.text, onset=ch.onset)
@@ -215,6 +224,7 @@ class Simulation:
                 last_vis = now
                 _, e_true = self.stress.error(self.house.t, self.house.rh, tgt.target_c)
                 msg = self.flock.observe(now, e_true, vis_period)
+                self.vision_ingest.update(msg, now)
                 if now - last_vis_log >= 60 or msg["health_alerts"]:
                     r.vision.append(msg)
                     last_vis_log = now

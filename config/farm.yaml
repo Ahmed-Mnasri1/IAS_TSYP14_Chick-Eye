@@ -6,9 +6,29 @@ zones:
   - id: 1
     name: "Pilot pen"
     placement_date: "2026-11-16"   # day 0 of the flock (can be changed from the app)
-    bird_count: 300
+    bird_count: 5                   # D1, provisional: project note, version A
     sensors: [s1, s2]               # two T/RH probes per zone: lets the controller spot a bad probe
-    fans: 1
+    fans: 1                         # D3, provisional: 12 V DC 80 mm 4-wire PWM exhaust fan with tachometer
+    pen: {length_m: 0.8, width_m: 0.6, height_m: 0.5}   # height is an assumption: the note gives only the floor
+    # Simulator only. Assumed values, not measured: calibrate on the empty pen (Gate 1).
+    # The weather of a scenario is the air around the pen.
+    house:
+      volume_m3: 0.24
+      mass_factor: 60.0             # plywood and litter, about 17 kJ/K in all
+      ua_w_per_k: 6.0               # plywood walls and mesh
+      fan_max_flow_m3s: 0.0112      # 40 m3/h free air, a typical 80 x 25 mm PWM fan (e.g. Arctic P8 PWM)
+      infiltration_m3s: 0.001
+      fan_tau_s: 3.0
+      # D2, provisional: the farm's lamp or brooder on its own thermostat, outside our system.
+      farm_heater: thermostat
+      heater_w: 250.0               # holds 30 C with about 25 C of difference to the surrounding air
+      heater_moisture_g_per_kwh: 0.0   # electric: no combustion water
+    ventilation_limits:
+      fan_min_stable_pct: 20        # design_system.md PWM_min; below this a small PWM fan may stall. Bench-test it.
+      max_mean_air_speed_m_s: 0.15  # no draught on chicks: the stricter of the published figures (0.15 to 0.3)
+      body_weight_kg: [[0, 0.045], [7, 0.2], [14, 0.55]]   # assumed broiler growth: replace with the breed's objectives
+      # Aviagen, Minimum Ventilation Rates (2018): live weight (kg) -> m3/h per bird
+      fresh_air_m3h_per_bird: [[0.05, 0.080], [0.1, 0.141], [0.2, 0.258], [3.4, 2.163]]
 
 timing:
   controller_tick_s: 5        # ESP32 safety loop period

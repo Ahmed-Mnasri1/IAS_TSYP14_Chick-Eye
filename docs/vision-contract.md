@@ -1,49 +1,76 @@
-# Vision ↔ control interface (draft, to agree with Ahmed)
+# Vision ↔ control interface, contract v1
+
+**Status: frozen on the control side on 2026-11-09, provisional. To confirm at merge with Ahmed.**
+
+Vision sends only what it measures, per zone. The edge computes the behaviour indices. The vision
+model therefore stays independent of the control logic.
 
 Schema: [`shared/schemas/vision.schema.json`](../shared/schemas/vision.schema.json).
-Topic: `farm/{farm_id}/zone/{zone}/vision`, about every 10 s per zone, QoS 0.
+Topic: `farm/{farm_id}/zone/{zone}/vision`, one message about every 10 s per zone, QoS 0.
+
+Deployment (D4, provisional, to confirm with Ahmed): vision runs on a laptop and the edge on the
+Raspberry Pi. The laptop publishes to the Pi's broker with the MQTT user `vision`. Timestamps are
+UTC, and the laptop's clock must be synchronised with the Pi's: a message more than 60 s away
+from the edge's clock is ignored.
 
 ```json
 {
-  "ts": "2026-11-20T02:14:30Z", "zone": 1, "model": "yolo11n-pio-v1", "bird_count": 293,
-  "health_alerts": [
-    {"bird_box": [812, 440, 38, 41], "track_id": 1042, "type": "inactive",
-     "confidence": 0.82, "clip_url": "http://edge.local/clips/z1/1042.mp4"}
-  ],
-  "thermal_behaviour": {"huddling_index": 0.1, "at_walls_ratio": 0.4,
-                        "panting_score": null, "activity_index": 0.3}
+  "contract": "v1", "ts": "2026-11-20T02:14:30Z", "zone": 1, "model": "yolo11n-pio-v1",
+  "bird_count": 5, "tracked": 5, "immobile": 1,
+  "image_quality": {"ok": true, "reason": null},
+  "activity": 0.31,
+  "regions": [{"id": 1, "bird_count": 2, "activity": 0.2}, {"id": 2, "bird_count": 3, "activity": 0.4}],
+  "frame_wh": [1296, 972],
+  "detections": [{"box": [812, 440, 38, 41], "track_id": 1042, "confidence": 0.82}],
+  "panting_fraction": null,
+  "health_alerts": []
 }
 ```
 
-## What each side relies on
+## Fields
 
-| Field | Used by | If missing |
-|---|---|---|
-| `bird_count` | app (live view), sanity check | required |
-| `health_alerts[]` | event manager → app (with clip) → farmer confirms/rejects | send `[]` |
-| `track_id` | dedupe: one Event per tracked bird, not one per frame | each message may raise a new Event |
-| `clip_url` | app plays the clip; must be reachable from the backend | Event without clip |
-| `thermal_behaviour` | agent L3 (later) | **agent runs on sensors only** |
-| `panting_score` | agent L3 | `null` until the model can measure it |
+| Field | Required | Used for | If missing or null |
+|---|---|---|---|
+| `contract` | yes, `"v1"` | rejects other versions | the message is ignored |
+| `ts`, `zone`, `bird_count` | yes | staleness, routing, count check | the message is ignored |
+| `image_quality.ok` | yes | quality gate | the message is ignored |
+| `detections` with `frame_wh` | no | huddling, at walls | those two indices are null |
+| `activity` | no | activity index | that index is null |
+| `panting_fraction` | no | panting evidence | no panting evidence |
+| `tracked`, `immobile`, `regions`, `model` | no | log only for now | nothing |
+| `health_alerts` | no | event manager, then the app | no health event |
 
-## Open questions
+Any index that is null counts as no evidence. The agent never acts on what it cannot see.
 
-1. **Who computes `thermal_behaviour`?** Proposal: Ahmed's pipeline publishes raw per-frame
-   detections. A light layer on the control side computes the indices from the boxes:
-   * huddling = spatial clustering
-   * at_walls = share of birds within *d* px of the wall polygon
-   * activity = mean track displacement
+## What the edge computes (`edge/spg/agent/vision_ingest.py`)
 
-   The wall/heater/feeder polygons are drawn once per camera. The vision model then stays
-   independent of the control logic. Ahmed decides whether he prefers to publish the indices himself.
-2. **Feeders and drinkers.** Birds at the sides may be eating, not hot (see poster §7). The
-   at_walls index must exclude feeder/drinker zones, and L3 never acts on behaviour alone:
-   zone T/RH must agree.
-3. **Health alert threshold and rate.** Which confidence is worth a push? Proposal: medium
-   priority, ≥ 0.7, and at most one Event per track per hour.
-4. **Clip storage.** Short clips (≤ 10 s) on the edge box, uploaded on demand (Firebase Storage
-   free tier is limited).
-5. **Timestamps** in UTC from the edge box clock (NTP), so the agent can match vision to telemetry.
+Thresholds are in `config/agent.yaml` under `vision`, and are provisional until the calibration at Gate 2.
 
-The simulator (`edge/spg/sim/birds.py`) already publishes messages in this format, so the app and
-the agent can be built before the real model is plugged in.
+* **Huddling:** `1 − median nearest-neighbour distance / comfort distance`, between 0 and 1.
+* **At walls:** the share of birds within a margin of the pen's edge. The pen's outline is drawn once per camera.
+* **Activity:** `activity / full scale`, between 0 and 1.
+* **Panting:** `panting_fraction` as sent.
+
+The indices are suppressed when the data is older than 60 s, when `image_quality.ok` is false, or
+when `bird_count` differs from the flock size by more than the tolerance. The agent then runs on sensors only.
+
+## To confirm at merge
+
+1. Ahmed agrees to publish these raw fields, at this rate, on this topic.
+2. His publisher sends `detections` and `frame_wh`. His recorded output has neither, so huddling
+   and at walls have never been computed on his real data.
+3. His publisher sets `image_quality`. His recorded output has no such flag, so the adapter infers it
+   from a sudden drop in detections.
+4. The unit of `activity` (optical flow at 480 px, from his `video_test.py`) and its full scale.
+5. Whether and when the model can measure panting. Until then `panting_fraction` is null.
+6. The zone's outline and the feeders and drinkers. A bird at a feeder is not a bird escaping the heat
+   (poster §7): the at-walls index must exclude those areas.
+7. Health alerts: proposed medium priority, confidence ≥ 0.7, at most one event per track per hour.
+8. Clips: short (≤ 10 s), kept on the edge side and uploaded on demand.
+
+## Testing without Ahmed
+
+* **Simulator:** `edge/spg/sim/birds.py` publishes contract v1.
+* **His recorded run:** `python -m spg.runtime.vision_csv_adapter` converts
+  `cv-feasibility/results/video_test/timeseries.csv` to contract v1. That recording shows about 245 birds
+  in a commercial house, in 3 vertical image strips, so the flock-size check is switched off for it.

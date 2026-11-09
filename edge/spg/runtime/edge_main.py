@@ -20,7 +20,9 @@ import threading
 import time
 
 from ..agent.monitor import ClimateMonitor
-from ..agent.rules import RuleAgent
+from ..agent.l2 import make_agent, sqlite_loader
+from ..agent.l3 import BehaviourLayer
+from ..agent.vision_ingest import VisionIngest
 from ..agent.scheduler import ModeScheduler
 from ..climate import StressIndex
 from ..config import Config
@@ -34,13 +36,18 @@ CLIMATE_EVENT_TYPES = ("heat_stress", "cold_stress", "high_humidity")
 
 class EdgeRuntime:
     def __init__(self, bus: Bus, cfg: Config, zone: int = 1, sim_clock: bool = False,
-                 schedule: ModeScheduler | None = None):
+                 schedule: ModeScheduler | None = None, db_path: str | None = None,
+                 l3_mode: str | None = None, vision_any_count: bool = False):
         self.bus, self.cfg, self.zone = bus, cfg, zone
         self.t = Topics(cfg.farm["farm_id"])
         self.timing = cfg.timing
         self.stress = StressIndex(cfg.agent["stress_index"], cfg.age_curve.reference_rh_pct)
-        self.agent = RuleAgent(zone, cfg.agent, cfg.age_curve, self.stress, self.timing["agent_command_ttl_s"])
+        self.agent = make_agent(zone, cfg.agent, cfg.age_curve, self.stress, self.timing["agent_command_ttl_s"],
+                                sqlite_loader(db_path, zone) if db_path else None)
         self.monitor = ClimateMonitor(cfg.agent, cfg.age_curve, self.stress)
+        self.vision_ingest = VisionIngest(cfg.agent["vision"], self.timing["vision_stale_s"],
+                                          None if vision_any_count else int(cfg.zone(zone)["bird_count"]))
+        self.l3 = BehaviourLayer(cfg.agent, cfg.age_curve, mode=l3_mode)
         self.em = EventManager(cfg.alarms, cfg.agent["recovery"]["window_s"])
         # A vs C trial schedule. Until L3 (Step 11) it only labels the decisions.
         self.schedule = schedule or ModeScheduler.from_config(cfg.agent.get("comparison"))
@@ -94,6 +101,8 @@ class EdgeRuntime:
             self.em.clear(self.zone, a["type"], now)
 
     def _on_vision(self, msg: dict, now: float) -> None:
+        if not self.vision_ingest.update(msg, now):
+            return
         tel = self.tel or {}
         for ha in msg.get("health_alerts", []):
             self.em.activate(self.zone, "health_alert", now, source="vision",
@@ -119,16 +128,17 @@ class EdgeRuntime:
             if now - self.last_hb >= self.heartbeat_s:
                 self.last_hb = now
                 self.bus.publish(self.t.heartbeat, {"ts": iso(now), "alive": True, "cloud_ok": self.cloud_ok,
-                                                    "agent_level": "L1"}, qos=1, retain=True)
+                                                    "agent_level": self.agent.LEVEL.split("-")[0]}, qos=1, retain=True)
             tel = self.tel
             if agent_alive and tel is not None and now - self.last_agent >= self.timing["agent_period_s"]:
                 self.last_agent = now
                 dec, cmd = self.agent.step(tel, now)
                 dec.update(self.schedule.label(now))
+                behaviour = self.l3.step(dec, cmd, tel, self.vision_ingest.snapshot(now), self.agent, now)
                 self.bus.publish(self.t.decision(self.zone), dec)
                 if cmd:
                     self.bus.publish(self.t.cmd_agent(self.zone), cmd, qos=1)
-                for ch in self.monitor.update(tel, now):
+                for ch in self.monitor.update(tel, now) + behaviour:
                     if ch.active:
                         self.em.activate(self.zone, ch.type, now, source="agent", observed=ch.observed,
                                          cause=ch.cause, text=ch.text, onset=ch.onset)
@@ -178,12 +188,17 @@ def main() -> None:
     ap.add_argument("--password", default=None)
     ap.add_argument("--zone", type=int, default=1)
     ap.add_argument("--sim-clock", action="store_true", help="follow the simulator's clock (replays)")
+    ap.add_argument("--db", default=None, help="edge SQLite log, needed by the L2 agent to refit its model")
+    ap.add_argument("--l3-mode", choices=("shadow", "active"), default=None, help="overrides agent.yaml")
+    ap.add_argument("--vision-any-count", action="store_true",
+                    help="skip the flock-size check: for recordings of another flock")
     a = ap.parse_args()
     cfg = Config.load()
     t = Topics(cfg.farm["farm_id"])
     bus = MqttBus("spg-edge", a.host, a.port, a.user, a.password, sync=a.sim_clock,
                   will=(t.heartbeat, {"ts": iso(time.time()), "alive": False, "cloud_ok": False}))
-    rt = EdgeRuntime(bus, cfg, a.zone, sim_clock=a.sim_clock)
+    rt = EdgeRuntime(bus, cfg, a.zone, sim_clock=a.sim_clock, db_path=a.db, l3_mode=a.l3_mode,
+                     vision_any_count=a.vision_any_count)
     if a.sim_clock:
         threading.Event().wait()      # everything happens in the clock handler
     else:

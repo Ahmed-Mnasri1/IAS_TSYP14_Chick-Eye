@@ -1,6 +1,6 @@
 # Intelligent control agent (runs on the edge box). All values are tunable with the farm partner.
 
-level: L1   # L1 = rule-based band control. L2 (predictive) and L3 (behaviour) come later.
+level: L1   # L1 = rule-based band control. L2 = L1 + prediction (see l2 below). L3 (behaviour) comes later.
 
 stress_index:
   # How "felt" temperature is computed from air T and RH. The error the agent regulates is
@@ -60,6 +60,52 @@ conditions:
 
 recovery:
   window_s: 1800    # an event not cleared this long after detection is marked "not recovered" and escalated
+
+l2:
+  # Predictive layer on top of L1. Felt T follows dI/dt = (k0 + k1 * fan) * (Ia - I). No probe measures
+  # the air around the pen (D8): Ia comes from the recent trend. Any doubt -> L1 rules.
+  sample_s: 300                 # the log is averaged over this before fitting
+  min_samples_per_bin: 10
+  max_fan_change: 0.02          # 0..1: three consecutive samples count only with a steady fan
+  trim_fraction: 0.05           # the worst-fitting share, dropped once (door opened, lamp switched)
+  max_decay_ratio: 1.02         # a(u) just above 1 is tolerated: slowly drifting surroundings
+  fit_window_h: 48
+  refit_every_h: 24
+  max_model_age_h: 72
+  min_fit_error_c: 0.0          # only samples at or above the target: the farm's heater is off there
+  min_pairs: 40
+  min_fan_span: 0.1             # 0..1: a fan that never moved says nothing about its effect
+  min_r2: 0.3
+  trend_window_s: 600
+  horizon_s: 420                # 7 min ahead
+  max_lead_c: 1.0               # the prediction can never move the error by more than this
+
+vision:
+  # Contract v1 (docs/vision-contract.md): vision sends raw data, the edge computes the indices.
+  # Provisional, to confirm at merge with Ahmed and to calibrate at Gate 2.
+  frame_wh: [1296, 972]         # used by the simulator; real messages carry their own
+  pen_roi_frac: [0.1, 0.1, 0.9, 0.9]   # the pen's outline in the image, as fractions. Drawn once per camera.
+  wall_margin_frac: 0.06        # "at the wall": this close to the outline, as a fraction of the image width
+  comfort_nn_frac: 0.2          # nearest-neighbour distance of comfortable birds, as a fraction of the image diagonal
+  activity_full_scale: 1.0      # optical flow (px per frame pair) that counts as activity 1.0
+  count_tolerance: 1            # birds; a bigger difference with the flock size means the picture is wrong
+
+l3:
+  # Behaviour correction around the base agent (design_system.md 5.3). Provisional (D9), fixed before the trials.
+  mode: shadow                  # shadow = logged only (until Gate 2) | active = applied in C half-days
+  sustain_s: 120                # a behaviour must last this long
+  huddling_sustain_s: 300
+  panting_on: 0.4               # panting episode: share of panting birds
+  panting_off: 0.2
+  panting_off_s: 300
+  dispersion_on: 0.6
+  huddling_on: 0.6
+  error_full_scale_c: 2.0       # s_T = error / this, clipped to -1..1
+  weights: {panting: 0.5, dispersion: 0.3, activity: 0.2}   # s_C
+  score_temperature_weight: 0.6 # S = 0.6 * max(s_T, 0) + 0.4 * s_C
+  score_on: 0.6
+  temperature_margin_c: 0.5     # +1 needs error >= -margin, -1 needs error <= +margin
+  observation_off_s: 300
 
 comparison:
   # A vs C trial (project note): modes alternate by half-day, the order is reversed every day,
