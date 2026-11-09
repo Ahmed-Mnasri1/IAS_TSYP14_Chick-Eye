@@ -1,0 +1,16 @@
+{
+ "video": "086_3_32_1920_010_0_10.mp4",
+ "weights": "yolo11n_pio_30ep.pt",
+ "device": "cpu",
+ "sample_fps": 5.0,
+ "video_seconds_processed": 180.0,
+ "wall_seconds": 102.8,
+ "real_time_factor": 0.57,
+ "per_frame_ms_median": 63.1,
+ "birds_per_frame_median": 6,
+ "track_ids_created": 10,
+ "track_lifetime_s_median": 152.4,
+ "immobile_median_after_30s": 5.0,
+ "truth_birds_per_frame_median": 8,
+ "count_error_mean": 2.03
+}
