@@ -27,7 +27,7 @@ Steps are in order. A step can start only when the steps and decisions it depend
 
 ## 0. Handoff (read this first; state on 2026-11-09)
 
-**Where we are.** Steps 1, 3, 4, 5, 6, 7 are done and on branch `ala`, which `main` does not have yet (no pull request opened). **Step 8 (Flutter app) is committed and has run on a real phone against the real project, with real pushes (2026-11-09).** **Step 2 (pilot pen model, on provisional D1, D2, D3), Step 9 (L2 agent, no gain over L1 in the pen, L1 stays the default), Step 10 (vision in shadow mode) and Step 11 (L3, off by default) are done in the simulator and on Ahmed's recording, on a provisional vision contract.** Step 12 is prepared without hardware (shopping list, wiring, bench procedure). It waits for the parts and D10.
+**Where we are.** Steps 1, 3, 4, 5, 6, 7 are done. `ala` was merged into `main` through a pull request on 2026-11-09, together with Ahmed's detection work in `cv-feasibility/`. **Step 8 (Flutter app) is committed and has run on a real phone against the real project, with real pushes (2026-11-09).** **Step 2 (pilot pen model, on provisional D1, D2, D3), Step 9 (L2 agent, no gain over L1 in the pen, L1 stays the default), Step 10 (vision in shadow mode) and Step 11 (L3, off by default) are done in the simulator and on Ahmed's recording, on a provisional vision contract.** Step 12 is prepared without hardware (shopping list, wiring, bench procedure). It waits for the parts and D10.
 
 **App redesign (2026-11-09).** New look, light and dark, described in `design_system.md` §7.1. All tests pass. The release build is installed on the Xiaomi over the old one. Not yet checked by hand on the phone: the new screens against real data, haptics and touch tooltips. The felt temperature and the band shading of old history points need the updated bridge (`error_c`, `band_c`); without them the app shows the air temperature and the current band. The 7-day chart samples every 30 min (336 reads instead of 2,016).
 
@@ -71,7 +71,6 @@ Check the key at any time (prints no key material): `edge/.venv/Scripts/python -
 | D8 reference DS18B20 at chick level: **proposed**, confirm when parts are bought. No probe for the surrounding air (decided) | Ala | Step 12 |
 | Real A/C trial dates (`comparison.enabled` is false). D9 thresholds are fixed, see section 3 | Ala, partner | Pilot |
 | D10 GSM coverage (2G or 4G) | Ala | Step 12, buying parts |
-| Merge `ala` into `main`? | Ala | Nothing technical |
 | `IAS_TSYP14/` is a stray nested clone, never committed: keep or delete? | Ala | Nothing; do not `git add` it |
 
 **To remember**
