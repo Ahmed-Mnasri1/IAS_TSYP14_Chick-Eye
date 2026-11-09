@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "test": "firebase emulators:exec --only firestore --project demo-spg \"node --test tests/rules.test.js\"",
-    "test:bridge": "firebase emulators:exec --only firestore --project demo-spg \"node tests/run_bridge_pytest.mjs\""
+    "test:bridge": "firebase emulators:exec --only firestore --project demo-spg \"node tests/run_bridge_pytest.mjs\"",
+    "test:app": "firebase emulators:exec --only firestore,auth --project demo-spg \"node tests/run_app_e2e.mjs\""
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^6.0.0",

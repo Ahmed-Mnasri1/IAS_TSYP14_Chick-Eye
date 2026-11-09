@@ -1,7 +1,35 @@
-# app: Flutter farmer app (next phase)
+# app: Flutter farmer app
 
-Flutter + fl_chart + Firebase (Auth, Firestore, FCM). Screens:
-* **Live:** per zone T, RH, felt T, age target/band, fan % and mode, active alarms.
-* **History:** T/RH/fan charts with the age band, and the event log.
-* **Alerts:** climate and health alerts (with clip), priority, acknowledge, confirm/reject.
-* **Control:** manual fan % and an explicit "back to automatic", with confirmation; role-restricted.
+Flutter + fl_chart + Firebase (Auth, Firestore, FCM). The data contract is `backend/bridge` and
+`firebase/firestore.rules`. Screens:
+* **Live:** temperature, humidity, age target and band, fan % and mode, active alarms.
+* **Alerts:** priority and diagnosis, acknowledge (farmer only), confirm or false alarm.
+* **Control:** manual fan % and "back to automatic", each with a confirmation (farmer only).
+* **History:** temperature, humidity and fan over 6 h or 24 h.
+
+A banner shows when the farm or the phone is offline, and commands are disabled meanwhile.
+Commands are sent in a Firestore transaction so that one made offline fails instead of being
+queued and moving the fan later.
+
+## Run against the emulator (no account needed)
+
+```
+cd firebase
+npx firebase emulators:start --only firestore,auth --project demo-spg
+cd ../app
+flutter run -d chrome --dart-define=SPG_EMULATOR=true
+```
+
+## Tests
+
+* `flutter test`: unit and widget tests.
+* `cd firebase; npm run test:app`: the real app in Chrome against the emulator, the real bridge and
+  the simulated farm in real time (about 6 minutes). Writes the KPIs to `app/build/e2e_kpis.json`.
+  Needs `CHROMEDRIVER` set to a chromedriver matching the installed Chrome:
+  `npx @puppeteer/browsers install chromedriver@<chrome version>`.
+
+## Real project
+
+Android app `tn.tsyp.spg_guardian`, registered in `smart-poultry-guardian` by `flutterfire configure`
+(`lib/firebase_options.dart`, `android/app/google-services.json`). Run it on a phone with
+`flutter run` (no `SPG_EMULATOR`). The web build has no real-project config: it is for the emulator only.

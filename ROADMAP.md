@@ -25,9 +25,9 @@ Steps are in order. A step can start only when the steps and decisions it depend
 
 ---
 
-## 0. Handoff (read this first; state on 2026-11-08)
+## 0. Handoff (read this first; state on 2026-11-09)
 
-**Where we are.** Steps 1, 3, 4, 5, 6, 7 are done and on branch `ala`, which `main` does not have yet (no pull request opened). **Next: Step 8 (Flutter app), started but no app code written, blocked by the Flutter SDK.** Step 2 is blocked by D1, D2, D3.
+**Where we are.** Steps 1, 3, 4, 5, 6, 7 are done and on branch `ala`, which `main` does not have yet (no pull request opened). **Step 8 (Flutter app) is done on the emulator and not committed yet; the real-project checks below still need a phone.** Next steps are blocked by decisions: Step 2 by D1, D2, D3 (and Step 9 by Step 2); Step 10 by D4, D7 and Ahmed's publisher.
 
 **Firebase, project `smart-poultry-guardian` (Spark)**
 
@@ -36,19 +36,20 @@ Steps are in order. A step can start only when the steps and decisions it depend
 | Service-account key at `secrets/firebase-key.json` | **Done**, git-ignored | `check_key` passed |
 | Firestore database exists and the key can read it | **Done** | `check_key` passed |
 | `farms/zaghouan-01` with `members` | **Done**: 2 members | `check_key` counts them; the role values were not read |
-| Security rules deployed to the real project | **Pending, blocks the app**: until then clients get no access if the database is in Production mode | Needs `firebase login` first |
-| `firebase login` on this PC | **Pending**: no account logged in. Ala runs `cd firebase; npx firebase login` | `firebase login:list` |
+| Security rules deployed to the real project | **Done** 2026-11-09, `firebase/firestore.rules` as committed | `firebase deploy` reported "released rules" |
+| `firebase login` on this PC | **Done** 2026-11-09 | `firebase login:list` |
 | Email/Password sign-in enabled | Not verified (console step given to Ala) | Check in the console |
 | FCM API (V1) enabled | Not verified (console step given to Ala) | Check in the console |
 | Database mode and location | Not verified; the location cannot be changed later | Check in the console |
-| Android app registered | **Pending**: `flutterfire configure` does it, once Flutter is installed | - |
-| Real push to a phone | **Never tested**: `FcmMessenger` has not sent a real message | Needs the app and a phone |
+| Android app registered | **Done** 2026-11-09: `tn.tsyp.spg_guardian` | `flutterfire configure` reported it; debug APK builds with this config |
+| App accounts match `members` | Not verified: each person's Firebase Auth UID must be a key in `farms/zaghouan-01.members`, with role `farmer` or `team` | Sign in on a phone |
+| Real push to a phone | **Never tested**: `FcmMessenger` has not sent a real message, and the app's token registration has never run | Needs a phone |
 
 Deploy the rules, only after Ala's go-ahead: `cd firebase; npx firebase deploy --only firestore:rules --project smart-poultry-guardian`. The default project in `firebase/.firebaserc` stays `demo-spg`, so nothing reaches production by accident. Tests always use the emulator.
 
 Check the key at any time (prints no key material): `edge/.venv/Scripts/python -m bridge.check_key`. Never read, print or commit `secrets/`.
 
-**Flutter status.** The SDK is **not installed** (not on PATH, not in the usual folders). The Android SDK is present (`AppData/Local/Android/Sdk`, platform 37). No phone is connected. After installing: `dart pub global activate flutterfire_cli`, then create `app/` and run `flutterfire configure --project=smart-poultry-guardian`. The Android package name is still to be chosen.
+**Flutter status.** Flutter 3.47.9 at `C:\src\flutter`, Android SDK at `C:\Android\Sdk`, NDK 28.2 installed. No phone is connected and no Android virtual device exists. Visual Studio is absent, so there is no Windows desktop target: the emulator test runs in Chrome. To install SDK packages use `android.exe --sdk=C:\Android\Sdk sdk install "ndk/<version>"`: the `sdkmanager` wrapper breaks on `;` in package names.
 
 **Open questions**
 
@@ -80,10 +81,11 @@ Check the key at any time (prints no key material): `edge/.venv/Scripts/python -
 
 ## 1. DONE
 
-Tests last run on 2026-11-08 (Mosquitto installed), all passing:
+All passing. Edge and firmware last run on 2026-11-08 (no edge or firmware code changed since); the rest on 2026-11-09:
 - `cd edge && .venv/Scripts/python -m pytest -q` -> **131 passed** (5 min). `SPG_MQTT_ALL=1` adds the replays of all 11 scenarios over Mosquitto (139 passed, 13 min; last full run was just before the project-id commit).
 - `cd backend && ../edge/.venv/Scripts/python -m pytest -q` -> **56 passed, 4 skipped** (the 4 need the emulator).
-- `cd firebase && npm test` -> **7 passed** (security rules). `npm run test:bridge` -> **4 passed** (bridge on the emulator).
+- `cd firebase && npm test` -> **7 passed** (security rules). `npm run test:bridge` -> **4 passed** (bridge on the emulator). `npm run test:app` -> **passed** (real app in Chrome, 6 min, needs `CHROMEDRIVER`, see `app/README.md`).
+- `cd app && flutter test` -> **51 passed**.
 - `cd firmware && pio test -e native` (after `edge/tools/export_vectors.py`) -> **32 passed**.
 
 | What | Files | Tests |
@@ -109,7 +111,7 @@ Tests last run on 2026-11-08 (Mosquitto installed), all passing:
 | Firebase bridge (emulator only, `demo-spg`): state about 1/min, 5-min history, events, FCM pushes with alert → FCM latency log, durable outbox, commands from Firestore with a role check, 60 s expiry, `applied`/`clamped` only on telemetry confirmation, `bridge/status` to the edge | `backend/bridge/{firebase_bridge,outbox,cloud,main}.py`, `config/farm.yaml` (`cloud`), `spg/runtime/{topics,edge_main}.py`, `edge/mosquitto/acl` | `backend/tests/test_bridge.py` — 27 ✔, `test_bridge_emulator.py` — 4 ✔ (Step 7) |
 | Firestore security rules: farmer and team roles, immutable validated commands, no client write to farm data | `firebase/firestore.rules`, `firebase/firebase.json` | `firebase/tests/rules.test.js` — 7 ✔ (Step 7) |
 | Design docs | `architecture.md`, `docs/architecture.md`, `docs/vision-contract.md`, `design_system.md` | — |
-| Placeholders only (no code yet) | `firmware/README.md`, `backend/README.md`, `app/README.md` | — |
+| Flutter app: live, alerts (ack, confirm/false alarm), manual and back to automatic, history; offline banner; commands online-only; delivery report for the alert → phone KPI; FCM token registration | `app/lib/{screens,models,services,widgets}/`, `backend/tests/app_e2e_rig.py`, `firebase/tests/run_app_e2e.mjs` | `app/test/*` — 51 ✔, `app/integration_test/app_e2e_test.dart` ✔ (Step 8) |
 
 ---
 
@@ -189,13 +191,22 @@ Tests last run on 2026-11-08 (Mosquitto installed), all passing:
   - **Seen while testing**: `sensor_status` flickers to `degraded` on single-sample noise (simulated noise at 5 s ticks can exceed the 3 °C/min plausibility limit). The 60 s alarm delay filters it. Check against real SHT31 noise in Step 12.
 - **Depends on**: Step 4, **D6**.
 
-### [ ] Step 8 — Flutter app (minimal)
-- **In progress**: see section 0 for the Firebase and Flutter status. Key and farm document are done; rules deployment, `firebase login` and the Flutter SDK are pending.
+### [x] Step 8 — Flutter app (minimal) (done on the emulator 2026-11-09)
 - **Goal**: screens for live data, alerts (ack, confirm/reject), manual control with return to AUTO, and history (fl_chart). An "offline since…" banner is shown, and commands are disabled while offline.
 - **Files**: `app/` (Flutter project), `app/lib/{screens,models,services}/`, `app/test/`.
 - **Tests**:
-  - `flutter test`: widget tests pass.
+  - `flutter test`: widget tests pass. **Result: 51 passed.**
   - Against the emulator: the 3 KPIs from the note (alert → phone latency, manual → auto, network cut → fans keep running) are measured and recorded here.
+  - **KPIs, one run on 2026-11-09** (n = 1 each): the real app in headless Chrome, Firebase emulator with the real rules, real bridge, simulated farm in real time with production timings, all on one PC.
+    | KPI | Result |
+    |---|---|
+    | Alert → app | **0.7 s** from the edge publishing the alert to the card on screen, with no FCM. Round trip recorded by the edge (`delivered_at − alerted_at`): 5 s, whole seconds, and it includes the 5 s simulated tick. Fan fault → card on screen: 22.6 s |
+    | Manual → auto | Manual applied 4.4 s after the tap. Back to automatic: **10.0 s** from the tap until the app shows AUTO (includes the confirmation dialog and the 10 s telemetry period) |
+    | Network cut → fan keeps running | Internet cut for 183.7 s: **fan running in all 18 telemetry samples**, steady at 7.8 %, mode AUTO. Banner 183.7 s after the cut (limit 180 s), gone 1.5 s after the link returned, commands disabled meanwhile |
+  - Also proven: a command sent while the phone has no connection fails, and is still absent from the server after reconnection (`repo.sendManual(77)` over a cut TCP proxy).
+  - **Not proven**: the "alert → phone" figure has no FCM or mobile network in it, so the real figure is still to be measured. The app has not run on Android (the debug APK builds only), against the real project, or with a real push. It was not tested with the app closed: `delivered` is reported only once the app is open, so background alerts will show a longer latency than the real push delivery.
+  - **Decisions made here**: English UI, like the edge's alert text. `getToken` kept although deprecated: its replacement returns an installation ID and the bridge sends to registration tokens; change both after a real push test. "Farm offline" after 180 s of silence (3 missed state updates).
+  - **Changes outside the plan**: Auth emulator on port 9099 in `firebase/firebase.json`; `npm run test:app`.
 - **Depends on**: Step 7.
 
 ### [ ] Step 9 — L2 adaptive and predictive agent
