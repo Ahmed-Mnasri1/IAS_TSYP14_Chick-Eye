@@ -1,4 +1,4 @@
-so """Real-time video test: detection + multi-object tracking + zone activity + online immobility flags.
+"""Real-time video test: detection + multi-object tracking + zone activity + online immobility flags.
 
 Reads a CCTV stream (file or rtsp://...), samples it at SAMPLE_FPS, tracks birds with ByteTrack and
 flags birds whose centre has barely moved for IMMOBILE_S seconds. Writes a time series, a summary,
