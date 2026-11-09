@@ -28,6 +28,9 @@ class HouseParams:
     fan_max_flow_m3s: float = 0.6
     infiltration_m3s: float = 0.01
     fan_tau_s: float = 5.0
+    # The farm's own heating, outside our system (we control the fan only). "thermostat": a heater
+    # on its own thermostat; "none": no heating at all. What the partner farm has is decision D2.
+    farm_heater: str = "thermostat"
     heater_w: float = 8000.0
     heater_offset_c: float = 0.5         # farm thermostat setpoint = target - offset
     heater_hyst_c: float = 0.6
@@ -62,6 +65,8 @@ class Weather:
 
 class House:
     def __init__(self, p: HouseParams, t0: float, rh0: float):
+        if p.farm_heater not in ("thermostat", "none"):
+            raise ValueError(f"farm_heater must be 'thermostat' or 'none', not {p.farm_heater!r}")
         self.p = p
         self.t = t0
         self.w = abs_humidity(t0, rh0)
@@ -79,9 +84,11 @@ class House:
         # fan: first-order spin-up/down; nothing turns without mains or when the fan has failed
         goal = 0.0 if (not mains_ok or fan_failed) else fan_cmd_pct / 100.0
         self.fan_speed += (goal - self.fan_speed) * min(1.0, dt / p.fan_tau_s)
-        # farm's own heater thermostat (independent of our system)
+        # farm's own heater thermostat (independent of our system), if the farm has one
         sp = target_c - p.heater_offset_c
-        if self.t < sp - p.heater_hyst_c / 2:
+        if p.farm_heater == "none":
+            self.heater_on = False
+        elif self.t < sp - p.heater_hyst_c / 2:
             self.heater_on = True
         elif self.t > sp + p.heater_hyst_c / 2:
             self.heater_on = False

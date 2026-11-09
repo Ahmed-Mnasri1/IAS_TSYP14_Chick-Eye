@@ -1,0 +1,5 @@
+data/
+*.sqlite
+*.sqlite-*
+*.egg-info/
+.pytest_cache/

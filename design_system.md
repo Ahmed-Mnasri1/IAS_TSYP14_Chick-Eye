@@ -4,7 +4,7 @@ Prototype version A : 5 poussins, enclos d'environ 80 × 60 cm (0,5 m²), 2 sema
 
 **Sources**
 - La note de projet *« Régulation intelligente du climat d'un poulailler : notre idée et notre projet »* (29 oct. 2026), appelée ci-dessous **« la note »**.
-- La liste de matériel du prototype (`materiel_prototype_poulailler.pdf`). Ce fichier n'est pas dans le dépôt. J'ai repris la même liste de 25 lignes, établie à partir de la note.
+- La liste de matériel du prototype (`materiel_prototype_poulailler.pdf`). Ce fichier n'est pas dans le dépôt. J'ai repris la même liste, établie à partir de la note, **sans les trois lignes de chauffage** (lampe, régulateur, thermostat de secours), retirées après la correction de l'équipe : il n'y a pas de chauffage, seulement un ventilateur.
 
 **Convention.** Tout ce qui ne vient pas de la note est marqué **(proposition)** et reste à valider par l'équipe ou le partenaire. Les valeurs numériques marquées ainsi (seuils, durées, poids, broches) sont des points de départ, pas des résultats.
 
@@ -12,6 +12,10 @@ Prototype version A : 5 poussins, enclos d'environ 80 × 60 cm (0,5 m²), 2 sema
 1. La caméra ne décide jamais seule.
 2. Le système ne prive jamais les poussins de chaleur. La ventilation ne contrarie jamais le chauffage.
 3. Le contrôleur régule sans réseau. Une panne d'internet n'arrête jamais la ventilation.
+
+> **Correction de l'équipe : pas de chauffage dans le prototype.** Le seul actionneur est le ventilateur. Le système ne fournit, ne commande et ne coupe aucune source de chaleur. Les poussins sont chauffés par les équipements de la ferme, hors de notre système, dont il reste à confirmer l'existence et le type avec le partenaire.
+>
+> **Écart avec la note.** La note demande, pour la version A, une source de chaleur régulée et un thermostat de secours indépendant, qu'elle juge « indispensables ». Puisque nous n'en fournissons pas, la règle 2 se traduit ici ainsi : par temps froid, la ventilation descend au minimum et une alerte est envoyée. Le système ne peut pas réchauffer les poussins. À valider avec le partenaire avant l'arrivée des poussins (point P9).
 
 ---
 
@@ -22,7 +26,7 @@ Le système mesure la température et l'humidité au niveau des poussins. Il obs
 **Répartition des rôles (proposition)**
 - L'**ESP32** est le contrôleur de sécurité et de régulation. Il exécute seul le mode A, sans le Raspberry Pi ni internet. Il détecte les coupures et envoie les SMS sur batterie.
 - Le **Raspberry Pi 4** fait l'analyse vidéo et le journal. Il fait le lien avec le cloud et l'application. En mode C, il n'envoie à l'ESP32 qu'une **correction bornée** (−1, 0 ou +1 palier) avec une durée de validité.
-- Le **chauffage** est une chaîne totalement indépendante : lampe céramique, régulateur XH-W3001 et thermostat de secours KSD301. Le logiciel ne peut pas l'éteindre.
+- Le **chauffage** ne fait pas partie du système. S'il existe, c'est celui de la ferme, avec son propre thermostat. Le système ne le commande pas : il mesure la température et alerte en cas de froid.
 - L'**application mobile** montre les données, reçoit les alertes et permet la reprise en main. Elle passe par le cloud, qui ne fait que relayer.
 
 ```mermaid
@@ -33,14 +37,10 @@ flowchart LR
     DHT["DHT22<br/>(repli)"]
     CAM["Caméra 5 MP OV5647<br/>à ~1 m"]
     FAN["1 à 2 ventilateurs 12 V<br/>extraction, PWM + tachy"]
-    LAMP["Lampe céramique 100 W"]
     REF["Thermomètre de référence<br/>Xiaomi LYWSD03MMC<br/>(KPI seulement)"]
   end
 
-  subgraph CHAUFFAGE["Chaîne chauffage indépendante (aucun lien logiciel)"]
-    XH["Régulateur XH-W3001<br/>sonde NTC à hauteur des poussins"]
-    KSD["Thermostat de secours KSD301<br/>NF 40 °C, en série"]
-  end
+  HEAT["Chauffage de la ferme (s'il existe)<br/>hors système, aucun lien logiciel"]
 
   subgraph BOITIER["Boîtier IP65"]
     ESP["ESP32-DevKitC-32E<br/>régulation mode A · sécurité<br/>watchdog · journal local"]
@@ -78,7 +78,7 @@ flowchart LR
   MQTT --> LOG
   MQTT <--> BR <--> CLOUD <--> APP
 
-  XH --> KSD --> LAMP
+  HEAT -. "chaleur ambiante, mesurée par les SHT31" .-> ENCLOS
   REF -. "relevé manuel ou BLE (proposition)" .-> LOG
 ```
 
@@ -102,21 +102,18 @@ Reprise de la liste du prototype. Aucune pièce nouvelle n'est ajoutée ici. Deu
 | 8 | MOSFET (alternative) | IRLZ44N ou module D4184 | PWM d'un ventilateur 2 fils (si pas de ventilateur 4 fils) |
 | 9 | Ventilateurs (1 à 2) | 12 V DC 80 × 80 × 25 mm, 4 fils PWM | Extraction d'air, entrée d'air du côté opposé |
 | 10 | Capteur de courant | ACS712 5 A | Vérifier que les ventilateurs consomment, donc tournent |
-| 11 | Source de chaleur | Émetteur céramique IR 100 W E27 + douille + réflecteur | Chauffage des poussins |
-| 12 | Régulateur chauffage | XH-W3001 (220 V) + sonde NTC | Régulation du chauffage, indépendante de l'IA |
-| 13 | Thermostat de secours | KSD301 NF 40 °C, 10 A / 250 V | Coupe la lampe en cas de surchauffe |
-| 14 | Thermomètre de référence | Xiaomi Mijia LYWSD03MMC | Mesure indépendante pour les indicateurs |
-| 15 | Alimentation Pi | Alimentation officielle 15 W USB-C | Alimenter le Raspberry Pi |
-| 16 | Alimentation 12 V | Mean Well LRS-35-12 | Ventilateurs |
-| 17 | Carte mémoire | SanDisk Ultra microSDHC 32 Go A1 | Système, journal, clips |
-| 18 | Câblage | Dupont, câble 0,75 mm², Wago 221, plaque d'essai, gaine | Liaisons |
-| 19 | Boîtier | ABS IP65 ~200 × 120 × 75 mm + presse-étoupes | Protection de l'électronique |
-| 20 | Module GSM | SIM800L EVB (2G) ou A7670E (4G) | SMS d'alerte |
-| 21 | Batterie (×2) | Li-ion 18650 Samsung INR18650-26J | Autonomie du module d'alerte |
-| 22 | Charge et conversion | TP4056 (DW01) + MT3608 + condensateur 1000 µF | Charge, 5 V pour l'ESP32, pics de 2 A du GSM |
-| 23 | Détection secteur | Module 220 V AC optocouplé PC817 | Détection instantanée de la coupure |
-| 24 | Carte SIM | Prépayée Ooredoo, Orange ou Tunisie Telecom | SMS |
-| 25 | Enclos | 80 × 60 cm, contreplaqué et grillage | Loger les 5 poussins |
+| 11 | Thermomètre de référence | Xiaomi Mijia LYWSD03MMC | Mesure indépendante pour les indicateurs |
+| 12 | Alimentation Pi | Alimentation officielle 15 W USB-C | Alimenter le Raspberry Pi |
+| 13 | Alimentation 12 V | Mean Well LRS-35-12 | Ventilateurs |
+| 14 | Carte mémoire | SanDisk Ultra microSDHC 32 Go A1 | Système, journal, clips |
+| 15 | Câblage | Dupont, câble 0,75 mm², Wago 221, plaque d'essai, gaine | Liaisons |
+| 16 | Boîtier | ABS IP65 ~200 × 120 × 75 mm + presse-étoupes | Protection de l'électronique |
+| 17 | Module GSM | SIM800L EVB (2G) ou A7670E (4G) | SMS d'alerte |
+| 18 | Batterie (×2) | Li-ion 18650 Samsung INR18650-26J | Autonomie du module d'alerte |
+| 19 | Charge et conversion | TP4056 (DW01) + MT3608 + condensateur 1000 µF | Charge, 5 V pour l'ESP32, pics de 2 A du GSM |
+| 20 | Détection secteur | Module 220 V AC optocouplé PC817 | Détection instantanée de la coupure |
+| 21 | Carte SIM | Prépayée Ooredoo, Orange ou Tunisie Telecom | SMS |
+| 22 | Enclos | 80 × 60 cm, contreplaqué et grillage | Loger les 5 poussins |
 
 **Champ de la caméra (proposition, à vérifier).** L'OV5647 a un angle de vue d'environ 54° × 41°. À 1 m de hauteur, il couvre environ 1,0 × 0,75 m, donc tout l'enclos de 80 × 60 cm.
 
@@ -158,8 +155,6 @@ Choix des broches ESP32. Les broches de démarrage (GPIO 0, 2, 5, 12, 15) sont �
 | Caméra OV5647 | Nappe 15 broches | Port CSI caméra du Pi 4 | 3,3 V (interne) | CSI-2 | Nappe de 50 cm. Contacts côté connecteur HDMI |
 | Raspberry Pi 4 | USB-C | Alimentation officielle 15 W | 5,1 V / 3 A | — | — |
 | TP4056 | Entrée USB | Un port USB-A du Raspberry Pi | 5 V | — | Recharge la batterie tant que le secteur est présent |
-| XH-W3001 (220 V) | L / N, relais | Secteur → relais → KSD301 → lampe | **230 V** | — | **Aucune liaison avec l'ESP32 ni le Pi.** Sonde NTC à hauteur des poussins |
-| KSD301 | 2 bornes | En série dans la phase de la lampe | **230 V** | — | S'ouvre à 40 °C. Placé à hauteur des poussins sous la lampe |
 | Thermomètre Xiaomi | — | Aucune liaison, ou lecture BLE par le Pi (proposition) | Pile CR2032 | BLE | Indépendant de la sonde de régulation |
 
 **Remarques de câblage (proposition)**
@@ -174,9 +169,6 @@ Choix des broches ESP32. Les broches de démarrage (GPIO 0, 2, 5, 12, 15) sont �
 ```mermaid
 flowchart TB
   MAINS["Secteur 230 V AC<br/>(protection de la ferme, à vérifier)"]
-
-  MAINS --> XH["XH-W3001 220 V<br/>relais chauffage"]
-  XH --> KSD["KSD301 NF 40 °C"] --> LAMP["Lampe céramique 100 W"]
 
   MAINS --> LRS["Mean Well LRS-35-12<br/>12 V / 3 A"]
   LRS --> ACS["ACS712 (série)"] --> RELAY["Relais CH1 / CH2 (NO)"] --> FANS["Ventilateurs 12 V<br/>(~0,1 à 0,3 A chacun)"]
@@ -195,9 +187,9 @@ flowchart TB
 ```
 
 **En cas de coupure**
-- Le chauffage, les ventilateurs et le Raspberry Pi s'arrêtent. L'alimentation de secours des ventilateurs et du chauffage est **hors périmètre** (la note).
+- Les ventilateurs et le Raspberry Pi s'arrêtent. L'alimentation de secours des ventilateurs est **hors périmètre** (la note).
 - L'ESP32 et le SIM800L restent alimentés par les batteries. La détection secteur déclenche le SMS.
-- Pour des poussins, la coupure du chauffage est d'abord un **risque de froid** (la note). Le SMS le dit.
+- Si la ferme chauffe les poussins à l'électricité, ce chauffage s'arrête aussi. Pour des poussins, la coupure est d'abord un **risque de froid** (la note). Le SMS le dit.
 
 **Autonomie (proposition, à mesurer).** Avec une consommation moyenne d'environ 150 mA (ESP32 sans Wi-Fi + modem en veille + pertes du MT3608), 5,2 Ah donnent environ 30 h. C'est largement assez pour envoyer les alertes et les rappels.
 
@@ -234,7 +226,7 @@ flowchart TB
 tâche supervision (1 s):
   si secteur_absent pendant 500 ms et non signalé:
       evenement(COUPURE_SECTEUR, critique)
-      sms("COUPURE secteur enclos 1 - ventilation et chauffage arretes - risque de FROID. T=..")
+      sms("COUPURE secteur enclos 1 - ventilation arretee - risque de FROID. T=..")
   si secteur_revenu: evenement(RETOUR_SECTEUR); sms("Secteur revenu ...")
   pour chaque ventilateur v:
       si cmd[v] > 0 et rpm[v] < 300 pendant 20 s et secteur_present:
@@ -261,8 +253,8 @@ tâche supervision (1 s):
 | Indice | Calcul | Sens |
 |---|---|---|
 | Halètement `P` | Part des poussins visibles en halètement **persistant** (fenêtre de la section 5.3) | Chaleur |
-| Dispersion `D` | Distance moyenne de chaque poussin à la zone de la lampe, divisée par la distance maximale possible dans l'enclos, et part des poussins collés aux parois | Chaleur : ils fuient la lampe |
-| Regroupement `H` | 1 − (distance moyenne au plus proche voisin / valeur de référence au confort), borné entre 0 et 1, avec le groupe sous la lampe | Froid |
+| Dispersion `D` | Distance moyenne de chaque poussin à la zone la plus chaude de l'enclos (repérée pendant l'observation), divisée par la distance maximale possible dans l'enclos, et part des poussins collés aux parois | Chaleur : ils s'écartent les uns des autres et de la zone chaude |
+| Regroupement `H` | 1 − (distance moyenne au plus proche voisin / valeur de référence au confort), borné entre 0 et 1 | Froid : ils se serrent les uns contre les autres |
 | Agitation `A` | Déplacement moyen par poussin et par minute, comparé à la référence de la phase d'observation | Inconfort (direction incertaine) |
 | Qualité `Q` | Exposition, saut de luminosité, nombre de poussins détectés ≠ 5 | Si `Q` est mauvais, les indices sont ignorés |
 
@@ -384,7 +376,7 @@ Les valeurs en gras viennent de la note. Les valeurs « interp. » sont des inte
 - Un seul palier à la fois.
 
 **Sécurités prioritaires (dans l'ordre)**
-1. **Froid** : si `T_air < consigne − 1 °C`, le système passe immédiatement au palier 0 (ventilation minimale). Cette règle vaut **aussi en mode manuel**. Si `T_air < consigne − 4 °C`, une alerte critique de froid est envoyée par l'application et par SMS. Le système ne peut rien faire de plus que réduire la ventilation, car le chauffage relève de sa propre chaîne.
+1. **Froid** : si `T_air < consigne − 1 °C`, le système passe immédiatement au palier 0 (ventilation minimale). Cette règle vaut **aussi en mode manuel**. Si `T_air < consigne − 4 °C`, une alerte critique de froid est envoyée par l'application et par SMS. Le système ne peut rien faire de plus que réduire la ventilation : il n'a pas de chauffage. L'éleveur doit intervenir.
 2. **Chaleur extrême** : si `T_air > consigne + 5 °C` ou `T_air > 35 °C`, le système passe immédiatement au palier 5 et envoie une alerte critique.
 3. **Capteurs** : sans aucune sonde valide, le système garde la dernière commande, jamais en dessous de `PWM_min`, et envoie une alerte critique.
 
@@ -417,7 +409,7 @@ S   = 0,6·max(s_T ; 0) + 0,4·s_C                       # score de stress therm
 
 **Limites du mode C**
 - La correction vaut au plus **±1 palier** autour du mode A. Elle n'est jamais appliquée en dessous de `PWM_min` ni au-delà du palier 5.
-- Elle n'est **jamais** appliquée en +1 côté froid (`e < −0,5 °C`) : la ventilation ne contrarie pas le chauffage.
+- Elle n'est **jamais** appliquée en +1 côté froid (`e < −0,5 °C`) : la ventilation ne refroidit jamais des poussins qui ont déjà froid.
 - Le comportement seul, sans confirmation par la température, ne fait qu'**enregistrer un événement d'observation**. Il ne commande rien : la caméra ne décide jamais seule.
 - Si une correction n'est pas renouvelée dans les 120 s, l'ESP32 revient au mode A pur.
 
@@ -426,7 +418,7 @@ S   = 0,6·max(s_T ; 0) + 0,4·s_C                       # score de stress therm
 - OM-YOLO a été entraîné sur une seule ferme et une seule souche (Ma et al., 2025).
 - Le halètement peut aussi venir d'une mauvaise qualité de l'air.
 - 5 poussins ne permettent aucune statistique.
-- Le regroupement et la dispersion se lisent bien sur 5 poussins, mais leurs seuils dépendent de la position de la lampe.
+- Le regroupement et la dispersion se lisent bien sur 5 poussins, mais leurs seuils dépendent de la répartition de la chaleur dans l'enclos.
 
 ### 5.4 Pseudo-code
 
@@ -494,17 +486,17 @@ fonction correction_c():
 | IA (service planté, détections aberrantes) | Pas d'indices depuis 30 s, ou nombre de poussins détectés ≠ 5 pendant plus de 5 min | Idem : retour au mode A. Redémarrage du service | Application |
 | Raspberry Pi (planté, SD corrompue) | Pas de trame UART depuis 120 s | L'ESP32 reste en mode A. Il garde son journal en flash et envoie lui-même les SMS critiques | SMS « Pi injoignable » après 10 min (proposition) |
 | Réseau ou internet | La passerelle ne joint plus le cloud | **Aucun effet sur la régulation.** Le journal reste local. Les données sont envoyées au retour | Côté application : bandeau « hors ligne depuis … ». SMS par GSM pour les alertes critiques |
-| Électricité | PC817 (GPIO33), confirmé par le courant ACS712 nul | Ventilateurs, chauffage et Pi s'arrêtent. L'ESP32 sur batterie envoie le SMS et répète toutes les 30 min sans acquittement | SMS critique, avec le **risque de froid** |
+| Électricité | PC817 (GPIO33), confirmé par le courant ACS712 nul | Ventilateurs et Pi s'arrêtent (et le chauffage de la ferme s'il est électrique). L'ESP32 sur batterie envoie le SMS et répète toutes les 30 min sans acquittement | SMS critique, avec le **risque de froid** |
 | Ventilateur bloqué | PWM > 0 mais < 300 tr/min pendant 20 s, et courant ACS712 faible | Relance (relais ouvert puis fermé, une fois) puis autre ventilateur à 100 % s'il existe | SMS critique |
 | Capteur T/HR | Plage, figé, périmé, écart > 2 °C entre sondes | Une seule sonde valide : on la garde, avec une alerte. Aucune : dernière commande conservée, jamais sous `PWM_min` | Application, puis SMS si aucune sonde |
 | ESP32 (blocage logiciel) | Watchdog | Redémarrage en moins de 10 s, avec le PWM minimal d'abord | Cause du redémarrage journalisée |
 | Module GSM | Pas de réponse aux commandes AT | Réinitialisation par RST. L'application reste un deuxième canal | Application |
-| Chauffage | **Hors du logiciel.** Le XH-W3001 régule et le KSD301 coupe à 40 °C | Le système ne fait qu'observer la température et alerter (froid ou chaud critique) | SMS critique |
+| Chauffage de la ferme (absent ou en panne) | Température sous la consigne − 1 °C, puis − 4 °C | **Hors du système.** Ventilation au minimum, puis alerte : l'éleveur doit intervenir | Application, puis SMS critique |
 
 ### 6.2 Priorités
 
 **Ordre de priorité (proposition)**
-1. Sécurités matérielles : KSD301 et watchdog.
+1. Sécurité matérielle : watchdog.
 2. Règles de sécurité de l'ESP32 : froid → ventilation minimale, chaleur extrême → 100 %.
 3. **Mode manuel** : il a priorité sur l'automatique (la note). Il reste borné par la règle du froid.
 4. Mode A.
@@ -515,7 +507,7 @@ fonction correction_c():
 - Il reste actif jusqu'à un retour explicite à l'automatique par l'éleveur.
 - Un rappel est envoyé toutes les 2 h (proposition).
 
-**Thermostat de chauffage indépendant.** Le chauffage a sa propre chaîne de régulation : le XH-W3001, avec sa sonde. Le KSD301 assure une coupure de secours en série, purement mécanique. Ni l'ESP32 ni le Pi ne peuvent couper le chauffage.
+**Pas de chauffage dans le système.** Le seul actionneur est le ventilateur. Si les poussins ont froid, le système ne peut que réduire la ventilation au minimum et alerter l'éleveur. La note prévoyait un thermostat de chauffage de secours indépendant ; il n'existe pas dans ce prototype. Avant l'arrivée des poussins, il faut confirmer avec le partenaire comment ils sont chauffés (point P9).
 
 **Critères d'arrêt (la note : à fixer avec le partenaire avant le début).** Le système revient immédiatement au thermostat classique et l'éleveur intervient si :
 - la température au niveau des poussins sort de la plage de sécurité du guide de la souche (proposition par défaut : consigne − 4 °C ou consigne + 5 °C pendant plus de 10 min) ;
@@ -552,7 +544,7 @@ stateDiagram-v2
   note right of COUPURE
     ESP32 sur batterie
     SMS immédiat + rappels 30 min
-    ventilateurs et chauffage arrêtés
+    ventilateurs arrêtés
     risque de froid signalé
   end note
   note right of MANUEL
@@ -601,6 +593,46 @@ La note limite le prototype à une version minimale : mesures, alertes et repris
 - La reprise en main : passage en mode manuel, puis retour à l'automatique.
 - Le comportement quand le réseau est coupé : la ventilation doit continuer.
 
+### 7.1 Interface visuelle
+
+Implémentation : `app/lib/theme/app_theme.dart` et `app/lib/widgets/`. L'éleveur utilise l'application dans le poulailler : lumière variable, mains occupées ou gantées, réseau parfois absent.
+
+**Principes**
+- La **température ressentie par rapport à la bande d'âge** est l'information principale. Tout le reste passe après.
+- Une couleur n'est jamais seule : elle s'accompagne toujours d'une icône ou d'un mot (« Au-dessus de la bande », « Critique »).
+- Si l'application ne sait pas, elle le dit : « -- », « Aucune mesure », « Ferme hors ligne ». Jamais de valeur inventée.
+- Une commande qu'on ne peut pas envoyer reste visible, grisée, avec sa raison.
+
+**Couleurs**
+
+| Rôle | Clair | Sombre | Sens |
+|---|---|---|---|
+| Marque | `#0F766E` (graine Material 3) | même graine | Vert sarcelle calme, actions principales |
+| OK | `#15803D` | `#4ADE80` | Dans la bande, en marche |
+| Avertissement | `#B45309` | `#FBBF24` | Hors bande de moins de 1,5 °C, priorité haute, mode secours |
+| Critique | `#B91C1C` | `#F87171` | Hors bande de plus de 1,5 °C, priorité critique, hors ligne |
+| Information | `#1D4ED8` | `#60A5FA` | Priorité moyenne, mode manuel |
+| Neutre | `#52606D` | `#9AA7B2` | Priorité basse, commandes verrouillées |
+
+Chaque couleur a un fond et un texte associés, avec un contraste d'au moins 4,5:1, vérifié par un test.
+
+**Typographie.** Manrope (400 à 800), **embarquée dans l'application** et non chargée à l'exécution, car le poulailler peut être sans réseau. Chiffres à largeur fixe pour les mesures.
+
+**Espacements et formes.** Échelle 4, 8, 12, 16, 24, 32 px. Rayons : puces 10, contrôles 14, cartes 18. Cartes plates, bordure fine, sans ombre. Zones tactiles principales de 56 px au moins.
+
+**Écrans**
+
+| Écran | Contenu |
+|---|---|
+| Temps réel | Cadran de la température ressentie avec la bande d'âge (vert, puis ambre et rouge), cartes air, humidité, âge, consigne, ventilateur animé selon le %, puce de mode, dernière décision de l'agent. Sans décision récente, le cadran affiche la température de l'air et l'indique |
+| Alertes | Cartes colorées selon la priorité, durée depuis le début, statut (active, acquittée, terminée). Acquitter : éleveur seulement. Confirmer ou fausse alerte : éleveur et équipe. Badge du nombre d'alertes actives |
+| Intervention | Grand curseur, confirmation en feuille basse, demandé contre appliqué, chaque limite de sécurité expliquée en mots, retour à AUTO. Verrouillé et grisé avec la raison pour l'équipe ou hors ligne |
+| Suivi | Température (bande d'âge ombrée), humidité, ventilateur sur 6 h, 24 h ou 7 jours, infobulles au toucher |
+
+**Mouvement.** Animations discrètes, 250 à 600 ms. Tout mouvement continu (ventilateur, squelettes de chargement) s'arrête si le téléphone demande de réduire les animations, et le ventilateur s'arrête sur les onglets masqués.
+
+**Coût Firestore (offre Spark).** La vue 7 jours lit un point toutes les 30 minutes (336 lectures au lieu de 2 016). Le suivi n'est lu qu'à l'ouverture de l'onglet.
+
 ---
 
 ## 8. Données et journal
@@ -647,7 +679,7 @@ L'indicateur « Journal » de la note est la part des épisodes reconstituables 
 
 | Phase | Durée | Contenu | Porte à franchir avant la suite |
 |---|---|---|---|
-| **1. Essais sans animaux** | Avant l'arrivée des poussins | Banc, puis enclos vide avec la lampe. Coupures simulées (n essais), ventilateur bloqué, sonde débranchée, Pi débranché, internet coupé, mode manuel puis retour à l'automatique, test du KSD301, calibration de `PWM_min` (pas de courant d'air direct) | **Porte 1 : sécurité validée.** Thermostat de secours, alerte de coupure, SMS de ventilateur arrêté, retour au mode A à chaque panne |
+| **1. Essais sans animaux** | Avant l'arrivée des poussins | Banc, puis enclos vide. Coupures simulées (n essais), ventilateur bloqué, sonde débranchée, Pi débranché, internet coupé, mode manuel puis retour à l'automatique, calibration de `PWM_min` (pas de courant d'air direct) | **Porte 1 : sécurité validée.** Alerte de froid, alerte de coupure, SMS de ventilateur arrêté, retour au mode A à chaque panne |
 | **2. Observation seule** | Jours 1 à 4 environ | Le thermostat classique (mode A) régule. Les poussins sont alors les plus fragiles. Vidéo continue, vision en mode ombre, annotation par deux personnes | **Porte 2 : indices calibrés** sur les vidéos annotées. Poids, seuils et fenêtre du mode C fixés. **Seuils de succès A/C fixés avant les essais** |
 | **3. Boucle fermée A/C** | Jours 5 à 14 environ | Alternance A/C par demi-journée (ci-dessous) | **Porte 3 (à vérifier)** : essais terminés sans critère d'arrêt, données complètes |
 | **4. Analyse (à vérifier)** | Après l'essai | Indicateurs par mode, transitions exclues, description sans test statistique | — |
@@ -693,12 +725,13 @@ Avec 5 poussins sur une dizaine de jours, les résultats sont **décrits sans te
 |---|---|---|
 | P1 | Confirmer la version A (ou B) | Tout ce document suppose la version A |
 | P2 | Souche élevée et son guide | Remplace la table de consignes 5.1 et la plage de sécurité |
-| P3 | Équipements existants : capteurs, thermostat, brumisation, groupe électrogène | Possible double emploi avec la chaîne de chauffage. Comportement en coupure |
+| P3 | Équipements existants : capteurs, thermostat, brumisation, groupe électrogène | Comment les poussins sont chauffés (voir P9). Comportement en coupure |
 | P4 | Valider le protocole animal : calendrier, suivi quotidien (week-ends compris), **critères d'arrêt**, tolérance de la plage cible | Section 6.2, section 9 |
 | P5 | Accord pour filmer l'enclos et utiliser les images | Vidéo continue, clips, porte 2 |
 | P6 | Horaires des 2 à 4 visites par jour. Un ou deux épisodes de chaleur récents. Délai de réaction réel (2 à 6 h estimés) | Référence AS-IS de la latence |
 | P7 | Couverture réseau mobile (2G pour le SIM800L, ou 4G pour l'A7670E) et accès internet à la ferme | Choix du module GSM, passerelle cloud |
 | P8 | Destinataires des SMS et délai d'acquittement attendu | Section 6, configuration de l'ESP32 |
+| P9 | **Comment les poussins sont-ils chauffés ?** Le prototype n'a pas de chauffage, seulement un ventilateur, alors que la note juge une source de chaleur régulée « indispensable » en version A | Sans chauffage de la ferme, le système ne peut qu'alerter en cas de froid. Bloquant avant l'arrivée des poussins |
 
 **Dans l'équipe (propositions à valider)**
 

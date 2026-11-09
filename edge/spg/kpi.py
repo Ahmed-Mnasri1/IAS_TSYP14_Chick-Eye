@@ -7,7 +7,7 @@ import statistics
 
 from .climate import StressIndex
 from .config import AgeCurve
-from .timeutil import parse_iso
+from .timeutil import iso, parse_iso
 
 ALERT_TARGET_S = 120.0
 
@@ -24,6 +24,13 @@ FAULT_EXPECTED_EVENTS = {
 }
 
 
+def _kpi_t(t: dict) -> float | None:
+    """Temperature for the KPIs: the independent reference probe (t_ref_c) when it is present
+    and valid, else the fused control probes. Error is always taken against the age target."""
+    ref = t.get("t_ref_c")
+    return ref if ref is not None else t.get("t_air_c")
+
+
 def _stats(xs: list[float]) -> dict:
     if not xs:
         return {"n": 0}
@@ -36,16 +43,18 @@ def _stats(xs: list[float]) -> dict:
 def compute_kpis(telemetry: list[dict], events: list[dict], sms: list[dict], stress: StressIndex,
                  sample_period_s: float, curve: AgeCurve, decisions: list[dict] | None = None) -> dict:
     n = len(telemetry)
-    valid = [t for t in telemetry if t["t_air_c"] is not None and t["rh_pct"] is not None]
+    valid = [t for t in telemetry if _kpi_t(t) is not None and t["rh_pct"] is not None]
+    n_ref = sum(1 for t in valid if t.get("t_ref_c") is not None)
     idx_in = t_in = rh_in = both_in = 0
     errs, abs_errs = [], []
     for t in valid:
         tgt = curve.at(t["age_days"])
-        _, e = stress.error(t["t_air_c"], t["rh_pct"], tgt.target_c)
+        temp = _kpi_t(t)
+        _, e = stress.error(temp, t["rh_pct"], tgt.target_c)
         i_ok = -tgt.band_low_c <= e <= tgt.band_high_c
         r_ok = tgt.rh_min <= t["rh_pct"] <= tgt.rh_max
         idx_in += i_ok
-        t_in += tgt.t_low <= t["t_air_c"] <= tgt.t_high
+        t_in += tgt.t_low <= temp <= tgt.t_high
         rh_in += r_ok
         both_in += i_ok and r_ok
         errs.append(e)
@@ -75,6 +84,8 @@ def compute_kpis(telemetry: list[dict], events: list[dict], sms: list[dict], str
             "target_pct_time_in_band": 90.0,
             "mean_error_c": round(statistics.fmean(errs), 2) if errs else None,
             "mean_abs_error_c": round(statistics.fmean(abs_errs), 2) if abs_errs else None,
+            # which probe the temperature KPIs used: the independent reference when present
+            "temperature_source": {"reference": n_ref, "control": len(valid) - n_ref},
         },
         "alerting": {
             "detection_to_alert_s": _stats(det_to_alert),
@@ -122,3 +133,64 @@ def fault_detection(faults: list[dict], start_ts: float, events: list[dict], sms
         rec["sms_s"] = round(first_sms[0] - t0, 1) if first_sms else None
         out.append(rec)
     return out
+
+
+def compute_kpis_by_mode(telemetry: list[dict], events: list[dict], sms: list[dict], stress: StressIndex,
+                         sample_period_s: float, curve: AgeCurve, schedule, decisions: list[dict] | None = None
+                         ) -> dict:
+    """KPIs per trial mode (A, C) with transition minutes and out-of-trial data excluded, plus one
+    line per half-day period (with the outdoor temperature, as the note asks). Describes the
+    results only: 5 birds over ~10 days allow no statistical test, and the success thresholds
+    are fixed with the partner before the trials (D9), not here."""
+    if not getattr(schedule, "enabled", False):
+        return {"enabled": False}
+    decisions = decisions or []
+
+    def split(recs, ts_key):
+        out = {"A": [], "C": []}
+        excluded = outside = 0
+        for r in recs:
+            lab = schedule.label(parse_iso(r[ts_key]))
+            if lab["ac_mode"] is None:
+                outside += 1
+            elif lab["ac_transition"]:
+                excluded += 1
+            else:
+                out[lab["ac_mode"]].append(r)
+        return out, excluded, outside
+
+    tel, tel_excl, tel_out = split(telemetry, "ts")
+    evs, ev_excl, _ = split(events, "detected_at")
+    sm, _, _ = split(sms, "ts")
+    dec, _, _ = split(decisions, "ts")
+    by_mode = {m: compute_kpis(tel[m], evs[m], sm[m], stress, sample_period_s, curve, decisions=dec[m])
+               for m in ("A", "C")}
+
+    periods = []
+    for p in schedule.periods():
+        in_p = [t for t in telemetry if p.start <= parse_iso(t["ts"]) < p.end]
+        kept = [t for t in in_p if parse_iso(t["ts"]) >= p.transition_end]
+        outs = [t["t_out_c"] for t in in_p if t.get("t_out_c") is not None]
+        k = compute_kpis(kept, [], [], stress, sample_period_s, curve) if kept else None
+        periods.append({
+            "index": p.index, "day": p.day, "mode": p.mode, "start": iso(p.start), "end": iso(p.end),
+            "samples": len(kept), "transition_samples_excluded": len(in_p) - len(kept),
+            "pct_time_felt_t_in_band": k["regulation"]["pct_time_felt_t_in_band"] if k else None,
+            "mean_error_c": k["regulation"]["mean_error_c"] if k else None,
+            "t_out_mean_c": round(statistics.fmean(outs), 2) if outs else None,
+        })
+
+    def delta(key):
+        a, c = by_mode["A"]["regulation"][key], by_mode["C"]["regulation"][key]
+        return None if a is None or c is None else round(c - a, 2)
+
+    return {
+        "enabled": True,
+        "by_mode": by_mode,
+        "difference_c_minus_a": {k: delta(k) for k in ("pct_time_felt_t_in_band", "pct_time_air_t_in_band",
+                                                       "mean_error_c", "mean_abs_error_c")},
+        "excluded": {"transition_samples": tel_excl, "outside_trial_samples": tel_out,
+                     "transition_events": ev_excl},
+        "periods": periods,
+        "note": "descriptive only (n = 5 birds); success thresholds are fixed before the trials (D9)",
+    }

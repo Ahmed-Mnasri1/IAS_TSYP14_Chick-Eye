@@ -1,5 +1,5 @@
 name: heater_failure_night
-description: Gas heater fails at 02:00 with day-3 chicks and nobody acknowledges. Fans are already at minimum; expect
+description: The farm's own gas heater (outside our system) fails at 02:00 with day-3 chicks and nobody acknowledges. Fans are already at minimum; expect
   cold_stress, then cold_emergency with SMS.
 start: '2026-11-19T00:00:00Z'
 duration_h: 8

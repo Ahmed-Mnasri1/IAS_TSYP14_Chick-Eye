@@ -55,3 +55,8 @@ sms:
   repeat_s: 1800
   edge_timeout_s: 90
   recipients: ["+21600000000"]   # placeholder
+
+kpi_probes:
+  # Optional reference probe at chick level and outdoor probe (proposed D8: DS18B20 on 1-Wire).
+  # Reported in telemetry as t_ref_c / t_out_c for the KPIs and context only: never regulated on.
+  range_c: [-40, 80]   # outside -> null. A DS18B20 reads exactly 85.0 after a power-on reset: also null.

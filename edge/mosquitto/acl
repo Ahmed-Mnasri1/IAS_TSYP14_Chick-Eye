@@ -1,0 +1,64 @@
+# Mosquitto ACL for Smart Poultry Guardian (docs/architecture.md §3).
+# One MQTT user per device. "write" = publish, "read" = subscribe. Anything not listed is refused.
+# Unauthorised publishes are dropped silently by the broker; unauthorised subscriptions are refused.
+
+# ESP32 controller of zone 1: its own telemetry, alarms and status; its commands; the edge heartbeat.
+user esp32-z1
+topic write farm/+/zone/1/telemetry
+topic write farm/+/zone/1/alarm
+topic write farm/+/zone/1/status
+topic read farm/+/zone/1/cmd/#
+topic read farm/+/zone/1/alarm_ack
+topic read farm/+/edge/heartbeat
+# simulation only (lockstep replays): the ESP32 sees the edge's clock acknowledgement
+topic read farm/+/sim/clock_ack
+
+# Edge box: agent, event manager. The only publisher of agent commands.
+user edge
+topic read farm/+/zone/+/telemetry
+topic read farm/+/zone/+/alarm
+topic read farm/+/zone/+/status
+topic read farm/+/zone/+/vision
+topic read farm/+/events/+/feedback
+topic write farm/+/zone/+/cmd/agent
+topic write farm/+/zone/+/agent/decision
+topic write farm/+/zone/+/alarm_ack
+topic write farm/+/edge/heartbeat
+topic write farm/+/events
+topic write farm/+/notify
+# the edge API's ingest (Step 4) stores everything, including its own outputs and manual commands
+topic read farm/+/zone/+/cmd/#
+topic read farm/+/zone/+/agent/decision
+topic read farm/+/events
+topic read farm/+/notify
+topic read farm/+/bridge/status
+# simulation only
+topic read farm/+/sim/clock
+topic write farm/+/sim/clock_ack
+
+# Camera / vision model (Ahmed): vision messages only.
+user vision
+topic write farm/+/zone/+/vision
+
+# Cloud bridge (Step 7): the only publisher of manual commands and farmer feedback.
+user bridge
+topic write farm/+/zone/+/cmd/manual
+topic write farm/+/events/+/feedback
+topic write farm/+/bridge/status
+topic read farm/+/events
+topic read farm/+/notify
+topic read farm/+/zone/+/telemetry
+topic read farm/+/zone/+/status
+topic read farm/+/zone/+/agent/decision
+topic read farm/+/edge/heartbeat
+
+# Simulation only: the simulated world stands in for the bridge (manual commands, farmer feedback),
+# the camera and the clock. Never create this user on the farm broker.
+user sim
+topic write farm/+/zone/+/cmd/manual
+topic write farm/+/events/+/feedback
+topic write farm/+/zone/+/vision
+topic write farm/+/sim/clock
+topic read farm/+/notify
+topic read farm/+/events
+topic read farm/+/zone/+/agent/decision

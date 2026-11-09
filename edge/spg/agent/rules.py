@@ -41,6 +41,20 @@ class RuleAgent:
         p = self.stage_pct[stage]
         return float(tgt.min_vent_pct if p is None else max(p, tgt.min_vent_pct))
 
+    def _stage_for(self, error: float, stage: int) -> int:
+        d = stage
+        while d < self.n_stages and error > self.up[d]:
+            d += 1
+        if d == stage:
+            while d > 0 and error < self.up[d - 1] - self.hyst:
+                d -= 1
+        return d
+
+    def _control_error(self, e: float, idx: float, t: float, tel: dict, tgt: AgeTarget, now: float,
+                       reasons: list[str], why: list[str]) -> float:
+        """The error the stages act on. L2 replaces it by the expected one."""
+        return e
+
     def step(self, tel: dict, now: float) -> tuple[dict, dict | None]:
         tgt = self.curve.at(tel["age_days"])
         t, rh = tel["t_air_c"], tel["rh_pct"]
@@ -60,12 +74,14 @@ class RuleAgent:
         why: list[str] = []
 
         # temperature: hysteresis around per-stage thresholds
-        d = s
-        while d < self.n_stages and e > self.up[d]:
-            d += 1
-        if d == s:
-            while d > 0 and e < self.up[d - 1] - self.hyst:
-                d -= 1
+        control = self._control_error(e, idx, t, tel, tgt, now, reasons, why)
+        d = self._stage_for(control, s)
+        if control != e:
+            rules_only = self._stage_for(e, s)
+            if d > rules_only:
+                reasons.append("L2_PREDICTED_RISE")
+            elif d < rules_only:
+                reasons.append("L2_PREDICTED_FALL")
         if d > s:
             reasons.append("FELT_T_ABOVE_THRESHOLD")
             why.append(f"felt temperature {e:+.1f} C from target is above the stage-{s + 1} threshold {self.up[s]:+.1f}")

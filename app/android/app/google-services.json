@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "30347776889",
+    "project_id": "smart-poultry-guardian",
+    "storage_bucket": "smart-poultry-guardian.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:30347776889:android:d789e893981034038615a8",
+        "android_client_info": {
+          "package_name": "tn.tsyp.spg_guardian"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCIyr8jXqU6jehR38xvXHz5S_CpkfFGxJo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

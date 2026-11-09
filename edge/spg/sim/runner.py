@@ -16,16 +16,19 @@ from pathlib import Path
 import yaml
 
 from ..agent.monitor import ClimateMonitor
-from ..agent.rules import RuleAgent
+from ..agent.l2 import PredictiveAgent, make_agent
+from ..agent.l3 import BehaviourLayer
+from ..agent.vision_ingest import VisionIngest
+from ..agent.scheduler import ModeScheduler
 from ..climate import StressIndex
 from ..config import Config
 from ..controller.hal import ControllerHal
 from ..controller.safety import SafetyController
 from ..events import EventManager
-from ..kpi import compute_kpis, fault_detection
+from ..kpi import compute_kpis, compute_kpis_by_mode, fault_detection
 from ..timeutil import age_days, epoch_of, iso, parse_iso
 from .birds import SimFlock
-from .hal_sim import SimCurrentSensor, SimFan, SimPower, SimSms, SimTHSensor
+from .hal_sim import SimCurrentSensor, SimFan, SimPower, SimSms, SimTempProbe, SimTHSensor
 from .house import House, HouseParams, Weather
 
 CLIMATE_EVENT_TYPES = ("heat_stress", "cold_stress", "high_humidity")
@@ -79,7 +82,7 @@ class Simulation:
         self.n_birds = int(scenario.get("birds", zcfg["bird_count"]))
 
         init = scenario.get("initial", {})
-        self.house = House(HouseParams(**scenario.get("house", {})),
+        self.house = House(HouseParams(**{**zcfg.get("house", {}), **scenario.get("house", {})}),
                            init.get("t_c", cfg.age_curve.at(age_days(self.placement, self.start)).target_c),
                            init.get("rh_pct", 60.0))
         self.weather = Weather(**scenario["weather"])
@@ -90,19 +93,33 @@ class Simulation:
                         for i, sid in enumerate(zcfg["sensors"])]
         self.current = SimCurrentSensor(self.house, cfg.safety["fan_monitor"]["amps_per_pct"], self.rng, self.power)
         self.sms = SimSms()
-        hal = ControllerHal(self.sensors, self.fan, self.current, self.power, self.sms)
+        # optional KPI probes (proposed D8: DS18B20). Own random stream, so adding them does not
+        # change the rest of the run.
+        probes = set(scenario.get("probes", []))
+        prng = random.Random(scenario.get("seed", 0) + 7919)
+        self.t_out = self.weather.at(0.0, 0.0)[0]
+        self.ref_probe = SimTempProbe("ref", lambda: self.house.t, prng, bias=0.15) if "t_ref" in probes else None
+        self.outdoor_probe = SimTempProbe("out", lambda: self.t_out, prng, noise=0.1) if "t_out" in probes else None
+        hal = ControllerHal(self.sensors, self.fan, self.current, self.power, self.sms,
+                            ref_probe=self.ref_probe, outdoor_probe=self.outdoor_probe)
         age_of = lambda now: age_days(self.placement, now)  # noqa: E731
         self.controller = SafetyController(self.zone, cfg.safety, self.timing, cfg.age_curve, hal, age_of)
 
         self.stress = StressIndex(cfg.agent["stress_index"], cfg.age_curve.reference_rh_pct)
-        self.agent = RuleAgent(self.zone, cfg.agent, cfg.age_curve, self.stress, self.timing["agent_command_ttl_s"])
+        self.agent = make_agent(self.zone, {**cfg.agent, "level": scenario.get("agent_level", cfg.agent["level"])},
+                                cfg.age_curve, self.stress, self.timing["agent_command_ttl_s"])
         self.monitor = ClimateMonitor(cfg.agent, cfg.age_curve, self.stress)
         self.em = EventManager(cfg.alarms, cfg.agent["recovery"]["window_s"])
+        # A vs C trial: a scenario can carry its own schedule, else the one in agent.yaml
+        self.schedule = ModeScheduler.from_config(scenario.get("comparison", cfg.agent.get("comparison")))
 
         vis = scenario.get("vision", {})
         self.vision_on = vis.get("enabled", True)
         self.flock = SimFlock(self.zone, self.n_birds, self.rng, vis.get("health_alerts_per_day", 2.0),
-                              produce_thermal=vis.get("thermal", True))
+                              produce_thermal=vis.get("thermal", True), vision_cfg=cfg.agent["vision"],
+                              overrides=vis.get("overrides"), start=self.start)
+        self.vision_ingest = VisionIngest(cfg.agent["vision"], self.timing["vision_stale_s"], self.n_birds)
+        self.l3 = BehaviourLayer(cfg.agent, cfg.age_curve, mode=scenario.get("l3_mode"))
         self.farmer = {"ack_after_s": 300, "verdict": "confirm", "delivery_latency_s": 3, **scenario.get("farmer", {})}
         self.faults = scenario.get("faults", [])
         self.manual = sorted(scenario.get("manual", []), key=lambda m: m["at_h"])
@@ -128,6 +145,8 @@ class Simulation:
     # ------------------------------------------------------------------ main loop
     def run(self) -> RunResult:
         r = RunResult(scenario=self.sc)
+        if isinstance(self.agent, PredictiveAgent):     # the run's own log stands in for the edge's SQLite
+            self.agent.load_telemetry = lambda start, end: [m for m in r.telemetry if start <= parse_iso(m["ts"]) <= end]
         dt = float(self.timing["controller_tick_s"])
         tel_period, agent_period = self.timing["telemetry_period_s"], self.timing["agent_period_s"]
         vis_period = self.timing["vision_period_s"]
@@ -148,6 +167,7 @@ class Simulation:
             tgt = self.cfg.age_curve.at(age_days(self.placement, now))
             hod = datetime.fromtimestamp(now, tz=timezone.utc).hour + (now % 3600) / 3600.0
             t_out, rh_out = self.weather.at(hod, run_h)
+            self.t_out = t_out
             if i > 0:
                 self.house.step(dt, fan_cmd_pct=self.fan.cmd_pct, mains_ok=self.power.ok,
                                 fan_failed=self.flags["fan_failure"], heater_failed=self.flags["heater_failure"],
@@ -184,11 +204,13 @@ class Simulation:
             if edge_ok and not self.flags["agent_crash"] and now - last_agent >= agent_period:
                 last_agent = now
                 dec, cmd = self.agent.step(tel, now)
+                dec.update(self.schedule.label(now))
+                behaviour = self.l3.step(dec, cmd, tel, self.vision_ingest.snapshot(now), self.agent, now)
                 r.decisions.append(dec)
                 if cmd:
                     self.controller.on_agent_command(cmd, now)
                     r.commands.append(cmd)
-                for ch in self.monitor.update(tel, now):
+                for ch in self.monitor.update(tel, now) + behaviour:
                     if ch.active:
                         self.em.activate(self.zone, ch.type, now, source="agent", observed=ch.observed,
                                          cause=ch.cause, text=ch.text, onset=ch.onset)
@@ -202,6 +224,7 @@ class Simulation:
                 last_vis = now
                 _, e_true = self.stress.error(self.house.t, self.house.rh, tgt.target_c)
                 msg = self.flock.observe(now, e_true, vis_period)
+                self.vision_ingest.update(msg, now)
                 if now - last_vis_log >= 60 or msg["health_alerts"]:
                     r.vision.append(msg)
                     last_vis_log = now
@@ -249,7 +272,10 @@ class Simulation:
         r.kpis = compute_kpis(r.telemetry, list(r.events.values()), r.sms, self.stress, tel_period,
                               self.cfg.age_curve, decisions=r.decisions)
         r.kpis["fault_detection"] = fault_detection(self.faults, self.start, list(r.events.values()), r.sms)
-        r.kpis["heater_runtime_h"] = round(self.house.heater_runtime_s / 3600, 2)
+        if self.schedule.enabled:
+            r.kpis["by_mode"] = compute_kpis_by_mode(r.telemetry, list(r.events.values()), r.sms, self.stress,
+                                                     tel_period, self.cfg.age_curve, self.schedule, r.decisions)
+        r.kpis["farm_heater_runtime_h"] = round(self.house.heater_runtime_s / 3600, 2)   # farm's, not ours
         return r
 
     def _handle_alarm(self, a: dict, tel: dict, now: float) -> None:

@@ -10,3 +10,15 @@ venv/
 /Smart-Poultry-Guardian.pdf
 /alaproposal.pdf
 /Poultry_Disease_Detection_Using_Machine_Learning_A.pdf
+
+# Simulation outputs
+runs/
+edge/runs/
+.pytest_cache/
+*.egg-info/
+
+# Secrets: never commit (Firebase service-account key, real SMS numbers)
+secrets/
+*service-account*.json
+firebase-key*.json
+config/secrets.local.yaml

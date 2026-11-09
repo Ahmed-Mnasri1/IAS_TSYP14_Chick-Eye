@@ -140,6 +140,7 @@ class SafetyController:
         self.fan_on_since: float | None = None
         self.alarms: dict[str, _Alarm] = {}
         self._out_alarms: list[dict] = []
+        self.last_fused: tuple[float | None, float | None] = (None, None)
 
     # ------------------------------------------------------------------ inputs from the edge
     def on_agent_command(self, cmd: dict, now: float) -> None:
@@ -263,7 +264,8 @@ class SafetyController:
                 t_air < tgt.target_c - lim["cold_emergency_margin_c"],
                 t_air > tgt.target_c - lim["cold_emergency_margin_c"] + 1.0)
             self._set_alarm("cold_emergency", cold_emergency, now,
-                            f"air {t_air:.1f} C, target {tgt.target_c:.1f} C: check heater")
+                            f"air {t_air:.1f} C, target {tgt.target_c:.1f} C: fans at minimum; "
+                            f"heating is outside this system, check the farm's heating")
             if heat_emergency:
                 pct = 100.0
                 overrides.append("HEAT_EMERGENCY")
@@ -274,8 +276,11 @@ class SafetyController:
                 overrides.append("SLEW_LIMIT")
         pct = clamp(pct, 0.0, 100.0)
 
+        self.last_fused = (t_air, rh)           # unrounded, for the firmware test vectors
+
         # 4. actuate and supervise
-        self.hal.fan.set_pct(pct)
+        for fan in self.hal.actuators_of("fan"):
+            fan.set_pct(pct)
         self.applied_pct = pct
         mains_ok = self.hal.power.mains_ok()
         amps = self.hal.current.read_amps()
@@ -295,6 +300,7 @@ class SafetyController:
             "sensor_status": sensor_status,
             "sensors": [{"id": v.id, "t_c": v.t, "rh_pct": v.rh, "valid": v.valid(now), "fault": v.fault(now)}
                         for v in self.validators],
+            "t_ref_c": self._probe(self.hal.ref_probe), "t_out_c": self._probe(self.hal.outdoor_probe),
             "fan_request_pct": round(clamp(requested, 0, 100), 1), "fan_pct": round(pct, 1),
             "fan_current_a": None if amps is None else round(amps, 3),
             "fan_running": fan_running, "mains_ok": mains_ok, "edge_link": edge_link,
@@ -306,6 +312,17 @@ class SafetyController:
         return out
 
     # ------------------------------------------------------------------ helpers
+    def _probe(self, probe) -> float | None:
+        """KPI-only probe value, or None if absent, unread or implausible. A DS18B20 reads exactly
+        85.0 C after a power-on reset or a failed conversion: that value is rejected."""
+        if probe is None:
+            return None
+        v = probe.read_c()
+        lo, hi = self.cfg.get("kpi_probes", {}).get("range_c", [-40.0, 80.0])
+        if v is None or v == 85.0 or not lo <= v <= hi:
+            return None
+        return round(v, 2)
+
     def _agent_fresh(self, now: float) -> bool:
         c = self.agent_cmd
         return c is not None and now - c.received_at <= min(c.ttl_s, self.agent_ttl)

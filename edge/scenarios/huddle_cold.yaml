@@ -1,0 +1,27 @@
+name: huddle_cold
+description: 'Mode C, cold pen with no farm heating: the birds huddle. The behaviour layer must never add
+  ventilation, and minimum ventilation stays the floor.'
+start: '2026-12-07T07:00:00Z'
+duration_h: 6
+placement_date: '2026-11-16'
+seed: 33
+initial:
+  t_c: 23.0
+  rh_pct: 55
+weather:
+  t_mean: 12.0
+  t_amp: 2.0
+  rh_mean: 60.0
+  rh_amp: 5.0
+  t_peak_hour: 14
+house:
+  farm_heater: none
+l3_mode: active
+comparison:
+  enabled: true
+  start_date: '2026-12-07'
+  days: 1
+  half_day_start_h: [8, 20]
+  utc_offset_h: 1
+  first_mode: C
+  transition_exclude_min: 30

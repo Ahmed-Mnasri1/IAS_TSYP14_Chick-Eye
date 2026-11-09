@@ -1,0 +1,101 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:spg_guardian/models/command_status.dart';
+import 'package:spg_guardian/models/farm_event.dart';
+import 'package:spg_guardian/models/history_point.dart';
+import 'package:spg_guardian/models/zone_state.dart';
+
+import 'helpers.dart';
+
+void main() {
+  group('ZoneState', () {
+    test('reads the document the bridge writes', () {
+      final s = ZoneState.fromMap(stateDoc(seenAt: t0));
+      expect(s.mode, 'AUTO');
+      expect(s.tAirC, 27.1);
+      expect(s.rhPct, 60);
+      expect(s.targetC, 27);
+      expect(s.bandC, [26.0, 28.0]);
+      expect(s.fanPct, 30);
+      expect(s.fanRunning, isTrue);
+      expect(s.mainsOk, isTrue);
+      expect(s.edgeSeenAt, t0);
+      expect(s.explanation, 'In band, holding stage 2');
+    });
+
+    test('a failed probe gives null readings, not a crash', () {
+      final s = ZoneState.fromMap(stateDoc(seenAt: t0, tAir: null, rh: null));
+      expect(s.tAirC, isNull);
+      expect(s.rhPct, isNull);
+    });
+
+    test('band and decision are optional in the schema', () {
+      final doc = stateDoc(seenAt: t0)
+        ..remove('band_c')
+        ..['decision'] = null;
+      final s = ZoneState.fromMap(doc);
+      expect(s.bandC, isNull);
+      expect(s.explanation, isNull);
+    });
+  });
+
+  group('FarmEvent', () {
+    test('reads the shared event record', () {
+      final e = FarmEvent.fromMap('ev-1', eventDoc('ev-1', alertedAt: t0));
+      expect(e.id, 'ev-1');
+      expect(e.title, 'fan stopped');
+      expect(e.priority, 'critical');
+      expect(e.diagnosis, 'The fan is not turning.');
+      expect(e.alertedAt, t0);
+      expect(e.deliveredAt, isNull);
+      expect(e.verdict, 'none');
+    });
+
+    test('needs an acknowledgement until the farmer has given one', () {
+      FarmEvent inState(String s) =>
+          FarmEvent.fromMap('e', eventDoc('e', state: s));
+      expect(inState('ACTIVE_UNACK').needsAck, isTrue);
+      expect(inState('RTN_UNACK').needsAck, isTrue);
+      expect(inState('ACTIVE_ACK').needsAck, isFalse);
+      expect(inState('CLOSED').needsAck, isFalse);
+    });
+  });
+
+  group('HistoryPoint', () {
+    test('keeps missing aggregates as gaps', () {
+      final p = HistoryPoint.fromMap({
+        'start': '2026-11-09T10:00:00Z',
+        'bucket_s': 300,
+        'n': 0,
+        't_mean': null,
+        'rh_mean': 55.5,
+        'fan_mean': 30,
+      });
+      expect(p.start, DateTime.utc(2026, 11, 9, 10));
+      expect(p.tMean, isNull);
+      expect(p.rhMean, 55.5);
+      expect(p.fanMean, 30.0);
+    });
+  });
+
+  group('CommandStatus text', () {
+    test('a clamped command says what safety actually applied', () {
+      final s = CommandStatus.fromMap(
+          {'status': 'clamped', 'fan_pct': 20, 'overrides': ['COLD_LOCKOUT']});
+      expect(s.label, contains('20'));
+      expect(s.label.toLowerCase(), contains('safety'));
+      expect(s.isFinal, isTrue);
+    });
+
+    test('a sent command is still waiting for the controller', () {
+      final s = CommandStatus.fromMap({'status': 'sent'});
+      expect(s.isFinal, isFalse);
+    });
+
+    test('a rejected command shows the reason', () {
+      final s = CommandStatus.fromMap(
+          {'status': 'rejected', 'reason': 'wrong zone'});
+      expect(s.label, contains('wrong zone'));
+      expect(s.isFinal, isTrue);
+    });
+  });
+}
