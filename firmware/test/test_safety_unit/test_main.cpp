@@ -18,8 +18,8 @@ static const char* CFG = R"({
   "fallback": {"return_after_good_cmds": 2,
                "thermostat": {"on_above_target_c": [1.0, 2.0, 3.0, 4.0, 5.0], "hysteresis_c": 1.0,
                               "stage_pct": [null, 30, 45, 60, 80, 100]}},
-  "fan_monitor": {"running_min_pct": 5, "amps_per_pct": 0.02, "min_current_ratio": 0.4, "fault_delay_s": 20,
-                  "stuck_on_amps": 0.3},
+  "fan_monitor": {"running_min_pct": 5, "rpm_per_pct": 30, "min_rpm_ratio": 0.4, "min_rpm": 60, "fault_delay_s": 20,
+                  "stuck_on_rpm": 450},
   "power": {"loss_debounce_s": 2},
   "sms": {"alarm_types": ["fan_stopped", "power_loss", "sensor_failure", "heat_emergency", "cold_emergency"],
           "if_unacked_after_s": 120, "if_app_unreachable_after_s": 30, "repeat_s": 1800, "edge_timeout_s": 90,
@@ -46,10 +46,11 @@ struct Fan : Actuator {
     double pct = -1;
     void set_pct(double p) override { pct = p; }
 };
-struct Cur : CurrentSensor {
+struct Tach : Tachometer {
     Fan* f;
-    bool read_amps(double& a) override {
-        a = 0.02 * (f->pct < 0 ? 0 : f->pct);
+    bool stalled = false;
+    bool read_rpm(double& rpm) override {
+        rpm = stalled ? 0 : 30 * (f->pct < 0 ? 0 : f->pct);
         return true;
     }
 };
@@ -69,7 +70,7 @@ struct Rig {
     AgeCurve curve;
     Sensor s1, s2;
     Fan fan;
-    Cur cur;
+    Tach tach;
     Pw pw;
     Probe probe;
     ControllerHal hal;
@@ -78,10 +79,10 @@ struct Rig {
     Rig() {
         std::string err;
         TEST_ASSERT_TRUE_MESSAGE(parse_config(CFG, cfg, curve, err), err.c_str());
-        cur.f = &fan;
+        tach.f = &fan;
         hal.sensors = {&s1, &s2};
         hal.fans = {&fan};
-        hal.current = &cur;
+        hal.tach = &tach;
         hal.power = &pw;
         hal.ref_probe = &probe;
         ctl = new SafetyController(1, cfg, curve, hal, [this](double) { return age; });
@@ -145,6 +146,35 @@ void test_ds18b20_reset_value_is_rejected() {
     TEST_ASSERT_FALSE(r.ctl->tick(10).t_ref.has_value());
 }
 
+static bool has_alarm(const Outputs& o, const char* name) {
+    for (const auto& a : o.active_alarms)
+        if (a == name) return true;
+    return false;
+}
+
+void test_stalled_tachometer_raises_fan_stopped() {
+    Rig r;
+    double now = 0;
+    int seq = 0;
+    Outputs o;
+    auto run = [&](int ticks) {
+        for (int i = 0; i < ticks; ++i) {
+            r.ctl->on_agent_command({1, ++seq, 40, 2, 120}, now);
+            o = r.ctl->tick(now += 5);
+        }
+    };
+    run(24);
+    TEST_ASSERT_TRUE(o.fan_running);
+    TEST_ASSERT_TRUE(o.rpm.has_value());
+    TEST_ASSERT_FALSE(has_alarm(o, "fan_stopped"));
+    r.tach.stalled = true;
+    run(2);                                             // 10 s: under the 20 s fault delay
+    TEST_ASSERT_FALSE(o.fan_running);
+    TEST_ASSERT_FALSE(has_alarm(o, "fan_stopped"));
+    run(4);
+    TEST_ASSERT_TRUE(has_alarm(o, "fan_stopped"));
+}
+
 void test_bad_config_is_refused() {
     SafetyConfig c;
     AgeCurve a;
@@ -172,6 +202,7 @@ int main(int, char**) {
     RUN_TEST(test_cold_lockout_also_caps_manual);
     RUN_TEST(test_heat_emergency_forces_full_fan);
     RUN_TEST(test_ds18b20_reset_value_is_rejected);
+    RUN_TEST(test_stalled_tachometer_raises_fan_stopped);
     RUN_TEST(test_bad_config_is_refused);
     RUN_TEST(test_generated_farm_config_parses);
     return UNITY_END();

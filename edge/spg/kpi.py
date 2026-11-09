@@ -20,7 +20,7 @@ FAULT_EXPECTED_EVENTS = {
     "sensor_stuck": ("sensor_degraded", "sensor_failure"),
     "sensor_dropout": ("sensor_degraded", "sensor_failure"),
     "sensor_spike": ("sensor_degraded", "sensor_failure"),
-    "current_sensor_dead": ("fan_stopped",),
+    "tach_dead": ("fan_stopped",),
 }
 
 

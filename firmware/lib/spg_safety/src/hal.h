@@ -1,5 +1,5 @@
 // Hardware abstraction layer: the same interfaces as edge/spg/controller/hal.py.
-// Real drivers (SHT31/DHT22, PWM fan + tachometer, ACS712, PC817, SIM800L, DS18B20) come in
+// Real drivers (SHT31/DHT22, PWM fan + tachometer, PC817, GSM modem, DS18B20) come in
 // Step 12; the native tests use replay drivers.
 #pragma once
 
@@ -22,10 +22,11 @@ public:
     virtual void set_pct(double pct) = 0;   // 0-100: PWM duty, or relay stages
 };
 
-class CurrentSensor {
+// Speed of the fan from its tachometer output (2 pulses per turn).
+class Tachometer {
 public:
-    virtual ~CurrentSensor() = default;
-    virtual bool read_amps(double& amps) = 0;
+    virtual ~Tachometer() = default;
+    virtual bool read_rpm(double& rpm) = 0;   // false when it cannot be read; 0 for a stopped fan
 };
 
 class PowerMonitor {
@@ -50,7 +51,7 @@ public:
 struct ControllerHal {
     std::vector<THSensor*> sensors;
     std::vector<Actuator*> fans;          // only the "fan" actuator kind exists
-    CurrentSensor* current = nullptr;
+    Tachometer* tach = nullptr;
     PowerMonitor* power = nullptr;
     SmsModem* sms = nullptr;
     TempProbe* ref_probe = nullptr;       // optional

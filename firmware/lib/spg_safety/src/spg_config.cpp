@@ -84,10 +84,11 @@ bool parse_config(const char* json, SafetyConfig& c, AgeCurve& curve, std::strin
 
     JsonVariantConst fm = s["fan_monitor"];
     c.running_min_pct = num(fm["running_min_pct"]);
-    c.amps_per_pct = num(fm["amps_per_pct"]);
-    c.min_current_ratio = num(fm["min_current_ratio"]);
+    c.rpm_per_pct = num(fm["rpm_per_pct"]);
+    c.min_rpm = num(fm["min_rpm"]);
+    c.min_rpm_ratio = num(fm["min_rpm_ratio"]);
     c.fault_delay_s = num(fm["fault_delay_s"]);
-    c.stuck_on_amps = num(fm["stuck_on_amps"]);
+    c.stuck_on_rpm = num(fm["stuck_on_rpm"]);
     c.loss_debounce_s = num(s["power"]["loss_debounce_s"]);
 
     JsonVariantConst sm = s["sms"];

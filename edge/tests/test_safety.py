@@ -88,7 +88,7 @@ def test_slew_limit(rig, cfg):
 def test_fan_stopped_alarm_and_sms(rig, cfg):
     r = rig()
     r.run(120, agent_pct=60)
-    r.current.broken = True
+    r.tach.broken = True
     r.run(cfg.safety["fan_monitor"]["fault_delay_s"] - 5, agent_pct=60)
     assert not r.active("fan_stopped")
     r.run(10, agent_pct=60)
@@ -97,10 +97,43 @@ def test_fan_stopped_alarm_and_sms(rig, cfg):
     assert any(s["alarm"] == "fan_stopped" for s in r.sms_out)
 
 
+def test_a_slow_fan_counts_as_stopped(rig, cfg):
+    fm = cfg.safety["fan_monitor"]
+    r = rig()
+    r.run(120, agent_pct=60)
+    pct = r.fan.pct
+    r.tach.value = fm["rpm_per_pct"] * pct * (fm["min_rpm_ratio"] - 0.1)      # turning, far too slowly
+    r.run(fm["fault_delay_s"] + 10, agent_pct=60)
+    assert r.active("fan_stopped") and r.last["fan_running"] is False
+
+
+def test_no_tachometer_signal_counts_as_stopped(rig, cfg):
+    r = rig()
+    r.run(120, agent_pct=60)
+    r.tach.read_rpm = lambda: None
+    r.run(cfg.safety["fan_monitor"]["fault_delay_s"] + 10, agent_pct=60)
+    assert r.active("fan_stopped") and r.last["fan_rpm"] is None
+
+
+def test_healthy_fan_reports_rpm(rig):
+    r = rig()
+    r.run(120, agent_pct=60)
+    assert r.last["fan_rpm"] == pytest.approx(30 * r.fan.pct, abs=1) and r.last["fan_running"] is True
+    assert not r.active("fan_stopped")
+
+
+def test_fan_turning_while_commanded_off_raises_stuck_on(rig, cfg):
+    fm = cfg.safety["fan_monitor"]
+    r = rig()
+    for s in (0, fm["fault_delay_s"] + 1):
+        r.ctl._supervise_fan(0.0, fm["stuck_on_rpm"] + 100, True, r.now + s)
+    assert r.active("fan_stuck_on")
+
+
 def test_ack_stops_sms(rig, cfg):
     r = rig()
     r.run(120, agent_pct=60)
-    r.current.broken = True
+    r.tach.broken = True
     r.run(30, agent_pct=60)
     r.ctl.on_alarm_ack("fan_stopped", r.now)
     r.run(600, agent_pct=60)
@@ -111,7 +144,7 @@ def test_power_loss_offline_sends_sms_fast_and_suppresses_fan_alarm(rig, cfg):
     r = rig()
     r.run(120, agent_pct=60)
     r.power.ok = False
-    r.current.broken = True
+    r.tach.broken = True
     r.run(cfg.safety["sms"]["if_app_unreachable_after_s"] + 10, agent_pct=60, cloud_ok=False)
     assert r.active("power_loss") and not r.active("fan_stopped")
     assert [s["reason"] for s in r.sms_out if s["alarm"] == "power_loss"] == ["no_internet"]
@@ -120,7 +153,7 @@ def test_power_loss_offline_sends_sms_fast_and_suppresses_fan_alarm(rig, cfg):
 def test_sms_sent_when_edge_box_is_dead(rig, cfg):
     r = rig()
     r.run(120, agent_pct=60)
-    r.current.broken = True
+    r.tach.broken = True
     r.run(cfg.safety["sms"]["edge_timeout_s"] + 60, heartbeat=False)
     assert any(s["alarm"] == "fan_stopped" and s["reason"] == "edge_down" for s in r.sms_out)
 
@@ -168,7 +201,7 @@ def test_cold_emergency_alarm(rig, cfg):
 def test_telemetry_and_alarms_match_schemas(rig):
     r = rig()
     r.run(60, agent_pct=40)
-    r.current.broken = True
+    r.tach.broken = True
     r.run(60, agent_pct=40)
     assert errors("telemetry", r.last) == []
     assert r.alarms and all(errors("alarm", a) == [] for a in r.alarms)

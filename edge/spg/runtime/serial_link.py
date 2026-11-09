@@ -1,4 +1,4 @@
-"""UART link between the ESP32 and the edge box (D5 = wired UART), and the serial <-> MQTT bridge.
+"""Serial link between the ESP32 and the edge box (D5 = wired, over the ESP32's USB port), and the serial <-> MQTT bridge.
 
 Frame (same bytes as firmware/lib/spg_safety/src/link.cpp):
     <json>*<CRC16 as 4 upper-case hex digits>\\n
@@ -10,7 +10,7 @@ rest of the system (edge runtime, API, ACLs) is unchanged:
     serial -> MQTT: telemetry, alarm, status                         (farm/{id}/zone/{z}/<leaf>)
     MQTT -> serial: cmd/agent, cmd/manual, alarm_ack (zone z), edge/heartbeat
 
-    python -m spg.runtime.serial_link --port /dev/serial0 --password <esp32-z1 pw>
+    python -m spg.runtime.serial_link --port /dev/ttyUSB0 --password <esp32-z1 pw>
 """
 from __future__ import annotations
 
@@ -113,7 +113,7 @@ def main() -> None:
     from .bus import MqttBus
 
     ap = argparse.ArgumentParser(description="ESP32 UART <-> MQTT bridge")
-    ap.add_argument("--port", default="/dev/serial0")
+    ap.add_argument("--port", default="/dev/ttyUSB0")
     ap.add_argument("--baud", type=int, default=115200)
     ap.add_argument("--zone", type=int, default=1)
     ap.add_argument("--host", default="127.0.0.1")

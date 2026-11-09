@@ -59,17 +59,17 @@ class SimFan:
         self.cmd_pct = pct
 
 
-class SimCurrentSensor:
-    def __init__(self, house: House, amps_per_pct: float, rng: random.Random, power: "SimPower"):
-        self.house, self.k, self.rng, self.power = house, amps_per_pct, rng, power
+class SimTachometer:
+    def __init__(self, house: House, rpm_per_pct: float, rng: random.Random, power: "SimPower"):
+        self.house, self.k, self.rng, self.power = house, rpm_per_pct, rng, power
         self.fault: str | None = None   # None | dead
 
-    def read_amps(self) -> float | None:
+    def read_rpm(self) -> float | None:
         if self.fault == "dead":
             return None
         if not self.power.ok:
             return 0.0
-        return max(0.0, self.k * 100.0 * self.house.fan_speed + self.rng.gauss(0, 0.01))
+        return max(0.0, self.k * 100.0 * self.house.fan_speed + self.rng.gauss(0, 15.0))
 
 
 class SimPower:

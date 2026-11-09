@@ -37,8 +37,8 @@ struct SafetyConfig {
     double fb_hysteresis_c = 1;
     std::vector<double> fb_stage_pct;    // < 0 means "minimum ventilation" (null in YAML)
     // fan monitor
-    double running_min_pct = 5, amps_per_pct = 0.02, min_current_ratio = 0.4, fault_delay_s = 20,
-           stuck_on_amps = 0.3;
+    double running_min_pct = 5, rpm_per_pct = 30, min_rpm_ratio = 0.4, min_rpm = 60, fault_delay_s = 20,
+           stuck_on_rpm = 450;
     // power
     double loss_debounce_s = 2;
     // sms

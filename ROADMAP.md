@@ -27,7 +27,7 @@ Steps are in order. A step can start only when the steps and decisions it depend
 
 ## 0. Handoff (read this first; state on 2026-11-09)
 
-**Where we are.** Steps 1, 3, 4, 5, 6, 7 are done. `ala` was merged into `main` through a pull request on 2026-11-09, together with Ahmed's detection work in `cv-feasibility/`. **Step 8 (Flutter app) is committed and has run on a real phone against the real project, with real pushes (2026-11-09).** **Step 2 (pilot pen model, on provisional D1, D2, D3), Step 9 (L2 agent, no gain over L1 in the pen, L1 stays the default), Step 10 (vision in shadow mode) and Step 11 (L3, off by default) are done in the simulator and on Ahmed's recording, on a provisional vision contract.** Step 12 is prepared without hardware (shopping list, wiring, bench procedure). It waits for the parts and D10.
+**Where we are.** Steps 1, 3, 4, 5, 6, 7 are done. `ala` was merged into `main` through a pull request on 2026-11-09, together with Ahmed's detection work in `cv-feasibility/`. **Step 8 (Flutter app) is committed and has run on a real phone against the real project, with real pushes (2026-11-09).** **Step 2 (pilot pen model, on provisional D1, D2, D3), Step 9 (L2 agent, no gain over L1 in the pen, L1 stays the default), Step 10 (vision in shadow mode) and Step 11 (L3, off by default) are done in the simulator and on Ahmed's recording, on a provisional vision contract.** Step 12 is prepared without hardware (shopping list, step-by-step wiring guide in `docs/wiring/guide.md`, bench sketches in `firmware/tests_bench/`, Gate 1 procedure). Fan-stopped detection now uses the tachometer. It waits for the parts and D10.
 
 **App redesign (2026-11-09).** New look, light and dark, described in `design_system.md` §7.1. All tests pass. The release build is installed on the Xiaomi over the old one. Not yet checked by hand on the phone: the new screens against real data, haptics and touch tooltips. The felt temperature and the band shading of old history points need the updated bridge (`error_c`, `band_c`); without them the app shows the air temperature and the current band. The 7-day chart samples every 30 min (336 reads instead of 2,016).
 
@@ -74,8 +74,8 @@ Check the key at any time (prints no key material): `edge/.venv/Scripts/python -
 | `IAS_TSYP14/` is a stray nested clone, never committed: keep or delete? | Ala | Nothing; do not `git add` it |
 
 **To remember**
-- ESP32 target never compiled (`pio run -e esp32dev`, large download): do it before Step 12. `firmware/src/main.cpp` still has stub drivers.
-- Before Step 12: fan-stopped detection still uses current (`fan_monitor` in `config/safety.yaml`, 2 A at 100 %). A 0.09 A PWM fan is too small to measure that way, so it must move to the tachometer in the controller, the firmware and their vectors.
+- The ESP32 target and every bench sketch compile (`pio run -e esp32dev`, 2026-11-09). None has run on real hardware. `firmware/src/main.cpp` still has stub drivers. Calibrate `fan_monitor.rpm_per_pct` at Gate 1.
+- The power and link design changed on 2026-11-09: buck 12 V to 5 V feeding the TP4056, ESP32 to Pi over USB, no ACS712, no MOSFET. The USB link needs checking on the real board: the DTR/RTS lines can reset the ESP32 when the Pi opens the port (`firmware/tests_bench/pi_usb_check.py`).
 - Before Step 12: real SMS numbers come from `config/secrets.local.yaml`, and `export_firmware_config.py` must stop writing recipients into its committed header. Everyone is texted at once (decided).
 - The chicks need a heat source: this is P9 in `design_system.md` and must be settled with the partner before they arrive.
 - `config/farm.yaml` still says 300 birds until D1.
@@ -92,11 +92,11 @@ Check the key at any time (prints no key material): `edge/.venv/Scripts/python -
 ## 1. DONE
 
 All passing, last run on 2026-11-09:
-- `cd edge && .venv/Scripts/python -m pytest -q` -> **244 passed** (14 min). `SPG_MQTT_ALL=1` adds the replays of all 11 scenarios over Mosquitto (not re-run since the pen model; before it: 139 passed, 13 min).
+- `cd edge && .venv/Scripts/python -m pytest -q` -> **279 passed** (15 min). `SPG_MQTT_ALL=1` adds the replays of all 11 scenarios over Mosquitto (not re-run since the pen model; before it: 139 passed, 13 min).
 - `cd backend && ../edge/.venv/Scripts/python -m pytest -q` -> **56 passed, 4 skipped** (the 4 need the emulator).
 - `cd firebase && npm test` -> **7 passed** (security rules). `npm run test:bridge` -> **4 passed** (bridge on the emulator). `npm run test:app` -> **passed** (real app in Chrome, 6 min, needs `CHROMEDRIVER`, see `app/README.md`).
 - `cd app && flutter test` -> **95 passed**.
-- `cd firmware && pio test -e native` (after `edge/tools/export_vectors.py`) -> **35 passed**.
+- `cd firmware && pio test -e native` (after `edge/tools/export_vectors.py`) -> **36 passed**.
 
 | What | Files | Tests |
 |---|---|---|
@@ -107,7 +107,7 @@ All passing, last run on 2026-11-09:
 | L3 behaviour layer: at most ±1 stage, C half-days only, shadow by default | `edge/spg/agent/l3.py`, `config/agent.yaml`, 3 scenarios | `edge/tests/test_l3.py` ✔ (Step 11) |
 | MQTT/JSON contract (11 schemas) | `shared/schemas/*.schema.json`, `edge/spg/schemas.py` | Validated in the scenario tests ✔ |
 | Psychrometrics and stress index (RH-adjusted felt T, broiler THI) | `edge/spg/climate.py`, `edge/spg/config.py` | `test_climate_config.py` ✔ |
-| Hardware abstraction layer (T/RH, actuators, current, mains, SMS). Actuator registry: `fan` is the only kind; other kinds are rejected until they have safety rules. Safety drives every registered fan (1 or 2) | `edge/spg/controller/hal.py`, `controller/safety.py` | `edge/tests/test_actuators.py` — 6 ✔ (Step 1) |
+| Hardware abstraction layer (T/RH, actuators, tachometer, mains, SMS). Actuator registry: `fan` is the only kind; other kinds are rejected until they have safety rules. Safety drives every registered fan (1 or 2) | `edge/spg/controller/hal.py`, `controller/safety.py` | `edge/tests/test_actuators.py` — 6 ✔ (Step 1) |
 | Safety controller reference (future ESP32 logic): sensor validation, modes MANUAL/AUTO/FALLBACK, hard limits, cold lockout, fan and power supervision, SMS | `edge/spg/controller/safety.py` | `edge/tests/test_safety.py` — 18 ✔ |
 | L1 rules agent: stages, hysteresis, dwell, cold and humidity rules | `edge/spg/agent/rules.py` | `edge/tests/test_agent.py` — 12 ✔ |
 | Heat, cold and humidity monitor (on/off delays) | `edge/spg/agent/monitor.py` | `test_agent.py` ✔ |
@@ -120,10 +120,11 @@ All passing, last run on 2026-11-09:
 | Edge storage + local API: SQLite store (WAL), ingest of every farm topic (`edge` user), FastAPI with bearer token: state, history (raw/bucketed), events, KPIs from SQLite, manual commands and feedback published as `bridge` | `backend/edge_api/{db,ingest,api,main}.py` | `backend/tests/test_api.py` — 20 ✔ (Step 4) |
 | A vs C trial schedule: half-days from 08:00/20:00 local (UTC+1), order reversed daily, transition excluded only where the mode really changes. Labels decisions (`ac_mode`, `ac_period`, `ac_transition`). Config placeholder, disabled | `edge/spg/agent/scheduler.py`, `config/agent.yaml` (`comparison`) | `edge/tests/test_scheduler.py` — 13 ✔ (Step 5) |
 | Optional KPI probes (proposed D8: DS18B20): `t_ref_c` (chick level) and `t_out_c` (outdoor) in telemetry, null when absent or invalid (85.0 C reset value rejected), never used to regulate. KPIs use `t_ref_c` when present and report the source. Per-mode KPIs with per-half-day lines and outdoor T. API: `GET /zones/{z}/kpis?by_mode=true` | `controller/hal.py`, `controller/safety.py`, `kpi.py`, `sim/hal_sim.py`, `scenarios/ac_comparison.yaml`, `shared/schemas/{telemetry,decision}.schema.json`, `backend/edge_api/api.py` | `edge/tests/test_kpi_modes.py` — 11 ✔, `backend/tests/test_api.py` +2 (Step 5) |
-| ESP32 safety firmware (C++, PlatformIO): 1:1 port of `safety.py`, config + age curve from generated JSON, HAL, UART framing with CRC16 (D5), `Node` (dispatch, ticks, telemetry, heartbeat clock sync, alarm outbox), boot to min ventilation, loop + hardware watchdog. `main.cpp` with stub drivers (not compiled for ESP32 yet) | `firmware/lib/spg_safety/src/*`, `firmware/src/main.cpp`, `firmware/platformio.ini`, `edge/tools/{export_vectors,export_firmware_config}.py` | `firmware/test/*` — 32 native ✔ (11 scenarios agree tick by tick with Python); `edge/tests/test_firmware_config.py` ✔ (Step 6) |
+| ESP32 safety firmware (C++, PlatformIO): 1:1 port of `safety.py`, config + age curve from generated JSON, HAL, UART framing with CRC16 (D5), `Node` (dispatch, ticks, telemetry, heartbeat clock sync, alarm outbox), boot to min ventilation, loop + hardware watchdog. `main.cpp` with stub drivers (compiles for the ESP32, no real driver yet) | `firmware/lib/spg_safety/src/*`, `firmware/src/main.cpp`, `firmware/platformio.ini`, `edge/tools/{export_vectors,export_firmware_config}.py` | `firmware/test/*` — 32 native ✔ (11 scenarios agree tick by tick with Python); `edge/tests/test_firmware_config.py` ✔ (Step 6) |
 | Serial ↔ MQTT bridge on the Pi (D5): same framing and golden values as the firmware, speaks as `esp32-z1` | `edge/spg/runtime/serial_link.py` | `edge/tests/test_serial_link.py` — 13 ✔ (Step 6) |
 | Firebase bridge (emulator only, `demo-spg`): state about 1/min, 5-min history, events, FCM pushes with alert → FCM latency log, durable outbox, commands from Firestore with a role check, 60 s expiry, `applied`/`clamped` only on telemetry confirmation, `bridge/status` to the edge | `backend/bridge/{firebase_bridge,outbox,cloud,main}.py`, `config/farm.yaml` (`cloud`), `spg/runtime/{topics,edge_main}.py`, `edge/mosquitto/acl` | `backend/tests/test_bridge.py` — 27 ✔, `test_bridge_emulator.py` — 4 ✔ (Step 7) |
 | Firestore security rules: farmer and team roles, immutable validated commands, no client write to farm data | `firebase/firestore.rules`, `firebase/firebase.json` | `firebase/tests/rules.test.js` — 7 ✔ (Step 7) |
+| Wiring guide in French with 8 diagrams (SVG, PNG), PDF, Wokwi project, one bench sketch per subsystem | `docs/wiring/`, `firmware/tests_bench/` | `edge/tests/test_wiring_docs.py` — 31 ✔; all sketches compile for the ESP32, none has run on hardware; Wokwi not run |
 | Design docs | `architecture.md`, `docs/architecture.md`, `docs/vision-contract.md`, `design_system.md` | — |
 | Flutter app: live, alerts (ack, confirm/false alarm), manual and back to automatic, history; offline banner; commands online-only; delivery report for the alert → phone KPI; FCM token registration | `app/lib/{screens,models,services,widgets}/`, `backend/tests/app_e2e_rig.py`, `firebase/tests/run_app_e2e.mjs` | `app/test/*` — 95 ✔, `app/integration_test/app_e2e_test.dart` ✔ (Step 8, redesign) |
 | App visual system: Material 3 teal theme, status colours, light and dark, bundled Manrope, felt-temperature dial, animated fan, skeletons, empty states, offline banner, screenshot run | `app/lib/theme/`, `app/lib/widgets/`, `app/lib/screens/`, `app/tool/screenshots.ps1`, `design_system.md` §7.1 | `app/test/ui_logic_test.dart`, `app/test/screens_test.dart` ✔ |
@@ -277,7 +278,7 @@ All passing, last run on 2026-11-09:
 
 ### [ ] Step 12 — Real hardware bring-up (Gate 1)
 - **BEFORE STARTING**: load the real SMS numbers from a git-ignored local file (`config/secrets.local.yaml`, already ignored), not from `config/safety.yaml`. Recipients, in list order: farmer, a helper on the farm, a team member. `edge/tools/export_firmware_config.py` writes the recipients into a committed header, so it must stop doing that first. **Decided 2026-11-08: text everyone at once for the pilot** (the current behaviour): if the fan stops, the chicks suffer within about 10 minutes, so nobody should wait for someone else to answer.
-- **Goal**: replace the simulated HAL with real drivers (SHT31/DHT22, PWM fan + tachometer, ACS712, PC817, SIM800L) and prove safety on the bench before the chicks arrive.
+- **Goal**: replace the simulated HAL with real drivers (SHT31/DHT22, PWM fan + tachometer, PC817, GSM modem) and prove safety on the bench before the chicks arrive.
 - **Files**: `firmware/src/drivers/*.cpp`, `firmware/README.md` (wiring), `docs/bench_gate1.md` (results).
 - **Tests** (on the bench, results recorded with n):
   - Simulated power cuts are all detected, with the SMS delay recorded.
@@ -285,8 +286,8 @@ All passing, last run on 2026-11-09:
   - Unplugging the probe or the Pi makes the system fall back to mode A.
   - Boot goes to minimum ventilation.
 - **Depends on**: Step 6, **D3**, **D4**, **D10**, parts bought.
-  - **Prepared without hardware, 2026-11-09**: `docs/shopping_list.md`, wiring diagram and pin map in `firmware/README.md`, `docs/bench_gate1.md` ready to fill in. Nothing has been wired, run or compiled for the ESP32.
-  - **Before Gate 1**: add a tachometer interface to the HAL and move fan-stopped detection to it (see section 0). Order the GSM module only after D10.
+  - **Prepared without hardware, 2026-11-09**: `docs/shopping_list.md`, wiring diagram and pin map in `firmware/README.md`, `docs/bench_gate1.md` ready to fill in. Nothing has been wired or run on an ESP32.
+  - **Done 2026-11-09**: `Tachometer` in the HAL, fan-stopped and stuck-on detection from the speed in Python, C++, config, schema (`fan_rpm`) and vectors. Order the GSM module only after D10.
 
 ### [ ] Step 13 (optional) — RL agent in the simulator
 - **Goal**: train an RL policy in the simulator, behind the safety layer, and compare it with L1.
@@ -304,7 +305,7 @@ All passing, last run on 2026-11-09:
 | D2 | **Provisional 2026-11-09**: the farm provides a regulated lamp or brooder on its own independent thermostat, outside our system. We only monitor and alert on cold. To confirm with the partner | The start of the pilot | Before the chicks arrive |
 | D3 | **Provisional 2026-11-09**: one 12 V DC 4-wire PWM exhaust fan with tachometer, no direct draught on the chicks. To confirm with the partner | Step 12 | Before buying parts |
 | D4 | **Provisional 2026-11-09**: vision runs on a laptop, the edge on the Raspberry Pi. To confirm at merge with Ahmed | Step 12 | At merge |
-| D5 | **Decided 2026-11-07: wired UART** (115200 8N1, ESP32 GPIO19/23, JSON lines + CRC16, serial ↔ MQTT bridge on the Pi) | — | Done |
+| D5 | **Wired serial** (decided 2026-11-07; moved to the ESP32's USB port on 2026-11-09: 115200 8N1, JSON lines + CRC16, serial ↔ MQTT bridge on the Pi) | — | Done |
 | D6 | **Decided 2026-11-08**: tests on the emulator (`demo-spg`); real Spark project `smart-poultry-guardian` (key in a git-ignored file). Roles: farmer (read, ack, confirm/reject, manual fan) and team (read, confirm/reject). SMS numbers from `config/secrets.local.yaml` **before Step 12**: farmer, farm helper, team member, all texted at once | Step 8 (real project), Step 12 (numbers) | See left |
 | D7 | **Provisional 2026-11-09**: contract v1 frozen on our side. Ahmed publishes raw per-zone data (bird count, detections or tracks, activity, image-quality flag), and the edge computes the indices. To confirm at merge | Merge, Gate 2 | At merge |
 | D8 | **Decided 2026-11-09: no probe for the surrounding air** (L2 infers it from the trend; `t_out_c` stays null). **Proposed** (to confirm when parts are bought): reference = DS18B20 waterproof probe at chick level, separate from the control probe, KPIs only, optional (`t_ref_c` may be null) | Step 12 (wiring) | Before buying parts |

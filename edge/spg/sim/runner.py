@@ -28,7 +28,7 @@ from ..events import EventManager
 from ..kpi import compute_kpis, compute_kpis_by_mode, fault_detection
 from ..timeutil import age_days, epoch_of, iso, parse_iso
 from .birds import SimFlock
-from .hal_sim import SimCurrentSensor, SimFan, SimPower, SimSms, SimTempProbe, SimTHSensor
+from .hal_sim import SimFan, SimPower, SimSms, SimTachometer, SimTempProbe, SimTHSensor
 from .house import House, HouseParams, Weather
 
 CLIMATE_EVENT_TYPES = ("heat_stress", "cold_stress", "high_humidity")
@@ -91,7 +91,7 @@ class Simulation:
         self.fan = SimFan()
         self.sensors = [SimTHSensor(sid, self.house, self.rng, bias_t=0.1 * i)
                         for i, sid in enumerate(zcfg["sensors"])]
-        self.current = SimCurrentSensor(self.house, cfg.safety["fan_monitor"]["amps_per_pct"], self.rng, self.power)
+        self.tach = SimTachometer(self.house, cfg.safety["fan_monitor"]["rpm_per_pct"], self.rng, self.power)
         self.sms = SimSms()
         # optional KPI probes (proposed D8: DS18B20). Own random stream, so adding them does not
         # change the rest of the run.
@@ -100,7 +100,7 @@ class Simulation:
         self.t_out = self.weather.at(0.0, 0.0)[0]
         self.ref_probe = SimTempProbe("ref", lambda: self.house.t, prng, bias=0.15) if "t_ref" in probes else None
         self.outdoor_probe = SimTempProbe("out", lambda: self.t_out, prng, noise=0.1) if "t_out" in probes else None
-        hal = ControllerHal(self.sensors, self.fan, self.current, self.power, self.sms,
+        hal = ControllerHal(self.sensors, self.fan, self.tach, self.power, self.sms,
                             ref_probe=self.ref_probe, outdoor_probe=self.outdoor_probe)
         age_of = lambda now: age_days(self.placement, now)  # noqa: E731
         self.controller = SafetyController(self.zone, cfg.safety, self.timing, cfg.age_curve, hal, age_of)
@@ -133,7 +133,7 @@ class Simulation:
                                               "agent_crash", "heater_failure")}
         self.power.ok = not self.flags["power_cut"]
         self.sms.ok = "gsm_down" not in kinds
-        self.current.fault = "dead" if "current_sensor_dead" in kinds else None
+        self.tach.fault = "dead" if "tach_dead" in kinds else None
         for s in self.sensors:
             s.fault = None
             for f in active:
@@ -282,7 +282,7 @@ class Simulation:
         if a["active"]:
             self.em.activate(self.zone, a["type"], now, source="controller",
                              observed={"t_air_c": tel["t_air_c"], "rh_pct": tel["rh_pct"], "fan_pct": tel["fan_pct"],
-                                       "fan_current_a": tel["fan_current_a"], "mains_ok": tel["mains_ok"],
+                                       "fan_rpm": tel["fan_rpm"], "mains_ok": tel["mains_ok"],
                                        "mode": tel["mode"]},
                              cause=a["type"], text=a.get("detail", a["type"]), onset=parse_iso(a["ts"]))
         else:

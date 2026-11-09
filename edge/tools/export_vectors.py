@@ -79,9 +79,9 @@ class Recorder:
                 rec.reads.setdefault("th", {})[i] = None if r is None else [h(r.t_c), h(r.rh_pct)]
                 return r
             s.read = read
-        cur = self.sim.current
-        orig_amps = cur.read_amps
-        cur.read_amps = lambda: rec._put("amps", orig_amps())
+        tach = self.sim.tach
+        orig_rpm = tach.read_rpm
+        tach.read_rpm = lambda: rec._put("rpm", orig_rpm())
         pw = self.sim.power
         orig_mains = pw.mains_ok
         pw.mains_ok = lambda: rec._put("mains", orig_mains(), raw=True)
@@ -132,7 +132,7 @@ class Recorder:
             line = {
                 "now": h(now), "age": h(c.age_of(now)), "msgs": rec.msgs,
                 "th": [th.get(i) for i in range(len(rec.sim.sensors))],
-                "amps": rec.reads.get("amps"), "mains": rec.reads.get("mains"),
+                "rpm": rec.reads.get("rpm"), "mains": rec.reads.get("mains"),
                 "ref": rec.reads.get("ref"), "out": rec.reads.get("out"),
                 "exp": {
                     "mode": tel["mode"], "pct": h(c.applied_pct), "t": h(t_air), "rh": h(rh),

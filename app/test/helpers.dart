@@ -40,7 +40,7 @@ Map<String, dynamic> stateDoc({
       'sensor_status': 'ok',
       'fan_request_pct': request ?? fan,
       'fan_pct': fan,
-      'fan_current_a': 0.6,
+      'fan_rpm': 1800,
       'fan_running': true,
       'mains_ok': true,
       'overrides': overrides,

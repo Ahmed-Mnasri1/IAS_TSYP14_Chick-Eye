@@ -39,10 +39,12 @@ no_valid_sensor:
 
 fan_monitor:
   running_min_pct: 5
-  amps_per_pct: 0.02          # expected current ~ amps_per_pct * fan %; calibrate on the real fan
-  min_current_ratio: 0.4      # measured < ratio * expected for fault_delay_s -> fan_stopped
+  # The tachometer decides whether the fan turns (4-wire fan, 2 pulses per turn).
+  rpm_per_pct: 30             # expected speed ~ rpm_per_pct * fan % (3000 rpm at 100 %); calibrate at Gate 1, test 9
+  min_rpm_ratio: 0.4          # measured < ratio * expected for fault_delay_s -> fan_stopped
+  min_rpm: 60                 # below this the fan counts as stopped, whatever the command (2 pulses/s: rejects glitches)
   fault_delay_s: 20
-  stuck_on_amps: 0.3          # current above this while commanded off -> fan_stuck_on
+  stuck_on_rpm: 450           # speed above this while commanded off -> fan_stuck_on
 
 power:
   loss_debounce_s: 2

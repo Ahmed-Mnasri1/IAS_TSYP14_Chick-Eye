@@ -241,10 +241,10 @@ Outputs SafetyController::tick(double now) {
     for (Actuator* f : hal_.fans) f->set_pct(pct);
     applied_pct_ = pct;
     bool mains_ok = hal_.power->mains_ok();
-    std::optional<double> amps;
-    double a = 0;
-    if (hal_.current && hal_.current->read_amps(a)) amps = a;
-    o.fan_running = supervise_fan(pct, amps, mains_ok, now);
+    std::optional<double> rpm;
+    double measured_rpm = 0;
+    if (hal_.tach && hal_.tach->read_rpm(measured_rpm)) rpm = measured_rpm;
+    o.fan_running = supervise_fan(pct, rpm, mains_ok, now);
 
     // 5. SMS for critical alarms
     o.sms = send_sms(now, t_air, rh);
@@ -254,7 +254,7 @@ Outputs SafetyController::tick(double now) {
     o.fan_pct = pct;
     o.t_air = t_air;
     o.rh = rh;
-    o.amps = amps;
+    o.rpm = rpm;
     o.sensor_status = status;
     o.mains_ok = mains_ok;
     o.edge_link = last_edge_ts_ && now - *last_edge_ts_ <= c_.sms_edge_timeout_s;
@@ -292,7 +292,7 @@ bool SafetyController::hysteretic(const std::string& name, bool set_cond, bool r
     return active;
 }
 
-bool SafetyController::supervise_fan(double pct, std::optional<double> amps, bool mains_ok, double now) {
+bool SafetyController::supervise_fan(double pct, std::optional<double> rpm, bool mains_ok, double now) {
     if (!mains_ok) {
         if (!mains_bad_since_) mains_bad_since_ = now;
     } else {
@@ -301,8 +301,8 @@ bool SafetyController::supervise_fan(double pct, std::optional<double> amps, boo
     bool power_loss = mains_bad_since_ && now - *mains_bad_since_ >= c_.loss_debounce_s;
     set_alarm("power_loss", power_loss, now, power_loss ? "mains lost: fans cannot run" : "mains back");
 
-    double expected = c_.amps_per_pct * pct;
-    bool running = amps && *amps >= c_.min_current_ratio * std::max(expected, 1e-9) && *amps > 0.01;
+    double expected = c_.rpm_per_pct * pct;
+    bool running = rpm && *rpm >= c_.min_rpm_ratio * expected && *rpm >= c_.min_rpm;
     if (pct >= c_.running_min_pct && !running && !power_loss) {
         if (!fan_low_since_) fan_low_since_ = now;
     } else {
@@ -310,14 +310,14 @@ bool SafetyController::supervise_fan(double pct, std::optional<double> amps, boo
     }
     bool stopped = fan_low_since_ && now - *fan_low_since_ >= c_.fault_delay_s;
     set_alarm("fan_stopped", stopped, now,
-              "fan commanded " + fmt("%.0f", pct) + " % but draws " + (amps ? fmt("%.3f", *amps) : "n/a") + " A");
-    if (pct < c_.running_min_pct && amps && *amps > c_.stuck_on_amps) {
+              "fan commanded " + fmt("%.0f", pct) + " % but tachometer reads " + (rpm ? fmt("%.0f", *rpm) : "n/a") + " rpm");
+    if (pct < c_.running_min_pct && rpm && *rpm > c_.stuck_on_rpm) {
         if (!fan_on_since_) fan_on_since_ = now;
     } else {
         fan_on_since_.reset();
     }
     set_alarm("fan_stuck_on", fan_on_since_ && now - *fan_on_since_ >= c_.fault_delay_s, now,
-              "fan draws current while commanded off");
+              "fan turns while commanded off");
     return running;
 }
 

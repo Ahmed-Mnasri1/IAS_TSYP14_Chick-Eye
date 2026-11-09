@@ -13,8 +13,6 @@ For the pilot pen: 5 chicks, one zone, one fan (D1, D3, provisional). Quantities
 | Temperature and humidity sensor | SHT31 (GY-SHT31-D) | 2 | 1 | Regulation at chick level. Two probes let the controller detect a bad one |
 | Reference probe | DS18B20, waterproof | 1 | 1 | Independent temperature at chick level, for the KPIs only (D8). Never used for regulation |
 | Fan | 12 V DC, 80 × 80 × 25 mm, 4-wire PWM, with tachometer | 1 | 1 | Exhaust ventilation, no direct draught on the chicks. The simulator assumes about 40 m³/h and 0.09 A (for example Arctic P8 PWM). Check that it accepts 3.3 V PWM and turns at 20 % duty |
-| MOSFET | IRLZ44N or D4184 module, with 1N4007 diode | 1 | 0 | **Only for a 2-wire fan.** Not needed and not wired with the 4-wire fan. Buy only as a fallback |
-| Current sensor | ACS712, 5 A | 1 | 0 | Measures the 12 V line, for a stuck-on fan or a short. **Too coarse to see a 0.09 A fan turning** (about 17 mV): the fan-stopped check must use the tachometer |
 | Mains detector | 230 V AC optocoupler module, PC817 | 1 | 1 | Instant detection of a power cut |
 | GSM module (**after D10**) | SIM800L EVB (2G) or A7670E (4G), plus a prepaid SIM | 1 | 0 | Alert SMS from the farm, with no internet needed |
 | Small UPS for the controller | 2 × 18650 (Samsung INR18650-26J), TP4056 with DW01, MT3608, 1000 µF capacitor | 1 set | 1 × 18650 | Keeps the ESP32 and the modem alive during a cut so that the SMS goes out. About 30 h estimated, to measure. It does **not** power the fan or the Pi |
@@ -24,10 +22,13 @@ For the pilot pen: 5 chicks, one zone, one fan (D1, D3, provisional). Quantities
 | Part | Reference | Qty | What it is for |
 |---|---|---|---|
 | Relay | 2-channel 5 V optocoupled module (SRD-05VDC-SL-C) | 1 | Cuts the fan's 12 V. Only one channel is used |
-| 12 V supply | Mean Well LRS-35-12 | 1 | Fan |
+| 12 V supply | Mean Well LRS-35-12 | 1 | Fan and, through the buck converter, the controller |
+| Buck converter | LM2596 or MP1584 module, adjustable, 2 A or more | 1 | 12 V to 5.0 V, feeds the TP4056 charger. Set it to 5.0 V **before** connecting anything |
+| 12 V fuse | Inline holder and 2 A fuse | 1 | Protects the 12 V line |
+| USB cable | USB-A to micro-USB, data capable | 1 | ESP32 to Raspberry Pi link, and flashing |
 | Edge computer | Raspberry Pi 4, 2 GB, 32 GB microSD, official 15 W supply | 1 | Agent, MQTT broker, log, cloud bridge (D4, provisional) |
 | Fallback T/RH sensor (optional) | DHT22 / AM2302 | 1 | Only if an SHT31 is missing |
-| Resistors | 10 kΩ × 3, 20 kΩ × 1, 100 kΩ × 2, 4.7 kΩ × 1 | 1 set | Tachometer pull-up, ACS712 and battery dividers, DS18B20 pull-up |
+| Resistors | 10 kΩ × 3, 20 kΩ × 1, 100 kΩ × 2, 4.7 kΩ × 1, 1 kΩ × 1 | 1 set | Tachometer pull-up, battery divider, DS18B20 pull-up, bare SIM800L divider if used, PWM protection if the fan's input reads above 3.6 V |
 | Enclosure | ABS IP65, about 200 × 120 × 75 mm, cable glands | 1 | Protects the electronics from dust and damp |
 | Mains protection | Fuse or breaker, if the farm has none on that line | 1 | Protects the 230 V side |
 | Cabling | Dupont wires, 0.75 mm² cable, Wago 221, breadboard, sleeving | 1 set | Connections |
