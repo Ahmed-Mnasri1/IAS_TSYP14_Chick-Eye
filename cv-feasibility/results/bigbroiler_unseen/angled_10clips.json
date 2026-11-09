@@ -1,0 +1,20 @@
+{
+ "yolo11n_pio_epoch2.pt|angled_all.yaml": {
+  "P": 0.243,
+  "R": 0.241,
+  "mAP50": 0.169,
+  "mAP50_95": 0.079
+ },
+ "yolo11n_pio_30ep.pt|angled_all.yaml": {
+  "P": 0.458,
+  "R": 0.399,
+  "mAP50": 0.38,
+  "mAP50_95": 0.172
+ },
+ "yolo11s_pio_30ep.pt|angled_all.yaml": {
+  "P": 0.421,
+  "R": 0.326,
+  "mAP50": 0.298,
+  "mAP50_95": 0.135
+ }
+}
