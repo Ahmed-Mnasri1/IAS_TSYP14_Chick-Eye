@@ -1,4 +1,4 @@
-"""Real-time video test: detection + multi-object tracking + zone activity + online immobility flags.
+so """Real-time video test: detection + multi-object tracking + zone activity + online immobility flags.
 
 Reads a CCTV stream (file or rtsp://...), samples it at SAMPLE_FPS, tracks birds with ByteTrack and
 flags birds whose centre has barely moved for IMMOBILE_S seconds. Writes a time series, a summary,
@@ -7,8 +7,14 @@ a plot and a short annotated clip.
 Usage: python video_test.py <weights> <video_or_rtsp> <out_dir> [seconds=180] [sample_fps=5]
 """
 
-import sys, os, time, json, csv, statistics
+import csv
+import json
+import os
+import statistics
+import sys
+import time
 from collections import defaultdict, deque
+
 import cv2
 import numpy as np
 from ultralytics import YOLO

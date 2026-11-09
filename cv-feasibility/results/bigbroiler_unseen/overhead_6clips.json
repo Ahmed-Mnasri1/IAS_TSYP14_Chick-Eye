@@ -1,0 +1,20 @@
+{
+ "yolo11n_pio_epoch2.pt|overhead_all.yaml": {
+  "P": 0.235,
+  "R": 0.325,
+  "mAP50": 0.161,
+  "mAP50_95": 0.086
+ },
+ "yolo11n_pio_30ep.pt|overhead_all.yaml": {
+  "P": 0.756,
+  "R": 0.84,
+  "mAP50": 0.779,
+  "mAP50_95": 0.494
+ },
+ "yolo11s_pio_30ep.pt|overhead_all.yaml": {
+  "P": 0.759,
+  "R": 0.846,
+  "mAP50": 0.792,
+  "mAP50_95": 0.545
+ }
+}
