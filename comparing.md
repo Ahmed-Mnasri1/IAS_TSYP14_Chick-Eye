@@ -1,4 +1,4 @@
-# Comparing the two Phase 1 posters
+# 🖼️ Comparing the Phase 1 posters
 
 *29 Oct 2026. Updated the same evening with a third draft (the v2 pptx) and the final merged poster.*
 - *Ala's poster: [poster/TSYP14_IAS_Phase1_Poster_preview.pdf](poster/TSYP14_IAS_Phase1_Poster_preview.pdf).*
@@ -9,7 +9,7 @@
 
 ---
 
-## Short verdict
+## ⚖️ Short verdict
 
 - **Both posters are good and close.** Neither is clearly better overall.
 - **Ala's is stronger on honesty and real data:**
@@ -24,13 +24,16 @@
 - **Ala's version can't be submitted as it is**, because it shows team names (see below).
 - **Best option:** submit yours, after adding 4–5 things from Ala's (last section).
 
-**Rough Phase 1 guess (ours, not official):**
+**🎲 Rough Phase 1 guess (ours, not official):**
 - yours ≈ 20–22 / 25;
 - Ala's ≈ 18–21 / 25, once the names are removed.
 
+> [!WARNING]
+> Ala's poster and the v2 pptx both carry names or "[Team Name]" in the header or the PDF metadata. Any one of these can get a submission rejected, so anonymity is checked first, before quality.
+
 ---
 
-## At a glance
+## 👀 At a glance
 
 | | Ala's poster | Your poster |
 |---|---|---|
@@ -47,9 +50,9 @@
 
 ---
 
-## Ala's poster
+## 📘 Ala's poster
 
-**Strongest points**
+**💪 Strongest points**
 - ✅ **Real farm data.** The baselines (2–4 checks a day, none at night, and 2–6 h before anyone reacts) come from the Zaghouan farmer, and the poster cites the interview. The AS-IS score rewards exactly this.
 - ✅ **The farm has agreed to host the test** (stated in Ala's note). This is a big advantage.
 - ✅ **Honest tone.** Targets are set before testing, and the poster claims no gain yet. Judges who look for rigour will like it.
@@ -60,7 +63,7 @@
 - ✅ **Richer AS-IS map.** It has 5 lanes, including vet and records, and counts power or water cuts and the missing event log as a bottleneck.
 - ✅ **Cheap, buildable pilot** with a costed kit (495–615 TND).
 
-**Weak points (honest)**
+**🩹 Weak points (honest)**
 - ❌ **Not anonymous.** The header shows:
   - "R. Touati · A. Jouili";
   - "IEEE IAS Student Chapter, SUP'COM";
@@ -83,7 +86,7 @@
   - slightly smaller text (19 pt typical vs 21 pt);
   - "[ QR ]" and "TSYP Code: [to add]" still to fill in.
 
-**Tips to improve it**
+**🛠️ Tips to improve it**
 1. **Remove all names, "SUP'COM" and "[Team Name]" first.** Then clear the author in the PDF properties.
 2. **Make the selection follow the table.**
    - Either score "C built on A" as its own column,
@@ -97,9 +100,9 @@
 
 ---
 
-## Your poster
+## 📗 Your poster
 
-**Strongest points**
+**💪 Strongest points**
 - ✅ **Anonymous and clean:** no names, and the hidden PDF data is scrubbed.
 - ✅ **Consistent method.** C wins the comparison (4.15 vs 3.35 and 3.05). It stays first even if any single weight is tripled or set to zero.
 - ✅ **TO-BE in the same swimlane style as the AS-IS,** with B1–B4 marked as removed. The before/after is easy to read.
@@ -110,7 +113,7 @@
 - ✅ **Concrete standards:** EU 2007/43/EC limits and ISA-18.2 alarms.
 - ✅ **Easier to read:** bigger text and fewer words.
 
-**Weak points (honest)**
+**🩹 Weak points (honest)**
 - ⚠️ **Baselines don't come from our farm.**
   - "74 %" comes from one commercial house in another study.
   - "2 / day" is the EU legal minimum.
@@ -128,7 +131,7 @@
   - the power-cut alert.
 - ⚠️ **Small text inside the TO-BE map.** Check that it is readable from 1 m when printed.
 
-**Tips to improve it**
+**🛠️ Tips to improve it**
 1. **Use the farmer's numbers as baselines:** 2–4 checks/day with none at night, and 2–6 h before reacting. Keep 74 % as background.
 2. **Add WOAH ch. 7.10** to Standards and **Guo et al. 2026** to Literature (Ala verified both).
 3. **Name the mobile app** in section 8, in one line: alerts with a clip, live T/RH, confirm or reject.
@@ -139,9 +142,9 @@
 
 ---
 
-## The third draft (v2 pptx)
+## 📙 The third draft (v2 pptx)
 
-**Strongest points**
+**💪 Strongest points**
 - ✅ **The clearest wording of the three.** The title *"turning chicken behaviour into an automatic, safe correction of temperature and humidity"* and the line *"the controller never looks at the chickens"* say the problem in one breath.
 - ✅ **Simple approaches.** A, B and C are written so a non-specialist gets the difference at once.
 - ✅ **The most honest matrix.** C scores *lower* than A and B on safety and feasibility, and still wins (4.00). A judge trusts a table where the winner has visible weaknesses.
@@ -149,7 +152,7 @@
 - ✅ **Power cuts in the right place:** one cause of climate failure, detected when the fans don't respond.
 - ✅ **A third relevant patent,** US 11,350,610 B2. I checked it: a camera compares behaviour with normal images, then zooms on the abnormal area.
 
-**Weak points (honest)**
+**🩹 Weak points (honest)**
 - ❌ **Not anonymous:**
   - "[Team Name]" is still in the header;
   - reference [11] names a team member ("A. Jouili, scoping note");
@@ -162,35 +165,46 @@
 
 ---
 
-## Final poster: what came from where (built)
+## 🏁 Final poster: what came from where (built)
 
-**Files:**
+**📁 Files:**
 - [poster/final.pdf](poster/final.pdf) (submit this);
 - [poster/Smart-Poultry-Guardian_TSYP14_Poster_final.pptx](poster/Smart-Poultry-Guardian_TSYP14_Poster_final.pptx) (editable);
 - [poster/Smart-Poultry-Guardian_TSYP14_Poster_final_preview.png](poster/Smart-Poultry-Guardian_TSYP14_Poster_final_preview.png) (preview).
 
-**Base:** your poster (template use, swimlanes in the same notation, our evidence, impact in numbers, anonymity).
+```mermaid
+flowchart LR
+    Y["📗 Your poster<br/>layout · swimlanes<br/>our evidence · numbers<br/>anonymity"] ==>|base| F
+    A["📘 Ala's poster<br/>farmer baselines · WOAH<br/>fail-safe · pen pilot · app"] -->|5 additions| F
+    V2["📙 v2 pptx<br/>plain wording · A/B/C<br/>honest matrix · decision rule"] -->|6 additions| F
+    V3["👁️ Poster v3<br/>chick-distribution panels<br/>detector on unseen flock"] -->|vision figures| F
+    F(["🏁 poster/final.pdf"])
+```
 
-**From Ala's:**
+**How to read it:** the thick arrow is the skeleton. Your poster gives the final layout and method; the other three drafts each feed in the parts they did best. The lists below say exactly what each arrow carries.
+
+**🧱 Base:** your poster (template use, swimlanes in the same notation, our evidence, impact in numbers, anonymity).
+
+**📘 From Ala's:**
 - the farmer's baselines in section 2: **2–4 checks a day, none at night; 2–6 h to react**;
 - WOAH ch. 7.10 (it literally lists huddling, panting and wing spreading as signs of thermal discomfort) and Guo et al. 2026;
 - the fail-safe: "C is built on A, so with the AI off, A still runs";
 - the pen pilot as step 1 of the scope (pen → one zone → whole house);
 - the app as the top layer, now a "farmer + app" lane in the TO-BE and one line in section 8.
 
-**From the v2 pptx:**
+**📙 From the v2 pptx:**
 - the plain-language subtitle and problem sentence;
 - the simple A/B/C wording, plus a ✓/✗ line for each: *sees the birds · fixes T & RH itself · checks birds recover*;
 - its honest matrix structure (C weaker on safety), with criteria tied to B1–B4: **C 4.15, B 3.45, A 3.25** (C feasibility raised to 4 on 30 Oct);
 - the decision rule, turned into a table in section 8;
 - power cut as one cause (in B4 and the decision table), Malone's "~10 min" and US 11,350,610 B2.
 
-**From poster v3 (computer vision):**
+**👁️ From poster v3 (computer vision):**
 - **section 1:** three chick-distribution panels, all with the same thermostat reading of 26 °C: huddled (too cold), spread (comfortable), at the walls (too hot). This is the problem in one picture.
 - **section 7:** our detector on a real, unseen flock, with the share of birds per zone and four evidence tiles.
 - **section 8:** small versions of the same panels in the decision table, so the reader sees how a camera picture becomes an action.
 
-**Still open:**
+**⏳ Still open:**
 - **The pen vs zone decision** is now shown as a path: pen first, then one zone.
 - **The farmer's numbers** must be documented at the visit.
 - **Fill in the TSYP code.**

@@ -1,14 +1,14 @@
-# Conception du système : régulation intelligente du climat d'un poulailler (prototype version A)
+# 🐣 Conception du système : régulation intelligente du climat d'un poulailler (prototype version A)
 
 Prototype version A : 5 poussins, enclos d'environ 80 × 60 cm (0,5 m²), 2 semaines, ferme partenaire de Zaghouan.
 
-**Sources**
+**📚 Sources**
 - La note de projet *« Régulation intelligente du climat d'un poulailler : notre idée et notre projet »* (29 oct. 2026), appelée ci-dessous **« la note »**.
 - La liste de matériel du prototype (`materiel_prototype_poulailler.pdf`). Ce fichier n'est pas dans le dépôt. J'ai repris la même liste, établie à partir de la note, **sans les trois lignes de chauffage** (lampe, régulateur, thermostat de secours), retirées après la correction de l'équipe : il n'y a pas de chauffage, seulement un ventilateur.
 
 **Convention.** Tout ce qui ne vient pas de la note est marqué **(proposition)** et reste à valider par l'équipe ou le partenaire. Les valeurs numériques marquées ainsi (seuils, durées, poids, broches) sont des points de départ, pas des résultats.
 
-**Trois règles non négociables (la note)**
+**🛑 Trois règles non négociables (la note)**
 1. La caméra ne décide jamais seule.
 2. Le système ne prive jamais les poussins de chaleur. La ventilation ne contrarie jamais le chauffage.
 3. Le contrôleur régule sans réseau. Une panne d'internet n'arrête jamais la ventilation.
@@ -19,7 +19,7 @@ Prototype version A : 5 poussins, enclos d'environ 80 × 60 cm (0,5 m²), 2 sema
 
 ---
 
-## 1. Vue d'ensemble
+## 🗺️ 1. Vue d'ensemble
 
 Le système mesure la température et l'humidité au niveau des poussins. Il observe leur comportement avec une caméra placée à environ 1 m au-dessus de l'enclos, calcule un score de stress et commande la vitesse de 1 à 2 ventilateurs 12 V en extraction. Les règles de sécurité bornent toujours cette commande.
 
@@ -86,7 +86,7 @@ flowchart LR
 
 ---
 
-## 2. Matériel
+## 🔧 2. Matériel
 
 Reprise de la liste du prototype. Aucune pièce nouvelle n'est ajoutée ici. Deux pièces hors liste sont signalées à part, à la fin de la section 3.
 
@@ -119,9 +119,9 @@ Reprise de la liste du prototype. Aucune pièce nouvelle n'est ajoutée ici. Deu
 
 ---
 
-## 3. Câblage
+## 🔌 3. Câblage
 
-### 3.1 Table des connexions (proposition)
+### 📋 3.1 Table des connexions (proposition)
 
 Choix des broches ESP32. Les broches de démarrage (GPIO 0, 2, 5, 12, 15) sont évitées pour les entrées et sorties critiques. Les mesures analogiques utilisent l'ADC1, car l'ADC2 est inutilisable quand le Wi-Fi est actif. GPIO 34 à 39 sont des entrées seules, sans résistance de tirage interne.
 
@@ -164,7 +164,7 @@ Choix des broches ESP32. Les broches de démarrage (GPIO 0, 2, 5, 12, 15) sont �
   - Une diode de roue libre (ex. 1N4007) si l'on utilise un IRLZ44N nu.
   - Un disjoncteur ou fusible de protection pour le 230 V, s'il n'existe pas déjà à la ferme.
 
-### 3.2 Schéma d'alimentation
+### ⚡ 3.2 Schéma d'alimentation
 
 ```mermaid
 flowchart TB
@@ -186,7 +186,9 @@ flowchart TB
   MAINS -. "détection" .-> PC["PC817 230 V"] -. "GPIO33" .-> ESP
 ```
 
-**En cas de coupure**
+**Comment lire ce schéma :** le secteur part en trois branches. À gauche, le 12 V des ventilateurs (via le capteur de courant et les relais). Au centre, l'alimentation du Pi, qui charge aussi les deux 18650. Toute la partie basse (SIM800L, ESP32, relais, capteurs) est alimentée **par la batterie**, si bien qu'elle continue de fonctionner pendant une coupure. Les traits pleins portent l'énergie ; le pointillé ne porte qu'une information : l'optocoupleur PC817 dit à l'ESP32 si le 230 V est présent, ce qui lui permet de détecter la coupure et d'envoyer le SMS.
+
+**🔋 En cas de coupure**
 - Les ventilateurs et le Raspberry Pi s'arrêtent. L'alimentation de secours des ventilateurs est **hors périmètre** (la note).
 - L'ESP32 et le SIM800L restent alimentés par les batteries. La détection secteur déclenche le SMS.
 - Si la ferme chauffe les poussins à l'électricité, ce chauffage s'arrête aussi. Pour des poussins, la coupure est d'abord un **risque de froid** (la note). Le SMS le dit.
@@ -197,9 +199,9 @@ flowchart TB
 
 ---
 
-## 4. Logiciel embarqué
+## 💾 4. Logiciel embarqué
 
-### 4.1 ESP32 (C++, Arduino/PlatformIO sur FreeRTOS, proposition)
+### 🔲 4.1 ESP32 (C++, Arduino/PlatformIO sur FreeRTOS, proposition)
 
 | Tâche | Période | Rôle |
 |---|---|---|
@@ -235,7 +237,7 @@ tâche supervision (1 s):
   nourrir_watchdog()
 ```
 
-### 4.2 Raspberry Pi 4 (Python 3, Raspberry Pi OS Lite 64 bits, proposition)
+### 🍓 4.2 Raspberry Pi 4 (Python 3, Raspberry Pi OS Lite 64 bits, proposition)
 
 | Service | Rôle |
 |---|---|
@@ -262,7 +264,7 @@ tâche supervision (1 s):
 
 **Puissance de calcul.** Le Raspberry Pi 4 (2 Go) n'a pas été évalué pour cette charge. Le chiffre de référence (≈ 11 images/s) concerne un Raspberry Pi 5. Si le Pi 4 ne suit pas, la note prévoit une variante : la vidéo est traitée sur un ordinateur portable, et l'ESP32 garde la commande.
 
-### 4.3 Communication ESP32 ↔ Raspberry Pi (proposition)
+### 🔁 4.3 Communication ESP32 ↔ Raspberry Pi (proposition)
 
 **Choix**
 - **Liaison** : UART filaire à 115200 bauds, une trame JSON par ligne (`\n`), avec un champ `crc` (CRC-16 du JSON sans ce champ).
@@ -323,9 +325,9 @@ Acquittement (ESP32 → Pi) :
 
 ---
 
-## 5. Algorithme de régulation
+## 🧮 5. Algorithme de régulation
 
-### 5.1 Consigne d'âge (jour 0 à 14)
+### 📅 5.1 Consigne d'âge (jour 0 à 14)
 
 La note cite deux sources : le manuel Aviagen de 2007 (cité dans une étude) et le calendrier Kenchic. Elles diffèrent de 3 à 4 °C au démarrage. Ces valeurs sont **indicatives**, à remplacer par le guide de la souche élevée chez le partenaire.
 
@@ -357,7 +359,7 @@ Les valeurs en gras viennent de la note. Les valeurs « interp. » sont des inte
 
 **Température ressentie (proposition, reprise du code existant).** `T_ress = T_air + 0,22 × (HR − 60)` si HR > 60 %, sinon `T_ress = T_air`. Les ventilateurs ne peuvent ni chauffer ni humidifier, donc l'humidité ne fait qu'augmenter la ventilation. Le seuil de THI de 30,6 vient de poulets de plus de 29 jours et ne s'applique **pas** aux poussins (la note).
 
-### 5.2 Mode A : température seule (ESP32)
+### 🌡️ 5.2 Mode A : température seule (ESP32)
 
 **Paliers (proposition)**
 
@@ -382,7 +384,7 @@ Les valeurs en gras viennent de la note. Les valeurs « interp. » sont des inte
 
 `PWM_min` est la ventilation minimale permanente (renouvellement d'air). Sa valeur doit être calibrée sur banc pour qu'il n'y ait **pas de courant d'air direct sur les poussins** (la note).
 
-### 5.3 Mode C : température + comportement (Pi → ESP32)
+### 👁️ 5.3 Mode C : température + comportement (Pi → ESP32)
 
 **Fenêtre temporelle du halètement (proposition).** La note explique pourquoi une fenêtre est nécessaire : des images fixes ne distinguent pas une ouverture brève du bec (picorer, boire, piauler) d'un vrai halètement.
 - **Ouverture brève** : bec ouvert pendant moins de 3 s. Ignorée.
@@ -420,7 +422,7 @@ S   = 0,6·max(s_T ; 0) + 0,4·s_C                       # score de stress therm
 - 5 poussins ne permettent aucune statistique.
 - Le regroupement et la dispersion se lisent bien sur 5 poussins, mais leurs seuils dépendent de la répartition de la chaleur dans l'enclos.
 
-### 5.4 Pseudo-code
+### 🧾 5.4 Pseudo-code
 
 ```text
 # ---------- ESP32, toutes les 10 s ----------
@@ -476,9 +478,9 @@ fonction correction_c():
 
 ---
 
-## 6. Sécurité et mode dégradé
+## 🛡️ 6. Sécurité et mode dégradé
 
-### 6.1 Défaillances
+### 💥 6.1 Défaillances
 
 | Défaillance | Détection | Réaction du système | Alerte |
 |---|---|---|---|
@@ -493,7 +495,7 @@ fonction correction_c():
 | Module GSM | Pas de réponse aux commandes AT | Réinitialisation par RST. L'application reste un deuxième canal | Application |
 | Chauffage de la ferme (absent ou en panne) | Température sous la consigne − 1 °C, puis − 4 °C | **Hors du système.** Ventilation au minimum, puis alerte : l'éleveur doit intervenir | Application, puis SMS critique |
 
-### 6.2 Priorités
+### 🥇 6.2 Priorités
 
 **Ordre de priorité (proposition)**
 1. Sécurité matérielle : watchdog.
@@ -502,7 +504,7 @@ fonction correction_c():
 4. Mode A.
 5. Correction du mode C.
 
-**Mode manuel**
+**🖐️ Mode manuel**
 - Il s'active depuis l'application, ou depuis une page locale du Pi (proposition).
 - Il reste actif jusqu'à un retour explicite à l'automatique par l'éleveur.
 - Un rappel est envoyé toutes les 2 h (proposition).
@@ -557,9 +559,11 @@ stateDiagram-v2
   end note
 ```
 
+**Comment lire ce schéma :** chaque case est un état de l'ESP32, chaque flèche ce qui le fait changer. Le centre est **AUTO_A** : toutes les pannes (caméra, Pi, sonde, IA) y ramènent, jamais vers l'arrêt du ventilateur. Seuls trois états sortent du fonctionnement normal : **MANUEL** (choix de l'éleveur, quitté seulement sur son ordre), **COUPURE** (secteur perdu, redémarrage complet au retour) et **ARRET** (critère d'arrêt atteint, une personne doit décider).
+
 ---
 
-## 7. Application mobile (version minimale)
+## 📱 7. Application mobile (version minimale)
 
 La note limite le prototype à une version minimale : mesures, alertes et reprise en main. Le développement et l'hébergement ne sont pas chiffrés. Pile technique (proposition, choix de l'équipe) : Flutter + Firebase (Firestore pour l'état et l'historique, FCM pour les notifications).
 
@@ -571,7 +575,7 @@ La note limite le prototype à une version minimale : mesures, alertes et repris
 | **Suivi** | Courbes sur 24 h et 7 jours : T, HR, consigne, PWM, épisodes. Temps dans la plage par jour | — |
 | **Intervention** | Mode actuel | Passer en manuel (PWM 20 à 100 %), revenir à l'automatique. Confirmation obligatoire |
 
-**Alertes**
+**🚨 Alertes**
 
 | Niveau | Exemples | Canal |
 |---|---|---|
@@ -579,7 +583,7 @@ La note limite le prototype à une version minimale : mesures, alertes et repris
 | Importante | Épisode de stress thermique confirmé (température + comportement), une sonde dégradée, Pi injoignable | Notification |
 | Information | Observation de comportement non confirmée par la température, retour du secteur, changement de mode A/C | Historique seulement |
 
-**Perte de réseau**
+**📴 Perte de réseau**
 - **Côté ferme** : la ventilation continue (la note). Le journal reste local. Les alertes critiques passent par SMS.
 - **Côté application** :
   - Un bandeau « Données d'il y a X min, élevage hors ligne » s'affiche (proposition : au-delà de 60 s sans mise à jour).
@@ -588,12 +592,12 @@ La note limite le prototype à une version minimale : mesures, alertes et repris
 
 **Accès.** Commander un ventilateur à distance exige un accès protégé : compte authentifié, rôles « éleveur » et « équipe », règles côté cloud. La note cite IEC 62443 comme référence, à confirmer.
 
-**À mesurer (la note)**
+**📏 À mesurer (la note)**
 - Le délai entre l'alerte du contrôleur et la notification sur le téléphone.
 - La reprise en main : passage en mode manuel, puis retour à l'automatique.
 - Le comportement quand le réseau est coupé : la ventilation doit continuer.
 
-### 7.1 Interface visuelle
+### 🎨 7.1 Interface visuelle
 
 Implémentation : `app/lib/theme/app_theme.dart` et `app/lib/widgets/`. L'éleveur utilise l'application dans le poulailler : lumière variable, mains occupées ou gantées, réseau parfois absent.
 
@@ -603,7 +607,7 @@ Implémentation : `app/lib/theme/app_theme.dart` et `app/lib/widgets/`. L'éleve
 - Si l'application ne sait pas, elle le dit : « -- », « Aucune mesure », « Ferme hors ligne ». Jamais de valeur inventée.
 - Une commande qu'on ne peut pas envoyer reste visible, grisée, avec sa raison.
 
-**Couleurs**
+**🎨 Couleurs**
 
 | Rôle | Clair | Sombre | Sens |
 |---|---|---|---|
@@ -620,7 +624,7 @@ Chaque couleur a un fond et un texte associés, avec un contraste d'au moins 4,5
 
 **Espacements et formes.** Échelle 4, 8, 12, 16, 24, 32 px. Rayons : puces 10, contrôles 14, cartes 18. Cartes plates, bordure fine, sans ombre. Zones tactiles principales de 56 px au moins.
 
-**Écrans**
+**📲 Écrans**
 
 | Écran | Contenu |
 |---|---|
@@ -635,7 +639,7 @@ Chaque couleur a un fond et un texte associés, avec un contraste d'au moins 4,5
 
 ---
 
-## 8. Données et journal
+## 🗂️ 8. Données et journal
 
 **Ce qui est journalisé (proposition)**
 
@@ -673,7 +677,7 @@ L'indicateur « Journal » de la note est la part des épisodes reconstituables 
 
 ---
 
-## 9. Protocole de test
+## 🧪 9. Protocole de test
 
 > Le schéma « calendrier de validation · 4 phases, 3 portes » de la note est une image que je n'ai pas pu lire automatiquement. Les phases 1 à 3 et les portes 1 et 2 viennent du texte de la note et des notes d'équipe. **La phase 4 et le contenu exact de la porte 3 sont à vérifier sur le schéma.** La note précise aussi que ce calendrier est une proposition à valider avec le partenaire ou un vétérinaire.
 
@@ -717,7 +721,7 @@ Avec 5 poussins sur une dizaine de jours, les résultats sont **décrits sans te
 
 ---
 
-## 10. Points ouverts
+## ❓ 10. Points ouverts
 
 **Avec le partenaire à Zaghouan (la note)**
 

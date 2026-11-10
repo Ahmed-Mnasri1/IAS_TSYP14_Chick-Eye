@@ -1,6 +1,6 @@
-# ROADMAP — Smart Poultry Guardian (Ala's part)
+# 🗺️ ROADMAP: Smart Poultry Guardian (Ala's part)
 
-**How to use this file.** Each session:
+**📖 How to use this file.** Each session:
 1. Read this file first.
 2. Work on the **first unchecked step** only.
 3. Run its tests.
@@ -8,7 +8,7 @@
 
 Steps are in order. A step can start only when the steps and decisions it depends on are done.
 
-**Fixed decisions**
+**📌 Fixed decisions**
 - **Actuator**: one fan only, no heater, no cooling pads. In the cold: minimum ventilation plus alerts. The actuator layer stays extensible.
 - **Hardware**: everything is simulated behind the HAL (`edge/spg/controller/hal.py`). Real hardware comes last.
 - **Agent levels**:
@@ -25,7 +25,7 @@ Steps are in order. A step can start only when the steps and decisions it depend
 
 ---
 
-## 0. Handoff (read this first; state on 2026-11-09)
+## 🤝 0. Handoff (read this first; state on 2026-11-09)
 
 **Where we are.** Steps 1, 3, 4, 5, 6, 7 are done. `ala` was merged into `main` through a pull request on 2026-11-09, together with Ahmed's detection work in `cv-feasibility/`. **Step 8 (Flutter app) is committed and has run on a real phone against the real project, with real pushes (2026-11-09).** **Step 2 (pilot pen model, on provisional D1, D2, D3), Step 9 (L2 agent, no gain over L1 in the pen, L1 stays the default), Step 10 (vision in shadow mode) and Step 11 (L3, off by default) are done in the simulator and on Ahmed's recording, on a provisional vision contract.** Step 12 is prepared without hardware (shopping list, wiring, bench procedure). It waits for the parts and D10.
 
@@ -39,7 +39,7 @@ Steps are in order. A step can start only when the steps and decisions it depend
 - Panting: the model cannot measure it, so `panting_fraction` is null on real data.
 - `config/agent.yaml` `vision` and `l3` thresholds: calibrate at Gate 2 on annotated video.
 
-**Firebase, project `smart-poultry-guardian` (Spark)**
+**🔥 Firebase, project `smart-poultry-guardian` (Spark)**
 
 | Item | Status | How we know |
 |---|---|---|
@@ -61,7 +61,7 @@ Check the key at any time (prints no key material): `edge/.venv/Scripts/python -
 
 **Flutter status.** Flutter 3.47.9 at `C:\src\flutter`, Android SDK at `C:\Android\Sdk`, NDK 28.2 installed. Phone for tests: Xiaomi `88b403e40701` over USB. To update it without losing the sign-in: `flutter build apk --release`, then `adb -s 88b403e40701 install -r build/app/outputs/flutter-apk/app-release.apk` (same PC, same signing key). No Android virtual device exists. Visual Studio is absent, so there is no Windows desktop target: the emulator test runs in Chrome. To install SDK packages use `android.exe --sdk=C:\Android\Sdk sdk install "ndk/<version>"`: the `sdkmanager` wrapper breaks on `;` in package names.
 
-**Open questions**
+**❓ Open questions**
 
 | Question | Owner | Blocks |
 |---|---|---|
@@ -73,14 +73,14 @@ Check the key at any time (prints no key material): `edge/.venv/Scripts/python -
 | D10 GSM coverage (2G or 4G) | Ala | Step 12, buying parts |
 | `IAS_TSYP14/` is a stray nested clone, never committed: keep or delete? | Ala | Nothing; do not `git add` it |
 
-**To remember**
+**🧠 To remember**
 - ESP32 target never compiled (`pio run -e esp32dev`, large download): do it before Step 12. `firmware/src/main.cpp` still has stub drivers.
 - Before Step 12: fan-stopped detection still uses current (`fan_monitor` in `config/safety.yaml`, 2 A at 100 %). A 0.09 A PWM fan is too small to measure that way, so it must move to the tachometer in the controller, the firmware and their vectors.
 - Before Step 12: real SMS numbers come from `config/secrets.local.yaml`, and `export_firmware_config.py` must stop writing recipients into its committed header. Everyone is texted at once (decided).
 - The chicks need a heat source: this is P9 in `design_system.md` and must be settled with the partner before they arrive.
 - `config/farm.yaml` still says 300 birds until D1.
 
-**This PC**
+**💻 This PC**
 - Python: use `edge/.venv/Scripts/python` (the system `py`/`python` launcher is broken). `backend` is installed in the same venv.
 - Native firmware tests need MSYS2 `ucrt64/bin` (`C:/msys64/ucrt64/bin`) on PATH, and `edge/tools/export_vectors.py` run first (the output is git-ignored).
 - MQTT tests start their own broker. Mosquitto also runs as a Windows service: never kill `mosquitto.exe` by name.
@@ -89,7 +89,7 @@ Check the key at any time (prints no key material): `edge/.venv/Scripts/python -
 
 ---
 
-## 1. DONE
+## ✅ 1. DONE
 
 All passing, last run on 2026-11-09:
 - `cd edge && .venv/Scripts/python -m pytest -q` -> **244 passed** (14 min). `SPG_MQTT_ALL=1` adds the replays of all 11 scenarios over Mosquitto (not re-run since the pen model; before it: 139 passed, 13 min).
@@ -97,6 +97,18 @@ All passing, last run on 2026-11-09:
 - `cd firebase && npm test` -> **7 passed** (security rules). `npm run test:bridge` -> **4 passed** (bridge on the emulator). `npm run test:app` -> **passed** (real app in Chrome, 6 min, needs `CHROMEDRIVER`, see `app/README.md`).
 - `cd app && flutter test` -> **95 passed**.
 - `cd firmware && pio test -e native` (after `edge/tools/export_vectors.py`) -> **35 passed**.
+
+```mermaid
+pie showData
+    title "Passing tests per part (2026-11-09)"
+    "Edge (Python)" : 244
+    "App (Flutter)" : 95
+    "Backend" : 56
+    "Firmware (native)" : 35
+    "Firebase rules + bridge" : 11
+```
+
+**How to read it:** each slice is the number of passing automated tests in one part, from the list above (441 in all). The edge is the biggest slice because it holds the agent, the safety reference and the 10 simulated scenarios; the 4 skipped backend tests and the app's end-to-end run are not counted.
 
 | What | Files | Tests |
 |---|---|---|
@@ -130,9 +142,32 @@ All passing, last run on 2026-11-09:
 
 ---
 
-## 2. NEXT
+## ⏭️ 2. NEXT
 
-### [x] Step 1 — Actuator layer + fans-only cleanup (done 2026-11-07)
+```mermaid
+flowchart LR
+    S1["✅ 1 · Actuators"] --> S2["✅ 2 · Pen model"]
+    S1 --> S3["✅ 3 · MQTT runtime"]
+    S3 --> S4["✅ 4 · Storage + API"]
+    S3 --> S6["✅ 6 · ESP32 firmware"]
+    S4 --> S5["✅ 5 · A/C scheduler"]
+    S4 --> S7["✅ 7 · Firebase bridge"]
+    S7 --> S8["✅ 8 · Flutter app"]
+    S2 & S4 --> S9["✅ 9 · L2 agent"]
+    S4 --> S10["✅ 10 · Vision (shadow)"]
+    S5 & S10 --> S11["✅ 11 · L3 behaviour"]
+    S6 --> S12["⬜ 12 · Hardware, Gate 1"]
+    S2 & S9 --> S13["⬜ 13 · RL (optional)"]
+    D["⚖️ D3 · D4 · D10<br/>+ parts bought"] -.-> S12
+    classDef done fill:#d1fae5,stroke:#059669,color:#064e3b
+    classDef todo fill:#fef3c7,stroke:#d97706,color:#78350f
+    class S1,S2,S3,S4,S5,S6,S7,S8,S9,S10,S11 done
+    class S12,S13 todo
+```
+
+**How to read it:** an arrow means "needs". Green steps are done, amber are open. Everything software-side is finished; the only real blocker left is **Step 12**, which waits on decisions D3, D4 and D10 and on buying the parts (dotted arrow). Step 13 is optional.
+
+### ✅ [x] Step 1: Actuator layer + fans-only cleanup (done 2026-11-07)
 - **Goal**: make "one fan, extensible" explicit in code.
   - Generic `Actuator` interface, with the fan as the only registered actuator.
   - Remove wording that tells the farmer to "check the heater" from our system. Say "farm heating (outside our system)" instead.
@@ -144,7 +179,7 @@ All passing, last run on 2026-11-09:
   - All 59 existing tests still pass. **Result: 66 passed.**
 - **Depends on**: —
 
-### [x] Step 2 — Pilot pen model (done 2026-11-09, on provisional D1, D2, D3)
+### ✅ [x] Step 2: Pilot pen model (done 2026-11-09, on provisional D1, D2, D3)
 - **Goal**: config and simulator describe the real pilot (5 chicks in 0.5 m² if D1 = pen): bird heat, pen volume, fan airflow and minimum ventilation.
 - **Files**: `config/farm.yaml`, `config/age_curve.yaml`, `edge/spg/sim/runner.py`, `firmware/include/spg_config_json.h` (generated), `edge/tests/test_pen_model.py`.
 - **Tests**: `test_scenarios.py` passes with the pen parameters. A new test checks that the minimum-ventilation airflow is within the pen's limits.
@@ -154,7 +189,7 @@ All passing, last run on 2026-11-09:
   - **Not proven**: every pen parameter is an assumption (height 0.5 m, 40 m³/h, UA, thermal mass, 250 W lamp, infiltration, chick weights) until calibrated on the empty pen. Air speed is the pen's average: the jet at the fan and inlet is not modelled, so "no direct draught" and the 20 % stall limit still need the bench test in Gate 1. Not run: Mosquitto replays (`SPG_MQTT_ALL=1`).
   - **Changes outside the plan**: minimum ventilation raised to 20 % at all ages in `config/age_curve.yaml` (the fan's limit, `PWM_min` in `design_system.md`), and that changes the firmware config. `config/safety.yaml` and `sim/birds.py` left unchanged: bird heat per chick still applies, and fan monitoring moves to the tachometer before Step 12.
 
-### [x] Step 3 — MQTT runtime (done 2026-11-07)
+### ✅ [x] Step 3: MQTT runtime (done 2026-11-07)
 - **Goal**: the edge runtime (agent + monitor + events) runs against Mosquitto with ACLs. A simulated ESP32 process talks over the broker, so all 9 scenarios replay end to end.
 - **Files**: `edge/spg/runtime/{bus.py,edge_main.py,esp32_sim_main.py}`, `edge/mosquitto/mosquitto.conf`, `acl`, `edge/tests/test_mqtt_runtime.py`.
 - **Tests**:
@@ -165,7 +200,7 @@ All passing, last run on 2026-11-09:
   - **Known limits**: an alarm transition that both starts and ends in the ≤ 25 s before the ESP32 notices the edge is gone is not replayed (active alarms are). The broker listens on 127.0.0.1 only; open it to the LAN with TLS in Step 12.
 - **Depends on**: Step 1.
 
-### [x] Step 4 — Edge storage + API (done 2026-11-07)
+### ✅ [x] Step 4: Edge storage + API (done 2026-11-07)
 - **Goal**: ingest everything into SQLite. The FastAPI service serves state, history, events, KPIs, manual commands and event feedback.
 - **Files**: `backend/edge_api/{db.py,ingest.py,api.py}`, `backend/tests/test_api.py`, `backend/README.md`.
 - **Tests** (FastAPI TestClient on a replayed scenario):
@@ -176,7 +211,7 @@ All passing, last run on 2026-11-09:
   - **Changes outside the plan**: `SimWorld.steps()` (step-by-step simulation for live API tests); ACL: the `edge` user may now read commands, decisions, events and `notify` (for the ingest), covered by a new MQTT test.
 - **Depends on**: Step 3.
 
-### [x] Step 5 — A/C scheduler + reference thermometer + KPIs per mode (done 2026-11-07)
+### ✅ [x] Step 5: A/C scheduler + reference thermometer + KPIs per mode (done 2026-11-07)
 - **Goal**: alternate A and C by half-day, reverse the order each day, mark transitions, and add a reference-T input. KPIs are computed per mode, with transitions excluded and on the reference probe.
 - **Files**: `edge/spg/agent/scheduler.py`, `shared/schemas/telemetry.schema.json` (add `t_ref`), `edge/spg/kpi.py`, `edge/tests/test_scheduler.py`, `test_kpi_modes.py`.
 - **Tests**:
@@ -187,7 +222,7 @@ All passing, last run on 2026-11-09:
   - **Placeholders**: trial dates in `config/agent.yaml` (`comparison.enabled: false`, start 2026-11-21, 10 days, 30 min exclusion) until D9. Probe model per D8 (proposed).
 - **Depends on**: Step 4, **D8**.
 
-### [x] Step 6 — ESP32 safety firmware (native, no hardware) (done 2026-11-07)
+### ✅ [x] Step 6: ESP32 safety firmware (native, no hardware) (done 2026-11-07)
 - **Goal**: port `safety.py` to C++ (PlatformIO). Use the same HAL as C++ interfaces, with simulated drivers. JSON contract over the link chosen in D5.
 - **Files**: `firmware/platformio.ini`, `firmware/src/{safety.cpp,hal.h,link.cpp,sms.cpp,main.cpp}`, `firmware/test/test_vectors/`, `edge/tools/export_vectors.py`.
 - **Tests**: `pio test -e native` gives 100 % agreement with the Python safety outputs on vectors exported from the 9 scenarios. Watchdog and boot-to-minimum-ventilation are unit-tested.
@@ -196,7 +231,7 @@ All passing, last run on 2026-11-09:
   - **Not done**: the ESP32 build (`pio run -e esp32dev`) was not compiled: the toolchain is a large download. Do it before Step 12. `main.cpp` uses stub drivers (no reading, so it holds minimum ventilation and raises sensor_failure). Config update over the link is still open.
 - **Depends on**: Step 3, **D5**.
 
-### [x] Step 7 — Firebase bridge (done on the emulator 2026-11-08)
+### ✅ [x] Step 7: Firebase bridge (done on the emulator 2026-11-08)
 - **Goal**: the edge pushes state, 5-min history and events to Firestore, and sends FCM from the edge (HTTP v1, service account). It listens for manual and ack commands. An outbox holds data while offline. Firestore rules use roles (farmer, team). No Cloud Functions.
 - **Files**: `backend/bridge/{firebase_bridge.py,outbox.py}`, `firebase/firestore.rules`, `firebase/firebase.json`, `backend/tests/test_bridge.py`, `firebase/tests/rules.test.js`.
 - **Tests** (Firebase emulator):
@@ -210,7 +245,7 @@ All passing, last run on 2026-11-09:
   - **Seen while testing**: `sensor_status` flickers to `degraded` on single-sample noise (simulated noise at 5 s ticks can exceed the 3 °C/min plausibility limit). The 60 s alarm delay filters it. Check against real SHT31 noise in Step 12.
 - **Depends on**: Step 4, **D6**.
 
-### [x] Step 8 — Flutter app (minimal) (done on the emulator 2026-11-09)
+### ✅ [x] Step 8: Flutter app (minimal) (done on the emulator 2026-11-09)
 - **Goal**: screens for live data, alerts (ack, confirm/reject), manual control with return to AUTO, and history (fl_chart). An "offline since…" banner is shown, and commands are disabled while offline.
 - **Files**: `app/` (Flutter project), `app/lib/{screens,models,services}/`, `app/test/`.
 - **Tests**:
@@ -236,7 +271,7 @@ All passing, last run on 2026-11-09:
   - **Changes outside the plan**: Auth emulator on port 9099 in `firebase/firebase.json`; `npm run test:app`.
 - **Depends on**: Step 7.
 
-### [x] Step 9 — L2 adaptive and predictive agent (done 2026-11-09: works, no gain over L1 in the pen)
+### ✅ [x] Step 9: L2 adaptive and predictive agent (done 2026-11-09: works, no gain over L1 in the pen)
 - **Goal**: a first-order or ARX model of felt-T response to fan %, recent trend and outdoor T. It is refitted daily from the SQLite logs and predicts 5–10 min ahead to change stage earlier. L1 stays as the fallback.
 - **Files**: `edge/spg/agent/l2_model.py`, `agent/l2.py`, `config/agent.yaml`, `edge/tests/test_l2.py`.
 - **Tests**:
@@ -250,7 +285,7 @@ All passing, last run on 2026-11-09:
   - **Decisions made here**: `min_fit_error_c` 0: the fit uses only samples above the target, because the farm's heater is invisible to us. No external library: the fit is a two-parameter least squares in plain Python. The prediction is never used on the cold side, in manual mode, or with a model over 72 h old.
   - **Changes outside the plan**: `RuleAgent` gained a small hook for the error it acts on (no change for L1), `edge_main.py` a `--db` option, and the heartbeat now reports the level in use.
 
-### [x] Step 10 — Vision integration (shadow mode) (done 2026-11-09, without Ahmed's publisher: to confirm at merge)
+### ✅ [x] Step 10: Vision integration (shadow mode) (done 2026-11-09, without Ahmed's publisher: to confirm at merge)
 - **Goal**: consume Ahmed's vision messages (huddling, at walls, panting, quality), handle staleness and the image-quality gate. The L3 output is logged but **not applied**.
 - **Files**: `docs/vision-contract.md` (agreed version), `shared/schemas/vision.schema.json`, `edge/spg/agent/vision_ingest.py`, `edge/tests/test_vision_ingest.py`.
 - **Tests**:
@@ -262,7 +297,7 @@ All passing, last run on 2026-11-09:
   - **Result**: edge 244 passed. On Ahmed's recording (`cv-feasibility/results/video_test/timeseries.csv`, 180 s, about 245 birds), 18 contract v1 messages. His two lighting events (100–120 s) are flagged and suppressed, and the other 16 windows pass. The activity rise after the light change comes through (0.13 before, 0.49 at its peak). Stale data (> 60 s) is ignored. In shadow mode the fan commands are identical to a run with no vision.
   - **Not proven, to confirm at merge**: no publisher exists. The recording is a commercial house, not the pen, so the flock-size check is switched off for it. It has no boxes (huddling and at-walls stay null on real data) and no quality flag (inferred by the adapter). Only the in-memory bus was used for the recording: the adapter's MQTT publishing was not run.
 
-### [x] Step 11 — L3 behaviour agent (mode C active) (done 2026-11-09 in the simulator; shadow by default until Gate 2)
+### ✅ [x] Step 11: L3 behaviour agent (mode C active) (done 2026-11-09 in the simulator; shadow by default until Gate 2)
 - **Goal**: vision indices are cross-checked with T/RH. The agent gives at most ±1 stage around L1/L2, never acts on behaviour alone, and never adds ventilation when birds are cold. It is active only in C half-days.
 - **Files**: `edge/spg/agent/l3.py`, `config/agent.yaml`, new scenarios `heat_panting.yaml`, `false_panting.yaml`, `huddle_cold.yaml`, `edge/tests/test_l3.py`.
 - **Tests**:
@@ -275,7 +310,7 @@ All passing, last run on 2026-11-09:
   - **Not proven, to confirm at merge**: the gain above is 0.8 point on a simulated flock whose behaviour curves are invented, so it is no evidence for real birds. On real data today only activity exists, which is not enough evidence for any correction. Weights and thresholds are the proposals of `design_system.md` §5.3, to calibrate at Gate 2 on annotated video. L3 acts through the edge's command, and is not ported to the ESP32 as the design proposed (`correction_c`). The Mosquitto replays were not run.
   - **Changes outside the plan**: the simulator publishes contract v1 and accepts behaviour overrides. `RuleAgent` is unchanged. The test suite went from 5 to 14 min.
 
-### [ ] Step 12 — Real hardware bring-up (Gate 1)
+### ⬜ [ ] Step 12: Real hardware bring-up (Gate 1)
 - **BEFORE STARTING**: load the real SMS numbers from a git-ignored local file (`config/secrets.local.yaml`, already ignored), not from `config/safety.yaml`. Recipients, in list order: farmer, a helper on the farm, a team member. `edge/tools/export_firmware_config.py` writes the recipients into a committed header, so it must stop doing that first. **Decided 2026-11-08: text everyone at once for the pilot** (the current behaviour): if the fan stops, the chicks suffer within about 10 minutes, so nobody should wait for someone else to answer.
 - **Goal**: replace the simulated HAL with real drivers (SHT31/DHT22, PWM fan + tachometer, ACS712, PC817, SIM800L) and prove safety on the bench before the chicks arrive.
 - **Files**: `firmware/src/drivers/*.cpp`, `firmware/README.md` (wiring), `docs/bench_gate1.md` (results).
@@ -288,7 +323,7 @@ All passing, last run on 2026-11-09:
   - **Prepared without hardware, 2026-11-09**: `docs/shopping_list.md`, wiring diagram and pin map in `firmware/README.md`, `docs/bench_gate1.md` ready to fill in. Nothing has been wired, run or compiled for the ESP32.
   - **Before Gate 1**: add a tachometer interface to the HAL and move fan-stopped detection to it (see section 0). Order the GSM module only after D10.
 
-### [ ] Step 13 (optional) — RL agent in the simulator
+### ⬜ [ ] Step 13 (optional): RL agent in the simulator
 - **Goal**: train an RL policy in the simulator, behind the safety layer, and compare it with L1.
 - **Files**: `edge/spg/agent/rl/`, `edge/tests/test_rl_safety.py`.
 - **Tests**: the safety layer clamps every RL action. RL vs L1 KPIs are reported on all scenarios.
@@ -296,7 +331,7 @@ All passing, last run on 2026-11-09:
 
 ---
 
-## 3. Decisions to take
+## ⚖️ 3. Decisions to take
 
 | # | Decision | Blocks | Needed by |
 |---|---|---|---|
@@ -313,7 +348,7 @@ All passing, last run on 2026-11-09:
 
 ---
 
-## 4. Possible later improvements
+## 💡 4. Possible later improvements
 
 - **Surrounding-air probe for L2**: buy a DS18B20 beside the pen (D8 option 1), feed it to the L2 fit as the measured air around the pen (`t_out_c`), and re-run the Step 9 comparison. Closed-loop logs mostly failed the fit's quality gates because that air was not measured. **L2 stays disabled by default (`level: L1`) until it beats L1** on time in band with no more stage changes per hour. Caution: a better fit may not be enough. L2 also tied L1 when it was active (39 % of the time with looser gates), because above the target the pen follows the surrounding air and fans cannot cool below it. So this comparison should also include conditions where the fan has real leverage.
 - **SMS escalation** (text the next person only if nobody acknowledges). Not for the pilot: a stopped fan harms the chicks within about 10 minutes, so everyone is texted at once. It would need new logic in `safety.py` and the firmware.

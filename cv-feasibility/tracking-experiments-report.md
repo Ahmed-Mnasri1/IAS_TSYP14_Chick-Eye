@@ -1,8 +1,8 @@
-# Chicken tracking on PIO: from one bird to the whole flock with unique IDs
+# 🆔🐔 Chicken tracking on PIO: from one bird to the whole flock with unique IDs
 
 *Chick-Eye · experiment report and protocol · 2026-11-06*
 
-## Summary
+## 📌 Summary
 
 Following one chicken is within reach now. Giving every chicken a unique ID that lasts more than a few seconds is not, and that is what these experiments must fix.
 
@@ -34,11 +34,17 @@ flowchart LR
     GC -->|no| Z["Zone-level rules only"]
 ```
 
-The gate thresholds are proposals. Revise them once the Phase B baseline (B1) has been measured.
+**How to read it:** each diamond is a pass/fail gate. Failing a gate loops back to tune that phase again, except the last one: if long-term identity can't be reached, the project doesn't stall, it just keeps its anomaly rules at zone level (the safe default it already uses).
+
+> [!NOTE]
+> The gate thresholds are proposals. Revise them once the Phase B baseline (B1) has been measured.
+
+> [!TIP]
+> 🆕 **First sign of progress (9 Nov, Colab):** with YOLO11s trained for 30 epochs, the same 180 s of 0002.mp4 gave **896 IDs** (was 2,236), a **median track life of 15.1 s** (was 5.8 s) and **28.3 %** of tracks over 60 s (was 11.5 %), with ByteTrack unchanged ([results/colab_30ep/video_y11s_30ep/summary.json](results/colab_30ep/video_y11s_30ep/summary.json)). A better detector alone almost tripled track life, but it is still far from the 60 s gate.
 
 ---
 
-## 1. Starting point
+## 🏁 1. Starting point
 
 We start from a working detector and one tracking run; nothing here is about identity accuracy yet.
 
@@ -83,7 +89,7 @@ Two settings of that run probably cost IDs and are tested first in Phase B:
 
 ---
 
-## 2. Key concepts
+## 🧠 2. Key concepts
 
 A tracker does not recognise a chicken; it only links today's box to the closest box from the previous frame. That is why IDs break so easily in a flock of look-alike birds.
 
@@ -106,6 +112,8 @@ stateDiagram-v2
     Removed --> [*]: bird returns later = NEW ID (ID switch)
 ```
 
+**How to read it:** follow one bird's ID through its life. As long as a box keeps matching it, the ID stays in *Tracked*. One missed detection sends it to *Lost*, and it has `track_buffer` frames to be found again. If that clock runs out, the ID is deleted, and when the same bird is detected again it gets a brand-new ID. That last arrow is where most of our 2,236 IDs come from.
+
 **What "unique ID" can mean here:**
 
 - **Within a continuous track (realistic now).** A bird keeps its ID while it stays visible and detected. This is what Phases A and B target.
@@ -127,7 +135,7 @@ IDF1 and IDSW need hand-labelled identities (Step 0). Track lifetime needs no la
 
 ---
 
-## 3. Step 0: environment, clips and ground truth
+## 🏷️ 3. Step 0: environment, clips and ground truth
 
 Step 0 produces three 60 s test clips and hand-labelled identities for a small region of each; without them, no tracking result can be scored.
 
@@ -163,11 +171,11 @@ The labelling effort is the main unknown. Time the first clip before committing 
 
 ---
 
-## 4. Phase A: follow one chicken
+## 🎯 4. Phase A: follow one chicken
 
 Phase A asks one question: can we keep a box on one chosen bird for 180 s, through crowding and the light flashes? Proposed gate: success rate ≥ 0.9 against the Step 0 labels, with at most 2 hand-overs.
 
-### A1. Pick the bird
+### 🐔 A1. Pick the bird
 
 Colab has no mouse-click window, so draw numbered boxes on the first frame and pick a number:
 
@@ -187,7 +195,7 @@ cv2.imwrite("pick.jpg", vis)                        # open it, choose a number
 TARGET = boxes[17]                                  # the chosen bird (x1, y1, x2, y2)
 ```
 
-### A2. Three methods to compare
+### ⚖️ A2. Three methods to compare
 
 | Method | Idea | Expected strength | Expected weakness |
 | --- | --- | --- | --- |
@@ -235,7 +243,7 @@ A-3 is the Phase B tracking run (section 5) plus a hand-over rule. Count how man
 
 Optional A-4: [SAM 2](https://github.com/facebookresearch/sam2) video propagation. Give it the target box on frame 0 and it follows the bird's mask through the clip. It is likely the most accurate and the slowest. It is also a fast way to produce the Phase A ground truth: check its output by eye and correct it.
 
-### A3. Measure and record
+### 📏 A3. Measure and record
 
 For each method and frame rate, against the Step 0 target labels:
 
@@ -247,11 +255,11 @@ The trajectory of the winning method gives the first per-bird features the anoma
 
 ---
 
-## 5. Phase B: track every chicken with a unique ID
+## 🐥🐥🐥 5. Phase B: track every chicken with a unique ID
 
 Phase B changes one thing at a time on top of the best result so far, and scores each run on the Step 0 labels. Proposed gate: average IDF1 ≥ 0.7 over the three clips and median track lifetime ≥ 60 s, at ≥ 5 fps on a T4.
 
-### B1. Tracker configuration files
+### 🧾 B1. Tracker configuration files
 
 Save next to the notebook. Check the defaults of your installed version in `ultralytics/cfg/trackers/`: they change between releases.
 
@@ -284,7 +292,7 @@ with_reid: False          # B8: True (needs a recent Ultralytics release)
 model: auto
 ```
 
-### B2. One run = one MOT file
+### 💾 B2. One run = one MOT file
 
 ```python
 from ultralytics import YOLO
@@ -311,7 +319,7 @@ run(WEIGHTS, "clip_rest.mp4", "bytetrack_pio.yaml",
 
 The tracker sees the whole frame; only scoring is limited to the square. Birds crossing the square's edge start and end tracks there, which affects all runs equally.
 
-### B3. Score with TrackEval
+### 🧮 B3. Score with TrackEval
 
 ```bash
 git clone https://github.com/JonathonLuiten/TrackEval
@@ -323,7 +331,7 @@ python TrackEval/scripts/run_mot_challenge.py \
 
 Older TrackEval code uses `np.float` and `np.int`, removed in NumPy 1.24. If it crashes on them, replace them with `float` and `int`.
 
-### B4. Experiment grid
+### 🧪 B4. Experiment grid
 
 | Run | Change vs. the best run so far | Why it should help |
 | --- | --- | --- |
@@ -350,7 +358,7 @@ prev_g = g
 
 ---
 
-## 6. Phase C: identity over tens of minutes
+## ⏳ 6. Phase C: identity over tens of minutes
 
 Phase C tests whether a bird's ID can survive for 10 minutes or more, which per-bird anomaly rules need ("immobile while its zone is active, for 10 to 30 min"). Proposed gate: after stitching, ≥ 50 % of birds keep one ID for ≥ 10 min on the full video.
 
@@ -376,7 +384,7 @@ Phase C tests whether a bird's ID can survive for 10 minutes or more, which per-
 
 ---
 
-## 7. Evaluation protocol, results and decisions
+## 📊 7. Evaluation protocol, results and decisions
 
 Every experiment is scored the same way, so results stay comparable:
 
@@ -385,7 +393,7 @@ Every experiment is scored the same way, so results stay comparable:
 - metrics per clip and averaged; speed measured on the same GPU type (T4);
 - outputs saved under `runs/tracking/<run>/` with the tracker YAML used.
 
-### Results (to fill in)
+### 📈 Results (to fill in)
 
 | Run | Detector | fps | Tracker | Key setting | IDF1 | HOTA | IDSW | MOTA | Median track life (s) | ms / frame | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -399,7 +407,7 @@ Every experiment is scored the same way, so results stay comparable:
 | B8 | | | | | | | | | | | |
 | B9 | | | | | | | | | | | |
 
-### Decisions
+### ⚖️ Decisions
 
 | Gate | Pass (proposed) | If it fails |
 | --- | --- | --- |
@@ -408,7 +416,7 @@ Every experiment is scored the same way, so results stay comparable:
 | Phase B | IDF1 ≥ 0.7, median track life ≥ 60 s, ≥ 5 fps on T4 | Keep IDs short-term; use them only for zone counts and flows |
 | Phase C | ≥ 50 % of birds keep one ID ≥ 10 min | Anomaly rules stay zone-level (current design) |
 
-### Risks
+### ⚠️ Risks
 
 | Risk | Effect | Mitigation |
 | --- | --- | --- |
