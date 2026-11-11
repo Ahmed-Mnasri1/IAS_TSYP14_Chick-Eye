@@ -108,7 +108,7 @@ curl -L -r 0-125829119 -o 0002.mp4 "https://zenodo.org/api/records/16686320/file
 tail -c +41 0002.mp4 > 0002.ps            # strip the 40-byte Hikvision header
 ```
 
-**3. Run the benchmark** (about 15–30 min; plug in the official 15 W supply and fit a heatsink or fan):
+**3. Run the benchmark** (about 15–30 min, longer if it has to cool down; use the official 15 W supply, and stand the Pi upright in open air if it has no fan). A built-in **temperature guard** pauses between frames at 75 °C and resumes at 65 °C, which keeps a fanless Pi below its 80 °C throttling point. Pauses are not counted in the timings, and the report records the peak temperature and the number of pauses.
 
 ```bash
 python scripts/pi_benchmark.py model/yolo11n_multisource.pt 0002.ps results/pi4_benchmark \

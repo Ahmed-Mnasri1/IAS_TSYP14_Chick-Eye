@@ -10,6 +10,9 @@ Usage (on the Pi, from cv-feasibility/):
   --ncnn    export the .pt to NCNN once per image size (fastest CPU format on ARM) and time that
   --track   time detection + ByteTrack, i.e. what video_demo.py runs, instead of detection only
   --pt      also time the plain PyTorch .pt at the first image size (slow; for comparison)
+  --max-temp 75 --resume-temp 65
+            temperature guard (default): pause between frames at 75 °C, resume at 65 °C.
+            Safe for a Pi without a fan; the pauses are excluded from the timings.
 
 Output: <out_dir>/benchmark.json and a table on screen.
 """
@@ -71,10 +74,32 @@ def frames(source, n):
             i += 1
 
 
+GUARD = {"max_c": 75.0, "resume_c": 65.0, "paused_s": 0.0, "pauses": 0, "peak_c": 0.0}
+
+
+def cool_down():
+    """Pause (outside the timed part) while the CPU is at or above GUARD['max_c'], until it reaches resume_c.
+    Keeps a fanless Pi well below its 80 C throttling point, so timings are not distorted by throttling."""
+    t = cpu_temp_c()
+    if t is None:
+        return
+    GUARD["peak_c"] = max(GUARD["peak_c"], t)
+    if t < GUARD["max_c"]:
+        return
+    print(f"  [guard] CPU {t} °C → pausing until {GUARD['resume_c']} °C", flush=True)
+    t0 = time.time()
+    while (cpu_temp_c() or 0) > GUARD["resume_c"]:
+        time.sleep(5)
+    GUARD["paused_s"] += time.time() - t0
+    GUARD["pauses"] += 1
+    print(f"  [guard] resumed after {time.time() - t0:.0f} s", flush=True)
+
+
 def bench(model, source, imgsz, n, track, warmup=5):
     det_ms, dec_ms, boxes = [], [], []
     temp0 = cpu_temp_c()
     for k, (f, d) in enumerate(frames(source, n + warmup)):
+        cool_down()
         t0 = time.perf_counter()
         if track:
             r = model.track(f, persist=True, tracker="bytetrack.yaml", imgsz=imgsz, conf=0.35,
@@ -112,7 +137,10 @@ def main():
     ap.add_argument("--ncnn", action="store_true")
     ap.add_argument("--track", action="store_true")
     ap.add_argument("--pt", action="store_true")
+    ap.add_argument("--max-temp", type=float, default=75.0, help="pause at this CPU temperature (°C)")
+    ap.add_argument("--resume-temp", type=float, default=65.0, help="resume below this CPU temperature (°C)")
     a = ap.parse_args()
+    GUARD["max_c"], GUARD["resume_c"] = a.max_temp, a.resume_temp
     os.makedirs(a.out_dir, exist_ok=True)
 
     total, avail = mem_mb()
@@ -148,7 +176,10 @@ def main():
               f"  {res['cpu_temp_start_c']}→{res['cpu_temp_end_c']} °C")
 
     report["throttled"] = throttled()
+    report["temperature_guard"] = {k: round(v, 1) for k, v in GUARD.items()}
     print(f"\nthrottling flags: {report['throttled']}  (0x0 = never throttled or under-volted)")
+    print(f"temperature guard: peak {GUARD['peak_c']} °C, {GUARD['pauses']} pauses, "
+          f"{GUARD['paused_s']:.0f} s paused (pauses are not counted in the timings)")
     json.dump(report, open(os.path.join(a.out_dir, "benchmark.json"), "w"), indent=2)
     print("saved:", os.path.join(a.out_dir, "benchmark.json"))
 
