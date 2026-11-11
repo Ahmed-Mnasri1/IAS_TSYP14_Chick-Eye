@@ -1,0 +1,157 @@
+"""Time the detector on a Raspberry Pi (or any CPU box) and check it fits in memory and stays cool.
+
+Measures, per image size: frame decode time, detection (or detection + ByteTrack) time, frames per
+second, peak RAM of this process, free RAM, CPU temperature and Pi throttling flags.
+
+Usage (on the Pi, from cv-feasibility/):
+  python scripts/pi_benchmark.py model/yolo11n_multisource.pt <video_or_image_dir> results/pi4_benchmark \
+         --imgsz 640 480 320 --ncnn --track --n 60
+
+  --ncnn    export the .pt to NCNN once per image size (fastest CPU format on ARM) and time that
+  --track   time detection + ByteTrack, i.e. what video_demo.py runs, instead of detection only
+  --pt      also time the plain PyTorch .pt at the first image size (slow; for comparison)
+
+Output: <out_dir>/benchmark.json and a table on screen.
+"""
+
+import argparse, glob, json, os, platform, resource, statistics, subprocess, time
+import cv2
+from ultralytics import YOLO
+
+
+def read_text(path):
+    try:
+        return open(path).read().strip()
+    except OSError:
+        return ""
+
+
+def cpu_temp_c():
+    t = read_text("/sys/class/thermal/thermal_zone0/temp")
+    return round(int(t) / 1000, 1) if t else None
+
+
+def throttled():
+    """Pi firmware flags: 0x0 = never throttled. Bit 0 under-voltage now, bit 2 throttled now,
+    bit 16 under-voltage has occurred, bit 18 throttling has occurred."""
+    try:
+        return subprocess.run(["vcgencmd", "get_throttled"], capture_output=True, text=True).stdout.strip()
+    except OSError:
+        return "vcgencmd not available"
+
+
+def mem_mb():
+    info = {}
+    for line in read_text("/proc/meminfo").splitlines():
+        k, v = line.split(":", 1)
+        info[k] = int(v.split()[0]) // 1024
+    return info.get("MemTotal"), info.get("MemAvailable")
+
+
+def frames(source, n):
+    """Yield (frame, decode_ms) for up to n frames from a video file or a folder of images."""
+    if os.path.isdir(source):
+        paths = sorted(glob.glob(os.path.join(source, "*.jpg")) + glob.glob(os.path.join(source, "*.png")))
+        for p in (paths * (n // max(1, len(paths)) + 1))[:n]:
+            t0 = time.perf_counter()
+            f = cv2.imread(p)
+            yield f, (time.perf_counter() - t0) * 1000
+    else:
+        cap = cv2.VideoCapture(source)
+        step = max(1, round((cap.get(cv2.CAP_PROP_FPS) or 25) / 5))   # 5 fps, as in the pipeline
+        i = got = 0
+        while got < n:
+            t0 = time.perf_counter()
+            ok, f = cap.read()
+            if not ok:
+                break
+            if i % step == 0:
+                got += 1
+                yield f, (time.perf_counter() - t0) * 1000 * step   # cost of decoding all frames in the step
+            i += 1
+
+
+def bench(model, source, imgsz, n, track, warmup=5):
+    det_ms, dec_ms, boxes = [], [], []
+    temp0 = cpu_temp_c()
+    for k, (f, d) in enumerate(frames(source, n + warmup)):
+        t0 = time.perf_counter()
+        if track:
+            r = model.track(f, persist=True, tracker="bytetrack.yaml", imgsz=imgsz, conf=0.35,
+                            max_det=1500, device="cpu", verbose=False)[0]
+        else:
+            r = model.predict(f, imgsz=imgsz, conf=0.35, max_det=1500, device="cpu", verbose=False)[0]
+        ms = (time.perf_counter() - t0) * 1000
+        if k >= warmup:
+            det_ms.append(ms); dec_ms.append(d); boxes.append(len(r.boxes))
+    if not det_ms:
+        raise SystemExit(f"no frames read from {source}")
+    det = statistics.median(det_ms)
+    dec = statistics.median(dec_ms)
+    return {
+        "imgsz": imgsz,
+        "frames": len(det_ms),
+        "birds_per_frame_median": statistics.median(boxes),
+        "model_ms_median": round(det, 1),
+        "model_ms_p90": round(sorted(det_ms)[int(0.9 * (len(det_ms) - 1))], 1),
+        "decode_ms_median": round(dec, 1),
+        "fps_model_only": round(1000 / det, 2),
+        "fps_with_decode": round(1000 / (det + dec), 2),
+        "cpu_temp_start_c": temp0,
+        "cpu_temp_end_c": cpu_temp_c(),
+        "peak_rss_mb": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024,
+        "mem_available_mb_after": mem_mb()[1],
+    }
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("weights"), ap.add_argument("source"), ap.add_argument("out_dir")
+    ap.add_argument("--imgsz", type=int, nargs="+", default=[640])
+    ap.add_argument("--n", type=int, default=60)
+    ap.add_argument("--ncnn", action="store_true")
+    ap.add_argument("--track", action="store_true")
+    ap.add_argument("--pt", action="store_true")
+    a = ap.parse_args()
+    os.makedirs(a.out_dir, exist_ok=True)
+
+    total, avail = mem_mb()
+    report = {
+        "board": read_text("/proc/device-tree/model").rstrip("\x00") or platform.node(),
+        "os": platform.platform(), "python": platform.python_version(),
+        "ram_total_mb": total, "ram_available_mb_start": avail,
+        "weights": a.weights, "source": a.source, "mode": "detect+ByteTrack" if a.track else "detect",
+        "runs": [],
+    }
+    print(f"{report['board']} · RAM {total} MB ({avail} MB free) · {report['mode']}\n")
+
+    jobs = []
+    if a.pt:
+        jobs.append(("pytorch", a.weights, a.imgsz[0]))
+    for s in a.imgsz:
+        if a.ncnn and a.weights.endswith(".pt"):
+            path = YOLO(a.weights).export(format="ncnn", imgsz=s, verbose=False)
+            dst = f"{a.weights[:-3]}_ncnn_{s}"
+            if os.path.abspath(path) != os.path.abspath(dst):
+                os.system(f'rm -rf "{dst}" && mv "{path}" "{dst}"')
+            jobs.append(("ncnn", dst, s))
+        else:
+            jobs.append(("pytorch" if a.weights.endswith(".pt") else "ncnn", a.weights, s))
+
+    for fmt, w, s in jobs:
+        res = bench(YOLO(w, task="detect"), a.source, s, a.n, a.track)
+        res["format"] = fmt
+        report["runs"].append(res)
+        print(f"{fmt:<8} {s:>4}px  model {res['model_ms_median']:>7.1f} ms (p90 {res['model_ms_p90']:.0f})"
+              f"  decode {res['decode_ms_median']:>5.1f} ms  → {res['fps_with_decode']:>5.2f} fps"
+              f"  birds {res['birds_per_frame_median']:>4}  RSS {res['peak_rss_mb']} MB"
+              f"  {res['cpu_temp_start_c']}→{res['cpu_temp_end_c']} °C")
+
+    report["throttled"] = throttled()
+    print(f"\nthrottling flags: {report['throttled']}  (0x0 = never throttled or under-volted)")
+    json.dump(report, open(os.path.join(a.out_dir, "benchmark.json"), "w"), indent=2)
+    print("saved:", os.path.join(a.out_dir, "benchmark.json"))
+
+
+if __name__ == "__main__":
+    main()

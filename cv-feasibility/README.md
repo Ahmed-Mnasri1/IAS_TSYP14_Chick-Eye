@@ -85,6 +85,48 @@ venv\Scripts\python scripts/video_test.py model/yolo11n_pio_epoch2.pt out.ps run
 
 **📚 Context from the literature:** the Ultralytics benchmark gives YOLO11n ≈ 88 ms per image on a **Raspberry Pi 5** (NCNN, 640 px), i.e. ≈ 11 fps. That is enough for 1–5 fps flock analytics on a ~100 € edge board.
 
+## 🍓 Benchmark on our Raspberry Pi 4 Model B
+
+We now have a **Raspberry Pi 4 Model B**, the board budgeted in [design_system.md](../design_system.md). It has never been timed: the ≈ 11 fps above is for a **Pi 5**, and the Pi 4's older CPU is expected to be a few times slower. [scripts/pi_benchmark.py](scripts/pi_benchmark.py) measures it: detection time, decode time, fps, peak RAM, CPU temperature and throttling.
+
+**1. Prepare the Pi** (Raspberry Pi OS **64-bit**; the 32-bit OS cannot install PyTorch):
+
+```bash
+sudo apt update && sudo apt install -y python3-venv libgl1 git
+git clone <this repo> && cd IAS_TSYP/cv-feasibility
+python3 -m venv venv && source venv/bin/activate
+pip install "ultralytics[export]"        # pulls PyTorch for ARM64; takes a while
+# 2 GB board only: add swap first, or the NCNN export can run out of memory
+sudo dphys-swapfile swapoff && sudo sed -i 's/^CONF_SWAPSIZE=.*/CONF_SWAPSIZE=2048/' /etc/dphys-swapfile \
+  && sudo dphys-swapfile setup && sudo dphys-swapfile swapon
+```
+
+**2. Get a dense test clip** (the first 120 MB of PIO `0002.mp4`, about 245 birds per frame: the worst case):
+
+```bash
+curl -L -r 0-125829119 -o 0002.mp4 "https://zenodo.org/api/records/16686320/files/0002.mp4/content"
+tail -c +41 0002.mp4 > 0002.ps            # strip the 40-byte Hikvision header
+```
+
+**3. Run the benchmark** (about 15–30 min; plug in the official 15 W supply and fit a heatsink or fan):
+
+```bash
+python scripts/pi_benchmark.py model/yolo11n_multisource.pt 0002.ps results/pi4_benchmark \
+       --imgsz 640 480 320 --ncnn --track --n 60
+```
+
+It exports the model to NCNN at each size, then times detection + ByteTrack on 60 frames sampled at 5 fps. Results are saved to `results/pi4_benchmark/benchmark.json`. Commit that file.
+
+**What decides the outcome:**
+
+| Result at 640 px, with tracking | Meaning for Chick-Eye |
+|---|---|
+| ≥ 5 fps | Everything runs on the Pi, including per-bird tracking |
+| 1–5 fps | Flock indices (counts, zones, activity) run on the Pi; per-bird tracking runs at a lower rate or on the laptop |
+| < 1 fps, or 480 / 320 px needed | Vision runs on the laptop (fallback already planned in the design docs, decision D4); the Pi keeps the broker, the log and the link to the ESP32 |
+
+Also check the `throttled` line: anything other than `0x0` means the supply or the cooling is not enough. That matters more in a hot poultry house than on a desk. Smaller image sizes are faster but miss small chicks, so a speed gain at 320 px has to be checked against accuracy before it is used.
+
 ## 🚀 Longer training and unseen farms (Colab, 9 Nov 2026)
 
 The 2-epoch laptop model above was retrained for **30 epochs on a Colab T4** ([experiments_colab.ipynb](experiments_colab.ipynb), Part 1), then tested on **Big Broiler** clips from farms it never saw (Belgium, imec / Ghent Univ.).
