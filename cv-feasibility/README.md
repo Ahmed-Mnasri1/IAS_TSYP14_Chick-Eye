@@ -3,7 +3,7 @@
 This folder backs up the claim in [../anomaly-detection-plan.md](../anomaly-detection-plan.md) §4.3: **real-time flock analytics is feasible on low-cost hardware once the detector is fine-tuned on poultry images**. Use these numbers in the Phase 1 poster's "preliminary validation" panel.
 
 > [!TIP]
-> 📖 New to the code? [explainer.md](explainer.md) walks through every script with diagrams. Tracking experiments are in [tracking-experiments-report.md](tracking-experiments-report.md).
+> 📖 New to the code? [explainer.md](explainer.md) walks through every script with diagrams. Tracking experiments are in [tracking-experiments-report.md](tracking-experiments-report.md). Multi-source retraining results are in [multisource-retraining-report.md](multisource-retraining-report.md).
 
 ```mermaid
 flowchart LR
@@ -108,8 +108,19 @@ xychart-beta
 
 **🆔 Tracking also got better with the better detector.** The same 3 min of CCTV with YOLO11s (30 epochs) gave **896 track IDs** instead of 2,236, a **median track life of 15.1 s** instead of 5.8 s, and 28.3 % of tracks lasting over 60 s instead of 11.5 % (`results/colab_30ep/video_y11s_30ep/summary.json`). Speed on the Colab T4 is not comparable with the laptop numbers above.
 
-> [!NOTE]
-> ⏳ **Next: multi-source retraining** (Part 2 of the notebook, Exp 5–8). It adds ChickenDet (several US farms, CC BY-NC-SA 4.0) and Big Broiler (AGPL-3.0) to PIO, keeps ChickenDet's house F4 and Big Broiler clips 091–101 out of training, and compares before vs after on them. **Not run yet** as of 10 Nov 2026. Results go in `results/` and `model/` once it has run.
+## 🌍 Multi-source retraining (Colab, 11 Nov 2026)
+
+YOLO11n was retrained from the 30-epoch model on **PIO + ChickenDet (US farms) + Big Broiler (Belgium)** ([experiments_colab.ipynb](experiments_colab.ipynb), Part 2). Full write-up, demo videos and next steps: **[multisource-retraining-report.md](multisource-retraining-report.md)**.
+
+| Held-out test | mAP50 before → after | mAP50-95 before → after |
+|---|:---:|:---:|
+| PIO val (seen type) | 0.950 → 0.948 | 0.643 → 0.632 |
+| ChickenDet house F4 (**truly unseen**) | 0.963 → **0.970** | 0.635 → **0.779** |
+| Big Broiler overhead clip 091 | 0.703 → **0.795** | 0.455 → **0.667** |
+| Big Broiler angled clips 092–101 | 0.378 → **0.974** | 0.171 → **0.685** |
+
+> [!IMPORTANT]
+> The Big Broiler test clips are new videos, but from **camera setups also used in training**. The angled result shows the data fix works; it does not yet prove the model handles a brand-new angled camera. Only F4 is a truly unseen house. The new default detector is [model/yolo11n_multisource.pt](model/yolo11n_multisource.pt) (same size and speed), with `conf` 0.35.
 
 ## 📁 Files
 
@@ -124,9 +135,13 @@ cv-feasibility/
 │   ├── dupcheck.py           near-duplicate check between train and val; writes val_clean.txt
 │   ├── activity_speed.py     optical-flow / frame-difference activity index timing
 │   └── video_test.py         real-time CCTV test: detect + track + zone activity + immobility flags
+├── multisource-retraining-report.md   multi-source results, demo videos, next steps
 ├── model/
-│   └── yolo11n_pio_epoch2.pt fine-tuned broiler detector (5.5 MB)
+│   ├── yolo11n_pio_epoch2.pt fine-tuned broiler detector (5.5 MB)
+│   ├── yolo11n_pio_30ep.pt   PIO only, 30 epochs (Colab)
+│   └── yolo11n_multisource.pt  PIO + ChickenDet + Big Broiler (current default)
 └── results/
+    ├── multisource/          before/after scores, conf sweep, training run, 4 annotated demo videos
     ├── eval_results.json     all numbers above
     ├── eval_log.txt
     ├── training_epochs.csv   per-epoch losses and metrics

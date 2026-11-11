@@ -1,0 +1,16 @@
+{
+ "video": "091_3_32_1920_008_0_10.mp4",
+ "weights": "best.pt",
+ "device": "0",
+ "sample_fps": 5.0,
+ "video_seconds_processed": 180.0,
+ "wall_seconds": 166.3,
+ "real_time_factor": 0.92,
+ "per_frame_ms_median": 63.9,
+ "birds_per_frame_median": 8,
+ "track_ids_created": 11,
+ "track_lifetime_s_median": 180.0,
+ "immobile_median_after_30s": 6.0,
+ "truth_birds_per_frame_median": 6,
+ "count_error_mean": 1.66
+}
