@@ -87,19 +87,55 @@ venv\Scripts\python scripts/video_test.py model/yolo11n_pio_epoch2.pt out.ps run
 
 ## 🍓 Benchmark on our Raspberry Pi 4 Model B
 
-We now have a **Raspberry Pi 4 Model B**, the board budgeted in [design_system.md](../design_system.md). It has never been timed: the ≈ 11 fps above is for a **Pi 5**, and the Pi 4's older CPU is expected to be a few times slower. [scripts/pi_benchmark.py](scripts/pi_benchmark.py) measures it: detection time, decode time, fps, peak RAM, CPU temperature and throttling.
+We now have a **Raspberry Pi 4 Model B (8 GB)**, the board budgeted in [design_system.md](../design_system.md). The ≈ 11 fps above is for a **Pi 5**; [scripts/pi_benchmark.py](scripts/pi_benchmark.py) measured our own board on 12 Nov 2026.
 
-**1. Prepare the Pi** (Raspberry Pi OS **64-bit**; the 32-bit OS cannot install PyTorch):
+### 📊 Result (12 Nov 2026, [results/pi4_benchmark/benchmark.json](results/pi4_benchmark/benchmark.json))
+
+Multi-source YOLO11n in NCNN format, detection **+ ByteTrack**, on dense PIO CCTV (about 225 birds per frame, the worst case), CPU only, no fan.
+
+| Image size | Detect + track | Video decode | **Frames per second** | Birds found per frame | RAM |
+|---|:---:|:---:|:---:|:---:|:---:|
+| 640 px | 816 ms (p90 865) | 76 ms | **1.12** | 225 | 768 MB |
+| 480 px | 605 ms (p90 652) | 74 ms | **1.47** | 220 (−2 %) | 768 MB |
+| 320 px | 425 ms (p90 490) | 69 ms | **2.02** | 192 (−15 %) | 768 MB |
+
+```mermaid
+xychart-beta
+    title "Raspberry Pi 4: frames per second (detect + track, ~225 birds)"
+    x-axis ["640 px", "480 px", "320 px"]
+    y-axis "fps" 0 --> 5
+    bar [1.12, 1.47, 2.02]
+    line [1, 1, 1]
+```
+
+**How to read it:** each bar is one image size; the line at 1 fps is the minimum for flock indices. All three sizes clear it, none comes close to the 5 fps that our tracking tests used. Smaller images are faster but find fewer birds: 320 px misses about one bird in seven, so it is not worth the speed.
+
+**🌡️ Heat (no fan):** the CPU reached the 75 °C guard limit after under a minute of full load, every time. The run paused 9 times (590 s in total, peak 76 °C); each cool-down to 65 °C took 45–95 s. The Pi was **never throttled or under-volted** (`0x0`), because the guard stopped before 80 °C. Without the guard, it would throttle and run slower.
+
+**🧠 What it means:**
+
+- ✅ **Flock-level vision runs on the Pi 4.** Counts, zone density, distribution and activity need 1 frame every 1 to 10 s; the Pi does about 1 per second at 640 px with 225 birds, using under 10 % of its RAM.
+- ⚠️ **Per-bird tracking does not.** Our tracking results used 5 fps; at 1 fps, look-alike birds move too far between frames and IDs break. Tracking single chickens needs the laptop, a Pi 5 or an accelerator (Hailo AI HAT+).
+- ⚠️ **Cooling is required for continuous use.** A heatsink case or small fan (a few euros) is needed in a warm poultry house; or vision runs in short bursts (for example 1 frame every 5 s), which leaves the CPU idle most of the time.
+- 📌 **Settings for the Pi:** 640 px (or 480 px if a speed-up is needed: −2 % birds), NCNN, 1 frame every few seconds for flock indices.
+
+**Caveats:** this is the densest case (225 birds); a smaller pen is faster, since tracking cost grows with the number of birds. Decode time is for H.265 CCTV video; a Pi camera on the CSI port avoids most of it. A background system process (`systemd-udevd`) used about a third of one core during the run, so the numbers may be slightly pessimistic.
+
+### 🔁 How to re-run it
+
+**1. Prepare the Pi** (Raspberry Pi OS **64-bit**; tested on Debian 13 with Python 3.13):
 
 ```bash
-sudo apt update && sudo apt install -y python3-venv libgl1 git
-git clone <this repo> && cd IAS_TSYP/cv-feasibility
-python3 -m venv venv && source venv/bin/activate
-pip install "ultralytics[export]"        # pulls PyTorch for ARM64; takes a while
-# 2 GB board only: add swap first, or the NCNN export can run out of memory
-sudo dphys-swapfile swapoff && sudo sed -i 's/^CONF_SWAPSIZE=.*/CONF_SWAPSIZE=2048/' /etc/dphys-swapfile \
-  && sudo dphys-swapfile setup && sudo dphys-swapfile swapon
+mkdir -p ~/chickeye && cd ~/chickeye      # copy scripts/pi_benchmark.py and model/yolo11n_multisource.pt here
+python3 -m venv venv
+# Install the CPU-only PyTorch FIRST. The default ARM64 wheel from PyPI is a CUDA build for NVIDIA ARM servers:
+# it is 5 GB with its NVIDIA libraries and crashes on the Pi 4 with "Illegal instruction".
+venv/bin/pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+venv/bin/pip install ultralytics
+venv/bin/pip uninstall -y opencv-python && venv/bin/pip install opencv-python-headless   # no desktop libraries needed
 ```
+
+On a 2 GB board, add 2 GB of swap first, or the NCNN export can run out of memory.
 
 **2. Get a dense test clip** (the first 120 MB of PIO `0002.mp4`, about 245 birds per frame: the worst case):
 
@@ -111,13 +147,13 @@ tail -c +41 0002.mp4 > 0002.ps            # strip the 40-byte Hikvision header
 **3. Run the benchmark** (about 15–30 min, longer if it has to cool down; use the official 15 W supply, and stand the Pi upright in open air if it has no fan). A built-in **temperature guard** pauses between frames at 75 °C and resumes at 65 °C, which keeps a fanless Pi below its 80 °C throttling point. Pauses are not counted in the timings, and the report records the peak temperature and the number of pauses.
 
 ```bash
-python scripts/pi_benchmark.py model/yolo11n_multisource.pt 0002.ps results/pi4_benchmark \
+venv/bin/python scripts/pi_benchmark.py model/yolo11n_multisource.pt 0002.ps results/pi4_benchmark \
        --imgsz 640 480 320 --ncnn --track --n 60
 ```
 
-It exports the model to NCNN at each size, then times detection + ByteTrack on 60 frames sampled at 5 fps. Results are saved to `results/pi4_benchmark/benchmark.json`. Commit that file.
+It exports the model to NCNN at each size, then times detection + ByteTrack on 60 frames sampled at 5 fps. Results are saved to `results/pi4_benchmark/benchmark.json`. The full run took about 30 min, a third of it cooling down.
 
-**What decides the outcome:**
+**The decision table used to read the result:**
 
 | Result at 640 px, with tracking | Meaning for Chick-Eye |
 |---|---|

@@ -159,7 +159,7 @@ def main():
     for s in a.imgsz:
         if a.ncnn and a.weights.endswith(".pt"):
             path = YOLO(a.weights).export(format="ncnn", imgsz=s, verbose=False)
-            dst = f"{a.weights[:-3]}_ncnn_{s}"
+            dst = f"{a.weights[:-3]}_{s}_ncnn_model"   # Ultralytics needs the "_ncnn_model" suffix
             if os.path.abspath(path) != os.path.abspath(dst):
                 os.system(f'rm -rf "{dst}" && mv "{path}" "{dst}"')
             jobs.append(("ncnn", dst, s))

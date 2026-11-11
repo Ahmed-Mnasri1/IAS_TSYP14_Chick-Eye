@@ -1,0 +1,65 @@
+{
+  "board": "Raspberry Pi 4 Model B Rev 1.4",
+  "os": "Linux-6.18.50+rpt-rpi-v8-aarch64-with-glibc2.41",
+  "python": "3.13.5",
+  "ram_total_mb": 7819,
+  "ram_available_mb_start": 6931,
+  "weights": "model/yolo11n_multisource.pt",
+  "source": "0002.ps",
+  "mode": "detect+ByteTrack",
+  "runs": [
+    {
+      "imgsz": 640,
+      "frames": 60,
+      "birds_per_frame_median": 225.0,
+      "model_ms_median": 815.9,
+      "model_ms_p90": 864.9,
+      "decode_ms_median": 75.7,
+      "fps_model_only": 1.23,
+      "fps_with_decode": 1.12,
+      "cpu_temp_start_c": 71.6,
+      "cpu_temp_end_c": 71.6,
+      "peak_rss_mb": 768,
+      "mem_available_mb_after": 6484,
+      "format": "ncnn"
+    },
+    {
+      "imgsz": 480,
+      "frames": 60,
+      "birds_per_frame_median": 219.5,
+      "model_ms_median": 605.0,
+      "model_ms_p90": 652.0,
+      "decode_ms_median": 73.7,
+      "fps_model_only": 1.65,
+      "fps_with_decode": 1.47,
+      "cpu_temp_start_c": 71.1,
+      "cpu_temp_end_c": 72.1,
+      "peak_rss_mb": 768,
+      "mem_available_mb_after": 6497,
+      "format": "ncnn"
+    },
+    {
+      "imgsz": 320,
+      "frames": 60,
+      "birds_per_frame_median": 192.0,
+      "model_ms_median": 425.1,
+      "model_ms_p90": 489.9,
+      "decode_ms_median": 69.4,
+      "fps_model_only": 2.35,
+      "fps_with_decode": 2.02,
+      "cpu_temp_start_c": 72.1,
+      "cpu_temp_end_c": 74.0,
+      "peak_rss_mb": 768,
+      "mem_available_mb_after": 6533,
+      "format": "ncnn"
+    }
+  ],
+  "throttled": "throttled=0x0",
+  "temperature_guard": {
+    "max_c": 75.0,
+    "resume_c": 65.0,
+    "paused_s": 590.1,
+    "pauses": 9,
+    "peak_c": 76.0
+  }
+}

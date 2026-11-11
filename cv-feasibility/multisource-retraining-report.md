@@ -168,7 +168,7 @@ The error falls at every step and is lowest at the highest value tested. The bes
 
 - **"Works on any angled camera."** The angled test shares its camera setup, pen and bird type with four training clips. The 0.974 measures *new recordings from a known camera*. This is the case a farm would face after a short local fine-tune, not a brand-new installation.
 - **"Tracking is solved."** The tracking gains are on small pens (8 to 11 birds). On the angled clip, 22 IDs for about 10 birds in 60 s still means about one ID break per bird per minute. The dense case (PIO, about 245 birds per frame) has **not been re-run** with the new model.
-- **"It runs on the Pi."** All timings are from a Colab GPU. Our board is a **Raspberry Pi 4B**, which has not been timed yet. The only Pi figure we have is the Ultralytics benchmark for the faster **Pi 5** (about 88 ms per image).
+- **"Per-bird tracking runs on the Pi."** On our **Raspberry Pi 4B** (measured 12 Nov 2026, [README](README.md#-benchmark-on-our-raspberry-pi-4-model-b)), this model with ByteTrack runs at **1.12 fps** at 640 px on dense PIO video. That is enough for flock indices but not for the 5 fps our tracking results used, and it needs cooling for continuous use.
 
 ### 🔎 4.3 Clip 091: the "overcount" is mostly a labelling gap
 
@@ -221,7 +221,7 @@ flowchart LR
 | --- | --- | --- | --- |
 | 1a | Extend the confidence sweep | Re-run the Exp 8 cell with `conf` 0.35, 0.45, 0.55, 0.65 | Best `conf` per set known; set it in `video_demo.py` and on the edge node |
 | 1b | Dense tracking with the new model | `video_test.py` on the same 180 s of PIO `0002.mp4` | Compare with 2,236 IDs (11n, 2 ep) and 896 IDs (11s, 30 ep); tracking report updated |
-| 1c | **Raspberry Pi 4B timing** (our board) | [scripts/pi_benchmark.py](scripts/pi_benchmark.py) with NCNN at 640 / 480 / 320 px, detection + ByteTrack, on dense PIO video ([README steps](README.md#-benchmark-on-our-raspberry-pi-4-model-b)) | Our own fps, RAM and temperature replace the Pi 5 benchmark figure; decision D4 (vision on the Pi or on the laptop) is settled |
+| 1c ✅ | **Raspberry Pi 4B timing** (our board). **Done 12 Nov: 1.12 fps at 640 px, 1.47 at 480 px, with tracking, 225 birds; flock indices on the Pi, per-bird tracking off the Pi** | [scripts/pi_benchmark.py](scripts/pi_benchmark.py) with NCNN at 640 / 480 / 320 px, detection + ByteTrack, on dense PIO video ([README steps](README.md#-benchmark-on-our-raspberry-pi-4-model-b)) | Our own fps, RAM and temperature replace the Pi 5 benchmark figure; decision D4 (vision on the Pi or on the laptop) is settled |
 | 1d | Check the 091 labelling gap | Re-score 091 keeping "Out_Of_Sight" boxes, or ignoring them in scoring | Precision on 091 with and without them |
 
 ### ② Honest generalisation test (one Colab session, about 2 h)
