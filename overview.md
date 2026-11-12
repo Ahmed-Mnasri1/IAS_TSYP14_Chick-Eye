@@ -1,4 +1,4 @@
-# Smart Poultry Guardian: project overview for the IEEE TSYP14 IAS Challenge
+# 🐔 Smart Poultry Guardian: project overview for the IEEE TSYP14 IAS Challenge
 
 *v4, 29 Oct 2026. Matches [problem.md](problem.md): **the core is chicken behaviour → automatic temperature and humidity control. Power cuts are context.** v3 added the farmer's mobile app (§5). v4 aligns everything with the **final Phase 1 poster**, which merges the team's three drafts (§3.1, §7). Phase 1 deadline: **30 Oct 2026** (tomorrow).*
 
@@ -18,43 +18,48 @@
 
 ---
 
-## 1. The project in one minute
+## ⏱️ 1. The project in one minute
 
-**Our problem**
+**😟 Our problem**
 - In a poultry house, the climate (temperature + humidity) is controlled by a thermostat that never looks at the chickens.
 - The chickens show discomfort first (panting, huddling, moving to the walls), but nobody sees it between the farmer's rounds or at night.
 - So heat or cold stress is caught late and fixed by guessing, which costs growth and lives.
 
-**Our solution**
+**💡 Our solution**
 - A camera detects abnormal chicken behaviour.
 - Temperature + humidity sensors tell us why: too hot, too humid, too cold, draught, or not a climate problem.
 - The system automatically adjusts fans, cooling or heating. The camera then checks that the chickens recovered.
 - **A mobile app tells the farmer whenever the chickens behave abnormally, and keeps them updated on the farm's temperature, humidity and equipment** (§5).
 - **The same camera also watches single chickens.** Collective behaviour (huddling, crowding at the walls) triggers a temperature or humidity correction. A **single chicken acting strangely** (staying still while the others move, sitting apart from the group, limping, beak open while the air is fine) gets a red box, and the app sends the farmer a short video clip. It may be sick: the farmer checks, the vet decides, and the system never names a disease (§4.5).
 
-```
-  SEE              DIAGNOSE             ACT                     VERIFY               INFORM
-  camera     →     T & RH give    →     bounded step on   →     camera checks   →    app: what was seen,
-  (zone index      the cause            fans, pads, heater      the birds             why, what was done,
-  off baseline)                         (L1 controller)         recovered             did it work
-                                                                (else: alarm)
+```mermaid
+flowchart LR
+    SEE["📷 SEE<br/>zone index<br/>off baseline"] --> DIAG["🌡️ DIAGNOSE<br/>T & RH give<br/>the cause"]
+    DIAG --> ACT["🌀 ACT<br/>bounded step on fans,<br/>pads, heater (L1)"]
+    ACT --> VER{"✅ VERIFY<br/>birds<br/>recovered?"}
+    VER -- yes --> INF["📱 INFORM<br/>seen · why · done<br/>· did it work"]
+    VER -- no --> ALM["🚨 Critical alarm<br/>push + SMS"]
+    SEE -. "one odd chicken" .-> CLIP["🟥 Red box + clip<br/>farmer confirms"]
 ```
 
-**Where power cuts fit**
+**How to read it:** the top row is the flock loop, the core of the project. Each step answers one question: *is something wrong, why, what do we change, did it work, what does the farmer need to know.* The dotted branch is the camera's second job: a single chicken acting strangely never changes the climate, it only goes to the farmer's app.
+
+**⚡ Where power cuts fit**
 - **Motivation and context:** summer 2026 combined heat, humidity and power cuts, and ≈13 % of national output was lost.
 - **One cause of climate failure among others:** the system sees fans that don't respond and raises a critical alarm on the phone and by SMS.
 - **Not the main subject:** power backup products already exist, and a power cut by itself doesn't involve the chickens.
 
-**Why this fits IAS**
+**🏭 Why this fits IAS**
 - **Closed-loop control:** the system automatically controls an industrial process, not just monitors it.
 - **A full control chain:** sensors (camera + T/RH) → controller → actuators (fans, pads, heaters), with safety limits.
 - **Core IAS topics:** alarm management (ISA-18.2), motor loads, energy use and supervision. The app is the supervision layer.
 
-**In one sentence:** *we turn chicken behaviour into an automatic, safe correction of temperature and humidity, and keep the farmer informed on their phone.*
+> [!NOTE]
+> **In one sentence:** *we turn chicken behaviour into an automatic, safe correction of temperature and humidity, and keep the farmer informed on their phone.*
 
 ---
 
-## 2. What the specification rewards
+## 📜 2. What the specification rewards
 
 **Theme:** *Engineering Industry for a Dynamic Future.* Industrial systems facing changing demand, **unexpected disruptions**, **resource constraints** and operational challenges. Emphasis: Resilience · Efficiency · Sustainability · **Digitalisation**.
 
@@ -66,7 +71,7 @@
 | 2 · Development | 5–7 page report + PoC + technical presentation | **45** | Report rigour 15 · PoC 15 · presentation 15. Must show AS-IS → TO-BE. |
 | 3 · Final (due **12 Dec**) | MVP + pitch (English, 5 + 5 min) | **30** | MVP + **quantified** technical, economic and environmental impact 20 · pitch 10. Physical prototype, architecture, **user manual**, GitHub. |
 
-**What this means for us:**
+**🧠 What this means for us:**
 
 1. **Phase 1 awards no points to the solution itself.** It grades the problem, the AS-IS map and the research. So the poster leads with those.
 2. **Phase 3 rewards quantified impact (20 pts).** We can't prove fewer deaths by December. So we measure what we can, which the app also logs:
@@ -81,7 +86,7 @@
 
 ---
 
-## 3. How we got here: two proposals, one project
+## 🧭 3. How we got here: two proposals, one project
 
 | | **Rana's proposal** (Smart Poultry Guardian) | **Ala's proposal** (poultry health monitoring) |
 |---|---|---|
@@ -91,14 +96,14 @@
 
 **Why v3 reverses the v2 recommendation.** v2 put Rana's power continuity at the core and treated the camera as an add-on. Poster v2 showed what went wrong: the story drifted toward a crowded product category and away from what is new, which is **putting the birds in the control loop**. v3 puts behaviour → T/RH control at the core. The crisis stays as motivation, and power cuts are handled only as an alarm.
 
-**The crisis in numbers (context only):**
+**📉 The crisis in numbers (context only):**
 - ≈2,100 t lost, about 13 % of output, by 22 July 2026.
 - Expected September output ≈11 kt vs 16 kt planned.
 - RH up to 100 % inside houses.
 - Power cuts of 2–4 h.
 - Up to 100 % mortality in some units in Nabeul and Zaghouan.
 
-**What Ala's brief gives us, and judges reward:**
+**🎁 What Ala's brief gives us, and judges reward:**
 - **A real farm partner** in Zaghouan, one of the hardest-hit regions. The farmer offered a visit, an experiment and videos.
 - **Rigour:**
   - observation is kept separate from diagnosis;
@@ -107,7 +112,7 @@
   - planned, done and validated features are reported separately.
 - **Safe control principles** (§4.3).
 
-### 3.1 Three Phase 1 drafts, one final poster (29 Oct)
+### 🖼️ 3.1 Three Phase 1 drafts, one final poster (29 Oct)
 
 Three posters were drafted on the official template. The final poster keeps the best of each; [comparing.md](comparing.md) has the detailed review.
 
@@ -120,9 +125,9 @@ Three posters were drafted on the official template. The final poster keeps the 
 
 ---
 
-## 4. The system
+## ⚙️ 4. The system
 
-### 4.1 Control levels (ISA-95 / IEC 62264)
+### 🏗️ 4.1 Control levels (ISA-95 / IEC 62264)
 
 | Level | Role | Proposed hardware |
 |---|---|---|
@@ -131,11 +136,29 @@ Three posters were drafted on the official template. The final poster keeps the 
 | **L2** edge AI supervisor | Detection, zone indices vs age-and-hour baseline, cause diagnosis, requests for bounded actions, verification, single-chicken alerts, event log | **Raspberry Pi 5 (8 GB)**, one per camera: YOLO11n runs at ≈ 7 frames/s (Ultralytics benchmark, ONNX, 640 px), and behaviour needs 1–5. Add the **Raspberry Pi AI HAT+** (Hailo accelerator) only if single-chicken tracking needs more frames per second. Training stays on the laptop. |
 | **L3** supervision | **Mobile app**: alerts, live status, history, farmer feedback | Farmer's phone + small backend |
 
-**Golden rule: the AI proposes, L1 disposes.**
-- The AI never drives a relay directly. It requests setpoint steps *inside farmer-approved limits*.
-- L1 keeps working if L2, the network or the app fails.
+```mermaid
+flowchart TB
+    L3["📱 L3 · Supervision<br/>mobile app + backend"]
+    L2["🧠 L2 · Edge AI supervisor<br/>Raspberry Pi 5: detect, diagnose, verify"]
+    L1["🔌 L1 · Deterministic controller<br/>ESP32 / PLC: limits, interlocks, min. ventilation"]
+    L0["📷🌡️🌀 L0 · Sensors and actuators<br/>camera, T/RH probes, fans, pads, heater"]
+    L0 -- "images, T, RH, fan current" --> L2
+    L0 -- "T, RH, fan current" --> L1
+    L2 -- "request a bounded step" --> L1
+    L1 -- "relay commands" --> L0
+    L2 -- "events, clips, status" --> L3
+    L3 -- "ack, mode, approve" --> L1
+    L1 -- "critical SMS (GSM)" --> F["🧑‍🌾 Farmer"]
+```
 
-### 4.2 Response matrix: what the MVP does
+**How to read it:** only **L1** ever touches a relay. L2 and the app can only *ask* L1 for a change, and L1 checks every request against its limits first. Cut any line above L1 (the AI, the network, the phone) and the house still runs safely on L1, which can still text the farmer by itself.
+
+> [!IMPORTANT]
+> **Golden rule: the AI proposes, L1 disposes.**
+> - The AI never drives a relay directly. It requests setpoint steps *inside farmer-approved limits*.
+> - L1 keeps working if L2, the network or the app fails.
+
+### 🧩 4.2 Response matrix: what the MVP does
 
 | Seen in a zone (vs baseline) | T & RH say | Probable cause | Automatic action (bounded) | Farmer, via the app | Verification |
 |---|---|---|---|---|---|
@@ -147,17 +170,33 @@ Three posters were drafted on the official template. The final poster keeps the 
 | Stress persists after the action | — | Action not enough | Hold at the limit; no further steps | **Critical** | — |
 | **One chicken acting strangely:** still while its zone is active, apart from the group, limping, beak open in normal air · also: immobile group, empty patch, crowding at a drinker | T & RH normal | Not climate (may be illness) | None | Warning + clip with a red box; farmer confirms, rejects or marks "not sure" | The answer is logged and becomes a training label |
 
-**Tested indices:**
+```mermaid
+flowchart TD
+    B["📷 Abnormal behaviour<br/>in a zone"] --> FAN{"🌀 Fans commanded<br/>but no current?"}
+    FAN -- yes --> PC["🚨 Fan failure / power cut<br/>Critical: push + SMS"]
+    FAN -- no --> T{"🌡️ T vs age band"}
+    T -- "above" --> HEAT["🔥 Heat<br/>+1 ventilation stage<br/>pads if RH allows"]
+    T -- "near, RH high" --> HUM["💧 Humid heat<br/>more air speed, pads OFF"]
+    T -- "below" --> COLD["❄️ Cold<br/>heater +1, ventilation to minimum"]
+    T -- "normal" --> NC["🟥 Not climate<br/>Warning + clip to farmer"]
+    HEAT & HUM & COLD --> CHK{"✅ Back to baseline<br/>within N min?"}
+    CHK -- yes --> OK["ℹ️ Info: logged"]
+    CHK -- no --> HOLD["🚨 Hold at limit<br/>Critical alarm"]
+```
+
+**How to read it:** the table above as a decision tree. The fan-current check comes first, because no climate correction helps if the fans aren't turning. Then T and RH pick *one* bounded action. Every automatic action is followed by the same camera check, and a failed check stops further steps and calls the farmer. The draught row (inspect only, no action) is left out to keep the tree readable.
+
+**✅ Tested indices:**
 - bird count;
 - activity (optical flow);
 - immobility per zone.
 
-**Planned indices:**
+**🔜 Planned indices:**
 - cluster index;
 - distance to the walls and the heater;
 - drinker crowding.
 
-### 4.3 Safety rules (from Ala's brief)
+### 🛡️ 4.3 Safety rules (from Ala's brief)
 
 - **Deterministic limits** in L1; the AI only requests steps inside them.
 - **Two thresholds plus a minimum time between switches**, so fans don't flap on and off.
@@ -167,22 +206,22 @@ Three posters were drafted on the official template. The final poster keeps the 
 - **An image-quality gate:** when the lights change or the camera fails, actions are held and the event is logged.
 - **Shadow mode first.** On the farm, the system only proposes while the farmer acts. It gets bounded AUTO on one zone only after that.
 
-### 4.4 What is already proven
+### 🧪 4.4 What is already proven
 
 Full details in [anomaly-detection-plan.md](anomaly-detection-plan.md) §4 and [cv-feasibility/](cv-feasibility/README.md).
 
-**Proven:**
+**✅ Proven:**
 - **Detection:** YOLO11n fine-tuned on the PIO dataset in 3 minutes reaches **mAP50 0.88** (0.89 on a leakage-free subset).
 - **Speed:** **65 ms per frame on CPU**.
 - **Real time on real footage:** the pipeline ran faster than real time on CCTV video.
 - **Fine-tuning is mandatory:** the off-the-shelf model finds only 0.1 % of the birds.
 
-**Limits found:**
+**⚠️ Limits found:**
 - Counting error is ≈19 %.
 - In a dense flock, individual track IDs last ≈6 s.
 - So the claims stay **zone-level and baselined**.
 
-### 4.5 Single-chicken anomaly alerts (added 30 Oct)
+### 🟥 4.5 Single-chicken anomaly alerts (added 30 Oct)
 
 The camera has **two jobs**:
 1. **The flock (the core):** collective behaviour such as huddling or crowding at the walls is diagnosed with zone T & RH and corrected automatically (§4.2).
@@ -217,7 +256,7 @@ This comes from Ala's proposal (`alaproposal.pdf`, §4, §5, §8 and §10) and f
 
 ---
 
-## 5. The mobile app (new)
+## 📱 5. The mobile app (new)
 
 The app is the farmer's window into the house from anywhere. It is the L3 supervision layer, and **it is not in the control path**: if the phone, the internet or the app fails, the house keeps running safely on L1, and critical alarms still go out by SMS.
 
@@ -225,7 +264,7 @@ On the poster's maps, the app is how the TO-BE farmer lane works:
 - **B3 (behaviour checked by hand, none at night):** the camera watches all the time, and the app pushes an alert at any hour.
 - **B4 (cause guessed, fix not verified):** every alert carries the cause, the action and whether it worked.
 
-### 5.1 Job 1: signal abnormal chicken behaviour
+### 🚨 5.1 Job 1: signal abnormal chicken behaviour
 
 Alerts follow industrial alarm management (ISA-18.2 / IEC 62682). Every alert has a priority, a cause and an expected response.
 
@@ -235,22 +274,48 @@ Alerts follow industrial alarm management (ISA-18.2 / IEC 62682). Every alert ha
 | **Warning** | One chicken acting strangely · abnormal behaviour with no climate cause: immobile group, empty patch, crowding at a drinker | Push with a 10-s clip (red box on the bird), the zone, and current T/RH · "Inspect zone 2" | "Zone B: one chicken has stayed still and apart from the group for 25 min while the zone is active. T and RH normal. Inspection recommended." |
 | **Info** | Automatic correction done and verified | Silent entry in the event feed + daily summary | "06:12 chicks huddling, T 2 °C under the band → heater +1 → spread again at 06:21." |
 
-**Every alert answers four questions, then asks one:**
+**❓ Every alert answers four questions, then asks one:**
 1. **What was seen:** the zone, the behaviour, and a snapshot or clip.
 2. **Why:** T and RH against the target band for today's bird age.
 3. **What the system did.**
 4. **Did it work.**
 5. **The question:** buttons for **Confirm / Reject / Not sure**. These answers measure false alarms and grow our labelled dataset (Ala's protocol).
 
-**Alarm discipline:**
+**🔕 Alarm discipline:**
 - One alert per event, not per frame.
 - Deadbands and a minimum time between repeats.
 - Info alerts make no sound.
 - Alerts are suppressed during lighting changes, or when the farmer marks "I'm in the house".
 
-A farmer who gets 30 notifications a night turns the app off. Few alerts, each worth reading, is the goal.
+> [!TIP]
+> A farmer who gets 30 notifications a night turns the app off. Few alerts, each worth reading, is the goal.
 
-### 5.2 Job 2: keep the farmer updated on the farm
+```mermaid
+sequenceDiagram
+    autonumber
+    participant C as 📷 Camera (L2)
+    participant L1 as 🔌 Controller (L1)
+    participant B as ☁️ Backend
+    participant P as 📱 Farmer's phone
+    C->>C: zone index off baseline
+    C->>L1: request +1 ventilation stage
+    L1->>L1: check limits and interlocks
+    L1-->>C: step applied
+    C->>C: wait N min, check birds
+    alt birds recovered
+        C->>B: Info event (silent)
+        B->>P: entry in the event feed
+    else no recovery
+        C->>B: Critical event + clip
+        B->>P: push with sound, repeats until ack
+        L1->>P: SMS via GSM (no internet needed)
+        P-->>B: Confirm / Reject / Not sure
+    end
+```
+
+**How to read it:** time runs downwards. A successful correction never wakes the farmer up; it only adds a line to the feed. Only a failed correction makes noise, and it does so twice: by push through the internet, and by SMS straight from the controller in case the internet is down.
+
+### 📊 5.2 Job 2: keep the farmer updated on the farm
 
 | Screen | What it shows |
 |---|---|
@@ -261,7 +326,7 @@ A farmer who gets 30 notifications a night turns the app off. Few alerts, each w
 | **Flock** | Bird age · daily mortality entry (replaces the paper log, today's only KPI in the AS-IS) · daily summary: time in band, events, corrections |
 | **Mode** | Auto / Advise only (shadow) / Manual |
 
-### 5.3 What the farmer can and can't do from the phone
+### 🔐 5.3 What the farmer can and can't do from the phone
 
 - **Can:**
   - acknowledge alarms;
@@ -274,7 +339,7 @@ A farmer who gets 30 notifications a night turns the app off. Few alerts, each w
 
   Every remote command passes through L1, which checks interlocks first. A phone on a weak rural network is the least reliable link in the chain, so it must never be able to put the flock at risk.
 
-### 5.4 Design constraints for a Tunisian farm
+### 🇹🇳 5.4 Design constraints for a Tunisian farm
 
 - **Weak coverage:**
   - text and small JPEG snapshots, no video streams;
@@ -286,16 +351,17 @@ A farmer who gets 30 notifications a night turns the app off. Few alerts, each w
   - filming needs the farmer's consent (checklist, §11).
 - **Several users (optional):** the farmer, a worker, and the vet (read-only events).
 
-### 5.5 How we build it (recommendation)
+### 🛠️ 5.5 How we build it (recommendation)
 
 - **Phase 2 PoC:** alerts through a **Telegram bot + SMS**. It works in a day, needs no app store, and is enough to measure alert latency.
 - **Phase 3 MVP:** a **Flutter app** (Android first) with the screens in §5.2.
   - Data path: the edge box publishes status and events over **MQTT** to a small backend, which sends push notifications (Firebase Cloud Messaging).
   - The farmer uses the app during the shadow-mode trial.
 
-**Scope warning:** the app is a *Should*, while the loop in §4 is the *Must*. The app must not eat the time the loop needs.
+> [!WARNING]
+> **Scope warning:** the app is a *Should*, while the loop in §4 is the *Must*. The app must not eat the time the loop needs.
 
-### 5.6 What the app adds to the score
+### 🏆 5.6 What the app adds to the score
 
 - **Digitalisation**, one of the four theme emphases.
 - **The user manual and the visible MVP** for Phase 3.
@@ -308,7 +374,7 @@ A farmer who gets 30 notifications a night turns the app off. Few alerts, each w
 
 ---
 
-## 6. Scope (MoSCoW)
+## 🎯 6. Scope (MoSCoW)
 
 | Priority | Features |
 |---|---|
@@ -319,11 +385,11 @@ A farmer who gets 30 notifications a night turns the app off. Few alerts, each w
 
 ---
 
-## 7. Phase 1: where we stand
+## 📍 7. Phase 1: where we stand
 
 **The final poster is done** on the official TSYP14 template: [poster/final.pdf](poster/final.pdf). It shows the team name **Chick-Eye** (added 30 Oct) but **no member names**; the footer QR code (added 30 Oct, from poster/qrcode_….png) opens the Google Drive folder "IAS_Challenge_1st_phase_submissionQRcode" through the me-qr.com link q.me-qr.com/usakpneg and is also clickable in the PDF; no TSYP code was issued, and the file metadata is scrubbed. Under each section title, the template's grey instructions to authors ("Which process you improve…") were replaced by our own one-line key message in the same grey italic style (30 Oct); the References line "Every source cited on this poster, IEEE style" stays. Files are listed in §12.
 
-**What each section now says, in one line:**
+**🧾 What each section now says, in one line:**
 
 | § | Content |
 |---|---|
@@ -339,7 +405,7 @@ A farmer who gets 30 notifications a night turns the app off. Few alerts, each w
 
 **Our score estimate: ≈ 21–23 / 25** (ours, not official; [problem.md](problem.md) §2 has the scoring logic). It moved up because the AS-IS now uses the farmer's numbers, the standards include WOAH, and three patents are described correctly.
 
-**Remaining weak spots:**
+**🩹 Remaining weak spots:**
 - ⚠️ **The farmer's numbers are estimates**, labelled "to confirm on site". The farm visit must document them.
 - ⚠️ **US 11,744,223 B2 is close prior art.** It uses a camera to see presence and standing/lying per pen, then steers air outlets. Our difference:
   - zone T/RH diagnoses the cause;
@@ -353,13 +419,20 @@ A farmer who gets 30 notifications a night turns the app off. Few alerts, each w
 
 ---
 
-## 8. Phases 2–3: validation and impact
+## 🔬 8. Phases 2–3: validation and impact
 
 **Season.** November and December have no heat waves, which works for us in two ways:
 - **Cold cases are real:** chicks huddling under heaters during winter brooding give us real cold-stress events to test safely.
 - **Heat cases are on the bench:** heat and humidity scenarios are run on the bench.
 
-**Scale-up path shown on the poster:** small pen → one house zone → whole house.
+**📈 Scale-up path shown on the poster:**
+
+```mermaid
+flowchart LR
+    P["🐣 Small pen<br/>~5 chicks, 0.5 m²<br/>prove the loop safely"] --> Z["🏠 One house zone<br/>shadow mode, then<br/>bounded AUTO"] --> H["🏭 Whole house<br/>one camera per zone"]
+```
+
+**How to read it:** each step only starts once the previous one has shown the loop is safe. This answers the judge question "five chicks isn't industrial": the pen is step 1, not the goal.
 
 | Where | What | Output |
 |---|---|---|
@@ -369,7 +442,7 @@ A farmer who gets 30 notifications a night turns the app off. Few alerts, each w
 | **Farm, MVP** | Shadow mode in winter brooding: the system proposes, and the farmer confirms in the app. Then bounded AUTO on one zone | Detection time, false alarms per hour, confirm rate, alert latency |
 | **Farm, single-chicken alerts** | Every alert is confirmed, rejected or marked "not sure" by the farmer in the app; any vet diagnosis is recorded separately | Events found, missed and false alarms per monitored hour; the answers become local training labels |
 
-**Impact formulas:**
+**🧮 Impact formulas:**
 - Avoided loss = birds per year × baseline mortality × reduction × live weight × price.
 - **Poster estimate:**
   - 10,000 birds × 5 flocks per year;
@@ -382,7 +455,7 @@ A farmer who gets 30 notifications a night turns the app off. Few alerts, each w
 - Replace the farm figures with the Zaghouan farmer's real numbers.
 - **Environmental (poster, 30 Oct):** feed no longer wasted on birds that die: ≈ 410 birds × 2.7 kg = **≈ 1,100 kg feed/yr**. 2.7 kg is the feed a Ross 308 eats to reach 2 kg (day 32: 1,999 g, cumulative feed 2,684 g, FCR 1.343, Aviagen 2022 objectives [20]); real farms use more, so this is conservative. It replaced the old "825 kg live weight" row, which counted the same benefit as the economic row. Ventilation and heat are driven by actual comfort, and energy is measured if a meter is fitted.
 
-**Team split (4 members max):**
+**👥 Team split (4 members max):**
 - vision and data, including the farm partnership and data protocol (Ala);
 - L1 controller and bench hardware;
 - app and backend;
@@ -390,7 +463,7 @@ A farmer who gets 30 notifications a night turns the app off. Few alerts, each w
 
 ---
 
-## 9. Likely judge questions
+## 🎤 9. Likely judge questions
 
 | Question | Answer |
 |---|---|
@@ -410,7 +483,7 @@ A farmer who gets 30 notifications a night turns the app off. Few alerts, each w
 
 ---
 
-## 10. Next steps
+## 🗓️ 10. Next steps
 
 | When | Task |
 |---|---|
@@ -419,9 +492,28 @@ A farmer who gets 30 notifications a night turns the app off. Few alerts, each w
 | **Nov** | Farm video + T/RH data · comfort indices and baselines · L1 bench · replay loop · Phase 2 report + PoC |
 | **By 12 Dec** | Flutter app · shadow mode, then bounded AUTO on one zone · impact numbers · user manual · pitch |
 
+```mermaid
+gantt
+    title Chick-Eye timeline to the final
+    dateFormat YYYY-MM-DD
+    axisFormat %d %b
+    section Phase 1
+    Final poster check and submit     :done, p1, 2026-10-29, 2d
+    section Phase 2
+    Farm visit, patents, Telegram bot :f1, 2026-11-01, 10d
+    Farm data, indices, L1 bench      :f2, 2026-11-05, 20d
+    Report + PoC                      :f3, 2026-11-15, 15d
+    section Phase 3
+    App, shadow mode, bounded AUTO    :m1, 2026-11-20, 20d
+    Impact numbers, manual, pitch     :m2, 2026-12-01, 11d
+    Final                             :milestone, 2026-12-12, 0d
+```
+
+**How to read it:** each bar is one row of the table above, placed on the calendar. The bars overlap on purpose: farm data starts while the bench is still being built, and the app is built while the Phase 2 report is written. Exact Phase 2 dates are our planning guess, not the official deadlines.
+
 ---
 
-## 11. Farm checklist (first visit or call)
+## 📋 11. Farm checklist (first visit or call)
 
 1. **Production:** flock size and age, house dimensions, closed or open house.
 2. **Climate equipment:**
@@ -447,9 +539,9 @@ A farmer who gets 30 notifications a night turns the app off. Few alerts, each w
 
 ---
 
-## 12. Poster files
+## 📁 12. Poster files
 
-**Final submission, on the official template:**
+**🏁 Final submission, on the official template:**
 - [poster/final.pdf](poster/final.pdf): **submit this one**.
 - [poster/Smart-Poultry-Guardian_TSYP14_Poster_final.pptx](poster/Smart-Poultry-Guardian_TSYP14_Poster_final.pptx): editable. Re-saving it in PowerPoint writes your name into the metadata, so clear it (File → Info → Inspect Document) before exporting again.
 - [poster/Smart-Poultry-Guardian_TSYP14_Poster_final_preview.png](poster/Smart-Poultry-Guardian_TSYP14_Poster_final_preview.png): preview.
@@ -462,7 +554,7 @@ A farmer who gets 30 notifications a night turns the app off. Few alerts, each w
 
 ---
 
-## 13. Sources
+## 📚 13. Sources
 
 **Cited on the final poster** (same numbers as on the poster). In [poster/final.pdf](poster/final.pdf), every [n] in the text jumps to the reference list, and each reference links to the source online:
 
@@ -490,7 +582,7 @@ A farmer who gets 30 notifications a night turns the app off. Few alerts, each w
 19. *Webdo*, 19 Aug 2026: poultry price ceilings.
 20. Aviagen, *Ross 308/308 FF Broiler Performance Objectives*, 2022: as-hatched, day 32, 1,999 g, cumulative feed 2,684 g. [PDF](https://aviagen.com/assets/Tech_Center/Ross_Broiler/RossxRoss308-BroilerPerformanceObjectives2022-EN.pdf)
 
-**Also used:**
+**➕ Also used:**
 - La Presse, 7 Sep 2026.
 - Kapitalis, 31 Aug 2026.
 - Tao & Xin 2003 (THVI).
@@ -499,7 +591,8 @@ A farmer who gets 30 notifications a night turns the app off. Few alerts, each w
 - D. Machuve et al., *Machine Learning Dataset for Poultry Diseases Diagnostics*, Zenodo, 2021 (doi 10.5281/zenodo.4628934): droppings images, PCR-labelled.
 - ISA-95 / IEC 62264.
 
-**Caveat:** the 2026 figures are press-reported estimates from professional bodies, not final statistics. The AS-IS map and the farmer's numbers are to be confirmed at the farm.
+> [!CAUTION]
+> **Caveat:** the 2026 figures are press-reported estimates from professional bodies, not final statistics. The AS-IS map and the farmer's numbers are to be confirmed at the farm.
 
 Links:
 [Business News](https://businessnews.com.tn/2026/08/25/chaleur-et-coupures-de-courant-le-cri-de-detresse-des-eleveurs-de-volailles/1415446/) ·

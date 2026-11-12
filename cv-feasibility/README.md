@@ -1,8 +1,25 @@
-# Computer-vision feasibility test: broiler detection on a laptop
+# 👁️🐔 Computer-vision feasibility test: broiler detection on a laptop
 
 This folder backs up the claim in [../anomaly-detection-plan.md](../anomaly-detection-plan.md) §4.3: **real-time flock analytics is feasible on low-cost hardware once the detector is fine-tuned on poultry images**. Use these numbers in the Phase 1 poster's "preliminary validation" panel.
 
-## Setup
+> [!TIP]
+> 📖 New to the code? [explainer.md](explainer.md) walks through every script with diagrams. Tracking experiments are in [tracking-experiments-report.md](tracking-experiments-report.md). Multi-source retraining results are in [multisource-retraining-report.md](multisource-retraining-report.md).
+
+```mermaid
+flowchart LR
+    PIO[("🗃️ PIO dataset<br/>1,036 train images")] --> TR["🏋️ train_pio.py<br/>fine-tune YOLO11n"]
+    TR --> W["📦 model/*.pt"]
+    W --> EV["📏 evaluate.py<br/>mAP · count · speed"]
+    PIO --> DUP["🔍 dupcheck.py<br/>leakage check"] --> EV
+    W --> VT["🎬 video_test.py<br/>detect + track + activity"]
+    CCTV[("📹 CCTV video")] --> VT
+    EV --> R["📊 results/"]
+    VT --> R
+```
+
+**How to read it:** the dataset trains a model once; that model is then tested two ways. `evaluate.py` scores it on still images (with `dupcheck.py` removing near-duplicate frames so the score is fair), and `video_test.py` runs it on real CCTV footage to check speed and tracking. Every number below comes from `results/`.
+
+## ⚙️ Setup
 
 | Item | Value |
 |---|---|
@@ -12,7 +29,7 @@ This folder backs up the claim in [../anomaly-detection-plan.md](../anomaly-dete
 | Training | **2 epochs, about 3 minutes.** A 3rd epoch was stopped by Windows running out of committed memory (the other apps were using most of the 16 GB), so the epoch-2 checkpoint is reported. GPU never went above 54 °C (a guard pauses training at 83 °C). |
 | Unseen test | PIO "Test 2025": 73 images of a **different flock recorded in 2025** (no labels, used for visual checks, counting and timing) |
 
-## Results
+## 📊 Results
 
 | Test | Result | What it means |
 |---|---|---|
@@ -26,7 +43,7 @@ This folder backs up the claim in [../anomaly-detection-plan.md](../anomaly-dete
 | Zone activity index (Farneback optical flow, CPU) | 480 px: 25 ms per frame pair (≈ 40 fps); 960 px: 102 ms; frame differencing: 0.3 ms | Activity monitoring needs no GPU at all |
 | Unseen 2025 flock | 292–346 birds detected per frame; visually almost all birds boxed, a few duplicate boxes in crowded corners | Generalises across flocks and years in the same house; a new farm (Zaghouan) still needs ~200 local labelled frames |
 
-## Real-time video test (CCTV stream, not still images)
+## 🎬 Real-time video test (CCTV stream, not still images)
 
 **Source:** the first 120 MB of PIO's raw CCTV recording `0002.mp4`, from the same house type. It is real farm footage: a Hikvision 1080p, 30 fps H.265 stream in a proprietary "IMKH" wrapper. After stripping the 40-byte vendor header, OpenCV/FFmpeg reads it directly. A live camera would be read the same way through its RTSP URL.
 
@@ -45,20 +62,20 @@ This folder backs up the claim in [../anomaly-detection-plan.md](../anomaly-dete
 | Naive 30-s immobility flag | ~130–150 birds flagged during the resting phase, ~50 once the flock became active |
 | Lighting events (t ≈ 104 s, 111 s) | Image washes out → detections drop and flow spikes in **all** zones at once; the flock is more active afterwards |
 
-**What the video adds beyond the image test:**
+**🔎 What the video adds beyond the image test:**
 1. **Real time is confirmed on real CCTV footage.** The full stream-to-indices pipeline runs faster than real time on a laptop, at the sampling rate behaviour needs.
 2. **Flock-level indices track real behaviour.** Activity rises and the immobility count falls when the flock wakes up after the light change (`timeseries.png`).
 3. **Individual identity is the weak link.** With ~245 look-alike birds, IDs switch every few seconds. Individual-level claims ("this bird has been isolated for 20 min") need better tracking (higher fps, re-identification, or a close-up camera), or must stay zone-level.
 4. **"Immobile" ≠ "sick".** Broilers rest most of the time, so a fixed 30-s rule flags half the flock (`demo_frame.jpg`). The anomaly rule must be **relative and baselined**: an individual immobile *while its zone is active*, over longer windows (10–30 min), against age/hour baselines. This is exactly Ala's "rest must not become an alert" rule.
 5. **Data-quality gating is required.** Global brightness jumps (lights, auto-exposure) must suppress behaviour alarms for a few seconds (alarm suppression in ISA-18.2 terms). Logged separately, they also detect **lighting-programme faults**.
 
-Files in `results/video_test/`:
+📁 Files in `results/video_test/`:
 - `summary.json`, `timeseries.csv`, `timeseries.png`;
 - `demo_tracking.mp4`: 30 s annotated clip; red = flagged immobile;
 - `demo_frame.jpg`;
 - `lighting_event_frames.jpg`.
 
-Run it:
+▶️ Run it:
 
 ```bash
 # strip the 40-byte Hikvision IMKH header from a downloaded PIO video first (tail -c +41 in.mp4 > out.ps)
@@ -66,9 +83,124 @@ venv\Scripts\python scripts/video_test.py model/yolo11n_pio_epoch2.pt out.ps run
 # live camera: replace out.ps with rtsp://user:pass@<camera-ip>:554/Streaming/Channels/101
 ```
 
-**Context from the literature:** the Ultralytics benchmark gives YOLO11n ≈ 88 ms per image on a **Raspberry Pi 5** (NCNN, 640 px), i.e. ≈ 11 fps. That is enough for 1–5 fps flock analytics on a ~100 € edge board.
+**📚 Context from the literature:** the Ultralytics benchmark gives YOLO11n ≈ 88 ms per image on a **Raspberry Pi 5** (NCNN, 640 px), i.e. ≈ 11 fps. That is enough for 1–5 fps flock analytics on a ~100 € edge board.
 
-## Files
+## 🍓 Benchmark on our Raspberry Pi 4 Model B
+
+We now have a **Raspberry Pi 4 Model B (8 GB)**, the board budgeted in [design_system.md](../design_system.md). The ≈ 11 fps above is for a **Pi 5**; [scripts/pi_benchmark.py](scripts/pi_benchmark.py) measured our own board on 12 Nov 2026.
+
+### 📊 Result (12 Nov 2026, [results/pi4_benchmark/benchmark.json](results/pi4_benchmark/benchmark.json))
+
+Multi-source YOLO11n in NCNN format, detection **+ ByteTrack**, on dense PIO CCTV (about 225 birds per frame, the worst case), CPU only, no fan.
+
+| Image size | Detect + track | Video decode | **Frames per second** | Birds found per frame | RAM |
+|---|:---:|:---:|:---:|:---:|:---:|
+| 640 px | 816 ms (p90 865) | 76 ms | **1.12** | 225 | 768 MB |
+| 480 px | 605 ms (p90 652) | 74 ms | **1.47** | 220 (−2 %) | 768 MB |
+| 320 px | 425 ms (p90 490) | 69 ms | **2.02** | 192 (−15 %) | 768 MB |
+
+```mermaid
+xychart-beta
+    title "Raspberry Pi 4: frames per second (detect + track, ~225 birds)"
+    x-axis ["640 px", "480 px", "320 px"]
+    y-axis "fps" 0 --> 5
+    bar [1.12, 1.47, 2.02]
+    line [1, 1, 1]
+```
+
+**How to read it:** each bar is one image size; the line at 1 fps is the minimum for flock indices. All three sizes clear it, none comes close to the 5 fps that our tracking tests used. Smaller images are faster but find fewer birds: 320 px misses about one bird in seven, so it is not worth the speed.
+
+**🌡️ Heat (no fan):** the CPU reached the 75 °C guard limit after under a minute of full load, every time. The run paused 9 times (590 s in total, peak 76 °C); each cool-down to 65 °C took 45–95 s. The Pi was **never throttled or under-volted** (`0x0`), because the guard stopped before 80 °C. Without the guard, it would throttle and run slower.
+
+**🧠 What it means:**
+
+- ✅ **Flock-level vision runs on the Pi 4.** Counts, zone density, distribution and activity need 1 frame every 1 to 10 s; the Pi does about 1 per second at 640 px with 225 birds, using under 10 % of its RAM.
+- ⚠️ **Per-bird tracking does not.** Our tracking results used 5 fps; at 1 fps, look-alike birds move too far between frames and IDs break. Tracking single chickens needs the laptop, a Pi 5 or an accelerator (Hailo AI HAT+).
+- ⚠️ **Cooling is required for continuous use.** A heatsink case or small fan (a few euros) is needed in a warm poultry house; or vision runs in short bursts (for example 1 frame every 5 s), which leaves the CPU idle most of the time.
+- 📌 **Settings for the Pi:** 640 px (or 480 px if a speed-up is needed: −2 % birds), NCNN, 1 frame every few seconds for flock indices.
+
+**Caveats:** this is the densest case (225 birds); a smaller pen is faster, since tracking cost grows with the number of birds. Decode time is for H.265 CCTV video; a Pi camera on the CSI port avoids most of it. A background system process (`systemd-udevd`) used about a third of one core during the run, so the numbers may be slightly pessimistic.
+
+### 🔁 How to re-run it
+
+**1. Prepare the Pi** (Raspberry Pi OS **64-bit**; tested on Debian 13 with Python 3.13):
+
+```bash
+mkdir -p ~/chickeye && cd ~/chickeye      # copy scripts/pi_benchmark.py and model/yolo11n_multisource.pt here
+python3 -m venv venv
+# Install the CPU-only PyTorch FIRST. The default ARM64 wheel from PyPI is a CUDA build for NVIDIA ARM servers:
+# it is 5 GB with its NVIDIA libraries and crashes on the Pi 4 with "Illegal instruction".
+venv/bin/pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+venv/bin/pip install ultralytics
+venv/bin/pip uninstall -y opencv-python && venv/bin/pip install opencv-python-headless   # no desktop libraries needed
+```
+
+On a 2 GB board, add 2 GB of swap first, or the NCNN export can run out of memory.
+
+**2. Get a dense test clip** (the first 120 MB of PIO `0002.mp4`, about 245 birds per frame: the worst case):
+
+```bash
+curl -L -r 0-125829119 -o 0002.mp4 "https://zenodo.org/api/records/16686320/files/0002.mp4/content"
+tail -c +41 0002.mp4 > 0002.ps            # strip the 40-byte Hikvision header
+```
+
+**3. Run the benchmark** (about 15–30 min, longer if it has to cool down; use the official 15 W supply, and stand the Pi upright in open air if it has no fan). A built-in **temperature guard** pauses between frames at 75 °C and resumes at 65 °C, which keeps a fanless Pi below its 80 °C throttling point. Pauses are not counted in the timings, and the report records the peak temperature and the number of pauses.
+
+```bash
+venv/bin/python scripts/pi_benchmark.py model/yolo11n_multisource.pt 0002.ps results/pi4_benchmark \
+       --imgsz 640 480 320 --ncnn --track --n 60
+```
+
+It exports the model to NCNN at each size, then times detection + ByteTrack on 60 frames sampled at 5 fps. Results are saved to `results/pi4_benchmark/benchmark.json`. The full run took about 30 min, a third of it cooling down.
+
+**The decision table used to read the result:**
+
+| Result at 640 px, with tracking | Meaning for Chick-Eye |
+|---|---|
+| ≥ 5 fps | Everything runs on the Pi, including per-bird tracking |
+| 1–5 fps | Flock indices (counts, zones, activity) run on the Pi; per-bird tracking runs at a lower rate or on the laptop |
+| < 1 fps, or 480 / 320 px needed | Vision runs on the laptop (fallback already planned in the design docs, decision D4); the Pi keeps the broker, the log and the link to the ESP32 |
+
+Also check the `throttled` line: anything other than `0x0` means the supply or the cooling is not enough. That matters more in a hot poultry house than on a desk. Smaller image sizes are faster but miss small chicks, so a speed gain at 320 px has to be checked against accuracy before it is used.
+
+## 🚀 Longer training and unseen farms (Colab, 9 Nov 2026)
+
+The 2-epoch laptop model above was retrained for **30 epochs on a Colab T4** ([experiments_colab.ipynb](experiments_colab.ipynb), Part 1), then tested on **Big Broiler** clips from farms it never saw (Belgium, imec / Ghent Univ.).
+
+| Model | PIO val mAP50 | PIO val mAP50-95 | Unseen overhead mAP50 | Unseen angled mAP50 |
+|---|:---:|:---:|:---:|:---:|
+| YOLO11n, 2 epochs (laptop) | 0.882 | 0.528 | 0.161 | 0.169 |
+| **YOLO11n, 30 epochs** | **0.950** | 0.643 | **0.779** | **0.380** |
+| YOLO11s, 30 epochs | 0.965 | 0.693 | 0.792 | 0.298 |
+
+```mermaid
+xychart-beta
+    title "mAP50: same houses vs unseen farms (30-epoch models)"
+    x-axis ["PIO val", "Unseen overhead", "Unseen angled"]
+    y-axis "mAP50" 0 --> 1
+    bar [0.95, 0.779, 0.38]
+    bar [0.965, 0.792, 0.298]
+```
+
+**How to read it:** each group of two bars is one test set; the first bar is YOLO11n, the second YOLO11s. On PIO, the houses it trained on, both are near the ceiling. On a new farm filmed from above they lose about 0.17, and on a new farm filmed at an angle they lose more than half. The bigger 11s model doesn't fix this, so the problem is the **training data, not the model size**.
+
+**🆔 Tracking also got better with the better detector.** The same 3 min of CCTV with YOLO11s (30 epochs) gave **896 track IDs** instead of 2,236, a **median track life of 15.1 s** instead of 5.8 s, and 28.3 % of tracks lasting over 60 s instead of 11.5 % (`results/colab_30ep/video_y11s_30ep/summary.json`). Speed on the Colab T4 is not comparable with the laptop numbers above.
+
+## 🌍 Multi-source retraining (Colab, 11 Nov 2026)
+
+YOLO11n was retrained from the 30-epoch model on **PIO + ChickenDet (US farms) + Big Broiler (Belgium)** ([experiments_colab.ipynb](experiments_colab.ipynb), Part 2). Full write-up, demo videos and next steps: **[multisource-retraining-report.md](multisource-retraining-report.md)**.
+
+| Held-out test | mAP50 before → after | mAP50-95 before → after |
+|---|:---:|:---:|
+| PIO val (seen type) | 0.950 → 0.948 | 0.643 → 0.632 |
+| ChickenDet house F4 (**truly unseen**) | 0.963 → **0.970** | 0.635 → **0.779** |
+| Big Broiler overhead clip 091 | 0.703 → **0.795** | 0.455 → **0.667** |
+| Big Broiler angled clips 092–101 | 0.378 → **0.974** | 0.171 → **0.685** |
+
+> [!IMPORTANT]
+> The Big Broiler test clips are new videos, but from **camera setups also used in training**. The angled result shows the data fix works; it does not yet prove the model handles a brand-new angled camera. Only F4 is a truly unseen house. The new default detector is [model/yolo11n_multisource.pt](model/yolo11n_multisource.pt) (same size and speed), with `conf` 0.35.
+
+## 📁 Files
 
 ```
 cv-feasibility/
@@ -81,9 +213,13 @@ cv-feasibility/
 │   ├── dupcheck.py           near-duplicate check between train and val; writes val_clean.txt
 │   ├── activity_speed.py     optical-flow / frame-difference activity index timing
 │   └── video_test.py         real-time CCTV test: detect + track + zone activity + immobility flags
+├── multisource-retraining-report.md   multi-source results, demo videos, next steps
 ├── model/
-│   └── yolo11n_pio_epoch2.pt fine-tuned broiler detector (5.5 MB)
+│   ├── yolo11n_pio_epoch2.pt fine-tuned broiler detector (5.5 MB)
+│   ├── yolo11n_pio_30ep.pt   PIO only, 30 epochs (Colab)
+│   └── yolo11n_multisource.pt  PIO + ChickenDet + Big Broiler (current default)
 └── results/
+    ├── multisource/          before/after scores, conf sweep, training run, 4 annotated demo videos
     ├── eval_results.json     all numbers above
     ├── eval_log.txt
     ├── training_epochs.csv   per-epoch losses and metrics
@@ -95,7 +231,7 @@ cv-feasibility/
     └── video_test/           real-time video results (summary, time series, plot, annotated clip)
 ```
 
-## Reproduce (Windows)
+## 🔁 Reproduce (Windows)
 
 ```bash
 python -m venv venv

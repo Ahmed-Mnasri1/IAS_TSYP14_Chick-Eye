@@ -1,0 +1,50 @@
+{
+  "PIO val (seen type) | before (PIO only)": {
+    "P": 0.928,
+    "R": 0.895,
+    "mAP50": 0.95,
+    "mAP50-95": 0.643
+  },
+  "PIO val (seen type) | after (multi-source)": {
+    "P": 0.927,
+    "R": 0.894,
+    "mAP50": 0.948,
+    "mAP50-95": 0.632
+  },
+  "ChickenDet Test, unseen US house F4 | before (PIO only)": {
+    "P": 0.934,
+    "R": 0.918,
+    "mAP50": 0.963,
+    "mAP50-95": 0.635
+  },
+  "ChickenDet Test, unseen US house F4 | after (multi-source)": {
+    "P": 0.947,
+    "R": 0.93,
+    "mAP50": 0.97,
+    "mAP50-95": 0.779
+  },
+  "Big Broiler overhead clip 091 (held out) | before (PIO only)": {
+    "P": 0.693,
+    "R": 0.851,
+    "mAP50": 0.703,
+    "mAP50-95": 0.455
+  },
+  "Big Broiler overhead clip 091 (held out) | after (multi-source)": {
+    "P": 0.746,
+    "R": 0.998,
+    "mAP50": 0.795,
+    "mAP50-95": 0.667
+  },
+  "Big Broiler angled 092-101 (held out) | before (PIO only)": {
+    "P": 0.453,
+    "R": 0.399,
+    "mAP50": 0.378,
+    "mAP50-95": 0.171
+  },
+  "Big Broiler angled 092-101 (held out) | after (multi-source)": {
+    "P": 0.95,
+    "R": 0.947,
+    "mAP50": 0.974,
+    "mAP50-95": 0.685
+  }
+}

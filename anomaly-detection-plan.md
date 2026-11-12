@@ -1,4 +1,4 @@
-# Chicken anomaly detection: industrial framing, real-time feasibility, datasets and poster plan
+# 🔍 Chicken anomaly detection: industrial framing, real-time feasibility, datasets and poster plan
 
 *26 Oct 2026. Answers the team's questions after reading Ala's proposal:*
 1. *"Controlling the whole farm" sounds unoriginal because such systems exist. Is that right?*
@@ -9,9 +9,12 @@
 
 *Companion to [overview.md](overview.md). I checked every source cited here online or in the PDF itself, and ran the tests in §4 on this laptop.*
 
+> [!NOTE]
+> 🧭 **Written on 26 Oct, before the final framing.** Since 27 Oct the project's core is narrower: **the camera detects flock behaviour → zone T & RH give the cause → the system acts on T & RH → the camera verifies** ([problem.md](problem.md), [overview.md](overview.md)). The water, feed and power rows below are kept as background; power cuts only appear as an alarm. The feasibility tests (§4) and datasets (§5) are still current. Newer detector results (30 epochs, unseen farms) are in [cv-feasibility/](cv-feasibility/README.md).
+
 ---
 
-## 0. Short answers
+## ⚡ 0. Short answers
 
 | Question | Answer |
 |---|---|
@@ -24,7 +27,7 @@
 
 ---
 
-## 1. Why "a controller that controls everything" is the wrong pitch
+## 🚫 1. Why "a controller that controls everything" is the wrong pitch
 
 What already exists and works:
 
@@ -36,7 +39,7 @@ What already exists and works:
 | Backup power | Auto-start generator panels (AMF) + automatic transfer switches | See [overview.md](overview.md) §3. |
 | Feed and water | Auger controllers, water meters, medicators | Commodity equipment. |
 
-**Still open (what we can own):**
+**🎯 Still open (what we can own):**
 1. **Closing the loop with behaviour.** Use what the flock does (dispersal to walls, huddling, zone avoidance, immobility, crowding at a dry drinker line) as a **feedback signal** that triggers and then *verifies* an equipment response. Research shows behaviour indices correlate with heat load but are not reliable alone (IJAI 2025, Mask R-CNN tracking study), so the defensible design is **behaviour + simple sensors fused**.
 2. **Root-cause disambiguation.** The same behaviour can mean heat, a broken fan, a dry drinker line or illness. Separating *environment vs equipment vs health* is what turns an alert into an action.
 3. **Industrial alarm discipline for small farms:** priorities, deadbands, flood suppression, and false-alarm KPIs instead of a stream of "AI says something is wrong".
@@ -44,9 +47,9 @@ What already exists and works:
 
 ---
 
-## 2. How to act on anomalies (the industrial and automated part)
+## 🏭 2. How to act on anomalies (the industrial and automated part)
 
-### 2.1 The industrial analogy judges will recognise
+### 🔗 2.1 The industrial analogy judges will recognise
 
 | Industrial concept | Poultry-house equivalent |
 |---|---|
@@ -57,11 +60,25 @@ What already exists and works:
 | Control hierarchy (ISA-95 / IEC 62264 levels) | L0 sensors and actuators → L1 deterministic controller with interlocks → L2 edge AI supervision → L3 farm dashboard, records, vet |
 | "Shadow mode" commissioning | The system first only **recommends** while the farmer acts. Compare before granting any automatic action. |
 
-**Golden rule (from Ala's brief, standard in industry): the AI proposes, the deterministic controller disposes.**
-- The AI never drives an actuator directly. It changes setpoints or requests actions *inside farmer-approved limits*.
-- The L1 controller keeps minimum ventilation, interlocks, a manual mode and a safe fallback.
+> [!IMPORTANT]
+> **Golden rule (from Ala's brief, standard in industry): the AI proposes, the deterministic controller disposes.**
+> - The AI never drives an actuator directly. It changes setpoints or requests actions *inside farmer-approved limits*.
+> - The L1 controller keeps minimum ventilation, interlocks, a manual mode and a safe fallback.
 
-### 2.2 Three loops, three timescales
+```mermaid
+flowchart LR
+    DET["🔍 Detect<br/>behaviour or sensor<br/>off baseline"] --> DIA{"🩺 Diagnose"}
+    DIA -- "🌡️ environment" --> AUTO["🤖 Bounded automatic action<br/>ventilation / heat step"]
+    DIA -- "🔧 equipment" --> SEMI["⚙️ Safe switchover<br/>backup fan, pump"]
+    DIA -- "🐔 health" --> HUM["🧑‍🌾 Human escalation<br/>inspect → vet → biosecurity"]
+    AUTO & SEMI --> VER["✅ Verify<br/>behaviour back to baseline"]
+    HUM --> LOG
+    VER --> LOG["📝 Log + KPIs"]
+```
+
+**How to read it:** every anomaly takes the same path, and the diagnosis decides *who* acts. The machine may act on its own only for the environment and for safe equipment switchovers. Anything about bird health always goes to a human, and the machine never names a disease.
+
+### ⏳ 2.2 Three loops, three timescales
 
 | Loop | Timescale | Typical anomalies | Response | Automation level |
 |---|---|---|---|---|
@@ -69,7 +86,23 @@ What already exists and works:
 | **2 · Equipment** | minutes–hours | Crowding at a dry drinker line + water meter flat; crowding at feeders + auger current 0; zone avoidance near a leaking drinker or draughty inlet; lights off outside the programme | Switch to the backup pump or tank, restore a relay, adjust an inlet; work order for the technician | **Semi-automatic**: safe switchovers automatic, the rest as alarms with a video clip |
 | **3 · Health & welfare** | hours–days | Immobile individual (stationary track while neighbours move); flock activity falling below the age-baseline; water intake drop; mortality uptick | Tiered: inspect bird at (x, y) → farmer checklist → vet → biosecurity protocol. Records ready for the vet or authority. | **Human-in-the-loop only.** Never auto-medicate, never auto-cull, never "declare a disease". Newcastle disease and HPAI are WOAH-listed notifiable diseases; suspicion goes to the veterinary services. |
 
-### 2.3 Response matrix: what the MVP should actually do
+```mermaid
+flowchart LR
+    subgraph L1["🌀 Loop 1 · Comfort · seconds–minutes"]
+        a1["Automatic within bounds"]
+    end
+    subgraph L2["🔧 Loop 2 · Equipment · minutes–hours"]
+        a2["Semi-automatic"]
+    end
+    subgraph L3["🐔 Loop 3 · Health · hours–days"]
+        a3["Human-in-the-loop only"]
+    end
+    L1 --> L2 --> L3
+```
+
+**How to read it:** from left to right, problems get slower and the machine's freedom shrinks. A fan stopping kills within minutes, so the machine must act alone. A disease builds up over days, so there is always time for a human, and only a human (and a vet) decides.
+
+### 🧩 2.3 Response matrix: what the MVP should actually do
 
 | # | What the system sees | Fused evidence | Probable cause | Automatic action (bounded) | Human action | Verification |
 |---|---|---|---|---|---|---|
@@ -83,7 +116,7 @@ What already exists and works:
 
 Rows 1–3 and 5 make the project **automated and industrial**. Rows 6–7 make it **useful and honest**. Disease is handled as an escalation, never as an automatic diagnosis.
 
-### 2.4 How this fits the IAS theme and our crisis story
+### 🌍 2.4 How this fits the IAS theme and our crisis story
 
 - **Problem statement for the poster:** *"Deviations in a broiler house develop faster than humans detect them. Ventilation failure kills in 10–15 min. Water-line and equipment faults harm the flock within hours. Disease spreads over days. Yet detection relies on walk-through inspections a few times a day."*
 - **The summer 2026 crisis is the extreme case of this latency** (100 % mortality in some Zaghouan and Nabeul units). It keeps the national-scale numbers on our side.
@@ -94,7 +127,7 @@ Rows 1–3 and 5 make the project **automated and industrial**. Rows 6–7 make 
 
 ---
 
-## 3. The resources you sent: what they really say
+## 📄 3. The resources you sent: what they really say
 
 ### 3.1 "Machine Learning Based Model for Detecting and Diagnosing Newcastle Disease in Poultry Farms" (ResearchGate 415634157)
 
@@ -128,7 +161,7 @@ I read the full 10 pages. Quality assessment:
 
 **Recommendation:** don't cite this review on the poster. Cite the primary works above (they are better, verifiable and closer to our design).
 
-### 3.3 What the literature implies for our design
+### 💡 3.3 What the literature implies for our design
 
 1. **Behaviour from overhead video is the mature and continuous signal:** activity, distribution, inactivity, huddling, immobile birds (Kashiha 2013; Broiler-Net 2024; Campbell 2024; PIO 2026).
 2. **Heat-stress behaviour is detectable but fragile alone:**
@@ -140,9 +173,9 @@ I read the full 10 pages. Quality assessment:
 
 ---
 
-## 4. Is real-time computer vision feasible? (evidence + our own test)
+## 🎥 4. Is real-time computer vision feasible? (evidence + our own test)
 
-### 4.1 What "real time" needs to mean for each task
+### ⏱️ 4.1 What "real time" needs to mean for each task
 
 | Task | Needed rate | Resolution / view | Difficulty | Status for us |
 |---|---|---|---|---|
@@ -153,18 +186,18 @@ I read the full 10 pages. Quality assessment:
 | Panting / open beak | ≥ 5 fps, **close-up** | Close camera at drinker or feeder | High (small target) | 🟠 Optional, one close camera |
 | Disease diagnosis from overhead video | n/a | n/a | No labelled data; can't be validated in time | ❌ Out of scope |
 
-### 4.2 Published edge numbers
+### 📟 4.2 Published edge numbers
 
 - **Raspberry Pi 5**: YOLO11n at 640 px ≈ **88 ms per image with NCNN** (≈ 11 fps) per the Ultralytics benchmark page; community reports 70–100 ms.
 - **PIO dataset paper**: YOLOv10n/s/m trained on an RTX 4060. The companion repository is named for an **Orange Pi 5** edge deployment. A related MDPI *Poultry* paper (2025) describes a lightweight broiler-monitoring model on an edge-AI platform.
 
 So 1–5 fps behaviour analytics is well inside edge hardware budgets.
 
-### 4.3 Our test on this laptop (RTX 3050 6 GB laptop GPU, CPU, PIO dataset)
+### 💻 4.3 Our test on this laptop (RTX 3050 6 GB laptop GPU, CPU, PIO dataset)
 
 The code, the trained model, logs and example images are in **[cv-feasibility/](cv-feasibility/README.md)**.
 
-**Setup:**
+**⚙️ Setup:**
 - YOLO11n (2.6 M parameters), COCO-pretrained, fine-tuned on PIO at 640 px.
 - **Only 2 epochs (~3 min).** A 3rd epoch was stopped when Windows ran out of committed memory with the other apps open. The GPU never exceeded 54 °C (a guard pauses at 83 °C).
 
@@ -190,15 +223,26 @@ The code, the trained model, logs and example images are in **[cv-feasibility/](
 | Naive 30-s immobility rule | ~150 birds flagged while resting, ~50 once active | **Resting ≠ sick.** Anomaly rules must be relative (immobile *while the zone is active*), longer (10–30 min) and baselined by age and hour |
 | Lighting events (lights / auto-exposure) | Detections drop, flow spikes in all zones at once; flock more active afterwards | Needs an **image-quality gate with alarm suppression**; also detects lighting-programme faults. Flock indices clearly track the behaviour change. |
 
-**Verdict:** the sensing layer (detect, count, activity, distribution) is **already feasible in real time on cheap hardware, on real video, not only stills**. The Raspberry Pi 5 runs YOLO11n at ≈ 11 fps per the Ultralytics benchmark.
+```mermaid
+xychart-beta
+    title "Frames per second: what we measured vs what behaviour needs"
+    x-axis ["Needed (max)", "Full video pipeline", "CPU detection", "Pi 5 (benchmark)", "Optical flow"]
+    y-axis "frames per second" 0 --> 45
+    bar [5, 10.8, 15, 11, 40]
+```
 
-**What remains to prove in Phase 2:**
+**How to read it:** the first bar is the most behaviour analytics needs (5 fps). Every other bar is a speed we measured on this laptop, or (Pi 5) took from the Ultralytics benchmark. All of them clear the first bar, so speed is not what limits the project; tracking and labelled local data are.
+
+> [!TIP]
+> **Verdict:** the sensing layer (detect, count, activity, distribution) is **already feasible in real time on cheap hardware, on real video, not only stills**. The Raspberry Pi 5 runs YOLO11n at ≈ 11 fps per the Ultralytics benchmark.
+
+**🔜 What remains to prove in Phase 2:**
 - the **behaviour indices** and **anomaly events** on labelled video;
 - the closed-loop response.
 
 Disease diagnosis stays out of scope.
 
-### 4.4 Hard parts and mitigations
+### 🧗 4.4 Hard parts and mitigations
 
 | Risk | Mitigation |
 |---|---|
@@ -213,7 +257,7 @@ Disease diagnosis stays out of scope.
 
 ---
 
-## 5. Datasets: verified catalogue
+## 🗃️ 5. Datasets: verified catalogue
 
 | Dataset | Modality | Content | Size / licence | Use for us |
 |---|---|---|---|---|
@@ -239,7 +283,7 @@ Disease diagnosis stays out of scope.
 
 ---
 
-## 6. Exactly how to tackle it: build plan
+## 🛠️ 6. Exactly how to tackle it: build plan
 
 | Phase | Module | Deliverable | Done when |
 |---|---|---|---|
@@ -253,7 +297,7 @@ Disease diagnosis stays out of scope.
 | **Dec** | MVP + field shadow mode | System runs at Zaghouan in **recommend-only** mode; the farmer confirms or rejects | Event-level precision/recall, detection latency vs walk-through, farmer feedback; energy if fans are driven |
 | **12 Dec** | Final | MVP, impact (technical, economic, environmental), pitch | — |
 
-**Team split (4):**
+**👥 Team split (4):**
 - **Ala**: data protocol, farm, vision.
 - **Vision/ML**: detector, indices, baselines.
 - **Controls/embedded**: L1 controller, bench, power layer.
@@ -261,7 +305,7 @@ Disease diagnosis stays out of scope.
 
 ---
 
-## 7. What to put on the poster (aligned with Phases 2–3)
+## 🖼️ 7. What to put on the poster (aligned with Phases 2–3)
 
 **Title suggestion:** *Smart Poultry Guardian: behaviour-in-the-loop anomaly detection and response for climate-controlled poultry houses*
 **Subtitle:** *Detect → Diagnose → Act → Verify: closing the loop between flock behaviour, climate equipment and the farmer*
@@ -278,7 +322,7 @@ Disease diagnosis stays out of scope.
 | **7 · Methodology validation** | **Preliminary test panel** (from [cv-feasibility/](cv-feasibility/README.md)): YOLO11n fine-tuned on PIO in 3 min → mAP50 0.88 (0.89 leakage-free), count error ≈ 19 %, ≈ 11–15 fps on CPU, zero-shot COCO 0.1 %. Validation plan: PIO + Zaghouan day-split, replay-HIL bench, shadow mode; KPIs | `results/predictions_test2025/` image + 4-number panel + KPI table | PoC results | MVP results |
 | **8 · Impact + roadmap** | KPIs to measure: detection latency, event precision/recall, false alarms per hour, response time, energy (kWh) under behaviour-driven ventilation, avoided-loss formula | KPI table + timeline | — | Impact assessment |
 
-**KPI set to print (so Phases 2–3 just fill the numbers):**
+**📏 KPI set to print (so Phases 2–3 just fill the numbers):**
 
 | KPI | AS-IS | TO-BE target | Measured how |
 |---|---|---|---|
@@ -299,7 +343,7 @@ Disease diagnosis stays out of scope.
 
 ---
 
-## 8. Sources
+## 📚 8. Sources
 
 Verified online or in the PDF, 26 Oct 2026:
 

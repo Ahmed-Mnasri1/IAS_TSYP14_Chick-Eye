@@ -1,0 +1,23 @@
+{
+  "ChickenDet Test, unseen US house F4": {
+    "conf 0.1": 10.46,
+    "conf 0.15": 7.59,
+    "conf 0.2": 5.68,
+    "conf 0.25": 4.29,
+    "conf 0.35": 2.78
+  },
+  "Big Broiler overhead clip 091 (held out)": {
+    "conf 0.1": 2.12,
+    "conf 0.15": 2.1,
+    "conf 0.2": 2.08,
+    "conf 0.25": 2.06,
+    "conf 0.35": 1.99
+  },
+  "Big Broiler angled 092-101 (held out)": {
+    "conf 0.1": 1.41,
+    "conf 0.15": 1.05,
+    "conf 0.2": 0.83,
+    "conf 0.25": 0.72,
+    "conf 0.35": 0.58
+  }
+}

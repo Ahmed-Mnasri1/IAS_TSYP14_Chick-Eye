@@ -1,4 +1,4 @@
-# Smart Poultry Guardian: system architecture
+# 🏗️ Smart Poultry Guardian: system architecture
 
 *5 Nov 2026 · branch `ala` · IEEE IAS TSYP14 challenge, field partner: broiler farm in Zaghouan.*
 
@@ -7,7 +7,7 @@ points to a file. Anything that is a design proposal and not yet in the reposito
 **(proposal)**. The pilot can show regulation quality, response time and alerting; no growth or
 mortality gain is claimed anywhere.
 
-**Sources read for this document**
+**📚 Sources read for this document**
 - Problem framing: `problem.md`, `overview.md`, `anomaly-detection-plan.md`.
 - Posters: `poster/TSYP14_IAS_Phase1_Poster_preview.pdf`, plus the French project note in
   `poster/Régulation intelligente du climat d'un poulailler notre idée et notre projet.pdf`.
@@ -16,7 +16,7 @@ mortality gain is claimed anywhere.
 - Ala's work: `config/`, `shared/schemas/`, `edge/` (code, tests, scenarios), and the READMEs in
   `backend/`, `app/` and `firmware/`.
 
-**Status legend**
+**🏷️ Status legend**
 
 | Status | Meaning |
 |---|---|
@@ -25,11 +25,14 @@ mortality gain is claimed anywhere.
 | **Planned** | Described in a repository document or README, with no code yet. |
 | **Missing** | Required by the brief, the poster or this architecture, but neither coded nor planned in any repository file. |
 
+> [!NOTE]
+> 🕰️ The statuses in this document are as of **5 Nov 2026**. Many parts marked *planned* here were built and tested by 9 Nov (MQTT runtime, edge API, Firebase bridge, firmware, Flutter app, L2, L3). [ROADMAP.md](ROADMAP.md) §0–1 has the current state.
+
 ---
 
-## 1. Component status
+## 📦 1. Component status
 
-### 1.1 Shared contract, configuration and documentation
+### 🤝 1.1 Shared contract, configuration and documentation
 
 | Component | Owner | Status | Proof (paths) | Notes |
 |---|---|---|---|---|
@@ -40,7 +43,7 @@ mortality gain is claimed anywhere.
 | Message schemas (JSON Schema 2020-12) | Ala | Implemented | `shared/schemas/*.schema.json` (11 files), `edge/spg/schemas.py`, `edge/tests/test_scenarios.py` | Every message produced in simulation is validated. The schemas are **fan-only** (see §3.0). |
 | Farm, age curve, agent, safety, alarm config | Ala | Implemented, **placeholder values** | `config/farm.yaml`, `config/age_curve.yaml`, `config/agent.yaml`, `config/safety.yaml`, `config/alarms.yaml` | Age curve in the Ross shape, to replace with the partner's strain guide. SMS recipients are placeholders. |
 
-### 1.2 Ala: control agent, safety layer and simulator
+### 🧠 1.2 Ala: control agent, safety layer and simulator
 
 | Component | Owner | Status | Proof (paths) | Notes |
 |---|---|---|---|---|
@@ -64,7 +67,7 @@ mortality gain is claimed anywhere.
 | Pilot KPIs from logs | Ala | Implemented | `edge/spg/kpi.py` | |
 | Independent reference thermometer as a KPI input | Ala | **Missing** | Required by the project note (KPI table); no field in `telemetry.schema.json` | Time-in-band must be measured on a probe that is not the control probe. |
 
-### 1.3 Ala: runtime, backend and app
+### 📡 1.3 Ala: runtime, backend and app
 
 | Component | Owner | Status | Proof (paths) | Notes |
 |---|---|---|---|---|
@@ -78,7 +81,7 @@ mortality gain is claimed anywhere.
 | Clip storage and serving for health alerts | Ala + Ahmed | Planned (proposal stage) | `docs/vision-contract.md` (question 4) | |
 | Deployment packaging (compose file, service units), CI | Ala | **Missing** | none | |
 
-### 1.4 Ahmed: computer vision
+### 👁️ 1.4 Ahmed: computer vision
 
 | Component | Owner | Status | Proof (paths) | Notes |
 |---|---|---|---|---|
@@ -100,9 +103,9 @@ mortality gain is claimed anywhere.
 
 ---
 
-## 2. Overall architecture blueprint
+## 🗺️ 2. Overall architecture blueprint
 
-### 2.1 Scope, constraints and documented inconsistencies
+### 📐 2.1 Scope, constraints and documented inconsistencies
 
 **Problem (poster §1).** Heat and cold stress are detected too late. The farmer checks 2–4 times a
 day, and the thermostat reads air temperature, not the birds' response.
@@ -131,7 +134,7 @@ unresolved decision in §4.3.
 | "L1/L2/L3" naming | Poster §8 and anomaly plan: ISA-95 levels (L0 sensors, L1 deterministic controller, L2 AI supervisor, L3 app) | Brief and code: agent levels (L1 rules, L2 predictive, L3 behaviour) | The same labels mean different things. This document writes **"agent L1/L2/L3"** for intelligence levels and **"ISA-95 level n"** for the control hierarchy. |
 | Disease and health | Project note: health signs are an extension, never a diagnosis | Brief: `health_alerts` with farmer confirm/reject | Consistent, as long as health alerts stay advisory events and never drive the fan. |
 
-### 2.2 Layered view (ISA-95 levels)
+### 🧱 2.2 Layered view (ISA-95 levels)
 
 ```mermaid
 flowchart TB
@@ -186,6 +189,8 @@ flowchart TB
   REF -.-> API
 ```
 
+**How to read it:** the four boxes are the four ISA-95 levels, from the field devices at the top to the farmer's phone at the bottom. Labels on the arrows are the physical link (I2C, UART, MQTT, HTTPS). Note the two dotted arrows into the farmer's phone: one by SMS straight from the ESP32's GSM modem, one by push through the cloud. The first works even if the edge box and the internet are both down.
+
 **Principles.** These are taken from `docs/architecture.md` §1 and they hold for every component below.
 
 1. **The farm regulates on its own.** The ESP32 keeps the fan safe with no edge box and no internet.
@@ -197,7 +202,7 @@ flowchart TB
 4. **Numbers live in `config/`.**
 5. **Claims stay within regulation quality, response time and alerting.**
 
-### 2.3 Responsibilities
+### 👥 2.3 Responsibilities
 
 | Area | Ala | Ahmed |
 |---|---|---|
@@ -215,7 +220,7 @@ flowchart TB
 - The split above comes from the project brief, and it should be written into the repository
   (§4.3, D10).
 
-### 2.4 Communication protocols
+### 🔌 2.4 Communication protocols
 
 | Link | Protocol | Payload | Status |
 |---|---|---|---|
@@ -249,7 +254,7 @@ flowchart TB
 | `events` | edge → backend/app | `event` | 1 | on change |
 | `events/{id}/feedback` | app → backend → edge | `event_feedback` | 1 | on farmer action |
 
-### 2.5 Data flows
+### 🔀 2.5 Data flows
 
 **Normal control cycle.** The rates come from `config/farm.yaml` `timing`.
 
@@ -328,7 +333,7 @@ It records:
 - the ISA-18.2 `state`;
 - the timestamps `onset → detected → alerted → delivered → acked → cleared`, which give the latency KPIs.
 
-### 2.6 Hardware
+### 🔧 2.6 Hardware
 
 Nothing is confirmed. The list below is the planned bill of materials from `firmware/README.md` and
 the project note.
@@ -346,7 +351,7 @@ the project note.
 | Edge box | Raspberry Pi 4/5, or a laptop | Runs Mosquitto, agent, API, bridge and possibly vision. |
 | Camera | Raspberry Pi camera (5 MP) or a 1080p IP camera, about 1 m above the pen | Night and IR operation are not addressed. |
 
-### 2.7 Security
+### 🔐 2.7 Security
 
 | Layer | Measure | Status |
 |---|---|---|
@@ -359,7 +364,7 @@ the project note.
 | Reference | IEC 62443, cited in the project note ("to confirm") | Not applied yet |
 | Safety by design | The safety controller does not trust the agent, the app or the network. The worst that a compromised edge can do is choose a fan % inside `[min_vent, max_fan]`, and the cold lockout and heat emergency still apply. | Implemented (reference) |
 
-### 2.8 Offline operation
+### 📴 2.8 Offline operation
 
 | Failure | What keeps running | Who tells the farmer | Status |
 |---|---|---|---|
@@ -374,9 +379,9 @@ the project note.
 
 ---
 
-## 3. Ala's detailed technical architecture
+## 🛠️ 3. Ala's detailed technical architecture
 
-### 3.0 Fan-only design and future actuators
+### 🌀 3.0 Fan-only design and future actuators
 
 **Fan-only behaviour that already holds in the code:**
 - **Above the band:** the agent steps the fan up (stages 1–5). Felt T includes humidity only when the
@@ -418,7 +423,7 @@ redesign:
 | Schemas | `agent_command.fan_pct`, `telemetry.fan_*` (required) | An additive optional `actuators: {fan:{…}, heater:{…}, pads:{…}}` object with a `schema_version` field. Keep the `fan_*` fields for compatibility. |
 | App | Fan-only control screen | Render controls from `actuators` in the zone state |
 
-### 3.1 Intelligent fan-control agent (agent L1 / L2 / L3)
+### 🤖 3.1 Intelligent fan-control agent (agent L1 / L2 / L3)
 
 ```mermaid
 flowchart LR
@@ -434,7 +439,9 @@ flowchart LR
   CMD --> SAFE["ESP32 clamps<br/>(always wins)"]
 ```
 
-**Common to all levels.**
+**How to read it:** follow the solid line from left to right. Temperature and humidity become one *felt temperature*, its gap to today's target becomes an *error*, and the L1 rules turn that error into a fan stage. The dotted inputs (L2 prediction, L3 behaviour) can only nudge L1, never replace it. Every cycle ends in two outputs: a command, which the ESP32 may still clamp, and a decision record that explains why.
+
+**🔁 Common to all levels.**
 - **Output:** one `agent_command` (the fan % for a stage) plus one `decision` record per cycle
   (30 s).
 - **Explainability:** every decision carries reason codes (`FELT_T_ABOVE_THRESHOLD`,
@@ -463,16 +470,16 @@ flowchart LR
 - `kpi.py` would also need a "transition exclusion" window.
 - KPIs should use the **reference thermometer** when it is present.
 
-### 3.2 ESP32 safety layer
+### 🛡️ 3.2 ESP32 safety layer
 
-**Status.**
+**📍 Status.**
 - The logic is implemented and tested in `edge/spg/controller/safety.py`. It is the reference for
   the firmware.
 - The firmware itself is planned (`firmware/README.md`): a PlatformIO port with the same five HAL
   interfaces, and the scenarios replayed as native test vectors so that the C++ code and the Python
   code agree.
 
-**Tick order (5 s).**
+**⏱️ Tick order (5 s).**
 
 ```mermaid
 flowchart TB
@@ -490,7 +497,9 @@ flowchart TB
   S --> SMS["5. SMS for critical alarms<br/>unacked 120 s, or app unreachable 30 s;<br/>repeat every 30 min"]
 ```
 
-**Modes.**
+**How to read it:** this runs top to bottom every 5 s. Steps 3a–3d are a chain of filters on the requested fan %: whatever the agent or the farmer asked for, the value that reaches the fan has passed the age limits, the cold lockout, the heat emergency and the slew limit, in that order. Supervision then checks that the fan really did what it was told.
+
+**🔄 Modes.**
 
 ```mermaid
 stateDiagram-v2
@@ -511,6 +520,8 @@ stateDiagram-v2
   end note
 ```
 
+**How to read it:** the controller always boots into FALLBACK, its own simple thermostat. It moves to AUTO only after hearing from the agent twice, and drops back by itself if the agent goes quiet for 120 s. MANUAL is only left by an explicit AUTO command, so a farmer's choice is never undone silently.
+
 | Aspect | Specification |
 |---|---|
 | Technologies | Reference: Python (`safety.py`). Target: ESP32, C++ (Arduino/PlatformIO), PubSubClient or ESP-MQTT, NVS for the last good config, hardware watchdog. |
@@ -529,7 +540,7 @@ stateDiagram-v2
 - The `fan_stopped` logic assumes speed is proportional to % (`rpm_per_pct` 30). This must be
   recalibrated for the real fan at Gate 1, test 9.
 
-### 3.3 Backend: MQTT infrastructure, edge API and Firebase integration
+### ☁️ 3.3 Backend: MQTT infrastructure, edge API and Firebase integration
 
 **Status: planned** (`backend/README.md`, `docs/architecture.md` §2–3). None of these components
 has code yet.
@@ -562,6 +573,8 @@ flowchart LR
   HB --> MQ
   BR -. "cloud reachability" .-> HB
 ```
+
+**How to read it:** Mosquitto is the hub of the edge box; every service talks through it. Data goes down into SQLite first and only then up to Firebase through the bridge's outbox, so an internet cut delays the cloud copy but loses nothing. Commands from the app come back the other way: Firestore → bridge → MQTT.
 
 | Component | Technologies | Responsibilities | Inputs → outputs | Status |
 |---|---|---|---|---|
@@ -608,7 +621,7 @@ flowchart LR
 4. Translate a farmer ack into an MQTT `alarm_ack` so that the ESP32 stops the SMS escalation.
 5. Make the bridge idempotent (event `id` and command `id`).
 
-### 3.4 Flutter mobile application
+### 📱 3.4 Flutter mobile application
 
 **Status: planned** (`app/README.md`). There is no Flutter project. The stack (Flutter, fl_chart,
 Firebase Auth, Firestore, FCM) was decided with the user.
@@ -634,6 +647,8 @@ flowchart TB
   MSG <--> FCM["FCM"]
 ```
 
+**How to read it:** the five screens never talk to Firebase directly; they all go through one repository layer. Push notifications take a separate path (FCM) straight to the Alerts screen, which is why an alert can arrive while the app is closed.
+
 | Aspect | Specification |
 |---|---|
 | Technologies | Flutter (Android first), `fl_chart`, `firebase_core`, `firebase_auth`, `cloud_firestore`, `firebase_messaging`. The state-management library is not chosen (D8). |
@@ -651,7 +666,7 @@ flowchart TB
 - Accessibility.
 - The phone-number / SMS-recipient UI.
 
-### 3.5 Integration with Ahmed's computer-vision model
+### 👁️ 3.5 Integration with Ahmed's computer-vision model
 
 **What exists on Ahmed's side** (`cv-feasibility/`):
 - A YOLO11n detector fine-tuned for 2 epochs on PIO: mAP50 0.882, counting error ≈ 19 %.
@@ -691,6 +706,8 @@ flowchart LR
   EV --> APPX["App: clip, confirm/reject"]
 ```
 
+**How to read it:** detection and tracking already exist; everything marked *missing* is Ahmed's next work. The MQTT publisher is the single exit point, and from it the path splits in two: behaviour indices go to the L3 agent (the flock job), health alerts go to the event manager and the app (the single-chicken job). Since 9 Nov the edge computes the indices itself from raw boxes (contract v1, [docs/vision-contract.md](docs/vision-contract.md)).
+
 | Field | Required | Used by | If missing |
 |---|---|---|---|
 | `ts` (UTC, NTP-synchronised edge clock), `zone`, `bird_count` | yes | app, sanity check, time alignment with telemetry | message rejected |
@@ -724,9 +741,9 @@ are added here.
 
 ---
 
-## 4. Roadmap, risks and unresolved decisions
+## 🧭 4. Roadmap, risks and unresolved decisions
 
-### 4.1 Prioritised roadmap
+### 📋 4.1 Prioritised roadmap
 
 The dates follow `config/farm.yaml` (placement 2026-11-16, provisional) and the challenge calendar
 in `overview.md` (final on 12 Dec 2026). The project note's gate 1 ("safety tested before the
@@ -746,7 +763,7 @@ chicks arrive: backup thermostat, power-cut alert") drives priorities P0–P3.
 | **P9** | Agent L2 predictive (needs an outdoor T source) | It beats L1 on simulator replay without more stage changes | P3, outdoor T |
 | Later | Generic actuator model (§3.0) for a heater or pads; CI; packaging | — | A new actuator is decided |
 
-### 4.2 Risks
+### ⚠️ 4.2 Risks
 
 | # | Risk | Impact | Mitigation |
 |---|---|---|---|
@@ -763,7 +780,7 @@ chicks arrive: backup thermostat, power-cut alert") drives priorities P0–P3.
 | R11 | Remote fan command is a safety-relevant attack surface | Misuse of manual mode | Roles, Firestore rules, command TTL, and ESP32 hard limits (cold lockout in manual) |
 | R12 | Only 5 birds and 2 weeks (if D1 = pen) | No statistical claims | Already accepted in the project note: describe the results without statistical tests. Report n next to every rate. |
 
-### 4.3 Unresolved decisions
+### ⚖️ 4.3 Unresolved decisions
 
 | # | Decision | Options | Who | Blocks |
 |---|---|---|---|---|
