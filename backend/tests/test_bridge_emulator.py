@@ -33,7 +33,7 @@ def wait_for(cond, timeout=10.0):
 
 def telemetry(now, mode="AUTO", req=30.0):
     return {"ts": iso(now), "zone": 1, "mode": mode, "age_days": 8.0, "target_c": 27.0, "t_air_c": 27.1, "rh_pct": 60.0,
-            "sensor_status": "ok", "fan_request_pct": req, "fan_pct": req, "fan_current_a": 0.6, "fan_running": True,
+            "sensor_status": "ok", "fan_request_pct": req, "fan_pct": req, "fan_rpm": 1800, "fan_running": True,
             "mains_ok": True, "overrides": [], "active_alarms": []}
 
 

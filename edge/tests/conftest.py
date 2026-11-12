@@ -41,13 +41,13 @@ class FakeFan:
         self.pct = pct
 
 
-class FakeCurrent:
+class FakeTach:
     """Follows the fan like a healthy motor unless broken."""
 
-    def __init__(self, fan, k=0.02):
+    def __init__(self, fan, k=30.0):
         self.fan, self.k, self.broken, self.value = fan, k, False, None
 
-    def read_amps(self):
+    def read_rpm(self):
         if self.value is not None:
             return self.value
         return 0.0 if self.broken or self.fan.pct is None else self.k * self.fan.pct
@@ -64,10 +64,15 @@ class FakePower:
 class FakeSms:
     def __init__(self):
         self.sent = []
+        self.up = True
 
     def send(self, to, text):
-        self.sent.append((to, text))
-        return True
+        if self.up:
+            self.sent.append((to, text))
+        return self.up
+
+    def ready(self):
+        return self.up
 
 
 class Rig:
@@ -78,10 +83,10 @@ class Rig:
         t = tgt.target_c if t is None else t
         self.sensors = [FakeSensor("s1", t, rh), FakeSensor("s2", t, rh)]
         self.fan = FakeFan()
-        self.current = FakeCurrent(self.fan)
+        self.tach = FakeTach(self.fan)
         self.power = FakePower()
         self.sms = FakeSms()
-        self.hal = ControllerHal(self.sensors, self.fan, self.current, self.power, self.sms)
+        self.hal = ControllerHal(self.sensors, self.fan, self.tach, self.power, self.sms)
         self.age = age
         self.tgt = tgt
         self.ctl = SafetyController(zone, cfg.safety, cfg.timing, cfg.age_curve, self.hal, lambda now: self.age)

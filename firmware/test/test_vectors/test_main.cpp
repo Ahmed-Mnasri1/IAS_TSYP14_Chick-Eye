@@ -39,11 +39,11 @@ struct RecFan : Actuator {
     double pct = -1;
     void set_pct(double p) override { pct = p; }
 };
-struct ReplayCurrent : CurrentSensor {
+struct ReplayTach : Tachometer {
     bool ok = false;
-    double a = 0;
-    bool read_amps(double& amps) override {
-        amps = a;
+    double v = 0;
+    bool read_rpm(double& rpm) override {
+        rpm = v;
         return ok;
     }
 };
@@ -62,7 +62,9 @@ struct ReplayProbe : TempProbe {
 struct ReplaySms : SmsModem {
     std::vector<bool> results;   // the modem's answers, taken from the reference run
     size_t i = 0;
+    bool up = true;
     bool send(const std::string&, const std::string&) override { return i < results.size() ? results[i++] : true; }
+    bool ready() override { return up; }
 };
 
 static bool close(double a, double b) { return std::fabs(a - b) <= 1e-9 * std::max(1.0, std::fabs(b)); }
@@ -88,14 +90,14 @@ static void replay_scenario() {
     std::vector<ReplaySensor> sensors;
     for (JsonVariantConst s : h["sensors"].as<JsonArrayConst>()) sensors.emplace_back(s.as<const char*>());
     RecFan fan;
-    ReplayCurrent cur;
+    ReplayTach tach;
     ReplayPower pw;
     ReplayProbe ref, out;
     ReplaySms sms;
     ControllerHal hal;
     for (auto& s : sensors) hal.sensors.push_back(&s);
     hal.fans.push_back(&fan);
-    hal.current = &cur;
+    hal.tach = &tach;
     hal.power = &pw;
     hal.sms = &sms;
     if (h["has_ref"].as<bool>()) hal.ref_probe = &ref;
@@ -147,9 +149,10 @@ static void replay_scenario() {
                 sensors[i].rh = num(r[1]);
             }
         }
-        cur.ok = !d["amps"].isNull();
-        if (cur.ok) cur.a = num(d["amps"]);
+        tach.ok = !d["rpm"].isNull();
+        if (tach.ok) tach.v = num(d["rpm"]);
         pw.ok = d["mains"].as<bool>();
+        sms.up = d["sms_ready"].isNull() ? true : d["sms_ready"].as<bool>();
         ref.ok = !d["ref"].isNull();
         if (ref.ok) ref.v = num(d["ref"]);
         out.ok = !d["out"].isNull();

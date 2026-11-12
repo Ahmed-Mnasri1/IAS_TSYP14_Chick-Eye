@@ -7,6 +7,8 @@ priorities:            # critical > high > medium > low
   sensor_failure: critical
   heat_emergency: critical
   cold_emergency: critical
+  edge_silent: critical
+  sms_unavailable: high       # pushed to the app: an SMS cannot report that SMS are down
   heat_stress: high
   cold_stress: high
   health_alert: medium

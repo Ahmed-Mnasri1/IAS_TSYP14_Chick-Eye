@@ -38,3 +38,8 @@ The visual system (colours, type, spacing, screens) is in `design_system.md` §7
 Android app `tn.tsyp.spg_guardian`, registered in `smart-poultry-guardian` by `flutterfire configure`
 (`lib/firebase_options.dart`, `android/app/google-services.json`). Run it on a phone with
 `flutter run` (no `SPG_EMULATOR`). The web build has no real-project config: it is for the emulator only.
+
+To check the app by hand against live data, run a simulated farm on the real project (real bridge,
+real pushes, your commands from the phone go through the real rules):
+`cd backend; ../edge/.venv/Scripts/python -m tests.live_farm_rig`, then type `break`, `fix`,
+`status` or `quit`. `--check` prints the members and their token counts only.

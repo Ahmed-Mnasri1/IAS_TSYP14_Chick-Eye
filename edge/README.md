@@ -40,7 +40,7 @@ and `kpi.json`.
 Scenarios (`scenarios/*.yaml`): winter brooding, warm-day regulation, heat wave (stress test),
 fan failure, power cut with internet down, sensor faults, agent/edge crash, manual override,
 farm-heater failure at night, cold with no farm heater (`house: {farm_heater: none}`). Faults: `fan_failure`, `power_cut`, `internet_down`, `edge_down`,
-`agent_crash`, `heater_failure`, `gsm_down`, `current_sensor_dead`,
+`agent_crash`, `heater_failure`, `gsm_down`, `tach_dead`,
 `sensor_{dropout,stuck,spike,drift}`.
 
 ## MQTT runtime (Mosquitto)

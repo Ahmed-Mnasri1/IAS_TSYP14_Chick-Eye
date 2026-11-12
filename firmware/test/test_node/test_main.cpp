@@ -20,8 +20,8 @@ static const char* CFG = R"({
   "fallback": {"return_after_good_cmds": 2,
                "thermostat": {"on_above_target_c": [1.0, 2.0, 3.0, 4.0, 5.0], "hysteresis_c": 1.0,
                               "stage_pct": [null, 30, 45, 60, 80, 100]}},
-  "fan_monitor": {"running_min_pct": 5, "amps_per_pct": 0.02, "min_current_ratio": 0.4, "fault_delay_s": 20,
-                  "stuck_on_amps": 0.3},
+  "fan_monitor": {"running_min_pct": 5, "rpm_per_pct": 30, "min_rpm_ratio": 0.4, "min_rpm": 60, "fault_delay_s": 20,
+                  "stuck_on_rpm": 450},
   "power": {"loss_debounce_s": 2},
   "sms": {"alarm_types": ["fan_stopped", "power_loss"], "if_unacked_after_s": 120, "if_app_unreachable_after_s": 30,
           "repeat_s": 1800, "edge_timeout_s": 90, "recipients": ["+21600000000"]}
@@ -46,10 +46,10 @@ struct Fan : Actuator {
     double pct = -1;
     void set_pct(double p) override { pct = p; }
 };
-struct Cur : CurrentSensor {
+struct Tach : Tachometer {
     Fan* f;
-    bool read_amps(double& a) override {
-        a = 0.02 * (f->pct < 0 ? 0 : f->pct);
+    bool read_rpm(double& rpm) override {
+        rpm = 30 * (f->pct < 0 ? 0 : f->pct);
         return true;
     }
 };
@@ -66,7 +66,7 @@ struct Rig {
     AgeCurve curve;
     Sensor s1, s2;
     Fan fan;
-    Cur cur;
+    Tach tach;
     Pw pw;
     ControllerHal hal;
     std::vector<std::string> sent;
@@ -74,10 +74,10 @@ struct Rig {
     Rig() {
         std::string err;
         TEST_ASSERT_TRUE_MESSAGE(parse_config(CFG, cfg, curve, err), err.c_str());
-        cur.f = &fan;
+        tach.f = &fan;
         hal.sensors = {&s1, &s2};
         hal.fans = {&fan};
-        hal.current = &cur;
+        hal.tach = &tach;
         hal.power = &pw;
         NodeConfig nc;
         nc.placement_epoch = PLACEMENT;
@@ -137,7 +137,7 @@ void test_telemetry_every_10_s_with_schema_fields() {
     auto tel = r.of("telemetry");
     TEST_ASSERT_EQUAL(4, tel.size());                          // t = 0, 10, 20, 30
     const char* required[] = {"ts", "zone", "mode", "age_days", "target_c", "t_air_c", "rh_pct", "sensor_status",
-                              "fan_request_pct", "fan_pct", "fan_current_a", "fan_running", "mains_ok", "overrides"};
+                              "fan_request_pct", "fan_pct", "fan_rpm", "fan_running", "mains_ok", "overrides"};
     for (const char* k : required) TEST_ASSERT_FALSE_MESSAGE(tel[0][k].isUnbound(), k);
     TEST_ASSERT_FALSE(tel[0]["time_synced"].as<bool>());
     TEST_ASSERT_EQUAL_STRING("FALLBACK", tel[0]["mode"]);

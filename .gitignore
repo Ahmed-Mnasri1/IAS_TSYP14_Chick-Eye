@@ -22,3 +22,4 @@ secrets/
 *service-account*.json
 firebase-key*.json
 config/secrets.local.yaml
+firmware/include/spg_secrets_local.h

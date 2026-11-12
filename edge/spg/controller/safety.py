@@ -133,6 +133,8 @@ class SafetyController:
         self.applied_pct: float | None = None
         self.last_tick: float | None = None
         self.last_edge_ts: float | None = None
+        self.mains_off_at: float | None = None
+        self.sms_down_since: float | None = None
         self.cloud_ok = True
         self.degraded_since: float | None = None
         self.mains_bad_since: float | None = None
@@ -283,8 +285,10 @@ class SafetyController:
             fan.set_pct(pct)
         self.applied_pct = pct
         mains_ok = self.hal.power.mains_ok()
-        amps = self.hal.current.read_amps()
-        fan_running = self._supervise_fan(pct, amps, mains_ok, now)
+        rpm = self.hal.tach.read_rpm()
+        fan_running = self._supervise_fan(pct, rpm, mains_ok, now)
+        self._supervise_edge(mains_ok, now)
+        self._supervise_sms(now)
 
         # 5. SMS for critical alarms
         sms = self._sms(now, t_air, rh)
@@ -302,7 +306,7 @@ class SafetyController:
                         for v in self.validators],
             "t_ref_c": self._probe(self.hal.ref_probe), "t_out_c": self._probe(self.hal.outdoor_probe),
             "fan_request_pct": round(clamp(requested, 0, 100), 1), "fan_pct": round(pct, 1),
-            "fan_current_a": None if amps is None else round(amps, 3),
+            "fan_rpm": None if rpm is None else round(rpm),
             "fan_running": fan_running, "mains_ok": mains_ok, "edge_link": edge_link,
             "overrides": overrides,
             "active_alarms": sorted(k for k, a in self.alarms.items() if a.active),
@@ -346,7 +350,7 @@ class SafetyController:
             return False
         return active
 
-    def _supervise_fan(self, pct: float, amps: float | None, mains_ok: bool, now: float) -> bool:
+    def _supervise_fan(self, pct: float, rpm: float | None, mains_ok: bool, now: float) -> bool:
         fm, pw = self.cfg["fan_monitor"], self.cfg["power"]
         # mains
         if not mains_ok:
@@ -356,24 +360,46 @@ class SafetyController:
         power_loss = self.mains_bad_since is not None and now - self.mains_bad_since >= pw["loss_debounce_s"]
         self._set_alarm("power_loss", power_loss, now, "mains lost: fans cannot run" if power_loss else "mains back")
 
-        expected = fm["amps_per_pct"] * pct
-        running = amps is not None and amps >= fm["min_current_ratio"] * max(expected, 1e-9) and amps > 0.01
-        # fan commanded on but not drawing current (suppressed during power loss: one cause, one alarm)
+        expected = fm["rpm_per_pct"] * pct
+        running = rpm is not None and rpm >= fm["min_rpm_ratio"] * expected and rpm >= fm["min_rpm"]
+        # fan commanded on but not turning (suppressed during power loss: one cause, one alarm)
         if pct >= fm["running_min_pct"] and not running and not power_loss:
             self.fan_low_since = self.fan_low_since if self.fan_low_since is not None else now
         else:
             self.fan_low_since = None
         stopped = self.fan_low_since is not None and now - self.fan_low_since >= fm["fault_delay_s"]
-        self._set_alarm("fan_stopped", stopped, now,
-                        f"fan commanded {pct:.0f} % but draws {amps if amps is not None else 'n/a'} A")
-        # fan drawing current while commanded off
-        if pct < fm["running_min_pct"] and amps is not None and amps > fm["stuck_on_amps"]:
+        rpm_txt = "n/a" if rpm is None else f"{rpm:.0f}"
+        self._set_alarm("fan_stopped", stopped, now, f"fan commanded {pct:.0f} % but tachometer reads {rpm_txt} rpm")
+        # fan turning while commanded off
+        if pct < fm["running_min_pct"] and rpm is not None and rpm > fm["stuck_on_rpm"]:
             self.fan_on_since = self.fan_on_since if self.fan_on_since is not None else now
         else:
             self.fan_on_since = None
         self._set_alarm("fan_stuck_on", self.fan_on_since is not None and now - self.fan_on_since >= fm["fault_delay_s"],
-                        now, "fan draws current while commanded off")
+                        now, "fan turns while commanded off")
         return running
+
+    def _supervise_edge(self, mains_ok: bool, now: float) -> None:
+        """The edge box said nothing for too long. A power cut stops the Pi too, and already has its own
+        alarm: the wait starts again when the mains return, which also leaves the Pi time to boot."""
+        if not mains_ok:
+            self.mains_off_at = now
+        heard = max(t for t in (self.boot_ts, self.last_edge_ts, self.mains_off_at) if t is not None)
+        silent = now - heard
+        active = silent > self.cfg["sms"]["edge_timeout_s"]
+        self._set_alarm("edge_silent", active, now, f"no message from the edge box for {silent:.0f} s" if active else "edge box back")
+
+    def _supervise_sms(self, now: float) -> None:
+        """No SMS can leave (modem not registered, phone gateway unreachable). The safety loop goes on;
+        the edge pushes this alarm to the app, since an SMS cannot report it."""
+        if self.hal.sms.ready():
+            self.sms_down_since = None
+        elif self.sms_down_since is None:
+            self.sms_down_since = now
+        down = 0.0 if self.sms_down_since is None else now - self.sms_down_since
+        active = self.sms_down_since is not None and down >= self.cfg["sms"]["unavailable_alarm_after_s"]
+        self._set_alarm("sms_unavailable", active, now,
+                        f"no SMS can be sent for {down:.0f} s" if active else "SMS available again")
 
     def _set_alarm(self, name: str, active: bool, now: float, detail: str) -> None:
         a = self.alarms.setdefault(name, _Alarm())
@@ -397,7 +423,9 @@ class SafetyController:
             if not a or not a.active or a.acked:
                 continue
             age = now - a.since
-            due = age >= cfg["if_unacked_after_s"] or (app_unreachable and age >= cfg["if_app_unreachable_after_s"])
+            # edge_silent has already waited edge_timeout_s, and nobody can acknowledge it without the edge box
+            due = (name == "edge_silent" or age >= cfg["if_unacked_after_s"]
+                   or (app_unreachable and age >= cfg["if_app_unreachable_after_s"]))
             if not due or (a.last_sms is not None and now - a.last_sms < cfg["repeat_s"]):
                 continue
             t_txt = "n/a" if t_air is None else f"{t_air:.1f}C"

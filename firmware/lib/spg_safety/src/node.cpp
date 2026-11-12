@@ -170,7 +170,7 @@ std::string Node::telemetry_json(const Outputs& o, double mono) const {
     d["sensor_status"] = o.sensor_status;
     d["fan_request_pct"] = r1(o.requested_pct);
     d["fan_pct"] = r1(o.fan_pct);
-    if (o.amps) d["fan_current_a"] = std::round(*o.amps * 1000.0) / 1000.0; else d["fan_current_a"] = nullptr;
+    if (o.rpm) d["fan_rpm"] = std::round(*o.rpm); else d["fan_rpm"] = nullptr;
     d["fan_running"] = o.fan_running;
     d["mains_ok"] = o.mains_ok;
     d["edge_link"] = o.edge_link;
