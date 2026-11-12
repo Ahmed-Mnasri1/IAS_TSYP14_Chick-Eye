@@ -21,7 +21,7 @@ static const char* CFG = R"({
   "fan_monitor": {"running_min_pct": 5, "rpm_per_pct": 30, "min_rpm_ratio": 0.4, "min_rpm": 60, "fault_delay_s": 20,
                   "stuck_on_rpm": 450},
   "power": {"loss_debounce_s": 2},
-  "sms": {"alarm_types": ["fan_stopped", "power_loss", "sensor_failure", "heat_emergency", "cold_emergency"],
+  "sms": {"alarm_types": ["fan_stopped", "power_loss", "sensor_failure", "heat_emergency", "cold_emergency", "edge_silent"],
           "if_unacked_after_s": 120, "if_app_unreachable_after_s": 30, "repeat_s": 1800, "edge_timeout_s": 90,
           "recipients": ["+21600000000"]},
   "kpi_probes": {"range_c": [-40, 80]}
@@ -175,6 +175,29 @@ void test_stalled_tachometer_raises_fan_stopped() {
     TEST_ASSERT_TRUE(has_alarm(o, "fan_stopped"));
 }
 
+void test_silent_edge_box_sends_an_sms_at_the_timeout() {
+    Rig r;
+    double now = 0;
+    size_t sms = 0;
+    Outputs o;
+    r.ctl->on_edge_heartbeat(0, true);
+    while (now < 85) {
+        o = r.ctl->tick(now += 5);
+        sms += o.sms.size();
+    }
+    TEST_ASSERT_FALSE(has_alarm(o, "edge_silent"));
+    TEST_ASSERT_EQUAL(0, (int)sms);
+    while (now < 100) {
+        o = r.ctl->tick(now += 5);
+        sms += o.sms.size();
+    }
+    TEST_ASSERT_TRUE(has_alarm(o, "edge_silent"));
+    TEST_ASSERT_EQUAL(1, (int)sms);
+    r.ctl->on_edge_heartbeat(now, true);
+    o = r.ctl->tick(now += 5);
+    TEST_ASSERT_FALSE(has_alarm(o, "edge_silent"));
+}
+
 void test_bad_config_is_refused() {
     SafetyConfig c;
     AgeCurve a;
@@ -189,7 +212,7 @@ void test_generated_farm_config_parses() {
     std::string err;
     TEST_ASSERT_TRUE_MESSAGE(parse_config(SPG_CONFIG_JSON, c, a, err), err.c_str());
     TEST_ASSERT_TRUE(a.points.size() >= 2);
-    TEST_ASSERT_EQUAL(5, (int)c.sms_alarm_types.size());
+    TEST_ASSERT_EQUAL(6, (int)c.sms_alarm_types.size());
     TEST_ASSERT_DOUBLE_WITHIN(1e-12, 120.0, c.agent_command_ttl_s);
     TEST_ASSERT_DOUBLE_WITHIN(1e-12, 80.0, c.probe_hi_c);
 }
@@ -203,6 +226,7 @@ int main(int, char**) {
     RUN_TEST(test_heat_emergency_forces_full_fan);
     RUN_TEST(test_ds18b20_reset_value_is_rejected);
     RUN_TEST(test_stalled_tachometer_raises_fan_stopped);
+    RUN_TEST(test_silent_edge_box_sends_an_sms_at_the_timeout);
     RUN_TEST(test_bad_config_is_refused);
     RUN_TEST(test_generated_farm_config_parses);
     return UNITY_END();

@@ -92,11 +92,11 @@ Check the key at any time (prints no key material): `edge/.venv/Scripts/python -
 ## 1. DONE
 
 All passing, last run on 2026-11-09:
-- `cd edge && .venv/Scripts/python -m pytest -q` -> **279 passed** (15 min). `SPG_MQTT_ALL=1` adds the replays of all 11 scenarios over Mosquitto (not re-run since the pen model; before it: 139 passed, 13 min).
+- `cd edge && .venv/Scripts/python -m pytest -q` -> **284 passed** (15 min alone, longer when the PC is busy). `SPG_MQTT_ALL=1` adds the replays of all 11 scenarios over Mosquitto (not re-run since the pen model; before it: 139 passed, 13 min).
 - `cd backend && ../edge/.venv/Scripts/python -m pytest -q` -> **56 passed, 4 skipped** (the 4 need the emulator).
 - `cd firebase && npm test` -> **7 passed** (security rules). `npm run test:bridge` -> **4 passed** (bridge on the emulator). `npm run test:app` -> **passed** (real app in Chrome, 6 min, needs `CHROMEDRIVER`, see `app/README.md`).
 - `cd app && flutter test` -> **95 passed**.
-- `cd firmware && pio test -e native` (after `edge/tools/export_vectors.py`) -> **36 passed**.
+- `cd firmware && pio test -e native` (after `edge/tools/export_vectors.py`) -> **37 passed**.
 
 | What | Files | Tests |
 |---|---|---|
@@ -108,7 +108,7 @@ All passing, last run on 2026-11-09:
 | MQTT/JSON contract (11 schemas) | `shared/schemas/*.schema.json`, `edge/spg/schemas.py` | Validated in the scenario tests ✔ |
 | Psychrometrics and stress index (RH-adjusted felt T, broiler THI) | `edge/spg/climate.py`, `edge/spg/config.py` | `test_climate_config.py` ✔ |
 | Hardware abstraction layer (T/RH, actuators, tachometer, mains, SMS). Actuator registry: `fan` is the only kind; other kinds are rejected until they have safety rules. Safety drives every registered fan (1 or 2) | `edge/spg/controller/hal.py`, `controller/safety.py` | `edge/tests/test_actuators.py` — 6 ✔ (Step 1) |
-| Safety controller reference (future ESP32 logic): sensor validation, modes MANUAL/AUTO/FALLBACK, hard limits, cold lockout, fan and power supervision, SMS | `edge/spg/controller/safety.py` | `edge/tests/test_safety.py` — 18 ✔ |
+| Safety controller reference (future ESP32 logic): sensor validation, modes MANUAL/AUTO/FALLBACK, hard limits, cold lockout, fan and power supervision, SMS | `edge/spg/controller/safety.py` | `edge/tests/test_safety.py` — 27 ✔ |
 | L1 rules agent: stages, hysteresis, dwell, cold and humidity rules | `edge/spg/agent/rules.py` | `edge/tests/test_agent.py` — 12 ✔ |
 | Heat, cold and humidity monitor (on/off delays) | `edge/spg/agent/monitor.py` | `test_agent.py` ✔ |
 | Events: ISA-18.2 states, flood control, recovery, feedback | `edge/spg/events.py` | `edge/tests/test_events.py` — 7 ✔ |
@@ -317,4 +317,5 @@ All passing, last run on 2026-11-09:
 ## 4. Possible later improvements
 
 - **Surrounding-air probe for L2**: buy a DS18B20 beside the pen (D8 option 1), feed it to the L2 fit as the measured air around the pen (`t_out_c`), and re-run the Step 9 comparison. Closed-loop logs mostly failed the fit's quality gates because that air was not measured. **L2 stays disabled by default (`level: L1`) until it beats L1** on time in band with no more stage changes per hour. Caution: a better fit may not be enough. L2 also tied L1 when it was active (39 % of the time with looser gates), because above the target the pen follows the surrounding air and fans cannot cool below it. So this comparison should also include conditions where the fan has real leverage.
+- **Later check on `edge_silent`** (added 2026-11-09: SMS after 90 s without a message from the Pi, masked during a power cut): measure on the bench how long the Pi really takes to boot after a power cut. It must stay under 90 s, or an unneeded SMS goes out.
 - **SMS escalation** (text the next person only if nobody acknowledges). Not for the pilot: a stopped fan harms the chicks within about 10 minutes, so everyone is texted at once. It would need new logic in `safety.py` and the firmware.

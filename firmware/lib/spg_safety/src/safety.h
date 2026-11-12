@@ -102,6 +102,7 @@ private:
     double thermostat(double t_air, const AgeTarget& tgt);
     bool hysteretic(const std::string& name, bool set_cond, bool reset_cond) const;
     bool supervise_fan(double pct, std::optional<double> rpm, bool mains_ok, double now);
+    void supervise_edge(bool mains_ok, double now);
     void set_alarm(const std::string& name, bool active, double now, const std::string& detail);
     std::vector<SmsSent> send_sms(double now, std::optional<double> t_air, std::optional<double> rh);
     std::optional<double> probe(TempProbe* p);
@@ -123,7 +124,7 @@ private:
     int good_cmds_ = 0;
     size_t fb_stage_ = 0;
     bool cloud_ok_ = true;
-    std::optional<double> degraded_since_, mains_bad_since_, fan_low_since_, fan_on_since_;
+    std::optional<double> degraded_since_, mains_bad_since_, fan_low_since_, fan_on_since_, mains_off_at_;
     std::map<std::string, Alarm> alarms_;
     std::vector<AlarmTransition> out_alarms_;
 };

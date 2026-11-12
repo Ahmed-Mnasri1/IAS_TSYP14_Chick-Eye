@@ -475,7 +475,7 @@ fonction correction_c():
 |---|---|---|---|
 | Caméra (image noire, figée, nappe débranchée) | Pas d'image depuis 30 s, ou `Q` mauvais | Le Pi envoie `corr = 0`. L'ESP32 reste en mode A (C → A) | Application : « vision indisponible ». Pas de SMS (proposition) |
 | IA (service planté, détections aberrantes) | Pas d'indices depuis 30 s, ou nombre de poussins détectés ≠ 5 pendant plus de 5 min | Idem : retour au mode A. Redémarrage du service | Application |
-| Raspberry Pi (planté, SD corrompue) | Pas de trame UART depuis 120 s | L'ESP32 reste en mode A. Il garde son journal en flash et envoie lui-même les SMS critiques | SMS « Pi injoignable » après 10 min (proposition) |
+| Raspberry Pi (planté, SD corrompue) | Pas de trame UART depuis 120 s | L'ESP32 reste en mode A. Il garde son journal en flash et envoie lui-même les SMS critiques | SMS « edge_silent » après 90 s sans message du Pi |
 | Réseau ou internet | La passerelle ne joint plus le cloud | **Aucun effet sur la régulation.** Le journal reste local. Les données sont envoyées au retour | Côté application : bandeau « hors ligne depuis … ». SMS par GSM pour les alertes critiques |
 | Électricité | PC817 (GPIO33) | Ventilateurs et Pi s'arrêtent (et le chauffage de la ferme s'il est électrique). L'ESP32 sur batterie envoie le SMS et répète toutes les 30 min sans acquittement | SMS critique, avec le **risque de froid** |
 | Ventilateur bloqué | Vitesse lue au tachymètre très inférieure à la vitesse attendue pendant 20 s (`fan_monitor`) | Relance (relais ouvert puis fermé, une fois) puis autre ventilateur à 100 % s'il existe | SMS critique |

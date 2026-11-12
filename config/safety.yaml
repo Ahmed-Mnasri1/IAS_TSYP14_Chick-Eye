@@ -51,11 +51,11 @@ power:
 
 sms:
   # SMS goes out from the farm (GSM module on the controller), so it works with no internet.
-  alarm_types: [fan_stopped, power_loss, sensor_failure, heat_emergency, cold_emergency]
+  alarm_types: [fan_stopped, power_loss, sensor_failure, heat_emergency, cold_emergency, edge_silent]
   if_unacked_after_s: 120     # farmer did not acknowledge in the app
   if_app_unreachable_after_s: 30   # edge box down, or edge reports no internet: the app cannot be reached
   repeat_s: 1800
-  edge_timeout_s: 90
+  edge_timeout_s: 90          # silent this long -> edge_silent, with an SMS at once. The app cannot be told
   recipients: ["+21600000000"]   # placeholder
 
 kpi_probes:

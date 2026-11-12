@@ -133,6 +133,7 @@ class SafetyController:
         self.applied_pct: float | None = None
         self.last_tick: float | None = None
         self.last_edge_ts: float | None = None
+        self.mains_off_at: float | None = None
         self.cloud_ok = True
         self.degraded_since: float | None = None
         self.mains_bad_since: float | None = None
@@ -285,6 +286,7 @@ class SafetyController:
         mains_ok = self.hal.power.mains_ok()
         rpm = self.hal.tach.read_rpm()
         fan_running = self._supervise_fan(pct, rpm, mains_ok, now)
+        self._supervise_edge(mains_ok, now)
 
         # 5. SMS for critical alarms
         sms = self._sms(now, t_air, rh)
@@ -375,6 +377,16 @@ class SafetyController:
                         now, "fan turns while commanded off")
         return running
 
+    def _supervise_edge(self, mains_ok: bool, now: float) -> None:
+        """The edge box said nothing for too long. A power cut stops the Pi too, and already has its own
+        alarm: the wait starts again when the mains return, which also leaves the Pi time to boot."""
+        if not mains_ok:
+            self.mains_off_at = now
+        heard = max(t for t in (self.boot_ts, self.last_edge_ts, self.mains_off_at) if t is not None)
+        silent = now - heard
+        active = silent > self.cfg["sms"]["edge_timeout_s"]
+        self._set_alarm("edge_silent", active, now, f"no message from the edge box for {silent:.0f} s" if active else "edge box back")
+
     def _set_alarm(self, name: str, active: bool, now: float, detail: str) -> None:
         a = self.alarms.setdefault(name, _Alarm())
         if active == a.active:
@@ -397,7 +409,9 @@ class SafetyController:
             if not a or not a.active or a.acked:
                 continue
             age = now - a.since
-            due = age >= cfg["if_unacked_after_s"] or (app_unreachable and age >= cfg["if_app_unreachable_after_s"])
+            # edge_silent has already waited edge_timeout_s, and nobody can acknowledge it without the edge box
+            due = (name == "edge_silent" or age >= cfg["if_unacked_after_s"]
+                   or (app_unreachable and age >= cfg["if_app_unreachable_after_s"]))
             if not due or (a.last_sms is not None and now - a.last_sms < cfg["repeat_s"]):
                 continue
             t_txt = "n/a" if t_air is None else f"{t_air:.1f}C"

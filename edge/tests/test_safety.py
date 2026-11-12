@@ -130,6 +130,60 @@ def test_fan_turning_while_commanded_off_raises_stuck_on(rig, cfg):
     assert r.active("fan_stuck_on")
 
 
+def edge_silent_sms(r):
+    return [s for s in r.sms_out if s["alarm"] == "edge_silent"]
+
+
+def test_silent_edge_box_sends_an_sms_at_the_timeout(rig, cfg):
+    sms = cfg.safety["sms"]
+    r = rig()
+    r.run(120, agent_pct=40)
+    r.run(sms["edge_timeout_s"] - 10, heartbeat=False)
+    assert not r.active("edge_silent") and not r.sms_out
+    r.run(20, heartbeat=False)
+    assert r.active("edge_silent")
+    assert [s["reason"] for s in edge_silent_sms(r)] == ["edge_down"] * len(sms["recipients"])
+
+
+def test_silent_edge_box_repeats_the_sms_and_clears_when_it_returns(rig, cfg):
+    sms = cfg.safety["sms"]
+    r = rig()
+    r.run(sms["edge_timeout_s"] + 10, heartbeat=False)
+    first = len(edge_silent_sms(r))
+    r.run(sms["repeat_s"] - 60, heartbeat=False)
+    assert len(edge_silent_sms(r)) == first
+    r.run(120, heartbeat=False)
+    assert len(edge_silent_sms(r)) == 2 * first
+    r.run(10)
+    assert not r.active("edge_silent")
+
+
+def test_edge_box_never_heard_since_boot_counts_as_silent(rig, cfg):
+    r = rig()
+    r.run(cfg.safety["sms"]["edge_timeout_s"] + 10, heartbeat=False)
+    assert r.active("edge_silent") and edge_silent_sms(r)
+
+
+def test_agent_crash_with_a_live_edge_box_is_not_edge_silent(rig):
+    r = rig()
+    r.run(400)                                 # heartbeat alive, no agent command
+    assert r.active("fallback_mode") and not r.active("edge_silent")
+
+
+def test_power_cut_is_one_alarm_and_the_pi_gets_time_to_boot(rig, cfg):
+    timeout = cfg.safety["sms"]["edge_timeout_s"]
+    r = rig()
+    r.run(120, agent_pct=40)
+    r.power.ok, r.tach.broken = False, True
+    r.run(600, heartbeat=False)                # the Pi has no backup battery: it is off too
+    assert r.active("power_loss") and not r.active("edge_silent")
+    r.power.ok, r.tach.broken = True, False
+    r.run(timeout - 10, heartbeat=False)       # mains back, the Pi is booting
+    assert not r.active("edge_silent")
+    r.run(20, heartbeat=False)
+    assert r.active("edge_silent")
+
+
 def test_ack_stops_sms(rig, cfg):
     r = rig()
     r.run(120, agent_pct=60)

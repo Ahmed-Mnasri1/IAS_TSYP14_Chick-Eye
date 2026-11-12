@@ -245,6 +245,7 @@ Outputs SafetyController::tick(double now) {
     double measured_rpm = 0;
     if (hal_.tach && hal_.tach->read_rpm(measured_rpm)) rpm = measured_rpm;
     o.fan_running = supervise_fan(pct, rpm, mains_ok, now);
+    supervise_edge(mains_ok, now);
 
     // 5. SMS for critical alarms
     o.sms = send_sms(now, t_air, rh);
@@ -321,6 +322,18 @@ bool SafetyController::supervise_fan(double pct, std::optional<double> rpm, bool
     return running;
 }
 
+// A power cut stops the Pi too, and already has its own alarm: the wait starts again when the
+// mains return, which also leaves the Pi time to boot.
+void SafetyController::supervise_edge(bool mains_ok, double now) {
+    if (!mains_ok) mains_off_at_ = now;
+    double heard = *boot_ts_;
+    if (last_edge_ts_) heard = std::max(heard, *last_edge_ts_);
+    if (mains_off_at_) heard = std::max(heard, *mains_off_at_);
+    double silent = now - heard;
+    bool active = silent > c_.sms_edge_timeout_s;
+    set_alarm("edge_silent", active, now, active ? "no message from the edge box for " + fmt("%.0f", silent) + " s" : "edge box back");
+}
+
 void SafetyController::set_alarm(const std::string& name, bool active, double now, const std::string& detail) {
     Alarm& a = alarms_[name];
     if (active == a.active) return;
@@ -353,7 +366,9 @@ std::vector<SmsSent> SafetyController::send_sms(double now, std::optional<double
         if (it == alarms_.end() || !it->second.active || it->second.acked) continue;
         Alarm& a = it->second;
         double age = now - a.since;
-        bool due = age >= c_.sms_if_unacked_after_s || (app_unreachable && age >= c_.sms_if_app_unreachable_after_s);
+        // edge_silent has already waited the timeout, and nobody can acknowledge it without the edge box
+        bool due = name == "edge_silent" || age >= c_.sms_if_unacked_after_s ||
+                   (app_unreachable && age >= c_.sms_if_app_unreachable_after_s);
         if (!due || (a.last_sms && now - *a.last_sms < c_.sms_repeat_s)) continue;
         std::string text = "SPG zone " + std::to_string(zone_) + " CRITICAL " + name + ": " + a.detail +
                            ". T=" + (t_air ? fmt("%.1f", *t_air) + "C" : "n/a") +
