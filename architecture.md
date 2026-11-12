@@ -343,7 +343,7 @@ the project note.
 | Controller | ESP32 (PlatformIO, Arduino framework) | Watchdog on. The relay defaults to minimum ventilation on reset. |
 | T/RH | 2 × SHT31 (preferred) or DHT22 at bird height | Two probes allow fusion and disagreement checks (`max_disagreement_c` 2.0). |
 | Reference T | Independent thermometer (project note) | Used for KPIs only. Missing from the schemas. |
-| Fan driver | 12 V 4-wire PWM fan, relay on its 12 V line | Single fan (D3, provisional). |
+| Fan driver | 12 V 4-wire PWM fan, relay on its 12 V line | Single fan (D3, decided 2026-11-12: 4-pin PWM with tach, 80 or 92 mm; model to be recorded when bought). |
 | Fan feedback | Fan tachometer | The "relay on" signal proves nothing (`overview.md` §7). |
 | Mains sense | Opto-isolated mains detector | |
 | GSM | SIM800L or A7670 | Needs its own 2 A supply. Coverage at the farm is unverified. |
@@ -786,9 +786,9 @@ chicks arrive: backup thermostat, power-cut alert") drives priorities P0–P3.
 |---|---|---|---|---|
 | D1 | Pilot scale | 5-chick pen (project note, poster) vs 300 birds (`config/farm.yaml`) | Ala + partner | P0, house model, vision |
 | D2 | How chicks are kept warm when the project has no heater | Partner's existing brooder or thermostat (outside our control), or the project adds a heater later (§3.0) | Partner | Cold safety, scenarios |
-| D3 | Fan type | Provisional: 12 V DC 4-wire PWM with tachometer, relay on its 12 V line | Ala | Firmware, min-vent logic |
+| D3 | Fan type | **Decided 2026-11-12**: one 12 V DC 4-wire PWM fan with tachometer (80 or 92 mm), relay on its 12 V line. Model to be recorded when bought | Ala | Firmware, min-vent logic |
 | D4 | Edge board | Raspberry Pi 4 2 GB / Raspberry Pi 5 / laptop; vision on the same board or not | Ala + Ahmed | P1, P7 |
-| D5 | Connectivity | Farm Wi-Fi or 4G router; GSM operator for SMS | Partner | SMS, app |
+| D5 | Connectivity | Farm Wi-Fi or 4G router. Pilot SMS: **decided 2026-11-12**, an Android phone as SMS gateway (SMSGate, local server, ESP32 on its hotspot), no GSM module; SIM800L or A7670E later (D10 in `ROADMAP.md`) | Partner | SMS, app |
 | D6 | Farm-offline detection | App-side banner only / Blaze plan / external scheduler | Ala | P4 |
 | D7 | Firebase role model | owner / operator / viewer; who may use manual control | Ala + partner | Rules, app |
 | D8 | Flutter state management and app languages | e.g. Provider vs Riverpod vs Bloc; FR/AR/EN | Ala | P5 |

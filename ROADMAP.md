@@ -27,7 +27,7 @@ Steps are in order. A step can start only when the steps and decisions it depend
 
 ## 🤝 0. Handoff (read this first; state on 2026-11-09)
 
-**Where we are.** Steps 1, 3, 4, 5, 6, 7 are done. `ala` was merged into `main` through a pull request on 2026-11-09, together with Ahmed's detection work in `cv-feasibility/`. **Step 8 (Flutter app) is committed and has run on a real phone against the real project, with real pushes (2026-11-09).** **Step 2 (pilot pen model, on provisional D1, D2, D3), Step 9 (L2 agent, no gain over L1 in the pen, L1 stays the default), Step 10 (vision in shadow mode) and Step 11 (L3, off by default) are done in the simulator and on Ahmed's recording, on a provisional vision contract.** Step 12 is prepared without hardware (shopping list, step-by-step wiring guide in `docs/wiring/guide.md`, bench sketches in `firmware/tests_bench/`, Gate 1 procedure). Fan-stopped detection now uses the tachometer. It waits for the parts and D10.
+**Where we are.** Steps 1, 3, 4, 5, 6, 7 are done. `ala` was merged into `main` through a pull request on 2026-11-09, together with Ahmed's detection work in `cv-feasibility/`. **Step 8 (Flutter app) is committed and has run on a real phone against the real project, with real pushes (2026-11-09).** **Step 2 (pilot pen model, on provisional D1, D2, D3), Step 9 (L2 agent, no gain over L1 in the pen, L1 stays the default), Step 10 (vision in shadow mode) and Step 11 (L3, off by default) are done in the simulator and on Ahmed's recording, on a provisional vision contract.** Step 12 is prepared without hardware (shopping list, step-by-step wiring guide in `docs/wiring/guide.md`, bench sketches in `firmware/tests_bench/`, Gate 1 procedure). Fan-stopped detection now uses the tachometer. D3 (fan) and D10 (SMS through the phone gateway) are decided (2026-11-12); it waits for the parts.
 
 **App redesign (2026-11-09).** New look, light and dark, described in `design_system.md` §7.1. All tests pass. The release build is installed on the Xiaomi over the old one. Not yet checked by hand on the phone: the new screens against real data, haptics and touch tooltips. The felt temperature and the band shading of old history points need the updated bridge (`error_c`, `band_c`); without them the app shows the air temperature and the current band. The 7-day chart samples every 30 min (336 reads instead of 2,016).
 
@@ -65,16 +65,15 @@ Check the key at any time (prints no key material): `edge/.venv/Scripts/python -
 
 | Question | Owner | Blocks |
 |---|---|---|
-| D1 pilot size, D2 how the chicks are heated, D3 fan type: **provisional**, confirm with the partner. The pen's height, the fan model and the chicks' weights are also assumed | Ala, partner | Step 12, pilot |
+| D1 pilot size, D2 how the chicks are heated: **provisional**, confirm with the partner. D3 is decided, but the exact fan model is recorded only when bought. The pen's height and the chicks' weights are also assumed | Ala, partner | Step 12, pilot |
 | D4 **provisional**: vision on a laptop, edge on the Pi. To confirm at merge | Ala, Ahmed | Step 12 |
 | D7 **provisional**: vision contract v1. To confirm at merge | Ala, Ahmed | Merge, Gate 2 |
 | D8 reference DS18B20 at chick level: **proposed**, confirm when parts are bought. No probe for the surrounding air (decided) | Ala | Step 12 |
 | Real A/C trial dates (`comparison.enabled` is false). D9 thresholds are fixed, see section 3 | Ala, partner | Pilot |
-| D10 GSM coverage (2G or 4G) | Ala | Step 12, buying parts |
 | `IAS_TSYP14/` is a stray nested clone, never committed: keep or delete? | Ala | Nothing; do not `git add` it |
 
 **🧠 To remember**
-- The ESP32 target and every bench sketch compile (`pio run -e esp32dev`, 2026-11-09). None has run on real hardware. `firmware/src/main.cpp` has real drivers since 2026-11-12 (not run on hardware), and SMS go through an Android phone as gateway for the prototype (`docs/bench_pc_bringup.md`). Calibrate `fan_monitor.rpm_per_pct` at Gate 1.
+- The ESP32 target and every bench sketch compile (`pio run -e esp32dev`, 2026-11-09). None has run on real hardware. `firmware/src/main.cpp` has real drivers since 2026-11-12 (not run on hardware), and SMS go through an Android phone as gateway for the pilot (D10, `docs/bench_pc_bringup.md`). Gateway checked on 2026-11-12 from the PC on the phone's hotspot: `/health` OK, test SMS Delivered in about 1.5 s (not yet from the ESP32). Calibrate `fan_monitor.rpm_per_pct` at Gate 1.
 - The power and link design changed on 2026-11-09: buck 12 V to 5 V feeding the TP4056, ESP32 to Pi over USB, no ACS712, no MOSFET. The USB link needs checking on the real board: the DTR/RTS lines can reset the ESP32 when the Pi opens the port (`firmware/tests_bench/pi_usb_check.py`).
 - Real SMS numbers (done 2026-11-12): copy `config/secrets.local.example.yaml` to `config/secrets.local.yaml` (git-ignored), then run `export_firmware_config.py`. It writes them only into the git-ignored `firmware/include/spg_secrets_local.h`; the committed header keeps the placeholder and the tool refuses a real number in `config/safety.yaml`. Without the file the ESP32 sends no SMS. Everyone is texted at once (decided).
 - The chicks need a heat source: this is P9 in `design_system.md` and must be settled with the partner before they arrive.
@@ -159,14 +158,14 @@ flowchart LR
     S5 & S10 --> S11["✅ 11 · L3 behaviour"]
     S6 --> S12["⬜ 12 · Hardware, Gate 1"]
     S2 & S9 --> S13["⬜ 13 · RL (optional)"]
-    D["⚖️ D3 · D4 · D10<br/>+ parts bought"] -.-> S12
+    D["⚖️ D4<br/>+ parts bought"] -.-> S12
     classDef done fill:#d1fae5,stroke:#059669,color:#064e3b
     classDef todo fill:#fef3c7,stroke:#d97706,color:#78350f
     class S1,S2,S3,S4,S5,S6,S7,S8,S9,S10,S11 done
     class S12,S13 todo
 ```
 
-**How to read it:** an arrow means "needs". Green steps are done, amber are open. Everything software-side is finished; the only real blocker left is **Step 12**, which waits on decisions D3, D4 and D10 and on buying the parts (dotted arrow). Step 13 is optional.
+**How to read it:** an arrow means "needs". Green steps are done, amber are open. Everything software-side is finished; the only real blocker left is **Step 12**, which waits on decision D4 and on buying the parts (dotted arrow). D3 and D10 are decided. Step 13 is optional.
 
 ### ✅ [x] Step 1: Actuator layer + fans-only cleanup (done 2026-11-07)
 - **Goal**: make "one fan, extensible" explicit in code.
@@ -320,9 +319,9 @@ flowchart LR
   - A blocked fan triggers an SMS.
   - Unplugging the probe or the Pi makes the system fall back to mode A.
   - Boot goes to minimum ventilation.
-- **Depends on**: Step 6, **D3**, **D4**, **D10**, parts bought.
+- **Depends on**: Step 6, D3 (decided), **D4**, D10 (decided), parts bought.
   - **Prepared without hardware, 2026-11-09**: `docs/shopping_list.md`, wiring diagram and pin map in `firmware/README.md`, `docs/bench_gate1.md` ready to fill in. Nothing has been wired or run on an ESP32.
-  - **Done 2026-11-09**: `Tachometer` in the HAL, fan-stopped and stuck-on detection from the speed in Python, C++, config, schema (`fan_rpm`) and vectors. Order the GSM module only after D10.
+  - **Done 2026-11-09**: `Tachometer` in the HAL, fan-stopped and stuck-on detection from the speed in Python, C++, config, schema (`fan_rpm`) and vectors. No GSM module for the pilot (D10).
 
 ### ⬜ [ ] Step 13 (optional): RL agent in the simulator
 - **Goal**: train an RL policy in the simulator, behind the safety layer, and compare it with L1.
@@ -338,14 +337,14 @@ flowchart LR
 |---|---|---|---|
 | D1 | **Provisional 2026-11-09**: 5-chick pen, project note version A. To confirm with the partner | Steps 9 and 13 | Before the pilot |
 | D2 | **Provisional 2026-11-09**: the farm provides a regulated lamp or brooder on its own independent thermostat, outside our system. We only monitor and alert on cold. To confirm with the partner | The start of the pilot | Before the chicks arrive |
-| D3 | **Provisional 2026-11-09**: one 12 V DC 4-wire PWM exhaust fan with tachometer, no direct draught on the chicks. To confirm with the partner | Step 12 | Before buying parts |
+| D3 | **Decided 2026-11-12 by the team**: one 12 V DC 4-wire PWM exhaust fan with tachometer (4-pin PWM with tach, 80 or 92 mm), switched by a relay on its 12 V line, no direct draught on the chicks. Model to be recorded when bought | Step 12 | Done (model when bought) |
 | D4 | **Provisional 2026-11-09**: vision runs on a laptop, the edge on the Raspberry Pi. To confirm at merge with Ahmed | Step 12 | At merge |
 | D5 | **Wired serial** (decided 2026-11-07; moved to the ESP32's USB port on 2026-11-09: 115200 8N1, JSON lines + CRC16, serial ↔ MQTT bridge on the Pi) | — | Done |
 | D6 | **Decided 2026-11-08**: tests on the emulator (`demo-spg`); real Spark project `smart-poultry-guardian` (key in a git-ignored file). Roles: farmer (read, ack, confirm/reject, manual fan) and team (read, confirm/reject). SMS numbers from `config/secrets.local.yaml` **before Step 12**: farmer, farm helper, team member, all texted at once | Step 8 (real project), Step 12 (numbers) | See left |
 | D7 | **Provisional 2026-11-09**: contract v1 frozen on our side. Ahmed publishes raw per-zone data (bird count, detections or tracks, activity, image-quality flag), and the edge computes the indices. To confirm at merge | Merge, Gate 2 | At merge |
 | D8 | **Decided 2026-11-09: no probe for the surrounding air** (L2 infers it from the trend; `t_out_c` stays null). **Proposed** (to confirm when parts are bought): reference = DS18B20 waterproof probe at chick level, separate from the control probe, KPIs only, optional (`t_ref_c` may be null) | Step 12 (wiring) | Before buying parts |
 | D9 | **Decided 2026-11-09, before any trial**: time in band uses the age-curve band, on the reference probe. C is not inferior if C ≥ A − 5 percentage points. False alerts: C ≤ A, counts shown. Fan running time: C at most +10 % over A. Results described without statistical tests. The weights and thresholds of mode C are separate, fixed at Gate 2 | The closed-loop pilot | Done |
-| D10 | GSM coverage at the farm: 2G (SIM800L) or 4G (A7670E) | Step 12 | Before ordering parts |
+| D10 | **Decided 2026-11-12 for the pilot**: SMS through an Android phone as gateway (SMSGate, local-server mode, ESP32 on the phone's hotspot), no GSM module. Gateway test: `/health` OK, test SMS Delivered in about 1.5 s. GSM coverage at the farm was not checked; SIM800L (2G) or A7670E (4G) stay later options (`sms.backend: sim800l`) | Step 12 | Done |
 
 ---
 

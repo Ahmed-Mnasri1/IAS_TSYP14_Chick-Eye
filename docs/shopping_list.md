@@ -1,9 +1,9 @@
 # Pilot shopping list
 
-For the pilot pen: 5 chicks, one zone, one fan (D1, D3, provisional). Quantities are for one pen.
+For the pilot pen: 5 chicks, one zone (D1, provisional), one fan (D3, decided). Quantities are for one pen.
 "Spare" is what we suggest buying on top, because a part failing during the 2 weeks stops the trial.
 
-**Do not order the GSM module yet.** It depends on D10, the coverage check at the farm.
+**No GSM module for the pilot (D10, decided 2026-11-12).** SMS go through an Android phone used as SMS gateway (SMSGate, local server), already tested: test SMS Delivered in about 1.5 s. Farm coverage was not checked; a GSM module stays a later option.
 
 ## Parts you listed
 
@@ -12,9 +12,10 @@ For the pilot pen: 5 chicks, one zone, one fan (D1, D3, provisional). Quantities
 | Microcontroller | ESP32-DevKitC-32E | 1 | 1 | Safety loop, fan control, power-cut detection, SMS. Works alone if the Pi or the internet is lost |
 | Temperature and humidity sensor | SHT31 (GY-SHT31-D) | 2 | 1 | Regulation at chick level. Two probes let the controller detect a bad one |
 | Reference probe | DS18B20, waterproof | 1 | 1 | Independent temperature at chick level, for the KPIs only (D8). Never used for regulation |
-| Fan | 12 V DC, 80 × 80 × 25 mm, 4-wire PWM, with tachometer | 1 | 1 | Exhaust ventilation, no direct draught on the chicks. The simulator assumes about 40 m³/h and 0.09 A (for example Arctic P8 PWM). Check that it accepts 3.3 V PWM and turns at 20 % duty |
+| Fan | 12 V DC, 4-pin PWM with tachometer, 80 or 92 mm. Model to be recorded when bought | 1 | 1 | Exhaust ventilation, no direct draught on the chicks. The simulator assumes about 40 m³/h and 0.09 A (for example Arctic P8 PWM). Check that it accepts 3.3 V PWM and turns at 20 % duty |
 | Mains detector | 230 V AC optocoupler module, PC817 | 1 | 1 | Instant detection of a power cut |
-| GSM module (**after D10**) | SIM800L EVB (2G) or A7670E (4G), plus a prepaid SIM | 1 | 0 | Alert SMS from the farm, with no internet needed |
+| Phone SMS gateway (D10) | An Android phone with a SIM that can send SMS, the SMSGate app (local server), its own charger | 1 | 0 | Alert SMS for the pilot: the ESP32 joins its Wi-Fi hotspot. Not a purchase if a spare phone exists |
+| GSM module (later option, not for the pilot) | SIM800L EVB (2G) or A7670E (4G), plus a prepaid SIM | 0 | 0 | Alert SMS with no phone, after a coverage check at the farm |
 | Small UPS for the controller | 2 × 18650 (Samsung INR18650-26J), TP4056 with DW01, MT3608, 1000 µF capacitor | 1 set | 1 × 18650 | Keeps the ESP32 and the modem alive during a cut so that the SMS goes out. About 30 h estimated, to measure. It does **not** power the fan or the Pi |
 
 ## Also needed for this wiring
