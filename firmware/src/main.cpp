@@ -12,6 +12,10 @@
 
 #include "node.h"
 #include "spg_config_json.h"
+#if __has_include("spg_secrets_local.h")
+#include "spg_secrets_local.h"   // git-ignored: real SMS numbers, from config/secrets.local.yaml
+#define SPG_HAS_SMS_SECRETS 1
+#endif
 
 namespace {
 
@@ -64,6 +68,17 @@ void setup() {
         Serial.printf("CONFIG ERROR: %s\n", err.c_str());   // fans stay as the hardware defaults them
         for (;;) delay(1000);                               // watchdog resets; config must be fixed
     }
+    // The committed header only holds placeholder numbers: never text them from real hardware.
+    // A bad list of numbers must not stop the safety loop, so it only costs the SMS.
+#ifdef SPG_HAS_SMS_SECRETS
+    if (!spg::set_sms_recipients(SPG_SMS_RECIPIENTS_JSON, cfg, err)) {
+        Serial.printf("SMS DISABLED: %s\n", err.c_str());
+        cfg.sms_recipients.clear();
+    }
+#else
+    cfg.sms_recipients.clear();
+    Serial.println("SMS DISABLED: no spg_secrets_local.h (run edge/tools/export_firmware_config.py)");
+#endif
     hal.sensors = {&s1, &s2};
     hal.fans = {&fan};
     hal.tach = &tach;

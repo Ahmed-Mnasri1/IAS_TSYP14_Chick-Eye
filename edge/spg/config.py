@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -128,3 +129,52 @@ class Config:
             if z["id"] == zone_id:
                 return z
         raise ConfigError(f"zone {zone_id} not in farm.yaml")
+
+
+# --- Real SMS numbers --------------------------------------------------------------------------
+# config/safety.yaml holds placeholders only (used by the simulator and the tests). The real
+# numbers live in config/secrets.local.yaml, which git ignores; only the firmware build reads them
+# (edge/tools/export_firmware_config.py writes them into a git-ignored header).
+
+SECRETS_FILE = "secrets.local.yaml"
+MAX_SMS_RECIPIENTS = 5
+_E164 = re.compile(r"^\+[1-9]\d{7,14}$")
+_PLACEHOLDER = re.compile(r"^\+2160{7}\d$")      # +21600000000 .. +21600000009: not allocated
+
+
+def is_e164(number: object) -> bool:
+    return isinstance(number, str) and bool(_E164.match(number))
+
+
+def is_placeholder_number(number: object) -> bool:
+    return isinstance(number, str) and bool(_PLACEHOLDER.match(number))
+
+
+def check_placeholder_recipients(safety: dict) -> None:
+    """safety.yaml is committed: refuse anything there that could be a real phone number."""
+    for n in require(safety, "sms.recipients"):
+        if not is_placeholder_number(n):
+            raise ConfigError(f"config/safety.yaml sms.recipients: {n!r} is not a placeholder "
+                              f"(+2160000000x). Real numbers go in config/{SECRETS_FILE}")
+
+
+def load_sms_recipients(config_dir: str | Path | None = None) -> list[str] | None:
+    """Real SMS numbers from config/secrets.local.yaml, in list order (farmer, farm helper, team
+    member: all texted at once). None when the file does not exist."""
+    d = Path(config_dir or os.environ.get("SPG_CONFIG_DIR") or DEFAULT_CONFIG_DIR)
+    path = d / SECRETS_FILE
+    if not path.exists():
+        return None
+    numbers = require(load_yaml(path), "sms.recipients")
+    where = f"{path.name} sms.recipients"
+    if not isinstance(numbers, list) or not 1 <= len(numbers) <= MAX_SMS_RECIPIENTS:
+        raise ConfigError(f"{where}: expected a list of 1 to {MAX_SMS_RECIPIENTS} numbers")
+    for n in numbers:
+        if not is_e164(n):
+            raise ConfigError(f"{where}: {n!r} is not an international number such as +216XXXXXXXX "
+                              "(write it in quotes, with no spaces)")
+        if is_placeholder_number(n):
+            raise ConfigError(f"{where}: {n} is the placeholder, not a real number")
+    if len(set(numbers)) != len(numbers):
+        raise ConfigError(f"{where}: a number is listed twice")
+    return list(numbers)

@@ -76,7 +76,7 @@ Check the key at any time (prints no key material): `edge/.venv/Scripts/python -
 **🧠 To remember**
 - The ESP32 target and every bench sketch compile (`pio run -e esp32dev`, 2026-11-09). None has run on real hardware. `firmware/src/main.cpp` still has stub drivers. Calibrate `fan_monitor.rpm_per_pct` at Gate 1.
 - The power and link design changed on 2026-11-09: buck 12 V to 5 V feeding the TP4056, ESP32 to Pi over USB, no ACS712, no MOSFET. The USB link needs checking on the real board: the DTR/RTS lines can reset the ESP32 when the Pi opens the port (`firmware/tests_bench/pi_usb_check.py`).
-- Before Step 12: real SMS numbers come from `config/secrets.local.yaml`, and `export_firmware_config.py` must stop writing recipients into its committed header. Everyone is texted at once (decided).
+- Real SMS numbers (done 2026-11-12): copy `config/secrets.local.example.yaml` to `config/secrets.local.yaml` (git-ignored), then run `export_firmware_config.py`. It writes them only into the git-ignored `firmware/include/spg_secrets_local.h`; the committed header keeps the placeholder and the tool refuses a real number in `config/safety.yaml`. Without the file the ESP32 sends no SMS. Everyone is texted at once (decided).
 - The chicks need a heat source: this is P9 in `design_system.md` and must be settled with the partner before they arrive.
 - `config/farm.yaml` still says 300 birds until D1.
 
@@ -91,24 +91,24 @@ Check the key at any time (prints no key material): `edge/.venv/Scripts/python -
 
 ## ✅ 1. DONE
 
-All passing, last run on 2026-11-09:
-- `cd edge && .venv/Scripts/python -m pytest -q` -> **284 passed** (15 min alone, longer when the PC is busy). `SPG_MQTT_ALL=1` adds the replays of all 11 scenarios over Mosquitto (not re-run since the pen model; before it: 139 passed, 13 min).
+All passing, last run on 2026-11-12:
+- `cd edge && .venv/Scripts/python -m pytest -q` -> **301 passed** (15 min alone, longer when the PC is busy). `SPG_MQTT_ALL=1` adds the replays of all 11 scenarios over Mosquitto (not re-run since the pen model; before it: 139 passed, 13 min).
 - `cd backend && ../edge/.venv/Scripts/python -m pytest -q` -> **56 passed, 4 skipped** (the 4 need the emulator).
 - `cd firebase && npm test` -> **7 passed** (security rules). `npm run test:bridge` -> **4 passed** (bridge on the emulator). `npm run test:app` -> **passed** (real app in Chrome, 6 min, needs `CHROMEDRIVER`, see `app/README.md`).
 - `cd app && flutter test` -> **95 passed**.
-- `cd firmware && pio test -e native` (after `edge/tools/export_vectors.py`) -> **37 passed**.
+- `cd firmware && pio test -e native` (after `edge/tools/export_vectors.py`) -> **40 passed**.
 
 ```mermaid
 pie showData
     title "Passing tests per part (2026-11-12)"
-    "Edge (Python)" : 284
+    "Edge (Python)" : 301
     "App (Flutter)" : 95
     "Backend" : 56
-    "Firmware (native)" : 37
+    "Firmware (native)" : 40
     "Firebase rules + bridge" : 11
 ```
 
-**How to read it:** each slice is the number of passing automated tests in one part, from the list above (483 in all). The edge is the biggest slice because it holds the agent, the safety reference and the 10 simulated scenarios; the 4 skipped backend tests and the app's end-to-end run are not counted.
+**How to read it:** each slice is the number of passing automated tests in one part, from the list above (503 in all). The edge is the biggest slice because it holds the agent, the safety reference and the 10 simulated scenarios; the 4 skipped backend tests and the app's end-to-end run are not counted.
 
 | What | Files | Tests |
 |---|---|---|
@@ -312,7 +312,7 @@ flowchart LR
   - **Changes outside the plan**: the simulator publishes contract v1 and accepts behaviour overrides. `RuleAgent` is unchanged. The test suite went from 5 to 14 min.
 
 ### ⬜ [ ] Step 12: Real hardware bring-up (Gate 1)
-- **BEFORE STARTING**: load the real SMS numbers from a git-ignored local file (`config/secrets.local.yaml`, already ignored), not from `config/safety.yaml`. Recipients, in list order: farmer, a helper on the farm, a team member. `edge/tools/export_firmware_config.py` writes the recipients into a committed header, so it must stop doing that first. **Decided 2026-11-08: text everyone at once for the pilot** (the current behaviour): if the fan stops, the chicks suffer within about 10 minutes, so nobody should wait for someone else to answer.
+- **BEFORE STARTING** (done 2026-11-12): the real SMS numbers come from the git-ignored `config/secrets.local.yaml` (template: `config/secrets.local.example.yaml`), not from `config/safety.yaml`. Recipients, in list order: farmer, a helper on the farm, a team member. `edge/tools/export_firmware_config.py` writes them only into the git-ignored `firmware/include/spg_secrets_local.h` (`edge/tests/test_sms_secrets.py`, 3 firmware unit tests). **Decided 2026-11-08: text everyone at once for the pilot** (the current behaviour): if the fan stops, the chicks suffer within about 10 minutes, so nobody should wait for someone else to answer.
 - **Goal**: replace the simulated HAL with real drivers (SHT31/DHT22, PWM fan + tachometer, PC817, GSM modem) and prove safety on the bench before the chicks arrive.
 - **Files**: `firmware/src/drivers/*.cpp`, `firmware/README.md` (wiring), `docs/bench_gate1.md` (results).
 - **Tests** (on the bench, results recorded with n):

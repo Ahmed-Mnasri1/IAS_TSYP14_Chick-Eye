@@ -56,7 +56,9 @@ sms:
   if_app_unreachable_after_s: 30   # edge box down, or edge reports no internet: the app cannot be reached
   repeat_s: 1800
   edge_timeout_s: 90          # silent this long -> edge_silent, with an SMS at once. The app cannot be told
-  recipients: ["+21600000000"]   # placeholder
+  # Placeholder only, for the simulator and the tests (+2160000000x; anything else is refused).
+  # Real numbers: config/secrets.local.yaml (git-ignored), see config/secrets.local.example.yaml.
+  recipients: ["+21600000000"]
 
 kpi_probes:
   # Optional reference probe at chick level and outdoor probe (proposed D8: DS18B20 on 1-Wire).

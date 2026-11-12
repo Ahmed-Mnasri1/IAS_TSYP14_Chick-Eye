@@ -217,6 +217,51 @@ void test_generated_farm_config_parses() {
     TEST_ASSERT_DOUBLE_WITHIN(1e-12, 80.0, c.probe_hi_c);
 }
 
+void test_committed_header_holds_only_placeholder_numbers() {
+    SafetyConfig c;
+    AgeCurve a;
+    std::string err;
+    TEST_ASSERT_TRUE_MESSAGE(parse_config(SPG_CONFIG_JSON, c, a, err), err.c_str());
+    TEST_ASSERT_TRUE(!c.sms_recipients.empty());
+    for (const std::string& n : c.sms_recipients)
+        TEST_ASSERT_EQUAL_STRING_LEN_MESSAGE("+2160000000", n.c_str(), 11, n.c_str());
+}
+
+void test_real_sms_numbers_replace_the_placeholders() {
+    SafetyConfig c;
+    c.sms_recipients = {"+21600000000"};
+    std::string err;
+    TEST_ASSERT_TRUE_MESSAGE(set_sms_recipients(R"(["+21650123456","+21698765432","+33612345678"])", c, err),
+                             err.c_str());
+    TEST_ASSERT_EQUAL(3, (int)c.sms_recipients.size());
+    TEST_ASSERT_EQUAL_STRING("+21650123456", c.sms_recipients[0].c_str());   // list order kept
+    TEST_ASSERT_EQUAL_STRING("+33612345678", c.sms_recipients[2].c_str());
+}
+
+void test_bad_sms_numbers_are_refused_and_leave_the_config_unchanged() {
+    const char* bad[] = {
+        "[",                                       // not JSON
+        R"({"a": 1})",                             // not an array
+        "[]",                                      // nobody to text
+        R"(["+1","+2","+3","+4","+5","+6"])",      // too many (and too short)
+        R"(["21650123456"])",                      // no +
+        R"(["+216 50 123 456"])",                  // spaces
+        R"(["+0216501234"])",                      // leading 0
+        R"(["+2165012345678901"])",                // too long
+        R"([21650123456])",                        // a number, not a string
+        R"(["+21650123456","+21650123456"])",      // twice
+    };
+    for (const char* json : bad) {
+        SafetyConfig c;
+        c.sms_recipients = {"+21600000000"};
+        std::string err;
+        TEST_ASSERT_FALSE_MESSAGE(set_sms_recipients(json, c, err), json);
+        TEST_ASSERT_FALSE(err.empty());
+        TEST_ASSERT_EQUAL(1, (int)c.sms_recipients.size());
+        TEST_ASSERT_EQUAL_STRING("+21600000000", c.sms_recipients[0].c_str());
+    }
+}
+
 int main(int, char**) {
     UNITY_BEGIN();
     RUN_TEST(test_age_curve_interpolates);
@@ -229,5 +274,8 @@ int main(int, char**) {
     RUN_TEST(test_silent_edge_box_sends_an_sms_at_the_timeout);
     RUN_TEST(test_bad_config_is_refused);
     RUN_TEST(test_generated_farm_config_parses);
+    RUN_TEST(test_committed_header_holds_only_placeholder_numbers);
+    RUN_TEST(test_real_sms_numbers_replace_the_placeholders);
+    RUN_TEST(test_bad_sms_numbers_are_refused_and_leave_the_config_unchanged);
     return UNITY_END();
 }

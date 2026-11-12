@@ -56,4 +56,12 @@ struct SafetyConfig {
 // Numbers may be JSON numbers or hex-float strings ("0x1.8p+3", exact). Returns false + err on error.
 bool parse_config(const char* json, SafetyConfig& cfg, AgeCurve& curve, std::string& err);
 
+// International phone number: "+", then 8 to 15 digits, the first not 0.
+bool is_e164(const std::string& number);
+
+// Replace cfg.sms_recipients with the real numbers of the git-ignored spg_secrets_local.h (a JSON
+// array of 1 to 5 distinct E.164 numbers, generated from config/secrets.local.yaml). On any error
+// returns false + err and leaves cfg unchanged.
+bool set_sms_recipients(const char* json_array, SafetyConfig& cfg, std::string& err);
+
 }  // namespace spg
