@@ -134,6 +134,7 @@ class SafetyController:
         self.last_tick: float | None = None
         self.last_edge_ts: float | None = None
         self.mains_off_at: float | None = None
+        self.sms_down_since: float | None = None
         self.cloud_ok = True
         self.degraded_since: float | None = None
         self.mains_bad_since: float | None = None
@@ -287,6 +288,7 @@ class SafetyController:
         rpm = self.hal.tach.read_rpm()
         fan_running = self._supervise_fan(pct, rpm, mains_ok, now)
         self._supervise_edge(mains_ok, now)
+        self._supervise_sms(now)
 
         # 5. SMS for critical alarms
         sms = self._sms(now, t_air, rh)
@@ -386,6 +388,18 @@ class SafetyController:
         silent = now - heard
         active = silent > self.cfg["sms"]["edge_timeout_s"]
         self._set_alarm("edge_silent", active, now, f"no message from the edge box for {silent:.0f} s" if active else "edge box back")
+
+    def _supervise_sms(self, now: float) -> None:
+        """No SMS can leave (modem not registered, phone gateway unreachable). The safety loop goes on;
+        the edge pushes this alarm to the app, since an SMS cannot report it."""
+        if self.hal.sms.ready():
+            self.sms_down_since = None
+        elif self.sms_down_since is None:
+            self.sms_down_since = now
+        down = 0.0 if self.sms_down_since is None else now - self.sms_down_since
+        active = self.sms_down_since is not None and down >= self.cfg["sms"]["unavailable_alarm_after_s"]
+        self._set_alarm("sms_unavailable", active, now,
+                        f"no SMS can be sent for {down:.0f} s" if active else "SMS available again")
 
     def _set_alarm(self, name: str, active: bool, now: float, detail: str) -> None:
         a = self.alarms.setdefault(name, _Alarm())

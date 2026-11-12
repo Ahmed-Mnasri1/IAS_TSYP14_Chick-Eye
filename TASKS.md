@@ -77,7 +77,7 @@ The camera has **two jobs**:
 ### 🔧 Edge, cloud and hardware
 
 - [ ] ☁️ Check the Firestore database mode and location in the console.
-- [ ] 🔌 Compile the ESP32 target (`pio run -e esp32dev`) and replace the stub drivers.
+- [x] 🔌 Compile the ESP32 target (`pio run -e esp32dev`) and replace the stub drivers.
 - [x] 🌀 Move fan-stopped detection to the tachometer (HAL, firmware, vectors).
 - [x] 🔐 Load real SMS numbers from `config/secrets.local.yaml`, and stop writing them into the committed firmware header.
 - [ ] 📶 Decide GSM coverage (D10), buy the parts, run the Gate 1 bench test (`docs/bench_gate1.md`).

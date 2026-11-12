@@ -178,3 +178,46 @@ def load_sms_recipients(config_dir: str | Path | None = None) -> list[str] | Non
     if len(set(numbers)) != len(numbers):
         raise ConfigError(f"{where}: a number is listed twice")
     return list(numbers)
+
+
+SMS_BACKENDS = ("phone_gateway", "sim800l")
+_HOST = re.compile(r"^(auto|[A-Za-z0-9.-]{1,253})$")
+
+
+def load_sms_transport(config_dir: str | Path | None = None) -> dict | None:
+    """How the ESP32 sends SMS, from config/secrets.local.yaml `sms.backend`:
+    - phone_gateway: an Android phone running "SMS Gateway for Android" in local-server mode; the ESP32
+      joins the phone's Wi-Fi hotspot and posts to it. Settings in `sms.phone_gateway`.
+    - sim800l: a GSM module on Serial2 (pins in firmware/README.md). No settings.
+    None when the file or `sms.backend` is missing: the firmware then sends no SMS."""
+    d = Path(config_dir or os.environ.get("SPG_CONFIG_DIR") or DEFAULT_CONFIG_DIR)
+    path = d / SECRETS_FILE
+    if not path.exists():
+        return None
+    sms = load_yaml(path).get("sms") or {}
+    backend = sms.get("backend")
+    if backend is None:
+        return None
+    if backend not in SMS_BACKENDS:
+        raise ConfigError(f"{SECRETS_FILE} sms.backend: {backend!r}, expected one of {', '.join(SMS_BACKENDS)}")
+    if backend == "sim800l":
+        return {"backend": backend}
+    g = sms.get("phone_gateway")
+    where = f"{SECRETS_FILE} sms.phone_gateway"
+    if not isinstance(g, dict):
+        raise ConfigError(f"{where}: missing (wifi_ssid, wifi_password, host, port, username, password)")
+    for key in ("wifi_ssid", "wifi_password", "username", "password"):
+        if not isinstance(g.get(key), str) or not g[key]:
+            raise ConfigError(f"{where}.{key}: missing or empty (write it in quotes)")
+        if not g[key].isprintable() or len(g[key]) > 64:
+            raise ConfigError(f"{where}.{key}: at most 64 printable characters")
+    if not 8 <= len(g["wifi_password"]) <= 63:
+        raise ConfigError(f"{where}.wifi_password: a WPA2 hotspot password has 8 to 63 characters")
+    host = str(g.get("host", "auto"))
+    if not _HOST.match(host):
+        raise ConfigError(f"{where}.host: 'auto' (the phone's own hotspot address) or an IP address")
+    port = g.get("port", 8080)
+    if not isinstance(port, int) or not 1 <= port <= 65535:
+        raise ConfigError(f"{where}.port: a number from 1 to 65535")
+    return {"backend": backend, "wifi_ssid": g["wifi_ssid"], "wifi_password": g["wifi_password"],
+            "host": host, "port": port, "username": g["username"], "password": g["password"]}

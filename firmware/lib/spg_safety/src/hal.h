@@ -39,6 +39,8 @@ class SmsModem {
 public:
     virtual ~SmsModem() = default;
     virtual bool send(const std::string& to, const std::string& text) = 0;
+    // false while no SMS can leave (GSM modem not registered, phone gateway unreachable)
+    virtual bool ready() { return true; }
 };
 
 // Temperature-only probe (proposed D8: DS18B20 on 1-Wire). KPI and context only.

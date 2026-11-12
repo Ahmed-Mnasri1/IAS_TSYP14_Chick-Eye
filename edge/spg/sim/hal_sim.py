@@ -89,3 +89,6 @@ class SimSms:
         if self.ok:
             self.sent.append((to, text))
         return self.ok
+
+    def ready(self) -> bool:
+        return self.ok

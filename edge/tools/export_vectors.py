@@ -85,6 +85,9 @@ class Recorder:
         pw = self.sim.power
         orig_mains = pw.mains_ok
         pw.mains_ok = lambda: rec._put("mains", orig_mains(), raw=True)
+        sms = self.sim.sms
+        orig_ready = sms.ready
+        sms.ready = lambda: rec._put("sms_ready", orig_ready(), raw=True)
         for key, probe in (("ref", self.sim.ref_probe), ("out", self.sim.outdoor_probe)):
             if probe is not None:
                 orig_p = probe.read_c
@@ -132,7 +135,7 @@ class Recorder:
             line = {
                 "now": h(now), "age": h(c.age_of(now)), "msgs": rec.msgs,
                 "th": [th.get(i) for i in range(len(rec.sim.sensors))],
-                "rpm": rec.reads.get("rpm"), "mains": rec.reads.get("mains"),
+                "rpm": rec.reads.get("rpm"), "mains": rec.reads.get("mains"), "sms_ready": rec.reads.get("sms_ready"),
                 "ref": rec.reads.get("ref"), "out": rec.reads.get("out"),
                 "exp": {
                     "mode": tel["mode"], "pct": h(c.applied_pct), "t": h(t_air), "rh": h(rh),

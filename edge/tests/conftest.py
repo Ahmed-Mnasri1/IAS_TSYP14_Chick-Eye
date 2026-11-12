@@ -64,10 +64,15 @@ class FakePower:
 class FakeSms:
     def __init__(self):
         self.sent = []
+        self.up = True
 
     def send(self, to, text):
-        self.sent.append((to, text))
-        return True
+        if self.up:
+            self.sent.append((to, text))
+        return self.up
+
+    def ready(self):
+        return self.up
 
 
 class Rig:

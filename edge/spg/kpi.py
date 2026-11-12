@@ -21,6 +21,7 @@ FAULT_EXPECTED_EVENTS = {
     "sensor_dropout": ("sensor_degraded", "sensor_failure"),
     "sensor_spike": ("sensor_degraded", "sensor_failure"),
     "tach_dead": ("fan_stopped",),
+    "gsm_down": ("sms_unavailable",),
 }
 
 

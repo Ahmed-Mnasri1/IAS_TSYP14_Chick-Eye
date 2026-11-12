@@ -270,3 +270,24 @@ def test_ignores_old_or_foreign_commands(rig):
                             "decision_id": "other-zone", "ts": "x"}, r.now)
     r.run(60)
     assert r.fan.pct == pytest.approx(40)
+
+
+def test_sms_unavailable_after_the_delay_and_the_loop_goes_on(rig, cfg):
+    r = rig()
+    delay = cfg.safety["sms"]["unavailable_alarm_after_s"]
+    r.run(60, agent_pct=40)
+    r.sms.up = False                      # phone gateway unreachable, or modem not registered
+    r.run(delay - 10, agent_pct=40)
+    assert not r.active("sms_unavailable")
+    r.run(20, agent_pct=40)
+    assert r.active("sms_unavailable")
+    assert r.fan.pct == pytest.approx(40) and r.last["mode"] == "AUTO"   # regulation unchanged
+    assert errors("alarm", [a for a in r.alarms if a["type"] == "sms_unavailable"][0]) == []
+    r.sms.up = True
+    r.run(10, agent_pct=40)
+    assert not r.active("sms_unavailable")
+
+
+def test_sms_unavailable_is_never_texted(cfg):
+    assert "sms_unavailable" not in cfg.safety["sms"]["alarm_types"]
+    assert cfg.alarms["priorities"]["sms_unavailable"] == "high"   # pushed to the app instead

@@ -246,6 +246,7 @@ Outputs SafetyController::tick(double now) {
     if (hal_.tach && hal_.tach->read_rpm(measured_rpm)) rpm = measured_rpm;
     o.fan_running = supervise_fan(pct, rpm, mains_ok, now);
     supervise_edge(mains_ok, now);
+    supervise_sms(now);
 
     // 5. SMS for critical alarms
     o.sms = send_sms(now, t_air, rh);
@@ -332,6 +333,15 @@ void SafetyController::supervise_edge(bool mains_ok, double now) {
     double silent = now - heard;
     bool active = silent > c_.sms_edge_timeout_s;
     set_alarm("edge_silent", active, now, active ? "no message from the edge box for " + fmt("%.0f", silent) + " s" : "edge box back");
+}
+
+// No SMS can leave. The safety loop goes on; the edge pushes this alarm to the app.
+void SafetyController::supervise_sms(double now) {
+    if (!hal_.sms || hal_.sms->ready()) sms_down_since_.reset();
+    else if (!sms_down_since_) sms_down_since_ = now;
+    double down = sms_down_since_ ? now - *sms_down_since_ : 0.0;
+    bool active = sms_down_since_ && down >= c_.sms_unavailable_alarm_after_s;
+    set_alarm("sms_unavailable", active, now, active ? "no SMS can be sent for " + fmt("%.0f", down) + " s" : "SMS available again");
 }
 
 void SafetyController::set_alarm(const std::string& name, bool active, double now, const std::string& detail) {

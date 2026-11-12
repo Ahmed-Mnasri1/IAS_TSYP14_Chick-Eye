@@ -98,6 +98,7 @@ bool parse_config(const char* json, SafetyConfig& c, AgeCurve& curve, std::strin
     c.sms_if_app_unreachable_after_s = num(sm["if_app_unreachable_after_s"]);
     c.sms_repeat_s = num(sm["repeat_s"]);
     c.sms_edge_timeout_s = num(sm["edge_timeout_s"]);
+    if (!sm["unavailable_alarm_after_s"].isNull()) c.sms_unavailable_alarm_after_s = num(sm["unavailable_alarm_after_s"]);
     c.sms_recipients.clear();
     for (JsonVariantConst v : sm["recipients"].as<JsonArrayConst>()) c.sms_recipients.push_back(v.as<const char*>());
 

@@ -57,6 +57,11 @@ struct Tach : Tachometer {
 struct Pw : PowerMonitor {
     bool mains_ok() override { return true; }
 };
+struct Modem : SmsModem {
+    bool up = true;
+    bool send(const std::string&, const std::string&) override { return up; }
+    bool ready() override { return up; }
+};
 struct Probe : TempProbe {
     double v = 25;
     bool read_c(double& t) override {
@@ -73,6 +78,7 @@ struct Rig {
     Tach tach;
     Pw pw;
     Probe probe;
+    Modem modem;
     ControllerHal hal;
     double age = 10.5;
     SafetyController* ctl = nullptr;
@@ -85,6 +91,7 @@ struct Rig {
         hal.tach = &tach;
         hal.power = &pw;
         hal.ref_probe = &probe;
+        hal.sms = &modem;
         ctl = new SafetyController(1, cfg, curve, hal, [this](double) { return age; });
     }
     ~Rig() { delete ctl; }
@@ -262,6 +269,29 @@ void test_bad_sms_numbers_are_refused_and_leave_the_config_unchanged() {
     }
 }
 
+void test_unreachable_sms_raises_an_alarm_and_regulation_goes_on() {
+    Rig r;
+    double now = 0;
+    Outputs o;
+    auto run = [&](double until) {
+        while (now < until) {
+            r.ctl->on_edge_heartbeat(now, true);
+            o = r.ctl->tick(now += 5);
+        }
+    };
+    run(60);
+    double pct = o.fan_pct;
+    r.modem.up = false;                 // phone gateway unreachable, or modem not registered
+    run(110);                           // 50 s down
+    TEST_ASSERT_FALSE(has_alarm(o, "sms_unavailable"));
+    run(130);                           // 70 s down
+    TEST_ASSERT_TRUE(has_alarm(o, "sms_unavailable"));
+    TEST_ASSERT_DOUBLE_WITHIN(1e-9, pct, o.fan_pct);
+    r.modem.up = true;
+    run(140);
+    TEST_ASSERT_FALSE(has_alarm(o, "sms_unavailable"));
+}
+
 int main(int, char**) {
     UNITY_BEGIN();
     RUN_TEST(test_age_curve_interpolates);
@@ -274,6 +304,7 @@ int main(int, char**) {
     RUN_TEST(test_silent_edge_box_sends_an_sms_at_the_timeout);
     RUN_TEST(test_bad_config_is_refused);
     RUN_TEST(test_generated_farm_config_parses);
+    RUN_TEST(test_unreachable_sms_raises_an_alarm_and_regulation_goes_on);
     RUN_TEST(test_committed_header_holds_only_placeholder_numbers);
     RUN_TEST(test_real_sms_numbers_replace_the_placeholders);
     RUN_TEST(test_bad_sms_numbers_are_refused_and_leave_the_config_unchanged);

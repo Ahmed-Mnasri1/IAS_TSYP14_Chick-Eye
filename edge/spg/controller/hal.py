@@ -59,6 +59,10 @@ class PowerMonitor(Protocol):
 class SmsModem(Protocol):
     def send(self, to: str, text: str) -> bool: ...
 
+    def ready(self) -> bool:
+        """False while no SMS can leave: GSM modem not registered, or phone gateway unreachable."""
+        ...
+
 
 @dataclass
 class ControllerHal:

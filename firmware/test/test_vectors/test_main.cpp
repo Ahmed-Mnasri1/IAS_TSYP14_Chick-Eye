@@ -62,7 +62,9 @@ struct ReplayProbe : TempProbe {
 struct ReplaySms : SmsModem {
     std::vector<bool> results;   // the modem's answers, taken from the reference run
     size_t i = 0;
+    bool up = true;
     bool send(const std::string&, const std::string&) override { return i < results.size() ? results[i++] : true; }
+    bool ready() override { return up; }
 };
 
 static bool close(double a, double b) { return std::fabs(a - b) <= 1e-9 * std::max(1.0, std::fabs(b)); }
@@ -150,6 +152,7 @@ static void replay_scenario() {
         tach.ok = !d["rpm"].isNull();
         if (tach.ok) tach.v = num(d["rpm"]);
         pw.ok = d["mains"].as<bool>();
+        sms.up = d["sms_ready"].isNull() ? true : d["sms_ready"].as<bool>();
         ref.ok = !d["ref"].isNull();
         if (ref.ok) ref.v = num(d["ref"]);
         out.ok = !d["out"].isNull();
