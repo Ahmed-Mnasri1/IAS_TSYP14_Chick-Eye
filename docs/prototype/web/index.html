@@ -1,0 +1,469 @@
+<title>Chick-Eye Demo Box</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one stage. The 3D box fills the top; the scenario timeline, then the part inspector and parts list sit beneath it. */
+:root {
+  --bg: #eef1f2;
+  --surface: #ffffff;
+  --stage: #dde3e6;
+  --fg: #16202a;
+  --muted: #586572;
+  --line: #d3dade;
+  --accent: #c98f00;
+  --accent-soft: #fbefc8;
+  --cold: #2b77c9;
+  --hot: #d15d14;
+  --alert: #c9352a;
+  --overlay: rgba(14, 20, 26, 0.82);
+  --overlay-fg: #f3f5f6;
+  --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1317; --surface: #151c22; --stage: #1b232a; --fg: #e6ebee; --muted: #9aa7b2; --line: #28323a;
+    --accent: #f2b705; --accent-soft: #3a2e07; --cold: #62a8f0; --hot: #f08a3c; --alert: #f0645a;
+    --overlay: rgba(6, 9, 12, 0.84); --overlay-fg: #f3f5f6; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1317; --surface: #151c22; --stage: #1b232a; --fg: #e6ebee; --muted: #9aa7b2; --line: #28323a;
+  --accent: #f2b705; --accent-soft: #3a2e07; --cold: #62a8f0; --hot: #f08a3c; --alert: #f0645a;
+  --overlay: rgba(6, 9, 12, 0.84); --overlay-fg: #f3f5f6; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 40px;
+}
+.wrap { max-width: 1120px; margin: 0 auto; display: grid; gap: 18px; }
+header { display: grid; gap: 6px; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(26px, 4vw, 38px); line-height: 1.1; margin: 0; text-wrap: balance; }
+h1 .dot { color: var(--accent); }
+.lede { margin: 0; color: var(--muted); max-width: 68ch; }
+
+.stage {
+  position: relative; width: 100%; height: clamp(320px, 62vh, 640px); background: var(--stage);
+  border: 1px solid var(--line); border-radius: 10px; overflow: hidden; touch-action: none;
+}
+.stage canvas { display: block; width: 100%; height: 100%; outline: none; }
+.readout {
+  position: absolute; top: 12px; left: 12px; font-family: var(--font-mono); font-size: 12.5px;
+  font-variant-numeric: tabular-nums; background: var(--overlay); color: var(--overlay-fg);
+  padding: 6px 10px; border-radius: 6px; display: flex; flex-wrap: wrap; gap: 4px 14px; max-width: calc(100% - 24px);
+}
+.readout b { font-weight: 500; }
+.readout .on { color: #ffb36b; }
+.readout .fan-max { color: #8fd0ff; }
+.caption {
+  position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: min(720px, calc(100% - 24px));
+  background: var(--overlay); color: var(--overlay-fg); border-radius: 8px; padding: 10px 16px; text-align: center;
+  border-top: 3px solid transparent;
+}
+.caption .t { font-family: var(--font-display); font-weight: 700; font-size: clamp(15px, 2.2vw, 19px); letter-spacing: 0.01em; }
+.caption .d { font-size: 13.5px; opacity: 0.9; }
+.caption[data-tone="cold"] { border-top-color: var(--cold); }
+.caption[data-tone="hot"] { border-top-color: var(--hot); }
+.caption[data-tone="alert"] { border-top-color: var(--alert); }
+.caption[data-tone="calm"] { border-top-color: var(--accent); }
+.hint {
+  position: absolute; top: 12px; right: 12px; font-size: 12px; color: var(--muted); background: var(--surface);
+  border: 1px solid var(--line); padding: 4px 8px; border-radius: 6px;
+}
+.loading {
+  position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-mono); font-size: 13px; color: var(--muted);
+}
+
+.timeline { display: grid; gap: 10px; }
+.transport { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+button, .toggle { font: inherit; }
+.play {
+  background: var(--fg); color: var(--bg); border: 0; border-radius: 8px; padding: 8px 14px; font-weight: 600;
+  cursor: pointer; min-width: 92px;
+}
+.play:focus-visible, .phase:focus-visible, .toggle input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.clock { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 13px; color: var(--muted); }
+#scrub { flex: 1 1 220px; min-width: 0; accent-color: var(--accent); }
+.phases { display: grid; grid-template-columns: 3fr 6fr 6fr 4fr 4fr 3fr; gap: 4px; }
+.phase {
+  border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 6px; padding: 7px 6px 6px;
+  text-align: left; cursor: pointer; min-width: 0; position: relative; overflow: hidden;
+}
+.phase::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--muted); }
+.phase[data-tone="cold"]::before { background: var(--cold); }
+.phase[data-tone="hot"]::before { background: var(--hot); }
+.phase[data-tone="alert"]::before { background: var(--alert); }
+.phase[data-tone="calm"]::before { background: var(--accent); }
+.phase .n { display: block; font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+.phase .l { display: block; font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.phase[aria-current="true"] { background: var(--accent-soft); border-color: var(--accent); }
+.toggles { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13.5px; color: var(--muted); }
+.toggle { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.toggle input { accent-color: var(--accent); }
+
+.below { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 18px; align-items: start; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; min-width: 0; }
+.panel h2 { font-family: var(--font-display); font-size: 16px; margin: 0 0 8px; }
+.inspect-name { font-family: var(--font-display); font-weight: 700; font-size: 18px; margin: 0; }
+.inspect-role { margin: 4px 0 0; color: var(--muted); }
+.parts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 24px; margin: 0; padding: 0; list-style: none; }
+.parts li { font-size: 13.5px; display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--line); padding: 5px 0; }
+.parts li span:last-child { color: var(--muted); text-align: right; }
+.parts .group { grid-column: 1 / -1; font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); border: 0; padding-top: 8px; }
+.foot { font-size: 12.5px; color: var(--muted); }
+
+@media (max-width: 760px) {
+  .below { grid-template-columns: 1fr; }
+  .parts { grid-template-columns: 1fr; }
+  .phase .l { font-size: 11px; }
+  .phase .n { display: none; }
+  .hint { display: none; }
+  .caption .d { font-size: 12.5px; }
+}
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Chick-Eye · TSYP prototype · interactive model</span>
+    <h1>The demo box<span class="dot">.</span></h1>
+    <p class="lede">A 60 × 40 × 40 cm plywood box with 24 toy chicks, two webcams, an exhaust fan, a PTC heater and an ESP32 safety layer. Play the demo script, or drag to look around and tap any part.</p>
+  </header>
+
+  <div class="stage" id="stage">
+    <canvas id="view" tabindex="0" aria-label="3D model of the Chick-Eye demo box"></canvas>
+    <div class="readout" id="readout" aria-live="polite"></div>
+    <div class="hint">Drag to orbit · scroll to zoom · tap a part</div>
+    <div class="caption" id="caption" data-tone="calm"><div class="t"></div><div class="d"></div></div>
+    <div class="loading" id="loading">Loading the model…</div>
+  </div>
+
+  <section class="timeline" aria-label="Demo script">
+    <div class="transport">
+      <button class="play" id="play" type="button">Pause</button>
+      <input id="scrub" type="range" min="0" max="26" step="0.01" value="0" aria-label="Time in the demo">
+      <span class="clock" id="clock">00.0 s / 26.0 s</span>
+    </div>
+    <div class="phases" id="phases"></div>
+    <div class="toggles">
+      <label class="toggle"><input id="opt-views" type="checkbox" checked><span>Camera fields of view</span></label>
+      <label class="toggle"><input id="opt-acrylic" type="checkbox" checked><span>Acrylic front and lid</span></label>
+      <label class="toggle"><input id="opt-rotate" type="checkbox"><span>Turn slowly</span></label>
+    </div>
+  </section>
+
+  <div class="below">
+    <section class="panel" aria-live="polite">
+      <h2>Selected part</h2>
+      <p class="inspect-name" id="inspect-name">Nothing selected</p>
+      <p class="inspect-role" id="inspect-role">Tap a part of the model to see what it is and what it does.</p>
+    </section>
+    <section class="panel">
+      <h2>What is in the model</h2>
+      <ul class="parts">
+        <li class="group">In the box</li>
+        <li><span>Webcams, wide angle</span><span>2, top corners</span></li>
+        <li><span>SHT31 T/RH sensors</span><span>2, chick height</span></li>
+        <li><span>DS18B20 reference probe</span><span>1, KPIs only</span></li>
+        <li><span>12 V PWM fan</span><span>exhaust, left wall</span></li>
+        <li><span>PTC heater 30 W, 70 °C</span><span>back wall</span></li>
+        <li><span>White LED strip</span><span>steady light</span></li>
+        <li><span>Toy chicks</span><span>24</span></li>
+        <li><span>Air inlets</span><span>right wall</span></li>
+        <li class="group">On the table</li>
+        <li><span>Raspberry Pi 4</span><span>vision + MQTT</span></li>
+        <li><span>ESP32 DevKit</span><span>safety thermostat</span></li>
+        <li><span>2-channel relay</span><span>fan, heater</span></li>
+        <li><span>12 V 5 A adapter + buck</span><span>12 V → 5 V</span></li>
+      </ul>
+    </section>
+  </div>
+  <p class="foot">Model built in Blender from the parts list (prototype-list.md). Proposal only: nothing is built yet, and the heater depends on decision P1.</p>
+</div>
+
+<script src="chickeye_box_model.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+const T = { cold: 3, hot: 9, odd: 15, camfail: 19, outro: 23, end: 26 };
+const PHASES = [
+  { at: 0, n: "0–3 s", label: "Intro", tone: "calm" },
+  { at: T.cold, n: "3–9 s", label: "Cold", tone: "cold" },
+  { at: T.hot, n: "9–15 s", label: "Hot", tone: "hot" },
+  { at: T.odd, n: "15–19 s", label: "Odd chick", tone: "alert" },
+  { at: T.camfail, n: "19–23 s", label: "Camera lost", tone: "alert" },
+  { at: T.outro, n: "23–26 s", label: "System", tone: "calm" },
+];
+const CAPTIONS = [
+  [0, "Chick-Eye demo box", "2 cameras · 2 T/RH sensors · fan · heater · ESP32 safety layer", "calm"],
+  [T.cold + 0.3, "COLD · huddling detected", "Cameras: birds packed together + sensors: 21 °C → heater ON", "cold"],
+  [T.hot + 0.3, "HOT · birds spread to the walls", "Cameras: spreading out + sensors: 31 °C → fan 100 %", "hot"],
+  [T.odd + 0.3, "ONE CHICK ALONE AND STILL", "Red box + clip on the farmer's app: the farmer confirms or rejects", "alert"],
+  [T.camfail + 0.5, "CAMERA 2 LOST", "Camera 1 still covers the floor · the app shows a camera fault", "alert"],
+  [T.outro + 0.3, "See → explain → act → verify", "Chick-Eye · vision + climate for poultry welfare", "calm"],
+];
+const READOUTS = [
+  [0, 25.0, 55, 20, false], [T.cold, 21.0, 58, 20, false], [T.cold + 2.2, 21.4, 57, 20, true],
+  [T.hot, 31.2, 49, 20, false], [T.hot + 1.6, 30.6, 50, 100, false], [T.odd, 26.0, 54, 20, false],
+];
+const PARTS = [
+  ["webcam_1", "Webcam 1", "USB wide-angle webcam in the back-left top corner. Sees the whole floor."],
+  ["webcam_2", "Webcam 2", "USB wide-angle webcam in the back-right top corner. Overlaps camera 1, so one can cover for the other."],
+  ["bracket", "Camera bracket", "Holds a webcam firmly. A camera that moves breaks the floor calibration."],
+  ["fan", "12 V PWM fan", "4-pin exhaust fan on relay channel 1. PWM sets the speed; the tachometer detects a stopped fan."],
+  ["ptc", "PTC heater", "12 V, 30 W, 70 °C plate on an aluminium sheet, on relay channel 2 (decision P1-B)."],
+  ["heater", "PTC heater", "12 V, 30 W, 70 °C plate on an aluminium sheet, on relay channel 2 (decision P1-B)."],
+  ["sht31", "SHT31 sensor", "Temperature and humidity at chick height. Two of them, so a faulty one shows."],
+  ["ds18b20", "DS18B20 probe", "Waterproof reference thermometer. Used for the KPIs only, never for control."],
+  ["led_strip", "LED strip", "White light along the top edges. Steady light keeps detection reliable."],
+  ["inlet", "Air inlets", "Holes opposite the fan: fresh air enters here, like tunnel ventilation in a barn."],
+  ["chick", "Toy chick", "Stands in for a broiler. The detector is fine-tuned on these toys."],
+  ["odd_alert", "Alert box", "Drawn around a chick that stays alone and still. The farmer gets a clip on the app."],
+  ["alert", "Alert box", "Drawn around a chick that stays alone and still. The farmer gets a clip on the app."],
+  ["pi_", "Raspberry Pi 4", "Runs vision on both webcams, the MQTT broker and the app link. Sits outside the warm box, with a fan."],
+  ["raspberry", "Raspberry Pi 4", "Runs vision on both webcams, the MQTT broker and the app link. Sits outside the warm box, with a fan."],
+  ["esp", "ESP32 DevKit", "Safety layer: reads the sensors and drives fan and heater. Keeps a thermostat running if the Pi fails."],
+  ["relay", "2-channel relay", "Channel 1 switches the fan's 12 V, channel 2 the heater's. Active low, 5 V coils."],
+  ["buck", "Buck converter", "LM2596 set to 5.0 V: powers the ESP32 and the relay from the 12 V line."],
+  ["adapter", "12 V 5 A adapter", "Powers the fan and the heater. A 33 kΩ / 10 kΩ divider lets the ESP32 detect a power cut."],
+  ["usb", "USB cable", "Webcam or ESP32 link to the Raspberry Pi."],
+  ["wire_fan", "Fan 12 V line", "From relay channel 1 to the fan."],
+  ["wire_heater", "Heater 12 V line", "From relay channel 2 to the heater."],
+  ["wire", "Wiring", "Sensor, signal or 12 V wiring."],
+  ["front_acrylic", "Acrylic front", "Clear panel so the audience sees inside."],
+  ["lid_acrylic", "Acrylic lid", "Keeps the heat in, so temperature changes show within minutes."],
+  ["air_", "Airflow", "Fresh air drawn from the inlets to the fan when it runs at 100 %."],
+  ["wall", "Plywood box", "60 × 40 × 40 cm inside. Fan on one short side, inlets on the other."],
+  ["box", "Plywood box", "60 × 40 × 40 cm inside, with a light vinyl floor for contrast."],
+  ["post", "Corner post", "Holds the acrylic front."],
+  ["table", "Table", "The demo stand."],
+];
+
+const $ = (id) => document.getElementById(id);
+const stage = $("stage"), canvas = $("view");
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.AgXToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+function themeBackground() {
+  const c = getComputedStyle(document.documentElement).getPropertyValue("--stage").trim() || "#dde3e6";
+  scene.background = new THREE.Color(c);
+}
+themeBackground();
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", themeBackground);
+new MutationObserver(themeBackground).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+const camera = new THREE.PerspectiveCamera(38, 1, 0.01, 30);
+camera.position.set(1.05, 0.72, 1.2);
+const controls = new OrbitControls(camera, canvas);
+controls.target.set(0.12, 0.12, 0);
+controls.enableDamping = true;
+controls.minDistance = 0.3;
+controls.maxDistance = 3.2;
+controls.maxPolarAngle = Math.PI * 0.49;
+controls.autoRotateSpeed = 0.6;
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a9096, 1.6));
+const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+sun.position.set(1.4, 2.6, 1.6);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+Object.assign(sun.shadow.camera, { left: -1, right: 1, top: 1, bottom: -1, near: 0.5, far: 6 });
+sun.shadow.bias = -0.0004;
+scene.add(sun);
+const inside = new THREE.PointLight(0xfff4e6, 0.35, 1.2, 2);
+inside.position.set(0, 0.36, 0);
+scene.add(inside);
+const heatLight = new THREE.PointLight(0xff6a1a, 0, 0.7, 2);
+heatLight.position.set(0, 0.08, -0.13);
+scene.add(heatLight);
+
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage);
+resize();
+
+// ── timeline helpers ──────────────────────────────────────────────────────
+const ramp = (t, keys) => {
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++) {
+    if (t <= keys[i][0]) {
+      const [t0, v0] = keys[i - 1], [t1, v1] = keys[i];
+      return v0 + (v1 - v0) * ((t - t0) / (t1 - t0));
+    }
+  }
+  return keys[keys.length - 1][1];
+};
+const lastAt = (list, t) => { let r = list[0]; for (const x of list) if (t >= x[0]) r = x; return r; };
+
+let model = null, mixer = null, DURATION = T.end;
+const M = {}, N = { airs: [] };
+let t = reduceMotion ? 5.6 : 0, playing = !reduceMotion;
+
+function glbBuffer() {
+  const s = atob(window.CHICKEYE_GLB || "");
+  const bytes = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) bytes[i] = s.charCodeAt(i);
+  return bytes.buffer;
+}
+const loader = new GLTFLoader();
+const onModel = (gltf) => {
+  model = gltf.scene;
+  model.traverse((o) => {
+    if (o.isMesh) {
+      const m = o.material;
+      M[m.name] = m;
+      if (m.transparent) { m.depthWrite = false; o.castShadow = false; o.receiveShadow = false; }
+      else { o.castShadow = true; o.receiveShadow = true; }
+    }
+    if (o.name.startsWith("air_")) N.airs.push(o);
+  });
+  N.cone1 = model.getObjectByName("webcam_1_view");
+  N.cone2 = model.getObjectByName("webcam_2_view");
+  N.alert = model.getObjectByName("odd_alert");
+  N.acrylic = ["front_acrylic", "lid_acrylic"].map((n) => model.getObjectByName(n)).filter(Boolean);
+  if (M.view_cone_1) M.view_cone_1.opacity = 0.07;
+  if (M.view_cone_2) M.view_cone_2.opacity = 0.07;
+  if (M.acrylic) M.acrylic.opacity = 0.08;
+  if (M.ptc_heater) M.ptc_heater.emissive = new THREE.Color(1, 0.28, 0.04);
+  scene.add(model);
+
+  mixer = new THREE.AnimationMixer(model);
+  for (const clip of gltf.animations) {
+    mixer.clipAction(clip).play();
+    DURATION = Math.max(DURATION, clip.duration);
+  }
+  $("loading").hidden = true;
+  update(t);
+};
+const onModelError = () => {
+  $("loading").textContent = "The 3D model could not load. Reload the page to try again.";
+};
+try {
+  loader.parse(glbBuffer(), "", onModel, onModelError);
+} catch (err) {
+  onModelError();
+}
+
+// ── UI ────────────────────────────────────────────────────────────────────
+const phasesEl = $("phases");
+PHASES.forEach((p) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "phase"; b.dataset.tone = p.tone;
+  b.innerHTML = `<span class="n">${p.n}</span><span class="l">${p.label}</span>`;
+  b.addEventListener("click", () => { t = p.at + 0.01; update(t); });
+  phasesEl.appendChild(b);
+});
+const phaseButtons = [...phasesEl.children];
+
+$("play").addEventListener("click", () => {
+  playing = !playing;
+  $("play").textContent = playing ? "Pause" : "Play";
+});
+$("play").textContent = playing ? "Pause" : "Play";
+const scrub = $("scrub");
+scrub.addEventListener("input", () => { t = parseFloat(scrub.value); update(t); });
+const opt = { views: $("opt-views"), acrylic: $("opt-acrylic"), rotate: $("opt-rotate") };
+opt.views.addEventListener("change", () => update(t));
+opt.acrylic.addEventListener("change", () => update(t));
+opt.rotate.addEventListener("change", () => { controls.autoRotate = opt.rotate.checked; });
+
+let shownCaption = -1, shownReadout = -1;
+function update(time) {
+  if (mixer) mixer.setTime(Math.min(time, DURATION - 0.001));
+  scrub.value = time.toFixed(2);
+  $("clock").textContent = `${time.toFixed(1).padStart(4, "0")} s / ${T.end.toFixed(1)} s`;
+  phaseButtons.forEach((b, i) => {
+    const on = time >= PHASES[i].at && (i === PHASES.length - 1 || time < PHASES[i + 1].at);
+    b.setAttribute("aria-current", on ? "true" : "false");
+  });
+
+  const ci = CAPTIONS.indexOf(lastAt(CAPTIONS, time));
+  if (ci !== shownCaption) {
+    const [, title, detail, tone] = CAPTIONS[ci];
+    const cap = $("caption");
+    cap.querySelector(".t").textContent = title;
+    cap.querySelector(".d").textContent = detail;
+    cap.dataset.tone = tone;
+    shownCaption = ci;
+  }
+  const ri = READOUTS.indexOf(lastAt(READOUTS, time));
+  if (ri !== shownReadout) {
+    const [, temp, rh, fan, heat] = READOUTS[ri];
+    $("readout").innerHTML = `<span>T <b>${temp.toFixed(1)} °C</b></span><span>RH <b>${rh} %</b></span>` +
+      `<span class="${fan === 100 ? "fan-max" : ""}">fan <b>${fan} %</b></span>` +
+      `<span class="${heat ? "on" : ""}">heater <b>${heat ? "ON" : "off"}</b></span>`;
+    shownReadout = ri;
+  }
+  if (!model) return;
+
+  const heat = ramp(time, [[0, 0], [T.cold + 1.0, 0], [T.cold + 2.2, 1], [T.hot - 0.2, 1], [T.hot + 0.8, 0]]);
+  if (M.ptc_heater) M.ptc_heater.emissiveIntensity = heat * 3.2;
+  heatLight.intensity = heat * 0.9;
+
+  const camLost = time > T.camfail + 0.7 && time < T.outro + 0.5;
+  if (M.camera2_led) M.camera2_led.emissive.setRGB(camLost ? 1 : 0.1, camLost ? 0.05 : 1, camLost ? 0.02 : 0.2);
+  if (N.cone1) N.cone1.visible = opt.views.checked;
+  if (N.cone2) N.cone2.visible = opt.views.checked && !camLost;
+  if (M.view_cone_1) M.view_cone_1.opacity = camLost ? 0.13 : 0.07;
+  if (N.alert) N.alert.visible = time > T.odd + 2.2 && time < T.outro;
+  const air = time > T.hot + 1.0 && time < T.odd + 0.5;
+  N.airs.forEach((a) => { a.visible = air; });
+  N.acrylic.forEach((a) => { a.visible = opt.acrylic.checked; });
+}
+
+// ── picking ───────────────────────────────────────────────────────────────
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let down = null;
+canvas.addEventListener("pointerdown", (e) => { down = [e.clientX, e.clientY]; });
+canvas.addEventListener("pointerup", (e) => {
+  if (!down || !model || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
+  const r = canvas.getBoundingClientRect();
+  ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const hits = ray.intersectObject(model, true).filter((h) => h.object.visible && !/_view$|acrylic|^air_/.test(h.object.name));
+  if (!hits.length) return;
+  for (let o = hits[0].object; o; o = o.parent) {
+    const p = PARTS.find(([key]) => o.name.startsWith(key));
+    if (p) { $("inspect-name").textContent = p[1]; $("inspect-role").textContent = p[2]; return; }
+  }
+});
+
+// ── loop ──────────────────────────────────────────────────────────────────
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 0.1);
+  if (playing) {
+    t += dt;
+    if (t >= T.end) t = 0;
+    update(t);
+  }
+  controls.update();
+  renderer.render(scene, camera);
+});
+</script>
