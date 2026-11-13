@@ -17,7 +17,11 @@ Usage (on the Pi, from cv-feasibility/):
 Output: <out_dir>/benchmark.json and a table on screen.
 """
 
-import argparse, glob, json, os, platform, resource, statistics, subprocess, time
+import argparse, glob, json, os, platform, statistics, subprocess, time
+try:
+    import resource          # Unix only; peak RAM is reported as None on Windows
+except ImportError:
+    resource = None
 import cv2
 from ultralytics import YOLO
 
@@ -51,8 +55,13 @@ def mem_mb():
     return info.get("MemTotal"), info.get("MemAvailable")
 
 
-def frames(source, n):
-    """Yield (frame, decode_ms) for up to n frames from a video file or a folder of images."""
+def peak_rss_mb():
+    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024 if resource else None
+
+
+def frames(source, n, sample_fps=5):
+    """Yield (frame, decode_ms) for up to n frames from a video file (sampled at sample_fps)
+    or a folder of images."""
     if os.path.isdir(source):
         paths = sorted(glob.glob(os.path.join(source, "*.jpg")) + glob.glob(os.path.join(source, "*.png")))
         for p in (paths * (n // max(1, len(paths)) + 1))[:n]:
@@ -61,7 +70,7 @@ def frames(source, n):
             yield f, (time.perf_counter() - t0) * 1000
     else:
         cap = cv2.VideoCapture(source)
-        step = max(1, round((cap.get(cv2.CAP_PROP_FPS) or 25) / 5))   # 5 fps, as in the pipeline
+        step = max(1, round((cap.get(cv2.CAP_PROP_FPS) or 25) / sample_fps))   # 5 fps by default, as in the pipeline
         i = got = 0
         while got < n:
             t0 = time.perf_counter()
@@ -72,6 +81,15 @@ def frames(source, n):
                 got += 1
                 yield f, (time.perf_counter() - t0) * 1000 * step   # cost of decoding all frames in the step
             i += 1
+
+
+def export_ncnn(weights, imgsz):
+    """Export a .pt to NCNN at one image size; returns the model folder <weights>_<imgsz>_ncnn_model."""
+    path = YOLO(weights).export(format="ncnn", imgsz=imgsz, verbose=False)
+    dst = f"{weights[:-3]}_{imgsz}_ncnn_model"   # Ultralytics needs the "_ncnn_model" suffix
+    if os.path.abspath(path) != os.path.abspath(dst):
+        os.system(f'rm -rf "{dst}" && mv "{path}" "{dst}"')
+    return dst
 
 
 GUARD = {"max_c": 75.0, "resume_c": 65.0, "paused_s": 0.0, "pauses": 0, "peak_c": 0.0}
@@ -124,7 +142,7 @@ def bench(model, source, imgsz, n, track, warmup=5):
         "fps_with_decode": round(1000 / (det + dec), 2),
         "cpu_temp_start_c": temp0,
         "cpu_temp_end_c": cpu_temp_c(),
-        "peak_rss_mb": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024,
+        "peak_rss_mb": peak_rss_mb(),
         "mem_available_mb_after": mem_mb()[1],
     }
 
@@ -158,11 +176,7 @@ def main():
         jobs.append(("pytorch", a.weights, a.imgsz[0]))
     for s in a.imgsz:
         if a.ncnn and a.weights.endswith(".pt"):
-            path = YOLO(a.weights).export(format="ncnn", imgsz=s, verbose=False)
-            dst = f"{a.weights[:-3]}_{s}_ncnn_model"   # Ultralytics needs the "_ncnn_model" suffix
-            if os.path.abspath(path) != os.path.abspath(dst):
-                os.system(f'rm -rf "{dst}" && mv "{path}" "{dst}"')
-            jobs.append(("ncnn", dst, s))
+            jobs.append(("ncnn", export_ncnn(a.weights, s), s))
         else:
             jobs.append(("pytorch" if a.weights.endswith(".pt") else "ncnn", a.weights, s))
 
