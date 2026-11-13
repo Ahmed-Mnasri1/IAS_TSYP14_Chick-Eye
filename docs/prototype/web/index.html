@@ -181,6 +181,7 @@ button, .toggle { font: inherit; }
         <li><span>ESP32 DevKit</span><span>safety thermostat</span></li>
         <li><span>2-channel relay</span><span>fan, heater</span></li>
         <li><span>12 V 5 A adapter + buck</span><span>12 V → 5 V</span></li>
+        <li><span>Power bank, USB-C PD</span><span>powers the Pi</span></li>
       </ul>
     </section>
   </div>
@@ -240,12 +241,19 @@ const PARTS = [
   ["relay", "2-channel relay", "Channel 1 switches the fan's 12 V, channel 2 the heater's. Active low, 5 V coils."],
   ["buck", "Buck converter", "LM2596 set to 5.0 V: powers the ESP32 and the relay from the 12 V line."],
   ["adapter", "12 V 5 A adapter", "Powers the fan and the heater. A 33 kΩ / 10 kΩ divider lets the ESP32 detect a power cut."],
-  ["usb", "USB cable", "Webcam or ESP32 link to the Raspberry Pi."],
+  ["power_bank", "Power bank", "USB-C PD power bank, 5 V / 3 A: keeps the Raspberry Pi running on a portable stand."],
+  ["breadboard", "Breadboard", "Holds the ESP32 and its wiring for the prototype."],
+  ["fuse", "Inline fuse", "Protects the 12 V line: 4 A with the heater, 2 A without."],
+  ["base_board", "Base board", "Plywood board that carries the electronics beside the box."],
+  ["logo", "Team logo", "Chick-Eye, on the right wall."],
+  ["usb", "USB cable", "Webcam, ESP32 or power bank link to the Raspberry Pi."],
   ["wire_fan", "Fan 12 V line", "From relay channel 1 to the fan."],
   ["wire_heater", "Heater 12 V line", "From relay channel 2 to the heater."],
   ["wire", "Wiring", "Sensor, signal or 12 V wiring."],
   ["front_acrylic", "Acrylic front", "Clear panel so the audience sees inside."],
   ["lid_acrylic", "Acrylic lid", "Keeps the heat in, so temperature changes show within minutes."],
+  ["lid_", "Acrylic lid", "Keeps the heat in, so temperature changes show within minutes."],
+  ["acrylic_edge", "Acrylic front", "Clear panel so the audience sees inside."],
   ["air_", "Airflow", "Fresh air drawn from the inlets to the fan when it runs at 100 %."],
   ["wall", "Plywood box", "60 × 40 × 40 cm inside. Fan on one short side, inlets on the other."],
   ["box", "Plywood box", "60 × 40 × 40 cm inside, with a light vinyl floor for contrast."],
@@ -260,8 +268,8 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").match
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.AgXToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMapping = THREE.NeutralToneMapping;     // same look as the Blender render (Khronos PBR Neutral)
+renderer.toneMappingExposure = 1.0;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 

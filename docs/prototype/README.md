@@ -26,6 +26,7 @@ This is a proposal: nothing is built yet, and the heater depends on decision P1 
 | `chickeye_box.mp4` | The 26 s rendered video of the demo script |
 | `chickeye_box.stl` | The box, parts and chicks as one mesh, for GitHub's 3D preview. Made by `export_stl.py` |
 | `chickeye_box.blend` | The Blender scene, to edit or re-render |
-| `make_box_animation.py` | Builds the scene and renders the frames: `blender -b --factory-startup --gpu-backend opengl --python docs/prototype/make_box_animation.py -- <frames_dir>` |
+| `make_box_animation.py` | Builds the scene from scratch. Headless, it also renders the frames: `blender -b --factory-startup --gpu-backend opengl --python docs/prototype/make_box_animation.py -- <frames_dir>`. Run inside an open Blender (Scripting tab), it rebuilds and saves the scene without rendering |
+| `export_stl.py` | Exports `chickeye_box.stl` from the `.blend` |
 | `export_glb.py` | Exports the scene to `web/chickeye_box.glb` for the web page |
 | `web/` | The page behind the link: `index.html`, plus the model as `chickeye_box.glb` and as `chickeye_box_model.js` (the same GLB in base64, which is how the page loads it) |

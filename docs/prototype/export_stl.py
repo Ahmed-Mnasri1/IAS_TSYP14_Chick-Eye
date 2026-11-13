@@ -17,12 +17,13 @@ scene.frame_set(1)
 
 cam = scene.camera
 skip = {"table", "front_acrylic", "lid_acrylic", "look_at", "odd_alert"}
+PREFIXES = ("air_", "alert_", "label_", "acrylic_edge", "lid_edge")
 
 
 def keep(o):
     if o.type not in {"MESH", "CURVE"} or o.name in skip:
         return False
-    if o.name.endswith("_view") or o.name.startswith(("air_", "alert_")):
+    if o.name.endswith("_view") or o.name.startswith(PREFIXES):
         return False
     return not (cam and o.parent == cam)
 

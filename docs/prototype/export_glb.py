@@ -16,9 +16,16 @@ scene = bpy.context.scene
 
 cam = scene.camera
 drop = [o for o in scene.objects if o.type in {"LIGHT", "CAMERA"} or (cam and o.parent == cam)]
-drop += [o for o in scene.objects if o.name == "look_at"]
+drop += [o for o in scene.objects if o.name == "look_at" or o.name.startswith("label_")]
 for o in drop:
     bpy.data.objects.remove(o, do_unlink=True)
+
+# procedural textures (the plywood grain) do not exist in glTF: fall back to the material's plain colour
+for m in bpy.data.materials:
+    if m.node_tree:
+        for link in list(m.node_tree.links):
+            if link.to_node.type == "BSDF_PRINCIPLED" and link.from_node.type != "TEX_IMAGE":
+                m.node_tree.links.remove(link)
 
 # visibility keyframes are not part of glTF: show everything, the page hides what it needs
 for o in scene.objects:
