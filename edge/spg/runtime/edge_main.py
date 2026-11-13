@@ -94,7 +94,7 @@ class EdgeRuntime:
         tel = self.tel or {}
         if a["active"]:
             self.em.activate(self.zone, a["type"], now, source="controller",
-                             observed={k: tel.get(k) for k in ("t_air_c", "rh_pct", "fan_pct", "fan_current_a",
+                             observed={k: tel.get(k) for k in ("t_air_c", "rh_pct", "fan_pct", "fan_rpm",
                                                                "mains_ok", "mode")},
                              cause=a["type"], text=a.get("detail", a["type"]), onset=parse_iso(a["ts"]))
         else:

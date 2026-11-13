@@ -22,13 +22,14 @@ Timings expected from `config/safety.yaml` and `config/farm.yaml`: mains debounc
 | Check | Result | Notes |
 |---|---|---|
 | Common ground between the 12 V supply, the ESP32 and the Pi | | |
+| Buck output set to 5.0 V, before connecting the TP4056 | | Measured: V |
 | MT3608 output set to 5.0 V, before connecting the ESP32 | | Measured: V |
-| ACS712 divider output at zero current (expected about 1.67 V) | | Measured: V |
 | Fan accepts 3.3 V PWM | | |
 | PC817 output level with mains on and off | | On: / Off: |
 | `pio run -e esp32dev` compiles | | |
 | Real SMS numbers come from `config/secrets.local.yaml`, not a committed file | | |
-| Fan-stopped detection moved to the tachometer (see `firmware/README.md`) | | Required for test 3 |
+| Real drivers replace the stubs in `firmware/src/main.cpp`, including the tachometer | | Required for test 3 |
+| Wiring steps and tests of `docs/wiring/guide.md` all passed | | |
 
 ## Tests
 

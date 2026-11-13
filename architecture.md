@@ -49,10 +49,10 @@ mortality gain is claimed anywhere.
 |---|---|---|---|---|
 | Config loader, age-curve interpolation | Ala | Implemented | `edge/spg/config.py`, `edge/tests/test_climate_config.py` | |
 | Psychrometrics, stress index (felt T, broiler THI) | Ala | Implemented | `edge/spg/climate.py` | Default `rh_adjusted`, with `apply_when_dry: false`. |
-| Hardware abstraction layer (5 interfaces) | Ala | Implemented (interfaces only) | `edge/spg/controller/hal.py` | Interfaces: THSensor, Actuator (fan), CurrentSensor, PowerMonitor, SmsModem. Actuator registry: only the `fan` kind is supported; other kinds are rejected until they have safety rules (ROADMAP Step 1). |
+| Hardware abstraction layer (5 interfaces) | Ala | Implemented (interfaces only) | `edge/spg/controller/hal.py` | Interfaces: THSensor, Actuator (fan), Tachometer, PowerMonitor, SmsModem. Actuator registry: only the `fan` kind is supported; other kinds are rejected until they have safety rules (ROADMAP Step 1). |
 | Safety controller, Python reference of the ESP32 logic | Ala | Implemented (runs in the simulator only) | `edge/spg/controller/safety.py`, `edge/tests/test_safety.py` | Sensor validation, modes, clamps, cold lockout, heat emergency, slew limit, fan and power supervision, SMS logic. |
 | ESP32 firmware (C++ port of `safety.py`) | Ala | Planned | `firmware/README.md` | Waits for hardware. No PlatformIO project yet. |
-| Real drivers: SHT31/DHT22, relay or MOSFET, ACS712/SCT-013, mains opto, SIM800L/A7670 | Ala | Planned | `firmware/README.md` (table) | No part is confirmed. |
+| Real drivers: SHT31/DHT22, relay and PWM, tachometer, mains opto, SIM800L/A7670 | Ala | Planned | `firmware/README.md` (table), `docs/wiring/guide.md` | No part is confirmed. |
 | Simulated HAL: sensor faults, fan, current, mains, SMS | Ala | Simulated | `edge/spg/sim/hal_sim.py` | |
 | House thermal and moisture model, weather | Ala | Simulated, uncalibrated | `edge/spg/sim/house.py` | **Models a farm heater (8 kW, gas moisture).** This conflicts with the "no heater" constraint (§2.1). |
 | Flock behaviour and vision message generator | Ala | Simulated | `edge/spg/sim/birds.py` | Publishes in the draft vision format. |
@@ -142,9 +142,9 @@ flowchart TB
     TH1["T/RH probe s1<br/>SHT31 or DHT22"]
     TH2["T/RH probe s2"]
     REF["Reference thermometer<br/>(KPI only, missing)"]
-    CUR["Fan current sensor<br/>ACS712 / SCT-013"]
+    CUR["Fan tachometer<br/>GPIO34, 2 pulses per turn"]
     MAINS["Mains sense<br/>opto-isolated"]
-    FAN["Single ventilation fan<br/>relay or MOSFET PWM"]
+    FAN["Single 12 V 4-wire PWM fan<br/>behind a relay"]
     CAM["Camera ~1 m above pen<br/>(poster section 8)"]
     GSM["GSM modem<br/>SIM800L / A7670"]
   end
@@ -225,9 +225,9 @@ flowchart TB
 | Link | Protocol | Payload | Status |
 |---|---|---|---|
 | T/RH probes → ESP32 | I²C (SHT31, preferred) or DHT single-wire (DHT22) | raw T, RH | Planned |
-| Fan current → ESP32 | ADC (ACS712 for DC, SCT-013 clamp for AC) | amps | Planned |
+| Fan tachometer → ESP32 | Pulses on GPIO34, 10 kΩ pull-up to 3V3 | rpm | Planned |
 | Mains sense → ESP32 | GPIO through an opto-isolator | ok / lost | Planned |
-| ESP32 → fan | GPIO → relay/contactor (AC, on/off), or PWM → MOSFET (DC) | % → duty or stage | Planned |
+| ESP32 → fan | PWM 25 kHz on GPIO25, relay on the 12 V line (GPIO26) | % → duty | Planned |
 | ESP32 → GSM | UART AT commands | SMS text | Planned |
 | ESP32 ↔ edge | MQTT 3.1.1/5 over Wi-Fi (LAN), JSON validated against `shared/schemas/` | telemetry, alarms, commands, heartbeat | Topics and schemas implemented; transport planned |
 | Camera → vision | RTSP (IP camera) or the CSI ribbon (Raspberry Pi camera) | 1080p video, sampled at 1–5 fps | Feasibility only (`video_test.py` reads files; the RTSP URL form is documented) |
@@ -343,8 +343,8 @@ the project note.
 | Controller | ESP32 (PlatformIO, Arduino framework) | Watchdog on. The relay defaults to minimum ventilation on reset. |
 | T/RH | 2 × SHT31 (preferred) or DHT22 at bird height | Two probes allow fusion and disagreement checks (`max_disagreement_c` 2.0). |
 | Reference T | Independent thermometer (project note) | Used for KPIs only. Missing from the schemas. |
-| Fan driver | Relay/contactor (AC fan) or MOSFET PWM (12 V DC fan) | Single fan. The choice is open (D3). |
-| Fan feedback | ACS712 (DC) or SCT-013 clamp (AC) | The "relay on" signal proves nothing (`overview.md` §7). |
+| Fan driver | 12 V 4-wire PWM fan, relay on its 12 V line | Single fan (D3, decided 2026-11-12: 4-pin PWM with tach, 80 or 92 mm; model to be recorded when bought). |
+| Fan feedback | Fan tachometer | The "relay on" signal proves nothing (`overview.md` §7). |
 | Mains sense | Opto-isolated mains detector | |
 | GSM | SIM800L or A7670 | Needs its own 2 A supply. Coverage at the farm is unverified. |
 | Controller UPS | Small battery for the ESP32 and the modem | Otherwise the power-cut SMS cannot leave (project note). Not sized yet. |
@@ -537,8 +537,8 @@ stateDiagram-v2
 - The edge-down state is not reported unless a critical alarm is active (`docs/architecture.md` §7).
 - There is no "fan should be off but the house is cold and the fan is running" interlock beyond
   `fan_stuck_on`.
-- The `fan_stopped` logic assumes current is proportional to % (`amps_per_pct` 0.02). This must be
-  recalibrated for the real fan, including on/off cycling.
+- The `fan_stopped` logic assumes speed is proportional to % (`rpm_per_pct` 30). This must be
+  recalibrated for the real fan at Gate 1, test 9.
 
 ### ☁️ 3.3 Backend: MQTT infrastructure, edge API and Firebase integration
 
@@ -786,9 +786,9 @@ chicks arrive: backup thermostat, power-cut alert") drives priorities P0–P3.
 |---|---|---|---|---|
 | D1 | Pilot scale | 5-chick pen (project note, poster) vs 300 birds (`config/farm.yaml`) | Ala + partner | P0, house model, vision |
 | D2 | How chicks are kept warm when the project has no heater | Partner's existing brooder or thermostat (outside our control), or the project adds a heater later (§3.0) | Partner | Cold safety, scenarios |
-| D3 | Fan type | 12 V DC + MOSFET PWM (continuous %) vs mains AC + relay (on/off, minimum ventilation by timer) | Ala | Firmware, min-vent logic, current sensor |
+| D3 | Fan type | **Decided 2026-11-12**: one 12 V DC 4-wire PWM fan with tachometer (80 or 92 mm), relay on its 12 V line. Model to be recorded when bought | Ala | Firmware, min-vent logic |
 | D4 | Edge board | Raspberry Pi 4 2 GB / Raspberry Pi 5 / laptop; vision on the same board or not | Ala + Ahmed | P1, P7 |
-| D5 | Connectivity | Farm Wi-Fi or 4G router; GSM operator for SMS | Partner | SMS, app |
+| D5 | Connectivity | Farm Wi-Fi or 4G router. Pilot SMS: **decided 2026-11-12**, an Android phone as SMS gateway (SMSGate, local server, ESP32 on its hotspot), no GSM module; SIM800L or A7670E later (D10 in `ROADMAP.md`) | Partner | SMS, app |
 | D6 | Farm-offline detection | App-side banner only / Blaze plan / external scheduler | Ala | P4 |
 | D7 | Firebase role model | owner / operator / viewer; who may use manual control | Ala + partner | Rules, app |
 | D8 | Flutter state management and app languages | e.g. Provider vs Riverpod vs Bloc; FR/AR/EN | Ala | P5 |

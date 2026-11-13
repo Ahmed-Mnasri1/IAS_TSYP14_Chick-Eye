@@ -37,14 +37,14 @@ struct SafetyConfig {
     double fb_hysteresis_c = 1;
     std::vector<double> fb_stage_pct;    // < 0 means "minimum ventilation" (null in YAML)
     // fan monitor
-    double running_min_pct = 5, amps_per_pct = 0.02, min_current_ratio = 0.4, fault_delay_s = 20,
-           stuck_on_amps = 0.3;
+    double running_min_pct = 5, rpm_per_pct = 30, min_rpm_ratio = 0.4, min_rpm = 60, fault_delay_s = 20,
+           stuck_on_rpm = 450;
     // power
     double loss_debounce_s = 2;
     // sms
     std::vector<std::string> sms_alarm_types;
     double sms_if_unacked_after_s = 120, sms_if_app_unreachable_after_s = 30, sms_repeat_s = 1800,
-           sms_edge_timeout_s = 90;
+           sms_edge_timeout_s = 90, sms_unavailable_alarm_after_s = 60;
     std::vector<std::string> sms_recipients;
     // KPI probes (DS18B20, proposed D8)
     double probe_lo_c = -40, probe_hi_c = 80;
@@ -55,5 +55,13 @@ struct SafetyConfig {
 // Parse {"safety": {...safety.yaml...}, "agent_command_ttl_s": x, "age_curve": [ {...}, ... ]}.
 // Numbers may be JSON numbers or hex-float strings ("0x1.8p+3", exact). Returns false + err on error.
 bool parse_config(const char* json, SafetyConfig& cfg, AgeCurve& curve, std::string& err);
+
+// International phone number: "+", then 8 to 15 digits, the first not 0.
+bool is_e164(const std::string& number);
+
+// Replace cfg.sms_recipients with the real numbers of the git-ignored spg_secrets_local.h (a JSON
+// array of 1 to 5 distinct E.164 numbers, generated from config/secrets.local.yaml). On any error
+// returns false + err and leaves cfg unchanged.
+bool set_sms_recipients(const char* json_array, SafetyConfig& cfg, std::string& err);
 
 }  // namespace spg

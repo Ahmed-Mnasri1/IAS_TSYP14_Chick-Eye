@@ -45,7 +45,6 @@ flowchart LR
   subgraph BOITIER["Boîtier IP65"]
     ESP["ESP32-DevKitC-32E<br/>régulation mode A · sécurité<br/>watchdog · journal local"]
     REL["Relais 2 canaux"]
-    ACS["ACS712 5 A<br/>(courant ventilateurs)"]
     MAINS["Détection secteur PC817"]
     GSM["SIM800L (ou A7670E)"]
     BAT["2 × 18650 + TP4056 + MT3608"]
@@ -68,13 +67,12 @@ flowchart LR
   ESP -- PWM --> FAN
   FAN -- tachy --> ESP
   ESP --> REL --> FAN
-  ACS --> ESP
   MAINS --> ESP
   BAT --> ESP & GSM
   ESP -- UART --> GSM -- SMS --> PHONE
 
   CAM -- CSI --> VIS --> SCORE --> MQTT
-  ESP <-- "UART JSON (proposition)" --> MQTT
+  ESP <-- "USB série, JSON (proposition)" --> MQTT
   MQTT --> LOG
   MQTT <--> BR <--> CLOUD <--> APP
 
@@ -99,9 +97,9 @@ Reprise de la liste du prototype. Aucune pièce nouvelle n'est ajoutée ici. Deu
 | 5 | Capteur T/HR (×2) | SHT31 (GY-SHT31-D) | Mesure à hauteur des poussins. Deux sondes pour le contrôle croisé |
 | 6 | Capteur T/HR de repli | DHT22 / AM2302 | Secours si un SHT31 manque |
 | 7 | Relais | Module 2 canaux 5 V optocouplé (SRD-05VDC-SL-C) | Coupure de l'alimentation 12 V de chaque ventilateur |
-| 8 | MOSFET (alternative) | IRLZ44N ou module D4184 | PWM d'un ventilateur 2 fils (si pas de ventilateur 4 fils) |
+| 8 | Fusible 12 V | Porte-fusible en ligne + fusible 2 A | Protection de la ligne 12 V |
 | 9 | Ventilateurs (1 à 2) | 12 V DC 80 × 80 × 25 mm, 4 fils PWM | Extraction d'air, entrée d'air du côté opposé |
-| 10 | Capteur de courant | ACS712 5 A | Vérifier que les ventilateurs consomment, donc tournent |
+| 10 | Convertisseur abaisseur | LM2596 ou MP1584, réglable, 2 A ou plus | 12 V vers 5,0 V pour le chargeur TP4056 |
 | 11 | Thermomètre de référence | Xiaomi Mijia LYWSD03MMC | Mesure indépendante pour les indicateurs |
 | 12 | Alimentation Pi | Alimentation officielle 15 W USB-C | Alimenter le Raspberry Pi |
 | 13 | Alimentation 12 V | Mean Well LRS-35-12 | Ventilateurs |
@@ -132,36 +130,30 @@ Choix des broches ESP32. Les broches de démarrage (GPIO 0, 2, 5, 12, 15) sont �
 | SHT31 n°2 | VIN / GND | 3V3 / GND | 3,3 V | — | ADR à VIN → adresse 0x45 (même bus) |
 | SHT31 n°2 | SDA / SCL | GPIO21 / GPIO22 | 3,3 V | I²C | Même bus que le n°1 |
 | DHT22 (repli) | VCC / DATA / GND | 3V3 / GPIO4 / GND | 3,3 V | Bus 1 fil propriétaire | Résistance de tirage 10 kΩ si absente du module. Lecture ≥ 2 s |
-| Ventilateur 1 | +12 V (rouge) | Contact NO du relais CH1, alimenté par le 12 V | 12 V | — | Via l'ACS712 (ligne commune) |
+| Ventilateur 1 | +12 V (rouge) | Contact NO du relais CH1, alimenté par le 12 V | 12 V | — | Après le fusible de 2 A |
 | Ventilateur 1 | GND (noir) | GND commun 12 V / ESP32 | 0 V | — | **Masse commune obligatoire** pour le PWM et le tachymètre |
 | Ventilateur 1 | PWM (bleu) | GPIO25 | 3,3 V logique | PWM 25 kHz (LEDC) | Entrée à collecteur ouvert côté ventilateur. Vérifier qu'il accepte 3,3 V |
 | Ventilateur 1 | TACH (jaune/vert) | GPIO34 + 10 kΩ vers 3V3 | 3,3 V | Impulsions (2/tour), interruption | Collecteur ouvert : ne jamais tirer vers 12 V |
 | Ventilateur 2 | PWM / TACH | GPIO32 / GPIO35 + 10 kΩ vers 3V3 | 3,3 V | PWM 25 kHz / impulsions | Comme le ventilateur 1. Relais CH2 |
 | Relais CH1 / CH2 | IN1 / IN2 | GPIO26 / GPIO27 | 3,3 V logique, bobine 5 V | GPIO | Module actif à l'état bas. Ventilateurs sur NO, voir la remarque ci-dessous |
 | Relais | VCC / GND | 5 V (sortie MT3608) / GND | 5 V | — | Garder l'opto-isolation (cavalier JD-VCC) si le module l'a |
-| MOSFET (alternative) | Grille | GPIO25, avec 100 Ω en série et 10 kΩ vers GND | 3,3 V | PWM | Seulement pour un ventilateur 2 fils. Diode de roue libre nécessaire avec un IRLZ44N nu |
-| ACS712 | VCC / GND | 5 V (MT3608) / GND | 5 V | — | En série dans le +12 V commun des ventilateurs |
-| ACS712 | OUT | GPIO36 (ADC1) via un pont 10 kΩ / 20 kΩ | 0 à 3,3 V après le pont | Analogique | Sortie à 2,5 V sans courant, 185 mV/A |
 | Détection secteur PC817 | Côté AC (L/N) | 230 V en amont des alimentations | **230 V** | — | Bornes isolées dans le boîtier |
 | Détection secteur PC817 | VCC / OUT / GND | 3V3 / GPIO33 / GND | 3,3 V | GPIO (interruption + anti-rebond) | Niveau actif selon le module, à vérifier |
 | SIM800L EVB | VCC / GND | Sortie protégée du TP4056 (3,7 à 4,2 V) / GND | 3,4 à 4,4 V | — | 1000 µF au plus près. Pics de 2 A. **Ne jamais l'alimenter depuis le 3V3 de l'ESP32** |
 | SIM800L EVB | TXD / RXD | GPIO16 (RX2) / GPIO17 (TX2) | 3,3 V logique | UART 9600 bauds | La carte EVB accepte une logique de 3,3 V. Vérifier le modèle exact |
 | SIM800L EVB | RST | GPIO18 | 3,3 V | GPIO | Remise à zéro matérielle si le modem ne répond plus |
 | Batterie (mesure) | B+ | GPIO39 (ADC1) via un pont 100 kΩ / 100 kΩ | ≤ 2,1 V à l'entrée | Analogique | Niveau de batterie dans la télémétrie |
-| ESP32 | 5V (VIN) / GND | Sortie MT3608 réglée à 5,0 V | 5 V | — | Ne pas brancher l'USB de l'ESP32 en même temps, sauf pour flasher |
-| ESP32 ↔ Raspberry Pi | GPIO23 (TX1) → GPIO15 / RXD (broche 10) | — | 3,3 V | UART 115200 bauds, JSON par ligne | Liaison filaire, sans Wi-Fi (proposition) |
-| ESP32 ↔ Raspberry Pi | GPIO19 (RX1) ← GPIO14 / TXD (broche 8) | — | 3,3 V | UART | Désactiver la console série et le Bluetooth sur l'UART principal du Pi |
-| ESP32 ↔ Raspberry Pi | GND | GND (broche 6) | 0 V | — | Masse commune de la liaison |
+| ESP32 | 5V (VIN) / GND | Sortie MT3608 réglée à 5,0 V | 5 V | — | Peut rester branché avec l'USB sur une DevKitC V4 (diode D3). Vérifier sur une carte clone : étape 5 de `docs/wiring/guide.md` |
+| ESP32 ↔ Raspberry Pi | Micro-USB (`Serial`, pont CP2102N) | Port USB-A du Pi (`/dev/ttyUSB0`) | USB | Série 115200 bauds, JSON par ligne | Liaison filaire, sans Wi-Fi. Câble normal, qui porte aussi la masse commune |
 | Caméra OV5647 | Nappe 15 broches | Port CSI caméra du Pi 4 | 3,3 V (interne) | CSI-2 | Nappe de 50 cm. Contacts côté connecteur HDMI |
 | Raspberry Pi 4 | USB-C | Alimentation officielle 15 W | 5,1 V / 3 A | — | — |
-| TP4056 | Entrée USB | Un port USB-A du Raspberry Pi | 5 V | — | Recharge la batterie tant que le secteur est présent |
+| TP4056 | IN+ / IN− | Sortie du convertisseur abaisseur, réglée à 5,0 V | 5 V | — | Recharge la batterie tant que le secteur est présent. Masse commune sur OUT−, jamais sur B− |
 | Thermomètre Xiaomi | — | Aucune liaison, ou lecture BLE par le Pi (proposition) | Pile CR2032 | BLE | Indépendant de la sonde de régulation |
 
 **Remarques de câblage (proposition)**
 - **Ventilateurs sur le contact NO.** Un ventilateur 4 fils dont l'entrée PWM n'est pas pilotée tourne à 100 %. Au démarrage, l'ESP32 règle d'abord le PWM à la ventilation minimale, puis ferme les relais. Pendant le redémarrage de l'ESP32, le relais est ouvert et le ventilateur s'arrête quelques secondes. Ce comportement est voulu pour des poussins sensibles au froid. Le watchdog borne cette durée.
 - **Lecture du tachymètre.** Le capteur de vitesse n'est lu de façon fiable qu'à un rapport cyclique supérieur à 0 %. Pour arrêter un ventilateur, on ouvre le relais.
 - **Pièces hors liste, à valider.**
-  - Une diode de roue libre (ex. 1N4007) si l'on utilise un IRLZ44N nu.
   - Un disjoncteur ou fusible de protection pour le 230 V, s'il n'existe pas déjà à la ferme.
 
 ### ⚡ 3.2 Schéma d'alimentation
@@ -171,16 +163,15 @@ flowchart TB
   MAINS["Secteur 230 V AC<br/>(protection de la ferme, à vérifier)"]
 
   MAINS --> LRS["Mean Well LRS-35-12<br/>12 V / 3 A"]
-  LRS --> ACS["ACS712 (série)"] --> RELAY["Relais CH1 / CH2 (NO)"] --> FANS["Ventilateurs 12 V<br/>(~0,1 à 0,3 A chacun)"]
+  LRS --> FUSE["Fusible 2 A"] --> RELAY["Relais CH1 / CH2 (NO)"] --> FANS["Ventilateurs 12 V<br/>(~0,1 à 0,3 A chacun)"]
 
   MAINS --> PIPSU["Alim. officielle Pi<br/>5,1 V / 3 A"] --> PI["Raspberry Pi 4"]
-  PI -- "USB-A 5 V" --> TP["TP4056 + DW01<br/>chargeur / protection"]
+  FUSE --> BUCK["Abaisseur 12 V → 5,0 V"] --> TP["TP4056 + DW01<br/>chargeur / protection"]
   TP <--> BATT["2 × 18650 en parallèle<br/>3,7 V · 5,2 Ah"]
   TP -- "3,7 à 4,2 V" --> SIM["SIM800L + 1000 µF"]
   TP -- "3,7 à 4,2 V" --> MT["MT3608 → 5,0 V"]
   MT --> ESP["ESP32 (VIN)"]
   MT --> REL5["Bobines relais 5 V"]
-  MT --> ACS5["ACS712 5 V"]
   ESP -- "3V3" --> SENS["SHT31 ×2, DHT22,<br/>PC817 côté DC, tirages tachy"]
 
   MAINS -. "détection" .-> PC["PC817 230 V"] -. "GPIO33" .-> ESP
@@ -209,7 +200,7 @@ flowchart TB
 | `regulation` | 10 s | Exécute le mode A (section 5) et applique la correction du mode C si elle est valide. Applique ensuite les bornes de sécurité, puis règle le PWM |
 | `pwm` | à chaque changement | LEDC 25 kHz, 10 bits, une voie par ventilateur. Rampe limitée (proposition : 10 %/s) pour éviter les à-coups |
 | `tachy` | 1 s | Compte les impulsions par interruption sur GPIO34/35. tr/min = impulsions × 60 / 2 |
-| `supervision` | 1 s | Ventilateur commandé à plus de 0 % mais à moins de 300 tr/min pendant 20 s → `ventilateur_arrete`. Le courant de l'ACS712 confirme. Secteur perdu (GPIO33 stable 500 ms) → `coupure_secteur`, qui masque `ventilateur_arrete`. Mesure aussi la batterie |
+| `supervision` | 1 s | Ventilateur commandé mais tachymètre très inférieur à la vitesse attendue pendant 20 s → `ventilateur_arrete`. Secteur perdu (GPIO33 stable 500 ms) → `coupure_secteur`, qui masque `ventilateur_arrete`. Mesure aussi la batterie |
 | `liaison_pi` | 10 s, + événements | Envoie la télémétrie en JSON par ligne. Reçoit les corrections du mode C, les commandes manuelles et les acquittements. Contrôle `seq`, la durée de validité (`ttl`) et le CRC |
 | `sms` | sur événement | Commandes AT au SIM800L (`AT+CMGF=1`, `AT+CMGS`). File d'attente de 10 messages. 3 essais avec 30 s d'écart. Réinitialise le modem par RST si aucune réponse |
 | `journal` | sur événement | Tampon circulaire dans la mémoire flash (LittleFS, ~1 Mo) des événements et de la télémétrie à 1 min quand le Pi est injoignable. Vidé vers le Pi au retour |
@@ -486,10 +477,10 @@ fonction correction_c():
 |---|---|---|---|
 | Caméra (image noire, figée, nappe débranchée) | Pas d'image depuis 30 s, ou `Q` mauvais | Le Pi envoie `corr = 0`. L'ESP32 reste en mode A (C → A) | Application : « vision indisponible ». Pas de SMS (proposition) |
 | IA (service planté, détections aberrantes) | Pas d'indices depuis 30 s, ou nombre de poussins détectés ≠ 5 pendant plus de 5 min | Idem : retour au mode A. Redémarrage du service | Application |
-| Raspberry Pi (planté, SD corrompue) | Pas de trame UART depuis 120 s | L'ESP32 reste en mode A. Il garde son journal en flash et envoie lui-même les SMS critiques | SMS « Pi injoignable » après 10 min (proposition) |
+| Raspberry Pi (planté, SD corrompue) | Pas de trame UART depuis 120 s | L'ESP32 reste en mode A. Il garde son journal en flash et envoie lui-même les SMS critiques | SMS « edge_silent » après 90 s sans message du Pi |
 | Réseau ou internet | La passerelle ne joint plus le cloud | **Aucun effet sur la régulation.** Le journal reste local. Les données sont envoyées au retour | Côté application : bandeau « hors ligne depuis … ». SMS par GSM pour les alertes critiques |
-| Électricité | PC817 (GPIO33), confirmé par le courant ACS712 nul | Ventilateurs et Pi s'arrêtent (et le chauffage de la ferme s'il est électrique). L'ESP32 sur batterie envoie le SMS et répète toutes les 30 min sans acquittement | SMS critique, avec le **risque de froid** |
-| Ventilateur bloqué | PWM > 0 mais < 300 tr/min pendant 20 s, et courant ACS712 faible | Relance (relais ouvert puis fermé, une fois) puis autre ventilateur à 100 % s'il existe | SMS critique |
+| Électricité | PC817 (GPIO33) | Ventilateurs et Pi s'arrêtent (et le chauffage de la ferme s'il est électrique). L'ESP32 sur batterie envoie le SMS et répète toutes les 30 min sans acquittement | SMS critique, avec le **risque de froid** |
+| Ventilateur bloqué | Vitesse lue au tachymètre très inférieure à la vitesse attendue pendant 20 s (`fan_monitor`) | Relance (relais ouvert puis fermé, une fois) puis autre ventilateur à 100 % s'il existe | SMS critique |
 | Capteur T/HR | Plage, figé, périmé, écart > 2 °C entre sondes | Une seule sonde valide : on la garde, avec une alerte. Aucune : dernière commande conservée, jamais sous `PWM_min` | Application, puis SMS si aucune sonde |
 | ESP32 (blocage logiciel) | Watchdog | Redémarrage en moins de 10 s, avec le PWM minimal d'abord | Cause du redémarrage journalisée |
 | Module GSM | Pas de réponse aux commandes AT | Réinitialisation par RST. L'application reste un deuxième canal | Application |
@@ -742,11 +733,11 @@ Avec 5 poussins sur une dizaine de jours, les résultats sont **décrits sans te
 | # | Décision | Options |
 |---|---|---|
 | E1 | Le Raspberry Pi 4 (2 Go) suffit-il pour la vision ? | Mesurer tôt. Sinon, variante de la note : vision sur un portable, ESP32 pour la commande |
-| E2 | Liaison ESP32 ↔ Pi | UART filaire (proposé ici) ou MQTT par Wi-Fi |
-| E3 | Ventilateurs 4 fils PWM ou 2 fils + MOSFET | Le 4 fils donne le tachymètre et le PWM sans MOSFET |
+| E2 | Liaison ESP32 ↔ Pi | Série par le câble USB de l'ESP32 (provisoire) |
+| E3 | Type de ventilateur | 4 fils PWM (provisoire) : il donne le tachymètre et le PWM sans MOSFET |
 | E4 | Valeurs de `PWM_min`, des paliers, de l'hystérésis et du temps d'attente | Calibration sur banc (phase 1) |
 | E5 | Poids et seuils du score du mode C, fenêtre du halètement | Calibration sur annotations (porte 2). À fixer avant les essais |
-| E6 | Alimentation du TP4056 par un port USB du Pi | Ajouter un petit convertisseur 12 V → 5 V (pièce hors liste) pour découpler l'ESP32 du Pi |
+| E6 | Alimentation du TP4056 | Convertisseur 12 V → 5 V sur la ligne 12 V (provisoire), pour découpler l'ESP32 du Pi |
 | E7 | Lecture du thermomètre de référence | Export manuel quotidien ou lecture BLE par le Pi |
 | E8 | Stockage vidéo pour 14 jours (la carte de 32 Go ne suffit pas) | Copie quotidienne sur disque, ou résolution réduite |
 | E9 | Périmètre et coût de l'application : développement, hébergement, carte SIM | La note : non chiffrés |

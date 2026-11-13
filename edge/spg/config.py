@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -128,3 +129,95 @@ class Config:
             if z["id"] == zone_id:
                 return z
         raise ConfigError(f"zone {zone_id} not in farm.yaml")
+
+
+# --- Real SMS numbers --------------------------------------------------------------------------
+# config/safety.yaml holds placeholders only (used by the simulator and the tests). The real
+# numbers live in config/secrets.local.yaml, which git ignores; only the firmware build reads them
+# (edge/tools/export_firmware_config.py writes them into a git-ignored header).
+
+SECRETS_FILE = "secrets.local.yaml"
+MAX_SMS_RECIPIENTS = 5
+_E164 = re.compile(r"^\+[1-9]\d{7,14}$")
+_PLACEHOLDER = re.compile(r"^\+2160{7}\d$")      # +21600000000 .. +21600000009: not allocated
+
+
+def is_e164(number: object) -> bool:
+    return isinstance(number, str) and bool(_E164.match(number))
+
+
+def is_placeholder_number(number: object) -> bool:
+    return isinstance(number, str) and bool(_PLACEHOLDER.match(number))
+
+
+def check_placeholder_recipients(safety: dict) -> None:
+    """safety.yaml is committed: refuse anything there that could be a real phone number."""
+    for n in require(safety, "sms.recipients"):
+        if not is_placeholder_number(n):
+            raise ConfigError(f"config/safety.yaml sms.recipients: {n!r} is not a placeholder "
+                              f"(+2160000000x). Real numbers go in config/{SECRETS_FILE}")
+
+
+def load_sms_recipients(config_dir: str | Path | None = None) -> list[str] | None:
+    """Real SMS numbers from config/secrets.local.yaml, in list order (farmer, farm helper, team
+    member: all texted at once). None when the file does not exist."""
+    d = Path(config_dir or os.environ.get("SPG_CONFIG_DIR") or DEFAULT_CONFIG_DIR)
+    path = d / SECRETS_FILE
+    if not path.exists():
+        return None
+    numbers = require(load_yaml(path), "sms.recipients")
+    where = f"{path.name} sms.recipients"
+    if not isinstance(numbers, list) or not 1 <= len(numbers) <= MAX_SMS_RECIPIENTS:
+        raise ConfigError(f"{where}: expected a list of 1 to {MAX_SMS_RECIPIENTS} numbers")
+    for n in numbers:
+        if not is_e164(n):
+            raise ConfigError(f"{where}: {n!r} is not an international number such as +216XXXXXXXX "
+                              "(write it in quotes, with no spaces)")
+        if is_placeholder_number(n):
+            raise ConfigError(f"{where}: {n} is the placeholder, not a real number")
+    if len(set(numbers)) != len(numbers):
+        raise ConfigError(f"{where}: a number is listed twice")
+    return list(numbers)
+
+
+SMS_BACKENDS = ("phone_gateway", "sim800l")
+_HOST = re.compile(r"^(auto|[A-Za-z0-9.-]{1,253})$")
+
+
+def load_sms_transport(config_dir: str | Path | None = None) -> dict | None:
+    """How the ESP32 sends SMS, from config/secrets.local.yaml `sms.backend`:
+    - phone_gateway: an Android phone running "SMS Gateway for Android" in local-server mode; the ESP32
+      joins the phone's Wi-Fi hotspot and posts to it. Settings in `sms.phone_gateway`.
+    - sim800l: a GSM module on Serial2 (pins in firmware/README.md). No settings.
+    None when the file or `sms.backend` is missing: the firmware then sends no SMS."""
+    d = Path(config_dir or os.environ.get("SPG_CONFIG_DIR") or DEFAULT_CONFIG_DIR)
+    path = d / SECRETS_FILE
+    if not path.exists():
+        return None
+    sms = load_yaml(path).get("sms") or {}
+    backend = sms.get("backend")
+    if backend is None:
+        return None
+    if backend not in SMS_BACKENDS:
+        raise ConfigError(f"{SECRETS_FILE} sms.backend: {backend!r}, expected one of {', '.join(SMS_BACKENDS)}")
+    if backend == "sim800l":
+        return {"backend": backend}
+    g = sms.get("phone_gateway")
+    where = f"{SECRETS_FILE} sms.phone_gateway"
+    if not isinstance(g, dict):
+        raise ConfigError(f"{where}: missing (wifi_ssid, wifi_password, host, port, username, password)")
+    for key in ("wifi_ssid", "wifi_password", "username", "password"):
+        if not isinstance(g.get(key), str) or not g[key]:
+            raise ConfigError(f"{where}.{key}: missing or empty (write it in quotes)")
+        if not g[key].isprintable() or len(g[key]) > 64:
+            raise ConfigError(f"{where}.{key}: at most 64 printable characters")
+    if not 8 <= len(g["wifi_password"]) <= 63:
+        raise ConfigError(f"{where}.wifi_password: a WPA2 hotspot password has 8 to 63 characters")
+    host = str(g.get("host", "auto"))
+    if not _HOST.match(host):
+        raise ConfigError(f"{where}.host: 'auto' (the phone's own hotspot address) or an IP address")
+    port = g.get("port", 8080)
+    if not isinstance(port, int) or not 1 <= port <= 65535:
+        raise ConfigError(f"{where}.port: a number from 1 to 65535")
+    return {"backend": backend, "wifi_ssid": g["wifi_ssid"], "wifi_password": g["wifi_password"],
+            "host": host, "port": port, "username": g["username"], "password": g["password"]}

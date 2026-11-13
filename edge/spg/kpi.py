@@ -16,11 +16,12 @@ FAULT_EXPECTED_EVENTS = {
     "power_cut": ("power_loss",),
     "heater_failure": ("cold_stress", "cold_emergency"),
     "agent_crash": ("fallback_mode",),
-    "edge_down": ("fallback_mode",),
+    "edge_down": ("edge_silent", "fallback_mode"),
     "sensor_stuck": ("sensor_degraded", "sensor_failure"),
     "sensor_dropout": ("sensor_degraded", "sensor_failure"),
     "sensor_spike": ("sensor_degraded", "sensor_failure"),
-    "current_sensor_dead": ("fan_stopped",),
+    "tach_dead": ("fan_stopped",),
+    "gsm_down": ("sms_unavailable",),
 }
 
 

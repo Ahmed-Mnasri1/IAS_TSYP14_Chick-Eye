@@ -84,10 +84,11 @@ bool parse_config(const char* json, SafetyConfig& c, AgeCurve& curve, std::strin
 
     JsonVariantConst fm = s["fan_monitor"];
     c.running_min_pct = num(fm["running_min_pct"]);
-    c.amps_per_pct = num(fm["amps_per_pct"]);
-    c.min_current_ratio = num(fm["min_current_ratio"]);
+    c.rpm_per_pct = num(fm["rpm_per_pct"]);
+    c.min_rpm = num(fm["min_rpm"]);
+    c.min_rpm_ratio = num(fm["min_rpm_ratio"]);
     c.fault_delay_s = num(fm["fault_delay_s"]);
-    c.stuck_on_amps = num(fm["stuck_on_amps"]);
+    c.stuck_on_rpm = num(fm["stuck_on_rpm"]);
     c.loss_debounce_s = num(s["power"]["loss_debounce_s"]);
 
     JsonVariantConst sm = s["sms"];
@@ -97,6 +98,7 @@ bool parse_config(const char* json, SafetyConfig& c, AgeCurve& curve, std::strin
     c.sms_if_app_unreachable_after_s = num(sm["if_app_unreachable_after_s"]);
     c.sms_repeat_s = num(sm["repeat_s"]);
     c.sms_edge_timeout_s = num(sm["edge_timeout_s"]);
+    if (!sm["unavailable_alarm_after_s"].isNull()) c.sms_unavailable_alarm_after_s = num(sm["unavailable_alarm_after_s"]);
     c.sms_recipients.clear();
     for (JsonVariantConst v : sm["recipients"].as<JsonArrayConst>()) c.sms_recipients.push_back(v.as<const char*>());
 
@@ -128,6 +130,51 @@ bool parse_config(const char* json, SafetyConfig& c, AgeCurve& curve, std::strin
         err = "age_curve: no points";
         return false;
     }
+    return true;
+}
+
+bool is_e164(const std::string& n) {
+    if (n.size() < 9 || n.size() > 16 || n[0] != '+' || n[1] < '1' || n[1] > '9') return false;
+    for (size_t i = 2; i < n.size(); ++i)
+        if (n[i] < '0' || n[i] > '9') return false;
+    return true;
+}
+
+bool set_sms_recipients(const char* json_array, SafetyConfig& cfg, std::string& err) {
+    constexpr size_t kMaxRecipients = 5;   // same limit as spg.config.MAX_SMS_RECIPIENTS
+    JsonDocument doc;
+    DeserializationError e = deserializeJson(doc, json_array);
+    if (e) {
+        err = std::string("SMS recipients JSON: ") + e.c_str();
+        return false;
+    }
+    if (!doc.is<JsonArrayConst>()) {
+        err = "SMS recipients: expected a JSON array";
+        return false;
+    }
+    std::vector<std::string> out;
+    for (JsonVariantConst v : doc.as<JsonArrayConst>()) {
+        if (!v.is<const char*>()) {
+            err = "SMS recipients: every number must be a string";
+            return false;
+        }
+        std::string n = v.as<const char*>();
+        if (!is_e164(n)) {
+            err = "SMS recipients: not an international number: " + n;
+            return false;
+        }
+        for (const std::string& seen : out)
+            if (seen == n) {
+                err = "SMS recipients: listed twice: " + n;
+                return false;
+            }
+        out.push_back(n);
+    }
+    if (out.empty() || out.size() > kMaxRecipients) {
+        err = "SMS recipients: expected 1 to 5 numbers";
+        return false;
+    }
+    cfg.sms_recipients = out;
     return true;
 }
 

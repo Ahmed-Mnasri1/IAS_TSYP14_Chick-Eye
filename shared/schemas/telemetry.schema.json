@@ -4,7 +4,7 @@
   "title": "Controller telemetry (ESP32 -> edge). Topic: farm/{farm}/zone/{zone}/telemetry",
   "type": "object",
   "required": ["ts", "zone", "mode", "age_days", "target_c", "t_air_c", "rh_pct", "sensor_status",
-               "fan_request_pct", "fan_pct", "fan_current_a", "fan_running", "mains_ok", "overrides"],
+               "fan_request_pct", "fan_pct", "fan_rpm", "fan_running", "mains_ok", "overrides"],
   "properties": {
     "ts": {"$ref": "common.schema.json#/$defs/ts"},
     "zone": {"$ref": "common.schema.json#/$defs/zone"},
@@ -27,7 +27,7 @@
                      "fault": {"type": ["string", "null"]}}}},
     "fan_request_pct": {"$ref": "common.schema.json#/$defs/pct", "description": "what the active mode asked for"},
     "fan_pct": {"$ref": "common.schema.json#/$defs/pct", "description": "what the safety layer applied"},
-    "fan_current_a": {"type": ["number", "null"]},
+    "fan_rpm": {"type": ["number", "null"]},
     "fan_running": {"type": "boolean"},
     "mains_ok": {"type": "boolean"},
     "edge_link": {"type": "boolean"},

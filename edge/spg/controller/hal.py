@@ -2,7 +2,7 @@
 
 The safety controller only talks to these interfaces. The simulator implements them in
 spg/sim/hal_sim.py; the ESP32 firmware implements the same five interfaces in C++
-(SHT31/DHT22, relay or MOSFET PWM, ACS712/SCT-013, mains-sense opto, SIM800L).
+(SHT31/DHT22, 4-wire PWM fan behind a relay, tachometer, mains-sense opto, GSM modem).
 Swapping simulated for real hardware changes nothing in the agent, backend or app:
 they only see the MQTT contract in shared/schemas.
 """
@@ -45,8 +45,11 @@ class TempProbe(Protocol):
     def read_c(self) -> float | None: ...
 
 
-class CurrentSensor(Protocol):
-    def read_amps(self) -> float | None: ...
+class Tachometer(Protocol):
+    """Speed of the fan from its tachometer output (2 pulses per turn)."""
+
+    def read_rpm(self) -> float | None:
+        """Turns per minute (0.0 for a stopped fan), or None if it cannot be read."""
 
 
 class PowerMonitor(Protocol):
@@ -56,12 +59,16 @@ class PowerMonitor(Protocol):
 class SmsModem(Protocol):
     def send(self, to: str, text: str) -> bool: ...
 
+    def ready(self) -> bool:
+        """False while no SMS can leave: GSM modem not registered, or phone gateway unreachable."""
+        ...
+
 
 @dataclass
 class ControllerHal:
     sensors: list[THSensor]
     fan: FanDriver
-    current: CurrentSensor
+    tach: Tachometer
     power: PowerMonitor
     sms: SmsModem
     # further actuators as (kind, driver), e.g. a second fan: [("fan", fan2)]

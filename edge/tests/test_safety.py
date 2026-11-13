@@ -88,7 +88,7 @@ def test_slew_limit(rig, cfg):
 def test_fan_stopped_alarm_and_sms(rig, cfg):
     r = rig()
     r.run(120, agent_pct=60)
-    r.current.broken = True
+    r.tach.broken = True
     r.run(cfg.safety["fan_monitor"]["fault_delay_s"] - 5, agent_pct=60)
     assert not r.active("fan_stopped")
     r.run(10, agent_pct=60)
@@ -97,10 +97,97 @@ def test_fan_stopped_alarm_and_sms(rig, cfg):
     assert any(s["alarm"] == "fan_stopped" for s in r.sms_out)
 
 
+def test_a_slow_fan_counts_as_stopped(rig, cfg):
+    fm = cfg.safety["fan_monitor"]
+    r = rig()
+    r.run(120, agent_pct=60)
+    pct = r.fan.pct
+    r.tach.value = fm["rpm_per_pct"] * pct * (fm["min_rpm_ratio"] - 0.1)      # turning, far too slowly
+    r.run(fm["fault_delay_s"] + 10, agent_pct=60)
+    assert r.active("fan_stopped") and r.last["fan_running"] is False
+
+
+def test_no_tachometer_signal_counts_as_stopped(rig, cfg):
+    r = rig()
+    r.run(120, agent_pct=60)
+    r.tach.read_rpm = lambda: None
+    r.run(cfg.safety["fan_monitor"]["fault_delay_s"] + 10, agent_pct=60)
+    assert r.active("fan_stopped") and r.last["fan_rpm"] is None
+
+
+def test_healthy_fan_reports_rpm(rig):
+    r = rig()
+    r.run(120, agent_pct=60)
+    assert r.last["fan_rpm"] == pytest.approx(30 * r.fan.pct, abs=1) and r.last["fan_running"] is True
+    assert not r.active("fan_stopped")
+
+
+def test_fan_turning_while_commanded_off_raises_stuck_on(rig, cfg):
+    fm = cfg.safety["fan_monitor"]
+    r = rig()
+    for s in (0, fm["fault_delay_s"] + 1):
+        r.ctl._supervise_fan(0.0, fm["stuck_on_rpm"] + 100, True, r.now + s)
+    assert r.active("fan_stuck_on")
+
+
+def edge_silent_sms(r):
+    return [s for s in r.sms_out if s["alarm"] == "edge_silent"]
+
+
+def test_silent_edge_box_sends_an_sms_at_the_timeout(rig, cfg):
+    sms = cfg.safety["sms"]
+    r = rig()
+    r.run(120, agent_pct=40)
+    r.run(sms["edge_timeout_s"] - 10, heartbeat=False)
+    assert not r.active("edge_silent") and not r.sms_out
+    r.run(20, heartbeat=False)
+    assert r.active("edge_silent")
+    assert [s["reason"] for s in edge_silent_sms(r)] == ["edge_down"] * len(sms["recipients"])
+
+
+def test_silent_edge_box_repeats_the_sms_and_clears_when_it_returns(rig, cfg):
+    sms = cfg.safety["sms"]
+    r = rig()
+    r.run(sms["edge_timeout_s"] + 10, heartbeat=False)
+    first = len(edge_silent_sms(r))
+    r.run(sms["repeat_s"] - 60, heartbeat=False)
+    assert len(edge_silent_sms(r)) == first
+    r.run(120, heartbeat=False)
+    assert len(edge_silent_sms(r)) == 2 * first
+    r.run(10)
+    assert not r.active("edge_silent")
+
+
+def test_edge_box_never_heard_since_boot_counts_as_silent(rig, cfg):
+    r = rig()
+    r.run(cfg.safety["sms"]["edge_timeout_s"] + 10, heartbeat=False)
+    assert r.active("edge_silent") and edge_silent_sms(r)
+
+
+def test_agent_crash_with_a_live_edge_box_is_not_edge_silent(rig):
+    r = rig()
+    r.run(400)                                 # heartbeat alive, no agent command
+    assert r.active("fallback_mode") and not r.active("edge_silent")
+
+
+def test_power_cut_is_one_alarm_and_the_pi_gets_time_to_boot(rig, cfg):
+    timeout = cfg.safety["sms"]["edge_timeout_s"]
+    r = rig()
+    r.run(120, agent_pct=40)
+    r.power.ok, r.tach.broken = False, True
+    r.run(600, heartbeat=False)                # the Pi has no backup battery: it is off too
+    assert r.active("power_loss") and not r.active("edge_silent")
+    r.power.ok, r.tach.broken = True, False
+    r.run(timeout - 10, heartbeat=False)       # mains back, the Pi is booting
+    assert not r.active("edge_silent")
+    r.run(20, heartbeat=False)
+    assert r.active("edge_silent")
+
+
 def test_ack_stops_sms(rig, cfg):
     r = rig()
     r.run(120, agent_pct=60)
-    r.current.broken = True
+    r.tach.broken = True
     r.run(30, agent_pct=60)
     r.ctl.on_alarm_ack("fan_stopped", r.now)
     r.run(600, agent_pct=60)
@@ -111,7 +198,7 @@ def test_power_loss_offline_sends_sms_fast_and_suppresses_fan_alarm(rig, cfg):
     r = rig()
     r.run(120, agent_pct=60)
     r.power.ok = False
-    r.current.broken = True
+    r.tach.broken = True
     r.run(cfg.safety["sms"]["if_app_unreachable_after_s"] + 10, agent_pct=60, cloud_ok=False)
     assert r.active("power_loss") and not r.active("fan_stopped")
     assert [s["reason"] for s in r.sms_out if s["alarm"] == "power_loss"] == ["no_internet"]
@@ -120,7 +207,7 @@ def test_power_loss_offline_sends_sms_fast_and_suppresses_fan_alarm(rig, cfg):
 def test_sms_sent_when_edge_box_is_dead(rig, cfg):
     r = rig()
     r.run(120, agent_pct=60)
-    r.current.broken = True
+    r.tach.broken = True
     r.run(cfg.safety["sms"]["edge_timeout_s"] + 60, heartbeat=False)
     assert any(s["alarm"] == "fan_stopped" and s["reason"] == "edge_down" for s in r.sms_out)
 
@@ -168,7 +255,7 @@ def test_cold_emergency_alarm(rig, cfg):
 def test_telemetry_and_alarms_match_schemas(rig):
     r = rig()
     r.run(60, agent_pct=40)
-    r.current.broken = True
+    r.tach.broken = True
     r.run(60, agent_pct=40)
     assert errors("telemetry", r.last) == []
     assert r.alarms and all(errors("alarm", a) == [] for a in r.alarms)
@@ -183,3 +270,24 @@ def test_ignores_old_or_foreign_commands(rig):
                             "decision_id": "other-zone", "ts": "x"}, r.now)
     r.run(60)
     assert r.fan.pct == pytest.approx(40)
+
+
+def test_sms_unavailable_after_the_delay_and_the_loop_goes_on(rig, cfg):
+    r = rig()
+    delay = cfg.safety["sms"]["unavailable_alarm_after_s"]
+    r.run(60, agent_pct=40)
+    r.sms.up = False                      # phone gateway unreachable, or modem not registered
+    r.run(delay - 10, agent_pct=40)
+    assert not r.active("sms_unavailable")
+    r.run(20, agent_pct=40)
+    assert r.active("sms_unavailable")
+    assert r.fan.pct == pytest.approx(40) and r.last["mode"] == "AUTO"   # regulation unchanged
+    assert errors("alarm", [a for a in r.alarms if a["type"] == "sms_unavailable"][0]) == []
+    r.sms.up = True
+    r.run(10, agent_pct=40)
+    assert not r.active("sms_unavailable")
+
+
+def test_sms_unavailable_is_never_texted(cfg):
+    assert "sms_unavailable" not in cfg.safety["sms"]["alarm_types"]
+    assert cfg.alarms["priorities"]["sms_unavailable"] == "high"   # pushed to the app instead

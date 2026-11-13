@@ -5,12 +5,12 @@ from spg.agent.monitor import ClimateMonitor
 from spg.controller.hal import ACTUATOR_KINDS, ControllerHal
 from spg.controller.safety import SafetyController
 
-from .conftest import T0, FakeCurrent, FakeFan, FakePower, FakeSensor, FakeSms
+from .conftest import T0, FakeFan, FakeTach, FakePower, FakeSensor, FakeSms
 
 
 def _hal(**kw):
     fan = FakeFan()
-    return ControllerHal([FakeSensor("s1"), FakeSensor("s2")], fan, FakeCurrent(fan), FakePower(), FakeSms(), **kw)
+    return ControllerHal([FakeSensor("s1"), FakeSensor("s2")], fan, FakeTach(fan), FakePower(), FakeSms(), **kw)
 
 
 def test_only_the_fan_kind_is_supported():

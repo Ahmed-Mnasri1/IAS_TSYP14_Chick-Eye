@@ -77,11 +77,13 @@ The camera has **two jobs**:
 ### 🔧 Edge, cloud and hardware
 
 - [ ] ☁️ Check the Firestore database mode and location in the console.
-- [ ] 🔌 Compile the ESP32 target (`pio run -e esp32dev`) and replace the stub drivers.
-- [ ] 🌀 Move fan-stopped detection to the tachometer (HAL, firmware, vectors).
-- [ ] 🔐 Load real SMS numbers from `config/secrets.local.yaml`, and stop writing them into the committed firmware header.
-- [ ] 📶 Decide GSM coverage (D10), buy the parts, run the Gate 1 bench test (`docs/bench_gate1.md`).
-- [ ] 🐣 Confirm D1, D2 and D3 (pen size, chick heating, fan) with the partner.
+- [x] 🔌 Compile the ESP32 target (`pio run -e esp32dev`) and replace the stub drivers.
+- [x] 🌀 Move fan-stopped detection to the tachometer (HAL, firmware, vectors).
+- [x] 🔐 Load real SMS numbers from `config/secrets.local.yaml`, and stop writing them into the committed firmware header.
+- [x] 📶 Decide the pilot's SMS path (D10): the phone SMS gateway, no GSM module. Gateway tested: health OK, test SMS Delivered in about 1.5 s.
+- [x] 🌀 Decide the fan (D3): one 12 V 4-wire PWM fan with tachometer, relay on its 12 V line. Record the model when bought.
+- [ ] 🛒 Buy the parts and run the Gate 1 bench test (`docs/bench_pc_bringup.md`, `docs/bench_gate1.md`).
+- [ ] 🐣 Confirm D1 and D2 (pen size, chick heating) with the partner.
 - [ ] 🗑️ Decide whether to keep or delete the stray `IAS_TSYP14/` clone.
 
 ---

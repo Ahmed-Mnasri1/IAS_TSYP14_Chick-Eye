@@ -39,22 +39,27 @@ no_valid_sensor:
 
 fan_monitor:
   running_min_pct: 5
-  amps_per_pct: 0.02          # expected current ~ amps_per_pct * fan %; calibrate on the real fan
-  min_current_ratio: 0.4      # measured < ratio * expected for fault_delay_s -> fan_stopped
+  # The tachometer decides whether the fan turns (4-wire fan, 2 pulses per turn).
+  rpm_per_pct: 30             # expected speed ~ rpm_per_pct * fan % (3000 rpm at 100 %); calibrate at Gate 1, test 9
+  min_rpm_ratio: 0.4          # measured < ratio * expected for fault_delay_s -> fan_stopped
+  min_rpm: 60                 # below this the fan counts as stopped, whatever the command (2 pulses/s: rejects glitches)
   fault_delay_s: 20
-  stuck_on_amps: 0.3          # current above this while commanded off -> fan_stuck_on
+  stuck_on_rpm: 450           # speed above this while commanded off -> fan_stuck_on
 
 power:
   loss_debounce_s: 2
 
 sms:
   # SMS goes out from the farm (GSM module on the controller), so it works with no internet.
-  alarm_types: [fan_stopped, power_loss, sensor_failure, heat_emergency, cold_emergency]
+  alarm_types: [fan_stopped, power_loss, sensor_failure, heat_emergency, cold_emergency, edge_silent]
   if_unacked_after_s: 120     # farmer did not acknowledge in the app
   if_app_unreachable_after_s: 30   # edge box down, or edge reports no internet: the app cannot be reached
   repeat_s: 1800
-  edge_timeout_s: 90
-  recipients: ["+21600000000"]   # placeholder
+  unavailable_alarm_after_s: 60   # no SMS can leave this long (modem or phone gateway) -> sms_unavailable
+  edge_timeout_s: 90          # silent this long -> edge_silent, with an SMS at once. The app cannot be told
+  # Placeholder only, for the simulator and the tests (+2160000000x; anything else is refused).
+  # Real numbers: config/secrets.local.yaml (git-ignored), see config/secrets.local.example.yaml.
+  recipients: ["+21600000000"]
 
 kpi_probes:
   # Optional reference probe at chick level and outdoor probe (proposed D8: DS18B20 on 1-Wire).
