@@ -23,3 +23,6 @@ secrets/
 firebase-key*.json
 config/secrets.local.yaml
 firmware/include/spg_secrets_local.h
+
+# Blender backup copies (made on every save)
+*.blend1
