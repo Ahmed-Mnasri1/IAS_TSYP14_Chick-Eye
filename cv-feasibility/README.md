@@ -119,6 +119,18 @@ xychart-beta
 - ⚠️ **Cooling is required for continuous use.** A heatsink case or small fan (a few euros) is needed in a warm poultry house; or vision runs in short bursts (for example 1 frame every 5 s), which leaves the CPU idle most of the time.
 - 📌 **Settings for the Pi:** 640 px (or 480 px if a speed-up is needed: −2 % birds), NCNN, 1 frame every few seconds for flock indices.
 
+### 🎞️ Simulated live replay on the Pi
+
+[`scripts/pi_live_replay.py`](scripts/pi_live_replay.py) replays a **held-out video file** on the Pi at the video's recorded pace. It uses an exported NCNN model on CPU, samples frames at 1 fps by default, drops samples that are too late (as a live consumer would), and saves `timeseries.csv`, `summary.json`, and an annotated MP4. This does not require a camera or live birds. Use footage not included in the model's training or validation data for an honest unseen-video test.
+
+Export the NCNN model on the Pi (or copy an existing exported model directory), then run:
+
+```bash
+python scripts/pi_live_replay.py model/yolo11n_multisource_640_ncnn_model path/to/held_out.mp4 results/pi_live_replay
+```
+
+Use the official Pi power supply and cooling. The temperature guard pauses inference at 75 °C and resumes below 65 °C; the replay clock continues, so frames missed during cooling are dropped and reported. ByteTrack is off by default because per-bird IDs are unreliable at low Pi 4 frame rates; `--track` is available for comparison. This tests paced video inference, not camera capture, actual farm lighting, or the real enclosure.
+
 **Caveats:** this is the densest case (225 birds); a smaller pen is faster, since tracking cost grows with the number of birds. Decode time is for H.265 CCTV video; a Pi camera on the CSI port avoids most of it. A background system process (`systemd-udevd`) used about a third of one core during the run, so the numbers may be slightly pessimistic.
 
 ### 🔁 How to re-run it
