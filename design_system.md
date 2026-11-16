@@ -160,33 +160,29 @@ Choix des broches ESP32. Les broches de démarrage (GPIO 0, 2, 5, 12, 15) sont �
 
 ```mermaid
 flowchart TB
-  MAINS["Secteur 230 V AC<br/>(protection de la ferme, à vérifier)"]
+  BATT["Batterie 12 V DC<br/>chimie et capacité à choisir"]
+  BATT --> MAIN_FUSE["Fusible principal<br/>près de la batterie"]
+  MAIN_FUSE --> FAN_FUSE["Fusible ventilateurs<br/>à dimensionner"]
+  FAN_FUSE --> RELAY["Relais CH1 / CH2 (NO)"] --> FANS["Ventilateurs 12 V<br/>(~0,1 à 0,3 A chacun)"]
 
-  MAINS --> LRS["Mean Well LRS-35-12<br/>12 V / 3 A"]
-  LRS --> FUSE["Fusible 2 A"] --> RELAY["Relais CH1 / CH2 (NO)"] --> FANS["Ventilateurs 12 V<br/>(~0,1 à 0,3 A chacun)"]
+  MAIN_FUSE --> PI_BUCK["Convertisseur 12 V → 5,1 V<br/>≥ 3 A"] --> PI["Raspberry Pi 4"]
+  MAIN_FUSE --> CTRL_BUCK["Convertisseur 12 V → 5,0 V"] --> ESP["ESP32 (VIN)"]
+  CTRL_BUCK --> REL5["Bobines relais 5 V"]
+  MAIN_FUSE --> GSM_REG["Régulateur adapté au modem<br/>SIM800L : ~4 V, pics de 2 A"] --> SIM["SIM800L + 1000 µF"]
+  ESP -- "3V3" --> SENS["SHT31 ×2, DHT22,<br/>tirages tachy"]
 
-  MAINS --> PIPSU["Alim. officielle Pi<br/>5,1 V / 3 A"] --> PI["Raspberry Pi 4"]
-  FUSE --> BUCK["Abaisseur 12 V → 5,0 V"] --> TP["TP4056 + DW01<br/>chargeur / protection"]
-  TP <--> BATT["2 × 18650 en parallèle<br/>3,7 V · 5,2 Ah"]
-  TP -- "3,7 à 4,2 V" --> SIM["SIM800L + 1000 µF"]
-  TP -- "3,7 à 4,2 V" --> MT["MT3608 → 5,0 V"]
-  MT --> ESP["ESP32 (VIN)"]
-  MT --> REL5["Bobines relais 5 V"]
-  ESP -- "3V3" --> SENS["SHT31 ×2, DHT22,<br/>PC817 côté DC, tirages tachy"]
-
-  MAINS -. "détection" .-> PC["PC817 230 V"] -. "GPIO33" .-> ESP
+  CHARGER["Chargeur compatible<br/>avec la batterie (à choisir)"] -. "recharge" .-> BATT
 ```
 
-**Comment lire ce schéma :** le secteur part en trois branches. À gauche, le 12 V des ventilateurs (via le capteur de courant et les relais). Au centre, l'alimentation du Pi, qui charge aussi les deux 18650. Toute la partie basse (SIM800L, ESP32, relais, capteurs) est alimentée **par la batterie**, si bien qu'elle continue de fonctionner pendant une coupure. Les traits pleins portent l'énergie ; le pointillé ne porte qu'une information : l'optocoupleur PC817 dit à l'ESP32 si le 230 V est présent, ce qui lui permet de détecter la coupure et d'envoyer le SMS.
+**Comment lire ce schéma :** la batterie 12 V alimente les ventilateurs et, via des convertisseurs adaptés, le Pi, l'ESP32, les relais et le modem. Les capteurs reçoivent le 3,3 V régulé de l'ESP32. Le chargeur dépendra de la chimie de la batterie choisie ; aucune entrée 230 V n'est prévue ici. Les traits pleins portent l'énergie ; le pointillé indique la recharge.
 
-**🔋 En cas de coupure**
-- Les ventilateurs et le Raspberry Pi s'arrêtent. L'alimentation de secours des ventilateurs est **hors périmètre** (la note).
-- L'ESP32 et le SIM800L restent alimentés par les batteries. La détection secteur déclenche le SMS.
-- Si la ferme chauffe les poussins à l'électricité, ce chauffage s'arrête aussi. Pour des poussins, la coupure est d'abord un **risque de froid** (la note). Le SMS le dit.
+**🔋 Alimentation et autonomie.** Le système fonctionne sur la batterie 12 V. Le temps de fonctionnement dépendra de sa capacité et de la consommation simultanée du Pi, des ventilateurs et du modem.
 
-**Autonomie (proposition, à mesurer).** Avec une consommation moyenne d'environ 150 mA (ESP32 sans Wi-Fi + modem en veille + pertes du MT3608), 5,2 Ah donnent environ 30 h. C'est largement assez pour envoyer les alertes et les rappels.
+**Autonomie (à dimensionner).** Elle ne peut pas être estimée à partir de l'ancienne batterie de secours de 5,2 Ah : la batterie 12 V devra aussi alimenter le Pi et les ventilateurs. Mesurer ou estimer la consommation maximale et choisir ensuite sa capacité.
 
-**Point d'attention (proposition).** Le TP4056 n'est pas un vrai module à partage de charge. Charger et débiter en même temps fonctionne pour un prototype, mais il faut vérifier la fin de charge sur banc.
+**Point d'attention.** Choisir une batterie 12 V avec sa protection et un chargeur compatibles avec sa chimie. Les convertisseurs doivent accepter toute la plage de tension de cette batterie ; leurs calibres restent à valider avec les charges réelles.
+
+**État.** Cette architecture batterie est une proposition. La nomenclature et le guide de câblage décrivent encore l'ancien montage avec secteur 230 V et batterie de secours ; ne pas les utiliser pour câbler ce schéma avant leur mise à jour et validation.
 
 ---
 

@@ -50,32 +50,31 @@ PATH="/c/msys64/ucrt64/bin:$PATH" ../edge/.venv/Scripts/pio test -e native   # 4
 **Nothing here has been wired or tested yet.** The step-by-step guide with diagrams is
 [`docs/wiring/guide.md`](../docs/wiring/guide.md). The pins come from `design_system.md` §3. Parts are in
 [`docs/shopping_list.md`](../docs/shopping_list.md), and the bench procedure is in
-[`docs/bench_gate1.md`](../docs/bench_gate1.md). The 230 V side must be wired by someone qualified.
+[`docs/bench_gate1.md`](../docs/bench_gate1.md).
 
 ```mermaid
 flowchart LR
-  MAINS["230 V AC"] --> PSU["LRS-35-12<br/>12 V"]
-  MAINS --> PIPSU["Pi supply<br/>5.1 V"] --> PI["Raspberry Pi 4"]
-  MAINS -. "sense" .-> PC817["PC817 module"]
-  PSU --> FUSE["Fuse 2 A"] --> RELAY["Relay CH1, NO"] --> FAN["12 V 4-wire fan"]
-  FUSE --> BUCK["Buck, set to 5.0 V"] --> TP["TP4056 + DW01"]
-  TP <--> BAT["2 x 18650"]
-  TP --> GSM["GSM module<br/>+ 1000 uF"]
-  TP --> BOOST["MT3608, set to 5.0 V"]
-  BOOST --> ESP["ESP32 VIN"]
-  BOOST --> RELAY
+  BAT["12 V DC battery<br/>chemistry and capacity TBD"] --> MAIN_FUSE["Main fuse<br/>near battery"]
+  MAIN_FUSE --> FAN_FUSE["Fan fuse<br/>size TBD"] --> RELAY["Relay CH1, NO"] --> FAN["12 V 4-wire fan"]
+  MAIN_FUSE --> PI_BUCK["12 V → 5.1 V converter<br/>≥ 3 A"] --> PI["Raspberry Pi 4"]
+  MAIN_FUSE --> CTRL_BUCK["12 V → 5.0 V converter"]
+  CTRL_BUCK --> ESP["ESP32 VIN"]
+  CTRL_BUCK --> RELAY
+  MAIN_FUSE --> GSM_REG["Modem-specific regulator<br/>SIM800L: ~4 V, 2 A peaks"] --> GSM["GSM module<br/>+ 1000 uF"]
+  CHARGER["Charger compatible<br/>with battery (TBD)"] -. "charge" .-> BAT
 
   SHT["SHT31 x2<br/>0x44 and 0x45"] <-- "I2C: GPIO21, GPIO22" --> ESP
   DS["DS18B20 reference<br/>4.7 k to 3V3"] -- "1-Wire: GPIO13" --> ESP
   ESP -- "PWM: GPIO25" --> FAN
   FAN -- "tach: GPIO34, 10 k to 3V3" --> ESP
   ESP -- "IN1: GPIO26" --> RELAY
-  PC817 -- "GPIO33" --> ESP
   ESP <-- "UART2 9600: GPIO17, GPIO16; RST GPIO18" --> GSM
   ESP <-- "USB, 115200" --> PI
 ```
 
-Common ground is required between the 12 V supply, the ESP32 and the Pi: PWM and tachometer rely on it, and the USB cable carries it to the Pi. Take it from the TP4056's OUT−, never from B−.
+This battery-powered diagram is a proposal, not a wiring guide. The existing parts list, wiring guide, and `PowerMonitor` pin map still describe the previous mains-powered design and must be reconciled before hardware bring-up.
+
+For the non-isolated converters shown, share DC ground between the battery, ESP32, and Pi; PWM and tachometer rely on it, and the USB cable carries it to the Pi.
 
 ### Pin map
 
@@ -96,8 +95,9 @@ Common ground is required between the 12 V supply, the ESP32 and the Pi: PWM and
 
 Reserved for a second fan: PWM GPIO32, tachometer GPIO35, relay GPIO27. Boot-strapping pins (0, 2, 5, 12, 15) are left free.
 
-**Power.** The LRS-35-12 feeds the fan through the relay, and a buck converter feeds the TP4056. The ESP32's 5V pin and the
-relay run from the MT3608. The GSM module runs directly from the battery, so an SMS can still leave during a power cut.
+**Power.** The 12 V battery feeds the fan and separate converters for the Pi, ESP32/relay, and GSM modem. Choose the
+battery, charger, and converter ratings for the actual loads and battery voltage range before wiring; this proposed
+topology has not been tested on hardware.
 
 ## Not done yet
 
