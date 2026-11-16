@@ -131,6 +131,24 @@ python scripts/pi_live_replay.py model/yolo11n_multisource_640_ncnn_model path/t
 
 Use the official Pi power supply and cooling. The temperature guard pauses inference at 75 °C and resumes below 65 °C; the replay clock continues, so frames missed during cooling are dropped and reported. ByteTrack is off by default because per-bird IDs are unreliable at low Pi 4 frame rates; `--track` is available for comparison. This tests paced video inference, not camera capture, actual farm lighting, or the real enclosure.
 
+#### Latest-frame replay (recommended low-load comparison)
+
+[`scripts/pi_live_latest_replay.py`](scripts/pi_live_latest_replay.py) more closely models a live camera consumer: video frames arrive at the recorded rate on a capture thread, while inference samples the newest frame on its own schedule. Slow inference does not create a backlog of old frames. It defaults to one inference every 5 seconds, keeps the model input at 640 px, and disables annotated-video writing to avoid adding unnecessary work. The thermal guard remains enabled.
+
+Run the same held-out 180-second clip at the default settings:
+
+```bash
+python scripts/pi_live_latest_replay.py model/yolo11n_multisource_640_ncnn_model path/to/held_out.mp4 results/pi_latest_640
+```
+
+Then compare the faster, lower-resolution option:
+
+```bash
+python scripts/pi_live_latest_replay.py model/yolo11n_multisource_640_ncnn_model path/to/held_out.mp4 results/pi_latest_480 --imgsz 480
+```
+
+Both runs write `timeseries.csv` and `summary.json`; add `--save-video` only when an annotated output is needed. Compare the inference rate, missed sample slots, thermal pauses, and detection counts. The earlier Pi benchmark found 480 px faster than 640 px, with about 2% fewer birds found in its detection-plus-tracking test; 320 px missed about 15%. These are not accuracy measurements for this replay. **Lower resolution or a higher confidence threshold cannot be claimed to improve detection accuracy without labeled frames.** For a fair comparison, use the same video, model, `--sample-fps`, and confidence threshold, and evaluate against annotations.
+
 **Caveats:** this is the densest case (225 birds); a smaller pen is faster, since tracking cost grows with the number of birds. Decode time is for H.265 CCTV video; a Pi camera on the CSI port avoids most of it. A background system process (`systemd-udevd`) used about a third of one core during the run, so the numbers may be slightly pessimistic.
 
 ### 🔁 How to re-run it
