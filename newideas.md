@@ -11,22 +11,8 @@ Most smart poultry projects stop at basic threshold monitoring: a thermostat che
 
 **PoultryMind AI (Smart Poultry Guardian 2.0)** transforms reactive monitoring into an **industrial-grade, predictive cyber-physical system** powered by **Chicken Behavioral Digital Twins** and **Closed-Loop Microclimate Regulation**.
 
-```mermaid
-flowchart TD
-    subgraph LEGACY["❌ Legacy Smart Poultry (Open-Loop & Reactive)"]
-        direction LR
-        L1["🌡️ Air Sensor Exceeds Limit"] --> L2["⚡ Relay Triggers Fan / Heater"] --> L3["⚠️ Delayed Reaction<br/>(Birds Already Stressed / Dead)"]
-    end
+![Paradigm Shift](docs/diagrams/01_paradigm_shift.svg)
 
-    subgraph NEW["✨ PoultryMind AI 2.0 (Predictive & Closed-Loop)"]
-        direction LR
-        N1["👀 Computer Vision + Psychrometrics<br/>(Flock & Individual Digital Twins)"] --> N2["🔮 Early Stress Prediction<br/>(15–20 min before critical spike)"]
-        N2 --> N3["🛡️ Safety Controller (ESP32)<br/>(Interlocked Variable Actuation)"]
-        N3 --> N4["🔁 Vision Recovery Verification<br/>(Check flock returned to comfort)"]
-    end
-
-    LEGACY -.->|"🏆 TSYP14 Innovation Leap"| NEW
-```
 
 ---
 
@@ -34,14 +20,8 @@ flowchart TD
 
 These five high-impact innovations directly target the IEEE Industry Applications Society (IAS) judging criteria:
 
-```mermaid
-flowchart LR
-    R1["1️⃣ Closed-Loop Verification<br/>Verify recovery via CV"] --- J1["🎯 Industrial Process Control<br/>Core IAS Criterion"]
-    R2["2️⃣ 5-Second Incident Clips<br/>H.264 Circular Buffer"] --- J2["📱 Standout Pitch & UX<br/>Live Demo Impact"]
-    R3["3️⃣ Dual-Tier Hardware Safety<br/>ESP32 SIL Fallback + Pi 4"] --- J3["🛡️ Industrial Safety & Standards<br/>Zero Single-Point-of-Failure"]
-    R4["4️⃣ Behavioral Digital Twin<br/>Anomaly Score A_i"] --- J4["🔬 Scientific Depth & AI Rigor<br/>Beyond Ordinary YOLO"]
-    R5["5️⃣ Quantified Proxy Scorecard<br/>MTTD, CRT, TDH Metrics"] --- J5["📈 Quantified Impact (20 Pts)<br/>The hardest rubric section"]
-```
+![Top 5 Innovations](docs/diagrams/02_top5_recommendations.svg)
+
 
 ### 1️⃣ The "Closed-Loop Verification" Protocol *(Highest Score Impact)*
 * 💡 **The Idea:** An actuator action is never assumed to have worked. When fans or heaters engage, the vision system tracks the flock's response.
@@ -93,38 +73,8 @@ flowchart LR
 
 Instead of treating the flock as an anonymous crowd, the edge vision pipeline builds a living profile for tracked birds.
 
-```mermaid
-stateDiagram-v2
-    direction TB
+![Digital Twin Lifecycle](docs/diagrams/03_digital_twin_lifecycle.svg)
 
-    state "🔍 1. Detection & Extraction" as S1 {
-        [*] --> YOLO_Infer: YOLOv8n / YOLOv11n (4-5 FPS)
-        YOLO_Infer --> MultiTrack: ByteTrack / BoT-SORT
-        MultiTrack --> FeatureVector: Compute [x, y, v, AspectRatio, ZoneID]
-    }
-
-    state "📊 2. Temporal Digital Twin Profiling" as S2 {
-        FeatureVector --> RollingWindow: 15-Min to 24-Hr Temporal Buffer
-        RollingWindow --> ScoreCompute: Compute A_i(t) = w1*M + w2*F + w3*L + w4*S
-    }
-
-    state "🚨 3. Behavioral Classification" as S3 {
-        ScoreCompute --> Normal: A_i < 0.35 (Healthy Activity)
-        ScoreCompute --> Watchlist: 0.35 <= A_i < 0.70 (Early Rest / Drift)
-        ScoreCompute --> Outlier: A_i >= 0.70 (Severe Inactivity / Isolation)
-    }
-
-    state "📱 4. Action & Dispatch" as S4 {
-        Normal --> [*]
-        Watchlist --> MicroclimateBias: Add subtle weight to local zone ventilation
-        Outlier --> VideoDumper: Dump 5s Ring Buffer to MP4
-        VideoDumper --> AppAlert: Send Red-Box Card to Farmer Mobile App
-    }
-
-    S1 --> S2
-    S2 --> S3
-    S3 --> S4
-```
 
 ### 📐 Mathematical Formulation of the Anomaly Score ($A_i$)
 
@@ -151,63 +101,8 @@ $$A_i(t) = w_1 M_i(t) + w_2 F_i(t) + w_3 L_i(t) + w_4 S_i(t)$$
 
 The following diagram illustrates the complete hardware, firmware, edge intelligence, and mobile cloud topology:
 
-```mermaid
-flowchart TD
-    subgraph FIELD["🚜 1. Broiler House Physical Field (Zaghouan Partner)"]
-        CAM["📷 Overhead Wide-Angle Camera<br/>(RGB Top-View / Ceiling Mount)"]
-        SHT["🌡️ SHT31 Sensors (Zone A-D)<br/>(Calibrated Temp & Humidity)"]
-        PANS["🪭 Variable Speed Exhaust Fans<br/>(Modulated PWM / Inverter)"]
-        PADS["💧 Evaporative Cooling Pads<br/>(Solenoid Water Valves)"]
-        HEAT["🔥 Supplemental Space Heater<br/>(Winter Brooding Interlocked)"]
-    end
+![End-to-End System Architecture](docs/diagrams/04_system_architecture.svg)
 
-    subgraph EDGE_PI["🧠 2. Edge Intelligence Node (Raspberry Pi 4)"]
-        direction TB
-        V_INFER["⚡ YOLOv8n / YOLOv11n INT8<br/>(Quantized TensorRT/NCNN @ 5 FPS)"]
-        TRACKER["🔄 ByteTrack Multi-Object Tracker<br/>(ID & Trajectory Persistence)"]
-        TWIN_ENG["🧬 Digital Twin Profiler<br/>(Score A_i & Dynamic Heatmap)"]
-        CLIM_AGENT["📈 Predictive Climate Agent<br/>(THI & Psychrometric Enthalpy Engine)"]
-        RING_BUF["🎞️ 5s H.264 Circular Video Buffer<br/>(RAM Ring Buffer for Incident Clips)"]
-        
-        CAM --> V_INFER
-        V_INFER --> TRACKER
-        TRACKER --> TWIN_ENG
-        TWIN_ENG --> CLIM_AGENT
-        V_INFER -. "Anomaly Event" .-> RING_BUF
-    end
-
-    subgraph ESP_SAFETY["🛡️ 3. Deterministic Safety Controller (ESP32 RTOS)"]
-        direction TB
-        S_PARSE["📥 Command Parser & Watchdog<br/>(Heartbeat monitoring Pi 4 health)"]
-        ILOCK["🔒 Hardcoded Safety Interlocks<br/>(Cold lockout, max slew-rate, min runtime)"]
-        TACHO["⏱️ Fan Tachometer & Mains Current Sense<br/>(Verify fan rotation & power draw)"]
-        PWM_OUT["⚡ Isolated Relay & PWM Drivers<br/>(Direct actuator lines)"]
-
-        S_PARSE --> ILOCK
-        ILOCK --> PWM_OUT
-        TACHO --> ILOCK
-    end
-
-    subgraph CLOUD_APP["📱 4. Cloud & Farmer Mobile App (Flutter)"]
-        direction TB
-        MQTT_BR["📡 Lightweight MQTT / Firebase Bridge"]
-        DASH["📊 Live Flock Comfort Dashboard<br/>(Flock THI, Active Zones, Recovery Status)"]
-        INCIDENT["🟥 Incident Card Stream<br/>(Bird ID, 5s video clip, anomaly timeline)"]
-        OVERRIDE["🎛️ Manual Override & Vet Tagging Hub"]
-
-        MQTT_BR --> DASH
-        MQTT_BR --> INCIDENT
-        MQTT_BR --> OVERRIDE
-    end
-
-    %% Interconnections
-    SHT --> CLIM_AGENT
-    CLIM_AGENT -->|"UART / Modbus Setpoints"| S_PARSE
-    PWM_OUT --> PANS & PADS & HEAT
-    CLIM_AGENT -->|"JSON Telemetry & MP4 Clips"| MQTT_BR
-    OVERRIDE -. "Farmer Override Command" .-> CLIM_AGENT
-    ESP_SAFETY -. "Safety Alarm / Actuator Fault" .-> MQTT_BR
-```
 
 ---
 
@@ -215,42 +110,8 @@ flowchart TD
 
 This sequence diagram depicts how an emerging heat stress incident is detected, mitigated, and verified:
 
-```mermaid
-sequenceDiagram
-    autonumber
-    actor Farmer as 👨‍🌾 Farmer App
-    participant Cam as 📷 Overhead Camera
-    participant Pi as 🧠 Pi 4 (AI Agent)
-    participant ESP as 🛡️ ESP32 (Safety HAL)
-    participant Fans as 🪭 Exhaust Fans
+![Closed-Loop Sequence Diagram](docs/diagrams/05_closed_loop_sequence.svg)
 
-    Note over Cam,Pi: Real-time Behavioral Inference (5 FPS)
-    Cam->>Pi: Flock Frame: Zone B birds crowd perimeter, wings spread
-    Pi->>Pi: Calculate Zone B Dispersion Index (1.85 > Normal 1.0)
-    Pi->>Pi: Correlate with SHT31: T = 33.2°C, RH = 74% (Severe Heat Risk)
-    
-    rect rgb(230, 245, 255)
-        Note over Pi,ESP: Stage 1 — Closed-Loop Predictive Mitigation
-        Pi->>ESP: Set Fan Stage 2 to 75% PWM Speed
-        ESP->>ESP: Verify Interlocks (Slew limit check: OK, Motor current: OK)
-        ESP->>Fans: Apply Stepped Power Output
-        Fans-->>ESP: Hall-Effect Tachometer Confirms 1,200 RPM
-        ESP-->>Pi: Actuation Acknowledged (Power verified)
-    end
-
-    rect rgb(240, 255, 240)
-        Note over Cam,Pi: Stage 2 — 8-Minute Verification Window
-        Cam->>Pi: New Frames: Flock resumes even spatial distribution
-        Pi->>Pi: Dispersion Index returns to 1.08 (Within 1σ baseline)
-        Pi->>Farmer: 🟢 Event Logged: Early Heat Stress Mitigated in 6.4 min
-    end
-
-    opt Actuator Failure or Power Outage Scenario
-        Fans--xESP: Tachometer reads 0 RPM (Fan motor stalled or breaker tripped)
-        ESP->>Pi: CRITICAL HARDWARE FAULT: Fan Stage 2 Inoperative
-        Pi->>Farmer: 🚨 PUSH NOTIFICATION & SMS: Mechanical Cooling Failure in Zone B!
-    end
-```
 
 ---
 
@@ -258,27 +119,8 @@ sequenceDiagram
 
 To demonstrate academic rigor and save weeks of custom data collection, the project leverages these high-impact open datasets:
 
-```mermaid
-flowchart TD
-    subgraph D_SET["📚 Published Research Datasets"]
-        CV["🐔 ChickenVerse (2026)<br/>• 6,539 Images<br/>• 153k Annotations<br/>• 15 Behavior Classes"]
-        BBD["🏃 Big Broiler Dataset (2025)<br/>• 3,560 Tracks<br/>• 898k Frames<br/>• 23 Behaviors & Postures"]
-        C4F["🆔 Chicks4FreeID (2024)<br/>• Tagless Re-ID<br/>• 95.1% Top-1 Accuracy"]
-        PDD["🩺 Poultry Disease Dataset<br/>• 406 Images<br/>• 26 Clinical Lesion Classes"]
-    end
+![Curated Academic Datasets](docs/diagrams/06_academic_datasets.svg)
 
-    subgraph APPLICATION["🎯 Direct Application in PoultryMind AI"]
-        A_CV["Pre-train YOLOv8/v11 on panting, wing lifting, and resting postures"]
-        A_BBD["Benchmark ByteTrack & BoT-SORT for occlusion recovery"]
-        A_C4F["Train appearance feature embeddings to maintain identity across crossings"]
-        A_PDD["Provide reference gallery on mobile app for farmer manual verification"]
-    end
-
-    CV ==> A_CV
-    BBD ==> A_BBD
-    C4F ==> A_C4F
-    PDD ==> A_PDD
-```
 
 ### 📋 Dataset Comparison Table
 
@@ -295,34 +137,8 @@ flowchart TD
 
 To ensure successful delivery before the competition deadlines, the project is structured into three progressive milestones:
 
-```mermaid
-flowchart LR
-    subgraph T1["🟢 Tier 1: Field-Ready MVP (Current Phase)"]
-        direction TB
-        T1_A["YOLOv8n / YOLOv11n INT8 Quantized on Pi 4"]
-        T1_B["Flock Density Heatmap & Spatial Clustering Index"]
-        T1_C["SHT31 T + RH Reading with ESP32 PWM Control"]
-        T1_D["Flutter Mobile App with MQTT Live Feed"]
-    end
+![3-Tier Roadmap](docs/diagrams/07_roadmap_tiers.svg)
 
-    subgraph T2["🟡 Tier 2: Behavioral Digital Twin (Phase 2)"]
-        direction TB
-        T2_A["ByteTrack ID Tracking with Trajectory Histories"]
-        T2_B["Composite Anomaly Score Engine (A_i)"]
-        T2_C["Automated 5s Video Incident Clip Ring Buffer"]
-        T2_D["Mobile Interactive Outlier Cards with Video Clips"]
-    end
-
-    subgraph T3["🟣 Tier 3: Predictive & Multi-Modal (Phase 3)"]
-        direction TB
-        T3_A["15-Min Ahead Psychrometric Stress Predictor"]
-        T3_B["Acoustic Distress Classifier (MEMS Audio Input)"]
-        T3_C["CO2 & Ammonia (MQ-137 / NDIR) Fusion"]
-        T3_D["Multi-Zone Dynamic Damper Automation"]
-    end
-
-    T1 ==> T2 ==> T3
-```
 
 ---
 
@@ -337,9 +153,9 @@ The mobile experience translates high-dimensional sensor data into simple, actio
   * Shows deviation stats: *"Inactivity: 84% above baseline for 42 minutes in Zone C"*.
   * Tap to play the **5-second looping MP4 clip** recorded directly during the incident.
 * 🎛️ **Agronomic Action Buttons:**
-  * `[Confirm False Alarm]` — Retrains user baseline preferences.
-  * `[Force Zone Ventilation]` — Sends temporary manual override to ESP32.
-  * `[Request Vet Inspection]` — Generates a 1-page PDF export with telemetry and timestamps.
+  * [Confirm False Alarm] — Retrains user baseline preferences.
+  * [Force Zone Ventilation] — Sends temporary manual override to ESP32.
+  * [Request Vet Inspection] — Generates a 1-page PDF export with telemetry and timestamps.
 
 ---
 
@@ -347,24 +163,8 @@ The mobile experience translates high-dimensional sensor data into simple, actio
 
 To protect the project during jury evaluation and intellectual property scrutiny:
 
-```mermaid
-flowchart TD
-    subgraph US_PATENT["📜 Prior Art: US Patent 11,744,223 B2"]
-        direction TB
-        U1["Passive camera checks general broiler density"]
-        U2["Fixed static temperature thresholds"]
-        U3["Open-loop: sends alert to human operator only"]
-    end
+![Patent Defense Matrix](docs/diagrams/08_patent_defense.svg)
 
-    subgraph SPG_PATENT["🛡️ PoultryMind AI 2.0 (Novelty Claims)"]
-        direction TB
-        S1["Bidirectional Closed-Loop: CV directly drives HVAC and verifies flock physiological recovery within bounded time window"]
-        S2["Individual Behavioral Digital Twin: Re-ID based locomotion, posture, and social anomaly scoring A_i"]
-        S3["Dynamic Psychrometric Fusion: Adjusts felt temperature setpoints according to visual panting/huddling indices"]
-    end
-
-    US_PATENT -. "Clear Technical Distinctions" .-> SPG_PATENT
-```
 
 ---
 
@@ -372,11 +172,11 @@ flowchart TD
 
 | Team Lead | Immediate Technical Action | Deliverable File | Target Completion |
 |---|---|---|---|
-| 🧑‍💻 **Ahmed (Vision & AI)** | Quantize YOLOv8n to INT8 ONNX/NCNN; benchmark FPS on Raspberry Pi 4. | `cv-feasibility/benchmark.py` | 3 Days |
-| 🧑‍💻 **Ahmed (Vision & AI)** | Implement 5-second OpenCV circular RAM buffer triggered on anomaly score threshold. | `cv-feasibility/ring_buffer.py` | 5 Days |
-| 🧑‍🔧 **Ala (Systems & Safety)** | Port `safety.py` to ESP32 C++ FreeRTOS with PWM fan driver and hardware watchdog timer. | `firmware/src/safety_controller.cpp` | 4 Days |
-| 🧑‍🔧 **Ala (Systems & Safety)** | Calibrate psychrometric THI formulas with Ross 308 age-curve lookup tables. | `edge/spg/climate.py` | 2 Days |
-| 👥 **Joint Team** | Conduct end-to-end simulated closed-loop test: Simulated Heat Anomaly $\to$ PWM Boost $\to$ Vision Recovery Ack. | `edge/tests/test_closed_loop.py` | 7 Days |
+| 🧑‍💻 **Ahmed (Vision & AI)** | Quantize YOLOv8n to INT8 ONNX/NCNN; benchmark FPS on Raspberry Pi 4. | cv-feasibility/benchmark.py | 3 Days |
+| 🧑‍💻 **Ahmed (Vision & AI)** | Implement 5-second OpenCV circular RAM buffer triggered on anomaly score threshold. | cv-feasibility/ring_buffer.py | 5 Days |
+| 🧑‍🔧 **Ala (Systems & Safety)** | Port safety.py to ESP32 C++ FreeRTOS with PWM fan driver and hardware watchdog timer. | firmware/src/safety_controller.cpp | 4 Days |
+| 🧑‍🔧 **Ala (Systems & Safety)** | Calibrate psychrometric THI formulas with Ross 308 age-curve lookup tables. | edge/spg/climate.py | 2 Days |
+| 👥 **Joint Team** | Conduct end-to-end simulated closed-loop test: Simulated Heat Anomaly $\to$ PWM Boost $\to$ Vision Recovery Ack. | edge/tests/test_closed_loop.py | 7 Days |
 
 > [!TIP]
 > **Pitch Tip for the Judges:** When presenting, begin with:  
