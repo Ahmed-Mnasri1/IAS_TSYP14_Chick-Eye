@@ -57,22 +57,55 @@ def advance_deadline(next_due, now, interval):
     return next_due, missed
 
 
-def capture_frames(cap, source_fps, seconds, start, latest, lock, stop_event):
+def capture_frames(
+    cap,
+    source_fps,
+    seconds,
+    start,
+    latest,
+    lock,
+    stop_event,
+    loop=False,
+    is_live=False,
+    video_source=None,
+):
+    try:
+        import cv2
+    except ImportError:
+        cv2 = None
+
     frame_index = 0
+    total_frames_read = 0
     try:
         while not stop_event.is_set():
             ok, frame = cap.read()
             if not ok:
-                break
+                if loop and not is_live and video_source and cv2 is not None:
+                    cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
+                    ok, frame = cap.read()
+                    if not ok:
+                        cap.release()
+                        cap = cv2.VideoCapture(str(video_source))
+                        ok, frame = cap.read()
+                        if not ok:
+                            break
+                    frame_index = 0
+                else:
+                    break
 
-            video_time = frame_index / source_fps
+            if is_live:
+                video_time = time.monotonic() - start
+            else:
+                video_time = total_frames_read / source_fps
+
             if seconds is not None and video_time > seconds:
                 break
 
-            due = start + video_time
-            wait_s = due - time.monotonic()
-            if wait_s > 0 and stop_event.wait(wait_s):
-                break
+            if not is_live:
+                due = start + video_time
+                wait_s = due - time.monotonic()
+                if wait_s > 0 and stop_event.wait(wait_s):
+                    break
 
             with lock:
                 latest.update(
@@ -80,9 +113,10 @@ def capture_frames(cap, source_fps, seconds, start, latest, lock, stop_event):
                     frame_index=frame_index,
                     video_time_s=video_time,
                     captured_at=time.monotonic(),
-                    frames_read=frame_index + 1,
+                    frames_read=total_frames_read + 1,
                 )
             frame_index += 1
+            total_frames_read += 1
     except Exception as exc:
         with lock:
             latest["capture_error"] = f"{type(exc).__name__}: {exc}"
@@ -114,7 +148,7 @@ def parse_args():
         )
     )
     parser.add_argument("model", help="Exported Ultralytics NCNN model directory")
-    parser.add_argument("video", help="Held-out video file to replay")
+    parser.add_argument("video", help="Held-out video file, RTSP URL, or camera device index (0)")
     parser.add_argument("out_dir", help="Directory for CSV, JSON, and optional video")
     parser.add_argument(
         "--sample-fps",
@@ -123,7 +157,17 @@ def parse_args():
         help="Inference rate; 0.2 means one frame every 5 seconds (default: 0.2)",
     )
     parser.add_argument("--source-fps", type=float, help="Override the video's reported FPS")
-    parser.add_argument("--seconds", type=float, default=180.0)
+    parser.add_argument(
+        "--seconds",
+        type=float,
+        default=600.0,
+        help="Replay duration in seconds (default: 600.0 = 10 minutes)",
+    )
+    parser.add_argument(
+        "--loop",
+        action="store_true",
+        help="Seamlessly loop video input to simulate continuous live stream for long sequences",
+    )
     parser.add_argument(
         "--imgsz",
         type=int,
@@ -164,13 +208,21 @@ def main():
         ) from exc
 
     model_path = Path(args.model)
-    video_path = Path(args.video)
+    video_input = args.video
+    is_live = (
+        video_input.isdigit()
+        or video_input.startswith(("rtsp://", "http://", "https://", "/dev/video"))
+    )
+    if not is_live:
+        video_path = Path(video_input)
+        if not video_path.is_file():
+            raise SystemExit(f"Video file not found: {video_path}")
+    else:
+        video_path = Path(video_input) if not video_input.isdigit() else None
     out_dir = Path(args.out_dir)
 
     if not model_path.is_dir():
         raise SystemExit(f"Model directory not found: {model_path}")
-    if not video_path.is_file():
-        raise SystemExit(f"Video file not found: {video_path}")
     if args.sample_fps <= 0 or args.imgsz <= 0 or args.max_det <= 0:
         raise SystemExit("--sample-fps, --imgsz, and --max-det must be greater than zero")
     if args.source_fps is not None and args.source_fps <= 0:
@@ -183,9 +235,13 @@ def main():
         raise SystemExit("--conf must be between zero and one")
 
     out_dir.mkdir(parents=True, exist_ok=True)
-    cap = cv2.VideoCapture(str(video_path))
+    if is_live:
+        cap_src = int(video_input) if video_input.isdigit() else video_input
+        cap = cv2.VideoCapture(cap_src)
+    else:
+        cap = cv2.VideoCapture(str(video_path))
     if not cap.isOpened():
-        raise SystemExit(f"Could not open video: {video_path}")
+        raise SystemExit(f"Could not open video source: {video_input}")
 
     reported_fps = cap.get(cv2.CAP_PROP_FPS)
     source_fps = args.source_fps or (reported_fps if reported_fps > 0 else 25.0)
@@ -193,11 +249,13 @@ def main():
     height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
     if width <= 0 or height <= 0:
         cap.release()
-        raise SystemExit(f"Could not read video dimensions: {video_path}")
+        raise SystemExit(f"Could not read video dimensions: {video_input}")
 
+    stream_desc = "live camera stream" if is_live else "paced video replay"
+    loop_desc = " (loop enabled)" if args.loop and not is_live else ""
     print(
-        f"Live-like replay: {source_fps:.3f} source FPS, "
-        f"{args.sample_fps:.3f} inference FPS, imgsz={args.imgsz}."
+        f"Live ingest ({stream_desc}{loop_desc}): {source_fps:.3f} source FPS, "
+        f"{args.sample_fps:.3f} inference FPS, imgsz={args.imgsz}, duration={args.seconds:.1f}s."
     )
     print(f"Loading model: {model_path}")
     model = YOLO(str(model_path), task="detect")
@@ -227,7 +285,18 @@ def main():
     next_due = start
     capture_thread = threading.Thread(
         target=capture_frames,
-        args=(cap, source_fps, args.seconds, start, latest, lock, stop_event),
+        args=(
+            cap,
+            source_fps,
+            args.seconds,
+            start,
+            latest,
+            lock,
+            stop_event,
+            args.loop,
+            is_live,
+            str(video_path) if not is_live else None,
+        ),
         name="paced-video-capture",
         daemon=True,
     )
@@ -388,8 +457,10 @@ def main():
 
     video_seconds = final_capture["video_time_s"]
     summary = {
-        "mode": "paced_video_latest_frame",
-        "source_video": str(video_path),
+        "mode": "paced_video_latest_frame" if not is_live else "live_camera_stream",
+        "source_video": str(video_input),
+        "is_live_stream": is_live,
+        "loop_enabled": args.loop,
         "model": str(model_path),
         "source_fps": round(source_fps, 3),
         "requested_sample_fps": args.sample_fps,

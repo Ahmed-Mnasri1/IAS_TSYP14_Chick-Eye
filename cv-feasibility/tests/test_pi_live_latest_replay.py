@@ -53,6 +53,40 @@ class LatestFrameReplayTests(unittest.TestCase):
         self.assertEqual(latest["frames_read"], 2)
         self.assertIsNone(latest["capture_error"])
 
+    def test_live_stream_mode_time_monotonic(self):
+        latest = {
+            "frame": None,
+            "frame_index": -1,
+            "video_time_s": 0.0,
+            "captured_at": 0.0,
+            "frames_read": 0,
+            "done": False,
+            "capture_error": None,
+        }
+        lock = threading.Lock()
+        stop_event = threading.Event()
+        start = time.monotonic()
+        thread = threading.Thread(
+            target=capture_frames,
+            args=(
+                FakeCapture(),
+                10.0,
+                0.05,
+                start,
+                latest,
+                lock,
+                stop_event,
+                False,
+                True,
+            ),
+        )
+        thread.start()
+        thread.join(timeout=2.0)
+
+        self.assertFalse(thread.is_alive())
+        self.assertTrue(latest["done"])
+        self.assertGreater(latest["frames_read"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()
