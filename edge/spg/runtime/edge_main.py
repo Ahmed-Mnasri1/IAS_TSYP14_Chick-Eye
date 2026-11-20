@@ -107,10 +107,14 @@ class EdgeRuntime:
         for ha in msg.get("health_alerts", []):
             self.em.activate(self.zone, "health_alert", now, source="vision",
                              observed={"bird_box": ha["bird_box"], "confidence": ha["confidence"],
+                                       "track_id": ha.get("track_id"), "alert_type": ha["type"],
+                                       "frame_wh": msg.get("frame_wh"),
                                        "t_air_c": tel.get("t_air_c"), "rh_pct": tel.get("rh_pct")},
                              cause=ha["type"],
                              text=f"Bird {ha['type']} (confidence {ha['confidence']:.2f}); check the clip.",
-                             key=f"track{ha['track_id']}", media={"clip_url": ha["clip_url"]})
+                             key=f"track{ha.get('track_id')}",
+                             media={"clip_url": ha.get("clip_url"),
+                                    "snapshot_url": ha.get("snapshot_url")})
 
     def _on_feedback(self, fb: dict, now: float) -> None:
         ev = self.em.feedback(fb["event_id"], fb["action"], fb.get("user", "farmer"), now, fb.get("comment"))

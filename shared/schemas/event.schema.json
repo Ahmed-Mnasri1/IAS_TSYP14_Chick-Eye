@@ -35,7 +35,10 @@
       "by": {"type": ["string", "null"]},
       "at": {"type": ["string", "null"], "format": "date-time"},
       "comment": {"type": ["string", "null"]}}},
-    "media": {"type": "object", "properties": {"clip_url": {"type": ["string", "null"]}}},
+    "media": {"type": "object", "properties": {
+      "clip_url": {"type": ["string", "null"]},
+      "snapshot_url": {"type": ["string", "null"]}
+    }},
     "occurrences": {"type": "integer", "minimum": 1, "description": "re-activations folded into this event"},
     "updated_at": {"$ref": "common.schema.json#/$defs/ts"}
   }

@@ -14,8 +14,11 @@ class FarmEvent {
     required this.verdict,
     this.onsetAt,
     this.birdBox,
+    this.frameWh,
+    this.trackId,
     this.confidence,
     this.clipUrl,
+    this.snapshotUrl,
   });
 
   final DateTime? onsetAt;
@@ -24,11 +27,11 @@ class FarmEvent {
   DateTime? get startedAt => onsetAt ?? detectedAt;
 
   String get statusLabel => switch (state) {
-        'ACTIVE_UNACK' => 'Active',
-        'ACTIVE_ACK' => 'Acknowledged',
-        'RTN_UNACK' => 'Cleared, not acknowledged',
-        _ => 'Cleared',
-      };
+    'ACTIVE_UNACK' => 'Active',
+    'ACTIVE_ACK' => 'Acknowledged',
+    'RTN_UNACK' => 'Cleared, not acknowledged',
+    _ => 'Cleared',
+  };
 
   final String id;
   final String type;
@@ -40,8 +43,11 @@ class FarmEvent {
   final String diagnosis;
   final String verdict;
   final List<double>? birdBox;
+  final List<double>? frameWh;
+  final int? trackId;
   final double? confidence;
   final String? clipUrl;
+  final String? snapshotUrl;
 
   factory FarmEvent.fromMap(String id, Map<String, dynamic> d) {
     final diagnosis = d['diagnosis'];
@@ -49,8 +55,11 @@ class FarmEvent {
     final observed = d['observed'];
     final media = d['media'];
     final rawBirdBox = observed is Map ? observed['bird_box'] : null;
+    final rawFrameWh = observed is Map ? observed['frame_wh'] : null;
+    final rawTrackId = observed is Map ? observed['track_id'] : null;
     final rawConfidence = observed is Map ? observed['confidence'] : null;
     final rawClipUrl = media is Map ? media['clip_url'] : null;
+    final rawSnapshotUrl = media is Map ? media['snapshot_url'] : null;
     return FarmEvent(
       id: id,
       type: d['type'] as String? ?? '?',
@@ -65,8 +74,17 @@ class FarmEvent {
       birdBox: rawBirdBox is List
           ? rawBirdBox.whereType<num>().map((v) => v.toDouble()).toList()
           : null,
+      frameWh: rawFrameWh is List
+          ? rawFrameWh.whereType<num>().map((v) => v.toDouble()).toList()
+          : null,
+      trackId: rawTrackId is int ? rawTrackId : null,
       confidence: rawConfidence is num ? rawConfidence.toDouble() : null,
-      clipUrl: rawClipUrl is String && rawClipUrl.isNotEmpty ? rawClipUrl : null,
+      clipUrl: rawClipUrl is String && rawClipUrl.isNotEmpty
+          ? rawClipUrl
+          : null,
+      snapshotUrl: rawSnapshotUrl is String && rawSnapshotUrl.isNotEmpty
+          ? rawSnapshotUrl
+          : null,
     );
   }
 

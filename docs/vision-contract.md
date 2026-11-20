@@ -66,7 +66,10 @@ when `bird_count` differs from the flock size by more than the tolerance. The ag
 6. The zone's outline and the feeders and drinkers. A bird at a feeder is not a bird escaping the heat
    (poster §7): the at-walls index must exclude those areas.
 7. Health alerts: proposed medium priority, confidence ≥ 0.7, at most one event per track per hour.
-8. Clips: short (≤ 10 s), kept on the edge side and uploaded on demand.
+8. Clips: short (≤ 10 s), kept on the edge side and uploaded on demand. The event may include an
+   HTTPS `clip_url`; an optional `snapshot_url` points to the still frame used for the bounding-box
+   overlay. If no snapshot is available, the app shows the coordinates without presenting a
+   synthetic image as camera evidence.
 
 ## Testing without Ahmed
 

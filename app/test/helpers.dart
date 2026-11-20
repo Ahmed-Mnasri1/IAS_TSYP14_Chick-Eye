@@ -6,13 +6,13 @@ final t0 = DateTime.utc(2026, 11, 9, 10);
 /// The app's theme, with the endless animations (fan, skeleton) off so that pumpAndSettle ends.
 /// That is also what a phone set to "remove animations" gets.
 Widget testApp(Widget home, {ThemeData? theme}) => MaterialApp(
-      theme: theme ?? SpgTheme.light,
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(disableAnimations: true),
-        child: child!,
-      ),
-      home: home,
-    );
+  theme: theme ?? SpgTheme.light,
+  builder: (context, child) => MediaQuery(
+    data: MediaQuery.of(context).copyWith(disableAnimations: true),
+    child: child!,
+  ),
+  home: home,
+);
 
 String iso(DateTime t) => t.toUtc().toIso8601String();
 
@@ -27,34 +27,33 @@ Map<String, dynamic> stateDoc({
   List<String> overrides = const [],
   double? errorC,
   List<String> alarms = const [],
-}) =>
-    {
-      'ts': iso(seenAt),
-      'zone': 1,
-      'mode': mode,
-      'age_days': 8.0,
-      'target_c': 27.0,
-      'band_c': [26.0, 28.0],
-      't_air_c': tAir,
-      'rh_pct': rh,
-      'sensor_status': 'ok',
-      'fan_request_pct': request ?? fan,
-      'fan_pct': fan,
-      'fan_rpm': 1800,
-      'fan_running': true,
-      'mains_ok': true,
-      'overrides': overrides,
-      'active_alarms': alarms,
-      'decision': {
-        'ts': iso(seenAt),
-        'stage': 2,
-        'fan_pct': fan,
-        'error_c': errorC,
-        'explanation': 'In band, holding stage 2',
-        'ac_mode': null,
-      },
-      'edge_seen_at': iso(seenAt),
-    };
+}) => {
+  'ts': iso(seenAt),
+  'zone': 1,
+  'mode': mode,
+  'age_days': 8.0,
+  'target_c': 27.0,
+  'band_c': [26.0, 28.0],
+  't_air_c': tAir,
+  'rh_pct': rh,
+  'sensor_status': 'ok',
+  'fan_request_pct': request ?? fan,
+  'fan_pct': fan,
+  'fan_rpm': 1800,
+  'fan_running': true,
+  'mains_ok': true,
+  'overrides': overrides,
+  'active_alarms': alarms,
+  'decision': {
+    'ts': iso(seenAt),
+    'stage': 2,
+    'fan_pct': fan,
+    'error_c': errorC,
+    'explanation': 'In band, holding stage 2',
+    'ac_mode': null,
+  },
+  'edge_seen_at': iso(seenAt),
+};
 
 /// The shared event record (shared/schemas/event.schema.json).
 Map<String, dynamic> eventDoc(
@@ -66,6 +65,9 @@ Map<String, dynamic> eventDoc(
   DateTime? alertedAt,
   DateTime? deliveredAt,
   String verdict = 'none',
+  Map<String, dynamic> observed = const {},
+  String? clipUrl,
+  String? snapshotUrl,
 }) {
   final detected = detectedAt ?? t0;
   return {
@@ -82,11 +84,12 @@ Map<String, dynamic> eventDoc(
     'acked_at': null,
     'acked_by': null,
     'cleared_at': null,
-    'observed': <String, dynamic>{},
+    'observed': observed,
     'diagnosis': {'cause': 'fan', 'text': 'The fan is not turning.'},
     'actions': <Map<String, dynamic>>[],
     'outcome': {'status': 'pending'},
     'verdict': {'value': verdict, 'by': null, 'at': null, 'comment': null},
+    'media': {'clip_url': clipUrl, 'snapshot_url': snapshotUrl},
     'updated_at': iso(detected),
   };
 }

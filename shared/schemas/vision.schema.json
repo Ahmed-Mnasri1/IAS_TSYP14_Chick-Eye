@@ -48,6 +48,7 @@
         "track_id": {"type": ["integer", "null"]},
         "type": {"type": "string", "description": "inactive | lame | isolated | ..."},
         "confidence": {"type": "number", "minimum": 0, "maximum": 1},
-        "clip_url": {"type": ["string", "null"]}}}}
+        "clip_url": {"type": ["string", "null"]},
+        "snapshot_url": {"type": ["string", "null"]}}}}
   }
 }

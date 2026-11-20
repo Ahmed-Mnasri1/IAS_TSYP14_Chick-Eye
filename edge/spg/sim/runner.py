@@ -231,10 +231,14 @@ class Simulation:
                 for ha in msg["health_alerts"]:
                     self.em.activate(self.zone, "health_alert", now, source="vision",
                                      observed={"bird_box": ha["bird_box"], "confidence": ha["confidence"],
+                                               "track_id": ha["track_id"], "alert_type": ha["type"],
+                                               "frame_wh": msg.get("frame_wh"),
                                                "t_air_c": tel["t_air_c"], "rh_pct": tel["rh_pct"]},
                                      cause=ha["type"],
                                      text=f"Bird {ha['type']} (confidence {ha['confidence']:.2f}); check the clip.",
-                                     key=f"track{ha['track_id']}", media={"clip_url": ha["clip_url"]})
+                                     key=f"track{ha['track_id']}",
+                                     media={"clip_url": ha.get("clip_url"),
+                                            "snapshot_url": ha.get("snapshot_url")})
 
             # edge -> backend -> phone, and the farmer's reactions
             self.em.tick(now)

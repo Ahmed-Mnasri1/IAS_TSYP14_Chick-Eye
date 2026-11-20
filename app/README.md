@@ -3,8 +3,12 @@
 Flutter + fl_chart + Firebase (Auth, Firestore, FCM). The data contract is `backend/bridge` and
 `firebase/firestore.rules`. Screens:
 * **Live:** temperature, humidity, age target and band, fan % and mode, active alarms.
-* **Alerts:** priority and diagnosis, acknowledge (farmer only), confirm or false alarm.
+* **Alerts:** priority and diagnosis, acknowledge (farmer only), confirm or false alarm. Vision
+  alerts show track confidence, the detection box on a supplied snapshot, and play an HTTPS clip.
+  Simulator clip references are labelled as placeholders.
 * **Control:** manual fan % and "back to automatic", each with a confirmation (farmer only).
+* **Farm:** edge, climate sensor, fan and mains status from the latest telemetry. Camera status is
+  explicitly pending until its health is mirrored to Firestore.
 * **History:** temperature, humidity and fan over 6 h, 24 h or 7 days, with the target band shaded.
 
 A banner shows when the farm or the phone is offline, and commands are disabled meanwhile.

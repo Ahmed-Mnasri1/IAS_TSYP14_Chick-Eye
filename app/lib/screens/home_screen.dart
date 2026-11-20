@@ -12,6 +12,7 @@ import '../widgets/offline_banner.dart';
 import 'alerts_screen.dart';
 import 'control_screen.dart';
 import 'history_screen.dart';
+import 'farm_screen.dart';
 import 'live_screen.dart';
 
 /// Three missed state updates (the bridge writes about once a minute).
@@ -50,7 +51,10 @@ class _HomeScreenState extends State<HomeScreen> {
   bool get _isFarmer => _role == 'farmer';
 
   LinkStatus get _link => LinkStatus.evaluate(
-      snapshot: _zone, now: widget.clock().toUtc(), offlineAfter: offlineAfter);
+    snapshot: _zone,
+    now: widget.clock().toUtc(),
+    offlineAfter: offlineAfter,
+  );
 
   @override
   void initState() {
@@ -58,10 +62,14 @@ class _HomeScreenState extends State<HomeScreen> {
     final r = widget.repo;
     _subs
       ..add(r.watchZone().listen((z) => _update(() => _zone = z)))
-      ..add(r.watchEvents().listen((e) => _update(() {
+      ..add(
+        r.watchEvents().listen(
+          (e) => _update(() {
             _events = e;
             _eventsLoaded = true;
-          })))
+          }),
+        ),
+      )
       ..add(r.watchRole().listen((v) => _update(() => _role = v)));
     // The farm going silent produces no new data, so the banner needs its own clock.
     _ticker = Timer.periodic(const Duration(seconds: 5), (_) => _update(() {}));
@@ -96,24 +104,27 @@ class _HomeScreenState extends State<HomeScreen> {
       await fetch();
     } on Exception {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text('Could not refresh. Check the connection.')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Could not refresh. Check the connection.'),
+          ),
+        );
       }
     }
   }
 
   Future<void> _refreshZone() => _refresh(() async {
-        final z = await widget.repo.fetchZone();
-        _update(() => _zone = z);
-      });
+    final z = await widget.repo.fetchZone();
+    _update(() => _zone = z);
+  });
 
   Future<void> _refreshEvents() => _refresh(() async {
-        final e = await widget.repo.fetchEvents();
-        _update(() {
-          _events = e;
-          _eventsLoaded = true;
-        });
-      });
+    final e = await widget.repo.fetchEvents();
+    _update(() {
+      _events = e;
+      _eventsLoaded = true;
+    });
+  });
 
   @override
   void dispose() {
@@ -129,7 +140,11 @@ class _HomeScreenState extends State<HomeScreen> {
     final link = _link;
     final active = _events.where((e) => e.isActive).length;
     final pages = [
-      LiveScreen(state: _zone?.state, loading: _zone == null, onRefresh: _refreshZone),
+      LiveScreen(
+        state: _zone?.state,
+        loading: _zone == null,
+        onRefresh: _refreshZone,
+      ),
       AlertsScreen(
         events: _events,
         loading: !_eventsLoaded,
@@ -140,16 +155,26 @@ class _HomeScreenState extends State<HomeScreen> {
         onRefresh: _refreshEvents,
       ),
       ControlScreen(
-          state: _zone?.state,
-          repo: widget.repo,
-          isFarmer: _isFarmer,
-          enabled: link.commandsAllowed),
+        state: _zone?.state,
+        repo: widget.repo,
+        isFarmer: _isFarmer,
+        enabled: link.commandsAllowed,
+      ),
       // built only when opened: each load costs one read per point
-      if (_tab == 3)
+      FarmScreen(
+        farmId: widget.repo.farmId,
+        zone: widget.repo.zone,
+        state: _zone?.state,
+        link: link,
+        loading: _zone == null,
+        now: widget.clock().toUtc(),
+      ),
+      if (_tab == 4)
         HistoryScreen(
-            repo: widget.repo,
-            clock: widget.clock,
-            currentBand: _zone?.state?.bandC)
+          repo: widget.repo,
+          clock: widget.clock,
+          currentBand: _zone?.state?.bandC,
+        )
       else
         const SizedBox.shrink(),
     ];
@@ -187,9 +212,10 @@ class _HomeScreenState extends State<HomeScreen> {
         },
         destinations: [
           const NavigationDestination(
-              icon: Icon(Icons.speed_outlined),
-              selectedIcon: Icon(Icons.speed),
-              label: 'Live'),
+            icon: Icon(Icons.speed_outlined),
+            selectedIcon: Icon(Icons.speed),
+            label: 'Live',
+          ),
           NavigationDestination(
             icon: Badge(
               key: active > 0 ? const Key('alerts_badge') : null,
@@ -202,11 +228,19 @@ class _HomeScreenState extends State<HomeScreen> {
             label: 'Alerts',
           ),
           const NavigationDestination(
-              icon: Icon(Icons.tune_outlined),
-              selectedIcon: Icon(Icons.tune),
-              label: 'Control'),
+            icon: Icon(Icons.tune_outlined),
+            selectedIcon: Icon(Icons.tune),
+            label: 'Control',
+          ),
           const NavigationDestination(
-              icon: Icon(Icons.show_chart), label: 'History'),
+            icon: Icon(Icons.agriculture_outlined),
+            selectedIcon: Icon(Icons.agriculture),
+            label: 'Farm',
+          ),
+          const NavigationDestination(
+            icon: Icon(Icons.show_chart),
+            label: 'History',
+          ),
         ],
       ),
     );

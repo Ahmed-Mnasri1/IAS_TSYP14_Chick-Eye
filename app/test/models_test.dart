@@ -50,6 +50,30 @@ void main() {
       expect(e.verdict, 'none');
     });
 
+    test('reads vision tracking and media evidence', () {
+      final doc = eventDoc(
+        'ev-vision',
+        type: 'health_alert',
+        observed: {
+          'bird_box': [12, 18, 40, 45],
+          'frame_wh': [640, 480],
+          'track_id': 7,
+          'confidence': 0.82,
+        },
+        clipUrl: 'https://example.test/clip.mp4',
+        snapshotUrl: 'https://example.test/frame.jpg',
+      );
+
+      final e = FarmEvent.fromMap('ev-vision', doc);
+
+      expect(e.birdBox, [12.0, 18.0, 40.0, 45.0]);
+      expect(e.frameWh, [640.0, 480.0]);
+      expect(e.trackId, 7);
+      expect(e.confidence, 0.82);
+      expect(e.clipUrl, 'https://example.test/clip.mp4');
+      expect(e.snapshotUrl, 'https://example.test/frame.jpg');
+    });
+
     test('needs an acknowledgement until the farmer has given one', () {
       FarmEvent inState(String s) =>
           FarmEvent.fromMap('e', eventDoc('e', state: s));
@@ -95,8 +119,11 @@ void main() {
 
   group('CommandStatus text', () {
     test('a clamped command says what safety actually applied', () {
-      final s = CommandStatus.fromMap(
-          {'status': 'clamped', 'fan_pct': 20, 'overrides': ['COLD_LOCKOUT']});
+      final s = CommandStatus.fromMap({
+        'status': 'clamped',
+        'fan_pct': 20,
+        'overrides': ['COLD_LOCKOUT'],
+      });
       expect(s.label, contains('20'));
       expect(s.label.toLowerCase(), contains('safety'));
       expect(s.isFinal, isTrue);
@@ -108,8 +135,10 @@ void main() {
     });
 
     test('a rejected command shows the reason', () {
-      final s = CommandStatus.fromMap(
-          {'status': 'rejected', 'reason': 'wrong zone'});
+      final s = CommandStatus.fromMap({
+        'status': 'rejected',
+        'reason': 'wrong zone',
+      });
       expect(s.label, contains('wrong zone'));
       expect(s.isFinal, isTrue);
     });

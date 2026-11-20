@@ -21,7 +21,7 @@ const teamUid = 'team1';
 /// fake has no offline metadata.
 class _Repo extends FarmRepository {
   _Repo(super.db, {required super.uid, this.zoneOverride})
-      : super(farmId: 'zaghouan-01', zone: 1);
+    : super(farmId: 'zaghouan-01', zone: 1);
 
   final Stream<ZoneSnapshot>? zoneOverride;
 
@@ -31,7 +31,7 @@ class _Repo extends FarmRepository {
 
 class _CountingRepo extends FarmRepository {
   _CountingRepo(super.db)
-      : super(farmId: 'zaghouan-01', zone: 1, uid: farmerUid);
+    : super(farmId: 'zaghouan-01', zone: 1, uid: farmerUid);
 
   int historyCalls = 0;
   int sampledCalls = 0;
@@ -55,16 +55,19 @@ class _CountingRepo extends FarmRepository {
 
 class _FailingRefreshRepo extends FarmRepository {
   _FailingRefreshRepo(super.db)
-      : super(farmId: 'zaghouan-01', zone: 1, uid: farmerUid);
+    : super(farmId: 'zaghouan-01', zone: 1, uid: farmerUid);
 
   @override
   Future<ZoneSnapshot> fetchZone() async => throw Exception('offline');
 }
 
-Future<FakeFirebaseFirestore> seed({DateTime? seenAt, String mode = 'AUTO'}) async {
+Future<FakeFirebaseFirestore> seed({
+  DateTime? seenAt,
+  String mode = 'AUTO',
+}) async {
   final db = FakeFirebaseFirestore();
   await db.doc(farm).set({
-    'members': {farmerUid: 'farmer', teamUid: 'team'}
+    'members': {farmerUid: 'farmer', teamUid: 'team'},
   });
   await db
       .doc('$farm/zones/1/state/current')
@@ -84,19 +87,24 @@ Future<void> openApp(
   tester.view.physicalSize = const Size(412, 1500);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(testApp(
-    HomeScreen(
-      repo: _Repo(db, uid: uid, zoneOverride: zone),
-      clock: () => now ?? t0.add(const Duration(seconds: 30)),
-      onSignOut: () {},
+  await tester.pumpWidget(
+    testApp(
+      HomeScreen(
+        repo: _Repo(db, uid: uid, zoneOverride: zone),
+        clock: () => now ?? t0.add(const Duration(seconds: 30)),
+        onSignOut: () {},
+      ),
+      theme: theme,
     ),
-    theme: theme,
-  ));
+  );
   await tester.pumpAndSettle();
 }
 
-Future<void> openWith(WidgetTester tester, Map<String, dynamic> state,
-    {String uid = farmerUid}) async {
+Future<void> openWith(
+  WidgetTester tester,
+  Map<String, dynamic> state, {
+  String uid = farmerUid,
+}) async {
   final db = await seed();
   await db.doc('$farm/zones/1/state/current').set(state);
   await openApp(tester, db, uid: uid);
@@ -108,15 +116,15 @@ Future<void> openTab(WidgetTester tester, String label) async {
 }
 
 Future<List<Map<String, dynamic>>> commands(FakeFirebaseFirestore db) async =>
-    (await db.collection('$farm/commands').get())
-        .docs
+    (await db.collection('$farm/commands').get()).docs
         .map((d) => d.data())
         .toList();
 
 void main() {
   group('Live', () {
-    testWidgets('shows temperature, humidity, target, fan and mode',
-        (tester) async {
+    testWidgets('shows temperature, humidity, target, fan and mode', (
+      tester,
+    ) async {
       await openApp(tester, await seed());
       // no decision yet: the dial falls back to the air temperature and says so
       expect(find.text('27.1 °C'), findsNWidgets(2));
@@ -135,8 +143,9 @@ void main() {
       expect(find.text('No reading'), findsOneWidget);
     });
 
-    testWidgets('the dial shows the felt temperature from the last decision',
-        (tester) async {
+    testWidgets('the dial shows the felt temperature from the last decision', (
+      tester,
+    ) async {
       await openWith(tester, stateDoc(seenAt: t0, errorC: 1.5));
       expect(find.text('Felt temperature'), findsOneWidget);
       expect(find.text('28.5 °C'), findsOneWidget);
@@ -158,7 +167,9 @@ void main() {
       addTearDown(zone.close);
       await openApp(tester, await seed(), zone: zone.stream);
       expect(find.byKey(const Key('skeleton')), findsOneWidget);
-      zone.add(ZoneSnapshot(ZoneState.fromMap(stateDoc(seenAt: t0)), fromCache: false));
+      zone.add(
+        ZoneSnapshot(ZoneState.fromMap(stateDoc(seenAt: t0)), fromCache: false),
+      );
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('skeleton')), findsNothing);
       expect(find.byKey(const Key('felt_gauge')), findsOneWidget);
@@ -166,7 +177,9 @@ void main() {
 
     testWidgets('says so when the farm has sent nothing yet', (tester) async {
       final db = FakeFirebaseFirestore();
-      await db.doc(farm).set({'members': {farmerUid: 'farmer'}});
+      await db.doc(farm).set({
+        'members': {farmerUid: 'farmer'},
+      });
       await openApp(tester, db);
       expect(find.text('Waiting for the farm'), findsOneWidget);
     });
@@ -174,21 +187,35 @@ void main() {
     testWidgets('pulling down reads the state again', (tester) async {
       final db = await seed();
       await openApp(tester, db);
-      await db.doc('$farm/zones/1/state/current').set(stateDoc(seenAt: t0, rh: 71));
+      await db
+          .doc('$farm/zones/1/state/current')
+          .set(stateDoc(seenAt: t0, rh: 71));
       await tester.pumpAndSettle();
-      await tester.fling(find.byType(ListView).first, const Offset(0, 500), 1000);
+      await tester.fling(
+        find.byType(ListView).first,
+        const Offset(0, 500),
+        1000,
+      );
       await tester.pumpAndSettle();
       expect(find.text('71 %'), findsOneWidget);
     });
 
     testWidgets('a failed refresh says so', (tester) async {
-      await tester.pumpWidget(testApp(HomeScreen(
-        repo: _FailingRefreshRepo(await seed()),
-        clock: () => t0,
-        onSignOut: () {},
-      )));
+      await tester.pumpWidget(
+        testApp(
+          HomeScreen(
+            repo: _FailingRefreshRepo(await seed()),
+            clock: () => t0,
+            onSignOut: () {},
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
-      await tester.fling(find.byType(ListView).first, const Offset(0, 500), 1000);
+      await tester.fling(
+        find.byType(ListView).first,
+        const Offset(0, 500),
+        1000,
+      );
       await tester.pumpAndSettle();
       expect(find.textContaining('Could not refresh'), findsOneWidget);
     });
@@ -206,15 +233,19 @@ void main() {
       expect(find.byKey(const Key('offline_banner')), findsNothing);
     });
 
-    testWidgets('a silent farm shows "offline since" and disables commands',
-        (tester) async {
+    testWidgets('a silent farm shows "offline since" and disables commands', (
+      tester,
+    ) async {
       final db = await seed();
       await openApp(tester, db, now: t0.add(const Duration(minutes: 10)));
       expect(find.byKey(const Key('offline_banner')), findsOneWidget);
       expect(find.textContaining('Farm offline since'), findsOneWidget);
 
       await openTab(tester, 'Control');
-      await tester.tap(find.byKey(const Key('manual_apply')), warnIfMissed: false);
+      await tester.tap(
+        find.byKey(const Key('manual_apply')),
+        warnIfMissed: false,
+      );
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('confirm_yes')), findsNothing);
       expect(await commands(db), isEmpty);
@@ -223,10 +254,15 @@ void main() {
     testWidgets('the banner appears while the app stays open', (tester) async {
       var now = t0;
       final db = await seed();
-      await tester.pumpWidget(testApp(HomeScreen(
-          repo: _Repo(db, uid: farmerUid),
-          clock: () => now,
-          onSignOut: () {})));
+      await tester.pumpWidget(
+        testApp(
+          HomeScreen(
+            repo: _Repo(db, uid: farmerUid),
+            clock: () => now,
+            onSignOut: () {},
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('offline_banner')), findsNothing);
 
@@ -235,13 +271,15 @@ void main() {
       expect(find.byKey(const Key('offline_banner')), findsOneWidget);
     });
 
-    testWidgets('cached data says this phone has no connection',
-        (tester) async {
+    testWidgets('cached data says this phone has no connection', (
+      tester,
+    ) async {
       final zone = StreamController<ZoneSnapshot>.broadcast();
       addTearDown(zone.close);
       await openApp(tester, await seed(), zone: zone.stream);
-      zone.add(ZoneSnapshot(ZoneState.fromMap(stateDoc(seenAt: t0)),
-          fromCache: true));
+      zone.add(
+        ZoneSnapshot(ZoneState.fromMap(stateDoc(seenAt: t0)), fromCache: true),
+      );
       await tester.pumpAndSettle();
       expect(find.textContaining('No connection'), findsOneWidget);
     });
@@ -264,19 +302,95 @@ void main() {
       expect(find.text('The fan is not turning.'), findsOneWidget);
     });
 
-    testWidgets('shows the status and the time since the onset', (tester) async {
+    testWidgets('shows vision evidence and explains simulator-only clips', (
+      tester,
+    ) async {
+      final db = await seed();
+      await db
+          .doc('$farm/events/ev-vision')
+          .set(
+            eventDoc(
+              'ev-vision',
+              type: 'health_alert',
+              priority: 'medium',
+              observed: {
+                'bird_box': [12, 18, 40, 45],
+                'frame_wh': [640, 480],
+                'track_id': 7,
+                'confidence': 0.82,
+              },
+              clipUrl: 'sim://clips/zone1/track7.mp4',
+            ),
+          );
+
+      await openApp(tester, db);
+      await openTab(tester, 'Alerts');
+
+      expect(find.text('Bird track #7'), findsOneWidget);
+      expect(find.text('82%'), findsOneWidget);
+      expect(
+        find.text('Position only — no camera snapshot was attached.'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Demo clip details'));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('simulator-only clip reference'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('shows the status and the time since the onset', (
+      tester,
+    ) async {
       final db = await withAlert();
-      await db.doc('$farm/events/ev-2').set(eventDoc('ev-2',
-          state: 'ACTIVE_ACK', type: 'heat_stress', priority: 'high',
-          detectedAt: t0.subtract(const Duration(hours: 2))));
-      await db.doc('$farm/events/ev-3').set(eventDoc('ev-3',
-          state: 'CLOSED', type: 'low_humidity', priority: 'low',
-          detectedAt: t0.subtract(const Duration(days: 3))));
+      await db
+          .doc('$farm/events/ev-2')
+          .set(
+            eventDoc(
+              'ev-2',
+              state: 'ACTIVE_ACK',
+              type: 'heat_stress',
+              priority: 'high',
+              detectedAt: t0.subtract(const Duration(hours: 2)),
+            ),
+          );
+      await db
+          .doc('$farm/events/ev-3')
+          .set(
+            eventDoc(
+              'ev-3',
+              state: 'CLOSED',
+              type: 'low_humidity',
+              priority: 'low',
+              detectedAt: t0.subtract(const Duration(days: 3)),
+            ),
+          );
       await openApp(tester, db, now: t0.add(const Duration(minutes: 1)));
       await openTab(tester, 'Alerts');
       expect(find.textContaining('Active · 1 min ago'), findsOneWidget);
       expect(find.textContaining('Acknowledged · 2 h ago'), findsOneWidget);
       expect(find.textContaining('Cleared · 3 days ago'), findsOneWidget);
+    });
+
+    group('Farm', () {
+      testWidgets(
+        'summarizes live devices and calls vision connectivity pending',
+        (tester) async {
+          await openApp(tester, await seed());
+          await openTab(tester, 'Farm');
+
+          expect(find.text('Zaghouan pilot farm'), findsOneWidget);
+          expect(find.text('Devices & connections'), findsOneWidget);
+          expect(find.text('Edge gateway'), findsOneWidget);
+          expect(find.text('Climate sensors'), findsOneWidget);
+          expect(find.text('Healthy'), findsOneWidget);
+          expect(find.text('Ventilation fan'), findsOneWidget);
+          expect(find.text('Mains power'), findsOneWidget);
+          expect(find.text('Vision camera'), findsOneWidget);
+          expect(find.text('Integration pending'), findsOneWidget);
+        },
+      );
     });
 
     testWidgets('a friendly message when there are no alerts', (tester) async {
@@ -296,8 +410,9 @@ void main() {
       expect(sent.single['event_id'], 'ev-1');
     });
 
-    testWidgets('the team cannot acknowledge but can give a verdict',
-        (tester) async {
+    testWidgets('the team cannot acknowledge but can give a verdict', (
+      tester,
+    ) async {
       final db = await withAlert();
       await openApp(tester, db, uid: teamUid);
       await openTab(tester, 'Alerts');
@@ -327,16 +442,39 @@ void main() {
 
     testWidgets('the tab counts the active alerts', (tester) async {
       final db = await withAlert();
-      await db.doc('$farm/events/ev-2').set(eventDoc('ev-2', state: 'ACTIVE_ACK', deliveredAt: t0, alertedAt: t0));
-      await db.doc('$farm/events/ev-3').set(eventDoc('ev-3', state: 'CLOSED', deliveredAt: t0, alertedAt: t0));
+      await db
+          .doc('$farm/events/ev-2')
+          .set(
+            eventDoc(
+              'ev-2',
+              state: 'ACTIVE_ACK',
+              deliveredAt: t0,
+              alertedAt: t0,
+            ),
+          );
+      await db
+          .doc('$farm/events/ev-3')
+          .set(
+            eventDoc('ev-3', state: 'CLOSED', deliveredAt: t0, alertedAt: t0),
+          );
       await openApp(tester, db);
       expect(find.byKey(const Key('alerts_badge')), findsOneWidget);
-      expect(find.descendant(of: find.byKey(const Key('alerts_badge')), matching: find.text('2')), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('alerts_badge')),
+          matching: find.text('2'),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('no badge when nothing is active', (tester) async {
       final db = await seed();
-      await db.doc('$farm/events/ev-3').set(eventDoc('ev-3', state: 'CLOSED', deliveredAt: t0, alertedAt: t0));
+      await db
+          .doc('$farm/events/ev-3')
+          .set(
+            eventDoc('ev-3', state: 'CLOSED', deliveredAt: t0, alertedAt: t0),
+          );
       await openApp(tester, db);
       expect(find.byKey(const Key('alerts_badge')), findsNothing);
     });
@@ -352,7 +490,9 @@ void main() {
       await openApp(tester, db);
       await db
           .doc('$farm/events/other')
-          .set(eventDoc('other', detectedAt: t0, deliveredAt: t0, alertedAt: t0));
+          .set(
+            eventDoc('other', detectedAt: t0, deliveredAt: t0, alertedAt: t0),
+          );
       await tester.pumpAndSettle();
       final sent = await commands(db);
       expect(sent, hasLength(1));
@@ -382,8 +522,9 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('manual needs a confirmation, then shows the farm\'s answer',
-        (tester) async {
+    testWidgets('manual needs a confirmation, then shows the farm\'s answer', (
+      tester,
+    ) async {
       final db = await seed();
       await openApp(tester, db);
       await openTab(tester, 'Control');
@@ -396,28 +537,59 @@ void main() {
 
       await docs.single.reference.update({'status': 'applied'});
       await tester.pumpAndSettle();
-      expect(tester.widget<Text>(find.byKey(const Key('command_status'))).data, 'Applied');
+      expect(
+        tester.widget<Text>(find.byKey(const Key('command_status'))).data,
+        'Applied',
+      );
     });
 
-    testWidgets('shows requested against applied, and why in words', (tester) async {
-      await openWith(tester, stateDoc(seenAt: t0, mode: 'MANUAL', fan: 20, request: 80, overrides: ['COLD_LOCKOUT']));
+    testWidgets('shows requested against applied, and why in words', (
+      tester,
+    ) async {
+      await openWith(
+        tester,
+        stateDoc(
+          seenAt: t0,
+          mode: 'MANUAL',
+          fan: 20,
+          request: 80,
+          overrides: ['COLD_LOCKOUT'],
+        ),
+      );
       await openTab(tester, 'Control');
       expect(find.text('Requested'), findsOneWidget);
       expect(find.text('80 %'), findsOneWidget);
       expect(find.text('MANUAL'), findsOneWidget);
-      final note = tester.widget<Text>(find.descendant(
-          of: find.byKey(const Key('override_COLD_LOCKOUT')), matching: find.byType(Text)));
+      final note = tester.widget<Text>(
+        find.descendant(
+          of: find.byKey(const Key('override_COLD_LOCKOUT')),
+          matching: find.byType(Text),
+        ),
+      );
       expect(note.textSpan!.toPlainText(), contains('Cold lockout'));
       expect(note.textSpan!.toPlainText(), contains('too cold for the chicks'));
     });
 
-    testWidgets('offline, the controls are disabled and say why', (tester) async {
+    testWidgets('offline, the controls are disabled and say why', (
+      tester,
+    ) async {
       final db = await seed();
       await openApp(tester, db, now: t0.add(const Duration(minutes: 10)));
       await openTab(tester, 'Control');
-      expect(find.textContaining('while the farm or this phone is offline'), findsOneWidget);
-      expect(tester.widget<OutlinedButton>(find.byKey(const Key('auto_button'))).onPressed, isNull);
-      expect(tester.widget<Slider>(find.byKey(const Key('fan_slider'))).onChanged, isNull);
+      expect(
+        find.textContaining('while the farm or this phone is offline'),
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .widget<OutlinedButton>(find.byKey(const Key('auto_button')))
+            .onPressed,
+        isNull,
+      );
+      expect(
+        tester.widget<Slider>(find.byKey(const Key('fan_slider'))).onChanged,
+        isNull,
+      );
     });
 
     testWidgets('cancelling the dialog sends nothing', (tester) async {
@@ -442,16 +614,33 @@ void main() {
       expect(sent.single.containsKey('fan_pct'), isFalse);
     });
 
-    testWidgets('the team sees the controls greyed out, with the reason',
-        (tester) async {
+    testWidgets('the team sees the controls greyed out, with the reason', (
+      tester,
+    ) async {
       final db = await seed();
       await openApp(tester, db, uid: teamUid);
       await openTab(tester, 'Control');
       expect(find.textContaining('Only the farmer'), findsOneWidget);
-      expect(tester.widget<FilledButton>(find.byKey(const Key('manual_apply'))).onPressed, isNull);
-      expect(tester.widget<OutlinedButton>(find.byKey(const Key('auto_button'))).onPressed, isNull);
-      expect(tester.widget<Slider>(find.byKey(const Key('fan_slider'))).onChanged, isNull);
-      await tester.tap(find.byKey(const Key('manual_apply')), warnIfMissed: false);
+      expect(
+        tester
+            .widget<FilledButton>(find.byKey(const Key('manual_apply')))
+            .onPressed,
+        isNull,
+      );
+      expect(
+        tester
+            .widget<OutlinedButton>(find.byKey(const Key('auto_button')))
+            .onPressed,
+        isNull,
+      );
+      expect(
+        tester.widget<Slider>(find.byKey(const Key('fan_slider'))).onChanged,
+        isNull,
+      );
+      await tester.tap(
+        find.byKey(const Key('manual_apply')),
+        warnIfMissed: false,
+      );
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('confirm_yes')), findsNothing);
       expect(await commands(db), isEmpty);
@@ -478,7 +667,10 @@ void main() {
       expect(find.byType(LineChart), findsNWidgets(3));
     });
 
-    Future<LineChartData> tempChart(WidgetTester tester, Map<String, dynamic> extra) async {
+    Future<LineChartData> tempChart(
+      WidgetTester tester,
+      Map<String, dynamic> extra,
+    ) async {
       tester.view.physicalSize = const Size(800, 1600);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -499,7 +691,9 @@ void main() {
     }
 
     testWidgets('shades the band recorded with each point', (tester) async {
-      final data = await tempChart(tester, {'band_c': [25.0, 27.5]});
+      final data = await tempChart(tester, {
+        'band_c': [25.0, 27.5],
+      });
       expect(data.betweenBarsData, hasLength(1));
       expect(data.lineBarsData[0].spots.first.y, 25.0);
       expect(data.lineBarsData[1].spots.first.y, 27.5);
@@ -512,7 +706,9 @@ void main() {
     });
 
     testWidgets('only the temperature chart has a band', (tester) async {
-      await tempChart(tester, {'band_c': [25.0, 27.5]});
+      await tempChart(tester, {
+        'band_c': [25.0, 27.5],
+      });
       final fan = tester.widget<LineChart>(find.byType(LineChart).last).data;
       expect(fan.betweenBarsData, isEmpty);
       expect(fan.maxY, 100);
@@ -523,7 +719,9 @@ void main() {
       tester.view.physicalSize = const Size(412, 1500);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      await tester.pumpWidget(testApp(HomeScreen(repo: repo, clock: () => t0, onSignOut: () {})));
+      await tester.pumpWidget(
+        testApp(HomeScreen(repo: repo, clock: () => t0, onSignOut: () {})),
+      );
       await tester.pumpAndSettle();
       await openTab(tester, 'History');
       await tester.tap(find.text('7 d'));
@@ -535,7 +733,9 @@ void main() {
     testWidgets('reads nothing until the tab is opened', (tester) async {
       final db = await seed();
       final repo = _CountingRepo(db);
-      await tester.pumpWidget(testApp(HomeScreen(repo: repo, clock: () => t0, onSignOut: () {})));
+      await tester.pumpWidget(
+        testApp(HomeScreen(repo: repo, clock: () => t0, onSignOut: () {})),
+      );
       await tester.pumpAndSettle();
       expect(repo.historyCalls, 0);
       await openTab(tester, 'History');
@@ -553,7 +753,9 @@ void main() {
   group('Login', () {
     testWidgets('passes the credentials to sign-in', (tester) async {
       String? email;
-      await tester.pumpWidget(testApp(LoginScreen(signIn: (e, p) async => email = e)));
+      await tester.pumpWidget(
+        testApp(LoginScreen(signIn: (e, p) async => email = e)),
+      );
       await tester.enterText(find.byKey(const Key('email')), 'a@b.tn');
       await tester.enterText(find.byKey(const Key('password')), 'secret1');
       await tester.tap(find.byKey(const Key('sign_in')));
@@ -562,7 +764,9 @@ void main() {
     });
 
     testWidgets('shows an error when sign-in fails', (tester) async {
-      await tester.pumpWidget(testApp(LoginScreen(signIn: (e, p) async => throw Exception('nope'))));
+      await tester.pumpWidget(
+        testApp(LoginScreen(signIn: (e, p) async => throw Exception('nope'))),
+      );
       await tester.enterText(find.byKey(const Key('email')), 'a@b.tn');
       await tester.enterText(find.byKey(const Key('password')), 'wrong');
       await tester.tap(find.byKey(const Key('sign_in')));

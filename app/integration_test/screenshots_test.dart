@@ -25,33 +25,40 @@ Map<String, dynamic> _state(
   double error = 1.9,
   List<String> overrides = const [],
   String? why,
-}) =>
-    {
-      'mode': mode,
-      'age_days': 8.0,
-      'target_c': 27.0,
-      'band_c': [26.0, 28.5],
-      't_air_c': air,
-      'rh_pct': rh,
-      'sensor_status': 'ok',
-      'fan_request_pct': request,
-      'fan_pct': fan,
-      'fan_running': true,
-      'mains_ok': true,
-      'overrides': overrides,
-      'active_alarms': <String>[],
-      'decision': {
-        'ts': _iso(now),
-        'error_c': error,
-        'explanation': why ??
-            'Age 8.0 d: target 27.0 C (band 26.0-28.5). Air 27.6 C, RH 66 % -> felt 28.9, '
-                'error +1.9 C. Stay at stage 2 (45 %): no stage change needed.',
-      },
-      'edge_seen_at': _iso(now),
-    };
+}) => {
+  'mode': mode,
+  'age_days': 8.0,
+  'target_c': 27.0,
+  'band_c': [26.0, 28.5],
+  't_air_c': air,
+  'rh_pct': rh,
+  'sensor_status': 'ok',
+  'fan_request_pct': request,
+  'fan_pct': fan,
+  'fan_running': true,
+  'mains_ok': true,
+  'overrides': overrides,
+  'active_alarms': <String>[],
+  'decision': {
+    'ts': _iso(now),
+    'error_c': error,
+    'explanation':
+        why ??
+        'Age 8.0 d: target 27.0 C (band 26.0-28.5). Air 27.6 C, RH 66 % -> felt 28.9, '
+            'error +1.9 C. Stay at stage 2 (45 %): no stage change needed.',
+  },
+  'edge_seen_at': _iso(now),
+};
 
 Map<String, dynamic> _event(
-    String id, String type, String priority, String state, Duration ago, String text, DateTime now) {
+  String id,
+  String type,
+  String priority,
+  String state,
+  Duration ago,
+  String text,
+  DateTime now,
+) {
   final at = _iso(now.subtract(ago));
   return {
     'id': id,
@@ -67,20 +74,76 @@ Map<String, dynamic> _event(
   };
 }
 
-Future<FakeFirebaseFirestore> _db(DateTime now, Map<String, dynamic> state,
-    {bool alerts = true, bool history = true}) async {
+Future<FakeFirebaseFirestore> _db(
+  DateTime now,
+  Map<String, dynamic> state, {
+  bool alerts = true,
+  bool history = true,
+}) async {
   final db = FakeFirebaseFirestore();
   await db.doc(_farm).set({
-    'members': {'farmer': 'farmer', 'team': 'team'}
+    'members': {'farmer': 'farmer', 'team': 'team'},
   });
   await db.doc('$_farm/zones/1/state/current').set(state);
   if (alerts) {
-    await db.doc('$_farm/events/a').set(_event('a', 'fan_stopped', 'critical', 'ACTIVE_UNACK',
-        const Duration(minutes: 4), 'The fan is commanded on but draws no current.', now));
-    await db.doc('$_farm/events/b').set(_event('b', 'heat_stress', 'high', 'ACTIVE_ACK',
-        const Duration(minutes: 47), 'Felt temperature is 2.4 C above the band.', now));
-    await db.doc('$_farm/events/c').set(_event('c', 'sensor_degraded', 'medium', 'CLOSED',
-        const Duration(hours: 9), 'The two probes disagreed by 2.3 C.', now));
+    await db
+        .doc('$_farm/events/a')
+        .set(
+          _event(
+            'a',
+            'fan_stopped',
+            'critical',
+            'ACTIVE_UNACK',
+            const Duration(minutes: 4),
+            'The fan is commanded on but draws no current.',
+            now,
+          ),
+        );
+    await db
+        .doc('$_farm/events/b')
+        .set(
+          _event(
+            'b',
+            'heat_stress',
+            'high',
+            'ACTIVE_ACK',
+            const Duration(minutes: 47),
+            'Felt temperature is 2.4 C above the band.',
+            now,
+          ),
+        );
+    await db
+        .doc('$_farm/events/c')
+        .set(
+          _event(
+            'c',
+            'sensor_degraded',
+            'medium',
+            'CLOSED',
+            const Duration(hours: 9),
+            'The two probes disagreed by 2.3 C.',
+            now,
+          ),
+        );
+    await db.doc('$_farm/events/d').set({
+      ..._event(
+        'd',
+        'health_alert',
+        'medium',
+        'ACTIVE_UNACK',
+        const Duration(minutes: 2),
+        'Bird isolated while the zone was active.',
+        now,
+      ),
+      'observed': {
+        'bird_box': [620, 340, 96, 104],
+        'frame_wh': [1296, 972],
+        'track_id': 42,
+        'confidence': 0.87,
+        'alert_type': 'isolated',
+      },
+      'media': {'clip_url': 'sim://clips/zone1/track42.mp4'},
+    });
   }
   if (history) {
     for (var i = 0; i < 288; i++) {
@@ -107,18 +170,23 @@ void main() {
     }
   }
 
-  for (final (name, mode) in [('light', ThemeMode.light), ('dark', ThemeMode.dark)]) {
+  for (final (name, mode) in [
+    ('light', ThemeMode.light),
+    ('dark', ThemeMode.dark),
+  ]) {
     testWidgets('screenshots $name', (t) async {
       final now = DateTime.now().toUtc();
       Future<void> show(Widget home) async {
-        await t.pumpWidget(MaterialApp(
-          key: UniqueKey(),
-          debugShowCheckedModeBanner: false,
-          theme: SpgTheme.light,
-          darkTheme: SpgTheme.dark,
-          themeMode: mode,
-          home: home,
-        ));
+        await t.pumpWidget(
+          MaterialApp(
+            key: UniqueKey(),
+            debugShowCheckedModeBanner: false,
+            theme: SpgTheme.light,
+            darkTheme: SpgTheme.dark,
+            themeMode: mode,
+            home: home,
+          ),
+        );
         await settle(t);
       }
 
@@ -127,11 +195,15 @@ void main() {
         await binding.takeScreenshot('${screen}_$name');
       }
 
-      Widget home(FakeFirebaseFirestore db, {String uid = 'farmer', DateTime? clock}) => HomeScreen(
-            repo: FarmRepository(db, farmId: 'demo', zone: 1, uid: uid),
-            clock: () => clock ?? DateTime.now(),
-            onSignOut: () {},
-          );
+      Widget home(
+        FakeFirebaseFirestore db, {
+        String uid = 'farmer',
+        DateTime? clock,
+      }) => HomeScreen(
+        repo: FarmRepository(db, farmId: 'demo', zone: 1, uid: uid),
+        clock: () => clock ?? DateTime.now(),
+        onSignOut: () {},
+      );
 
       Future<void> tab(String label) async {
         await t.tap(find.widgetWithText(NavigationDestination, label));
@@ -148,12 +220,20 @@ void main() {
       await shot('03_live_scrolled');
       await tab('Alerts');
       await shot('04_alerts');
+      await tab('Farm');
+      await shot('05_farm_devices');
       await tab('History');
       await settle(t, 20);
-      await shot('05_history');
+      await shot('06_history');
 
-      final limited = _state(now, mode: 'MANUAL', fan: 52, request: 80, error: 0.4,
-          overrides: const ['CLAMP_MAX_FAN']);
+      final limited = _state(
+        now,
+        mode: 'MANUAL',
+        fan: 52,
+        request: 80,
+        error: 0.4,
+        overrides: const ['CLAMP_MAX_FAN'],
+      );
       await show(home(await _db(now, limited, alerts: false, history: false)));
       await tab('Control');
       await shot('06_control');
@@ -163,12 +243,22 @@ void main() {
       await t.tap(find.byKey(const Key('confirm_no')));
       await settle(t);
 
-      await show(home(await _db(now, _state(now), alerts: false, history: false), uid: 'team'));
+      await show(
+        home(
+          await _db(now, _state(now), alerts: false, history: false),
+          uid: 'team',
+        ),
+      );
       await tab('Control');
       await shot('08_control_team_locked');
 
       final later = now.add(const Duration(minutes: 12));
-      await show(home(await _db(now, _state(now), alerts: false, history: false), clock: later));
+      await show(
+        home(
+          await _db(now, _state(now), alerts: false, history: false),
+          clock: later,
+        ),
+      );
       await shot('09_offline');
       await tab('Alerts');
       await shot('10_alerts_empty');
