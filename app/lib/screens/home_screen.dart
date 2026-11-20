@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../l10n/l10n.dart';
 import '../models/camera.dart';
 import '../models/farm_event.dart';
 import '../models/zone_state.dart';
@@ -42,6 +43,8 @@ class HomeScreen extends StatefulWidget {
     this.onDemo,
     this.cameraClient,
     this.initialTab = HomeTab.live,
+    this.language = 'en',
+    this.onLanguage,
   });
 
   final FarmData repo;
@@ -54,6 +57,10 @@ class HomeScreen extends StatefulWidget {
   final VoidCallback? onDemo;
   final CameraClient Function(EdgeLan lan)? cameraClient;
   final HomeTab initialTab;
+
+  /// en or ar; the menu switches it.
+  final String language;
+  final ValueChanged<String>? onLanguage;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -142,7 +149,7 @@ class _HomeScreenState extends State<HomeScreen> {
     } on Exception {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not refresh. Check the connection.')),
+          SnackBar(content: Text(context.l.refreshFailed)),
         );
       }
     }
@@ -187,7 +194,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void _openFarm() {
     Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => Scaffold(
-        appBar: AppBar(title: const Text('Farm status')),
+        appBar: AppBar(title: Text(context.l.farmStatus)),
         body: FarmScreen(
           farmId: widget.repo.farmId,
           zone: widget.repo.zone,
@@ -261,19 +268,20 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     ];
     final demo = widget.repo.isDemo;
+    final l = context.l;
     return Scaffold(
       appBar: AppBar(
         title: Row(children: [
           const Icon(Icons.egg_alt_outlined),
           const SizedBox(width: Insets.s),
           Flexible(
-            child: Text(demo ? 'SPG · Demo farm' : 'Smart Poultry Guardian', overflow: TextOverflow.ellipsis),
+            child: Text(demo ? l.appTitleDemo : l.appTitle, overflow: TextOverflow.ellipsis),
           ),
         ]),
         actions: [
           IconButton(
             key: const Key('open_farm'),
-            tooltip: 'Farm status',
+            tooltip: l.farmStatus,
             icon: Badge(
               isLabelVisible: link.kind == LinkKind.farmOffline || link.kind == LinkKind.phoneOffline,
               smallSize: 10,
@@ -283,7 +291,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           PopupMenuButton<String>(
             key: const Key('menu'),
-            tooltip: 'More',
+            tooltip: l.more,
             onSelected: (v) {
               switch (v) {
                 case 'light':
@@ -292,6 +300,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   widget.onThemeMode?.call(ThemeMode.dark);
                 case 'system':
                   widget.onThemeMode?.call(ThemeMode.system);
+                case 'ar' || 'en':
+                  widget.onLanguage?.call(v);
                 case 'demo':
                   widget.onDemo?.call();
                 case 'signout':
@@ -299,15 +309,30 @@ class _HomeScreenState extends State<HomeScreen> {
               }
             },
             itemBuilder: (_) => [
+              // each language under its own name, so that a farmer finds theirs
+              if (widget.onLanguage != null) ...[
+                for (final (v, label) in [('ar', 'العربية'), ('en', 'English')])
+                  CheckedPopupMenuItem(
+                    key: Key('menu_lang_$v'),
+                    value: v,
+                    checked: widget.language == v,
+                    child: Row(children: [
+                      const Icon(Icons.translate, size: 20),
+                      const SizedBox(width: Insets.s),
+                      Flexible(child: Text(label)),
+                    ]),
+                  ),
+                const PopupMenuDivider(),
+              ],
               for (final (v, label, icon, mode) in [
-                ('system', 'Theme: like the phone', Icons.brightness_auto, ThemeMode.system),
-                ('light', 'Theme: light', Icons.light_mode_outlined, ThemeMode.light),
-                ('dark', 'Theme: dark', Icons.dark_mode_outlined, ThemeMode.dark),
+                ('system', l.themeSystem, Icons.brightness_auto, ThemeMode.system),
+                ('light', l.themeLight, Icons.light_mode_outlined, ThemeMode.light),
+                ('dark', l.themeDark, Icons.dark_mode_outlined, ThemeMode.dark),
               ])
                 CheckedPopupMenuItem(value: v, checked: widget.themeMode == mode, child: Row(children: [
                   Icon(icon, size: 20),
                   const SizedBox(width: Insets.s),
-                  Text(label),
+                  Flexible(child: Text(label)),
                 ])),
               const PopupMenuDivider(),
               if (widget.onDemo != null)
@@ -317,7 +342,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: Row(children: [
                     Icon(demo ? Icons.stop_circle_outlined : Icons.play_circle_outline, size: 20),
                     const SizedBox(width: Insets.s),
-                    Text(demo ? 'Leave the demo' : 'Demo mode (jury)'),
+                    Flexible(child: Text(demo ? l.demoLeave : l.demoStart)),
                   ]),
                 ),
               PopupMenuItem(
@@ -325,7 +350,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Row(children: [
                   const Icon(Icons.logout, size: 20),
                   const SizedBox(width: Insets.s),
-                  Text(demo ? 'Back to sign-in' : 'Sign out'),
+                  Flexible(child: Text(demo ? l.backToSignIn : l.signOut)),
                 ]),
               ),
             ],
@@ -351,10 +376,10 @@ class _HomeScreenState extends State<HomeScreen> {
         selectedIndex: _tab,
         onDestinationSelected: (i) => _go(HomeTab.values[i]),
         destinations: [
-          const NavigationDestination(
-            icon: Icon(Icons.speed_outlined),
-            selectedIcon: Icon(Icons.speed),
-            label: 'Live',
+          NavigationDestination(
+            icon: const Icon(Icons.speed_outlined),
+            selectedIcon: const Icon(Icons.speed),
+            label: l.tabLive,
           ),
           NavigationDestination(
             icon: Badge(
@@ -363,7 +388,7 @@ class _HomeScreenState extends State<HomeScreen> {
               child: const Icon(Icons.videocam_outlined),
             ),
             selectedIcon: const Icon(Icons.videocam),
-            label: 'Camera',
+            label: l.tabCamera,
           ),
           NavigationDestination(
             icon: Badge(
@@ -375,16 +400,16 @@ class _HomeScreenState extends State<HomeScreen> {
               child: const Icon(Icons.notifications_outlined),
             ),
             selectedIcon: const Icon(Icons.notifications),
-            label: 'Alerts',
+            label: l.tabAlerts,
           ),
-          const NavigationDestination(
-            icon: Icon(Icons.show_chart),
-            label: 'History',
+          NavigationDestination(
+            icon: const Icon(Icons.show_chart),
+            label: l.tabHistory,
           ),
-          const NavigationDestination(
-            icon: Icon(Icons.tune_outlined),
-            selectedIcon: Icon(Icons.tune),
-            label: 'Control',
+          NavigationDestination(
+            icon: const Icon(Icons.tune_outlined),
+            selectedIcon: const Icon(Icons.tune),
+            label: l.tabControl,
           ),
         ],
       ),
@@ -404,16 +429,16 @@ class _DemoBanner extends StatelessWidget {
       key: const Key('demo_banner'),
       width: double.infinity,
       color: tone.container,
-      padding: const EdgeInsets.fromLTRB(Insets.l, Insets.xs, Insets.xs, Insets.xs),
+      padding: const EdgeInsetsDirectional.fromSTEB(Insets.l, Insets.xs, Insets.xs, Insets.xs),
       child: Row(children: [
         Icon(Icons.science_outlined, color: tone.onContainer, size: 20),
         const SizedBox(width: Insets.s),
         Expanded(
-          child: Text('Demo: a simulated day, 2 min per second. No real data.',
+          child: Text(context.l.demoBanner,
               style: TextStyle(color: tone.onContainer, fontWeight: FontWeight.w600)),
         ),
         if (onLeave != null)
-          TextButton(onPressed: onLeave, child: Text('Leave', style: TextStyle(color: tone.onContainer))),
+          TextButton(onPressed: onLeave, child: Text(context.l.leave, style: TextStyle(color: tone.onContainer))),
       ]),
     );
   }

@@ -12,16 +12,6 @@ class CommandStatus {
         fanPct: d['fan_pct'] as num?,
       );
 
+  /// Its words: AppLocalizations.command.
   bool get isFinal => status != 'pending' && status != 'sent';
-
-  String get label => switch (status) {
-        'pending' => 'Sending to the farm…',
-        'sent' => 'Sent, waiting for the controller…',
-        'applied' => 'Applied',
-        'clamped' => 'Applied, but safety limited the fan to $fanPct %',
-        'unconfirmed' => 'Sent, but the controller did not confirm it',
-        'expired' => 'Expired before reaching the farm. Not applied.',
-        'rejected' => 'Rejected: ${reason ?? 'no reason given'}',
-        _ => status,
-      };
 }

@@ -2,15 +2,15 @@ import '../theme/app_theme.dart';
 
 /// Where a temperature sits against the age-curve band.
 enum BandPosition {
-  farBelow('Far below band', Severity.critical),
-  below('Below band', Severity.warning),
-  inside('In band', Severity.ok),
-  above('Above band', Severity.warning),
-  farAbove('Far above band', Severity.critical);
+  farBelow(Severity.critical),
+  below(Severity.warning),
+  inside(Severity.ok),
+  above(Severity.warning),
+  farAbove(Severity.critical);
 
-  const BandPosition(this.label, this.severity);
+  const BandPosition(this.severity);
 
-  final String label;
+  /// Its words are in the app's languages: AppLocalizations.band.
   final Severity severity;
 }
 

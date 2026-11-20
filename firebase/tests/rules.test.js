@@ -101,6 +101,15 @@ test("users manage only their own device tokens, never a role or phone", async (
   await assertFails(setDoc(doc(farmer, "users/farmerUid"), { fcm_tokens: [], role: "farmer" }));
 });
 
+test("users choose the language of their pushes: English or Arabic only", async () => {
+  const me = doc(farmer, "users/farmerUid");
+  await assertSucceeds(setDoc(me, { fcm_tokens: ["t1"], lang: "ar", updated_at: serverTimestamp() }));
+  await assertSucceeds(setDoc(me, { lang: "en", updated_at: serverTimestamp() }, { merge: true }));
+  await assertFails(setDoc(me, { lang: "fr" }, { merge: true }));
+  await assertFails(setDoc(me, { lang: 1 }, { merge: true }));
+  await assertFails(setDoc(doc(team, "users/farmerUid"), { lang: "ar" }, { merge: true }));
+});
+
 test("camera images and the farm camera key are for members only, never written by the app", async () => {
   await env.withSecurityRulesDisabled(async (c) => {
     const db = c.firestore();

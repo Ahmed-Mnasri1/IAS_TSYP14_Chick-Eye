@@ -69,23 +69,38 @@ class SpgTheme {
   static final light = _build(Brightness.light, lightStatus);
   static final dark = _build(Brightness.dark, darkStatus);
 
-  static ThemeData _build(Brightness brightness, SpgStatus status) {
+  /// Arabic: Tajawal, bundled like Manrope (whatever it lacks falls back to Manrope).
+  static final lightArabic = _build(Brightness.light, lightStatus, font: arabicFont);
+  static final darkArabic = _build(Brightness.dark, darkStatus, font: arabicFont);
+
+  static const latinFont = 'Manrope';
+  static const arabicFont = 'Tajawal';
+
+  static ThemeData forLanguage(String language, Brightness brightness) => language == 'ar'
+      ? (brightness == Brightness.dark ? darkArabic : lightArabic)
+      : (brightness == Brightness.dark ? dark : light);
+
+  static ThemeData _build(Brightness brightness, SpgStatus status, {String font = latinFont}) {
     final colors = ColorScheme.fromSeed(seedColor: seed, brightness: brightness);
+    final fallback = font == latinFont ? null : const [latinFont];
     const button = RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(Corners.control)));
-    const buttonText = TextStyle(fontFamily: 'Manrope', fontSize: 16, fontWeight: FontWeight.w700);
+    final buttonText = TextStyle(
+        fontFamily: font, fontFamilyFallback: fallback, fontSize: 16, fontWeight: FontWeight.w700);
     const buttonSize = Size(minTouchTarget, minTouchTarget);
     return ThemeData(
       useMaterial3: true,
       colorScheme: colors,
-      fontFamily: 'Manrope',
+      fontFamily: font,
+      fontFamilyFallback: fallback,
       extensions: [status],
       scaffoldBackgroundColor: colors.surface,
       appBarTheme: AppBarTheme(
         backgroundColor: colors.surface,
         scrolledUnderElevation: 0,
         titleTextStyle: TextStyle(
-            fontFamily: 'Manrope',
+            fontFamily: font,
+            fontFamilyFallback: fallback,
             fontSize: 20,
             fontWeight: FontWeight.w800,
             color: colors.onSurface),
@@ -120,8 +135,8 @@ class SpgTheme {
         height: 76,
         backgroundColor: colors.surfaceContainer,
         indicatorColor: colors.primaryContainer,
-        labelTextStyle: const WidgetStatePropertyAll(
-            TextStyle(fontFamily: 'Manrope', fontSize: 13, fontWeight: FontWeight.w700)),
+        labelTextStyle: WidgetStatePropertyAll(TextStyle(
+            fontFamily: font, fontFamilyFallback: fallback, fontSize: 13, fontWeight: FontWeight.w700)),
       ),
       sliderTheme: const SliderThemeData(trackHeight: 14),
       snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),

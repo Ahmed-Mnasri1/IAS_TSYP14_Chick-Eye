@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../l10n/l10n.dart';
 import '../models/command_status.dart';
 import '../models/safety_text.dart';
 import '../models/zone_state.dart';
@@ -48,24 +49,22 @@ class _ControlScreenState extends State<ControlScreen> {
       if (mounted) setState(() => _status = widget.repo.watchCommand(id));
     } on Exception {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text('Not sent. Check the connection and try again.')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l.notSent)));
       }
     }
   }
 
-  String? get _lockReason {
-    if (!widget.isFarmer) return 'Only the farmer can control the fan.';
-    if (!widget.enabled) {
-      return 'Commands are disabled while the farm or this phone is offline.';
-    }
+  String? _lockReason(AppLocalizations l) {
+    if (!widget.isFarmer) return l.onlyFarmer;
+    if (!widget.enabled) return l.commandsDisabled;
     return null;
   }
 
   @override
   Widget build(BuildContext context) {
     final s = widget.state;
-    final reason = _lockReason;
+    final l = context.l;
+    final reason = _lockReason(l);
     final enabled = reason == null;
     final value = (_chosen ?? s?.fanPct ?? 0).clamp(0, 100).toDouble();
     final text = Theme.of(context).textTheme;
@@ -85,7 +84,7 @@ class _ControlScreenState extends State<ControlScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Fan speed', style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                    Text(l.fanSpeed, style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
                     ModeChip(mode: s?.mode ?? '?'),
                   ],
                 ),
@@ -121,7 +120,7 @@ class _ControlScreenState extends State<ControlScreen> {
                       ChoiceChip(
                         key: Key('preset_$p'),
                         tooltip: '$p %',
-                        label: Text(switch (p) { 20 => 'Min', 100 => 'Max', _ => '$p' }),
+                        label: Text(switch (p) { 20 => l.presetMin, 100 => l.presetMax, _ => '$p' }),
                         selected: value.round() == p,
                         onSelected: enabled
                             ? (_) {
@@ -136,12 +135,12 @@ class _ControlScreenState extends State<ControlScreen> {
                 FilledButton.icon(
                   key: const Key('manual_apply'),
                   icon: const Icon(Icons.back_hand_outlined),
-                  label: const Text('Set manual speed'),
+                  label: Text(l.setManual),
                   onPressed: enabled
                       ? () => _run(
-                          'Set the fan to $pct %?',
-                          'It stays in manual until you go back to AUTO. Safety limits still apply.',
-                          'Set to $pct %',
+                          l.setFanQ(pct),
+                          l.manualStays,
+                          l.setTo(pct),
                           () => widget.repo.sendManual(value.round()))
                       : null,
                 ),
@@ -149,12 +148,12 @@ class _ControlScreenState extends State<ControlScreen> {
                 OutlinedButton.icon(
                   key: const Key('auto_button'),
                   icon: const Icon(Icons.auto_mode),
-                  label: const Text('Back to AUTO'),
+                  label: Text(l.backToAuto),
                   onPressed: enabled
                       ? () => _run(
-                          'Go back to AUTO?',
-                          'The system will control the fan again.',
-                          'Back to AUTO',
+                          l.backToAutoQ,
+                          l.systemControlsAgain,
+                          l.backToAuto,
                           widget.repo.sendAuto)
                       : null,
                 ),
@@ -168,7 +167,7 @@ class _ControlScreenState extends State<ControlScreen> {
           StreamBuilder<CommandStatus>(
             stream: _status,
             builder: (context, snap) => _CommandProgress(
-              snap.data?.label ?? 'Sending to the farm…',
+              snap.data == null ? l.cmdPending : l.command(snap.data!),
               snap.data?.isFinal == true ? Severity.info : Severity.neutral,
             ),
           ),
@@ -242,6 +241,7 @@ class _Applied extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final tone = context.status.tone(Severity.warning);
+    final l = context.l;
     Widget figure(String label, String value) => Expanded(
           child: Column(children: [
             Text(label, style: text.titleSmall),
@@ -257,8 +257,8 @@ class _Applied extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(children: [
-              figure('Requested', '${(s.fanRequestPct ?? s.fanPct).toStringAsFixed(0)} %'),
-              figure('Applied', '${s.fanPct.toStringAsFixed(0)} %'),
+              figure(l.requested, '${(s.fanRequestPct ?? s.fanPct).toStringAsFixed(0)} %'),
+              figure(l.applied, '${s.fanPct.toStringAsFixed(0)} %'),
             ]),
             for (final code in s.overrides) ...[
               const SizedBox(height: Insets.m),
@@ -271,9 +271,9 @@ class _Applied extends StatelessWidget {
                   Expanded(
                     child: Text.rich(TextSpan(children: [
                       TextSpan(
-                          text: '${safetyNote(code).title}. ',
+                          text: '${safetyNote(code, l).title}. ',
                           style: const TextStyle(fontWeight: FontWeight.w800)),
-                      TextSpan(text: safetyNote(code).explanation),
+                      TextSpan(text: safetyNote(code, l).explanation),
                     ]), style: text.bodyLarge),
                   ),
                 ],
@@ -316,7 +316,7 @@ class _ConfirmSheet extends StatelessWidget {
             OutlinedButton(
               key: const Key('confirm_no'),
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel'),
+              child: Text(context.l.cancel),
             ),
           ],
         ),

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../l10n/l10n.dart';
 import '../models/safety_text.dart';
 import '../models/zone_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/feedback_states.dart';
 import '../widgets/felt_gauge.dart';
-import '../widgets/offline_banner.dart' show formatLocal;
 import '../widgets/sparkline.dart';
 import '../widgets/spinning_fan.dart';
 import '../widgets/status_chip.dart';
@@ -39,11 +39,11 @@ class LiveScreen extends StatelessWidget {
     return RefreshIndicator(
       onRefresh: onRefresh,
       child: s == null
-          ? const CenteredScroll(
+          ? CenteredScroll(
               child: EmptyState(
                 icon: Icons.hourglass_empty,
-                title: 'Waiting for the farm',
-                message: 'Readings appear here as soon as the farm sends its first update.',
+                title: context.l.waitingFarmTitle,
+                message: context.l.waitingFarmMessage,
               ),
             )
           : _Dashboard(s, recent, onOpenAlerts, onOpenCamera),
@@ -64,6 +64,7 @@ class _Dashboard extends StatelessWidget {
     final felt = s.feltC;
     final seen = s.edgeSeenAt;
     final text = Theme.of(context).textTheme;
+    final l = context.l;
     const gap = SizedBox(height: Insets.m, width: Insets.m);
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -81,7 +82,7 @@ class _Dashboard extends StatelessWidget {
                     ModeChip(mode: s.mode),
                     if (seen != null)
                       Flexible(
-                        child: Text('Updated ${formatLocal(seen)}', style: text.bodySmall),
+                        child: Text(l.updatedAt(l.dateTime(seen)), style: text.bodySmall),
                       ),
                   ],
                 ),
@@ -90,7 +91,7 @@ class _Dashboard extends StatelessWidget {
                   value: felt ?? s.tAirC,
                   low: s.bandLow,
                   high: s.bandHigh,
-                  label: felt == null ? 'Air temperature' : 'Felt temperature',
+                  label: felt == null ? l.airTemperature : l.feltTemperature,
                 ),
               ],
             ),
@@ -100,12 +101,12 @@ class _Dashboard extends StatelessWidget {
         IntrinsicHeight(
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Expanded(
-              child: _Metric(Icons.thermostat, 'Air', '${s.tAirC?.toStringAsFixed(1) ?? '--'} °C',
+              child: _Metric(Icons.thermostat, l.air, '${s.tAirC?.toStringAsFixed(1) ?? '--'} ${l.celsius}',
                   series: [for (final r in recent) r.air]),
             ),
             gap,
             Expanded(
-              child: _Metric(Icons.water_drop_outlined, 'Humidity', '${s.rhPct?.toStringAsFixed(0) ?? '--'} %',
+              child: _Metric(Icons.water_drop_outlined, l.humidity, '${s.rhPct?.toStringAsFixed(0) ?? '--'} %',
                   series: [for (final r in recent) r.rh]),
             ),
           ]),
@@ -113,16 +114,16 @@ class _Dashboard extends StatelessWidget {
         gap,
         IntrinsicHeight(
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Expanded(child: _Metric(Icons.egg_outlined, 'Chick age', 'Day ${s.ageDays.toStringAsFixed(0)}')),
+            Expanded(child: _Metric(Icons.egg_outlined, l.chickAge, l.dayN(s.ageDays.toStringAsFixed(0)))),
             gap,
             Expanded(
               child: _Metric(
                 Icons.track_changes,
-                'Target',
-                '${s.targetC.toStringAsFixed(1)} °C',
+                l.target,
+                '${s.targetC.toStringAsFixed(1)} ${l.celsius}',
                 caption: s.bandC == null
                     ? null
-                    : 'Band ${s.bandLow.toStringAsFixed(1)} to ${s.bandHigh.toStringAsFixed(1)} °C',
+                    : l.bandRange(s.bandLow.toStringAsFixed(1), s.bandHigh.toStringAsFixed(1)),
               ),
             ),
           ]),
@@ -148,6 +149,7 @@ class _AlarmStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tone = context.status.tone(Severity.critical);
+    final l = context.l;
     return Material(
       color: tone.container,
       borderRadius: BorderRadius.circular(Corners.card),
@@ -167,8 +169,7 @@ class _AlarmStrip extends StatelessWidget {
             const SizedBox(width: Insets.m),
             Expanded(
               child: Text(
-                '${alarms.length == 1 ? 'Alarm' : '${alarms.length} alarms'}: '
-                '${alarms.map((a) => a.replaceAll('_', ' ')).join(', ')}',
+                l.alarmStrip(alarms.length, alarms.map(l.alarmName).join(l.isArabic ? '، ' : ', ')),
                 style: TextStyle(color: tone.onContainer, fontWeight: FontWeight.w800),
               ),
             ),
@@ -241,6 +242,7 @@ class _FanCard extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final colors = Theme.of(context).colorScheme;
     final rpm = s.fanRpm;
+    final l = context.l;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(Insets.l),
@@ -258,17 +260,17 @@ class _FanCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Fan', style: text.titleSmall?.copyWith(color: colors.onSurfaceVariant)),
+                      Text(l.fan, style: text.titleSmall?.copyWith(color: colors.onSurfaceVariant)),
                       Text('${s.fanPct.toStringAsFixed(0)} %',
                           style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w800, fontFeatures: tabularFigures)),
-                      if (rpm != null) Text('${rpm.round()} rpm', style: text.bodySmall),
+                      if (rpm != null) Text(l.rpm('${rpm.round()}'), style: text.bodySmall),
                     ],
                   ),
                 ),
                 StatusChip(
                   severity: s.fanRunning ? Severity.ok : Severity.critical,
                   icon: s.fanRunning ? Icons.check_circle_outline : Icons.block,
-                  label: s.fanRunning ? 'Running' : 'Stopped',
+                  label: s.fanRunning ? l.running : l.stopped,
                 ),
               ],
             ),
@@ -295,11 +297,13 @@ class _WhyCard extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final colors = Theme.of(context).colorScheme;
     final warn = context.status.tone(Severity.warning);
+    final l = context.l;
     final modeNote = switch (s.mode) {
-      'FALLBACK' => 'The farm box is silent, so the controller on the farm runs a plain thermostat on its own.',
-      'MANUAL' => 'The farmer set the fan by hand. It stays so until someone goes back to automatic.',
+      'FALLBACK' => l.modeNoteFallback,
+      'MANUAL' => l.modeNoteManual,
       _ => null,
     };
+    final explanation = l.climateExplanation(s);
     final asked = s.fanRequestPct;
     return Card(
       key: const Key('why_card'),
@@ -312,20 +316,19 @@ class _WhyCard extends StatelessWidget {
               Icon(Icons.psychology_outlined, size: 20, color: colors.primary),
               const SizedBox(width: Insets.s),
               Expanded(
-                child: Text('Why the fan is at ${s.fanPct.toStringAsFixed(0)} %',
+                child: Text(l.whyFan(s.fanPct.toStringAsFixed(0)),
                     style: text.titleSmall?.copyWith(color: colors.onSurfaceVariant)),
               ),
               if (s.level != null)
                 Text(s.level!.split('-').first, style: text.labelMedium?.copyWith(color: colors.onSurfaceVariant)),
             ]),
             const SizedBox(height: Insets.s),
-            if (s.explanation != null) Text(s.explanation!, style: text.bodyLarge),
+            if (explanation != null) Text(explanation, style: text.bodyLarge),
             if (modeNote != null) ...[
               const SizedBox(height: Insets.s),
               Text(modeNote, style: text.bodyLarge),
             ],
-            if (s.explanation == null && modeNote == null)
-              Text('The climate agent has not decided yet.', style: text.bodyLarge),
+            if (explanation == null && modeNote == null) Text(l.agentNotDecided, style: text.bodyLarge),
             for (final code in s.overrides) ...[
               const SizedBox(height: Insets.m),
               Row(
@@ -337,10 +340,10 @@ class _WhyCard extends StatelessWidget {
                   Expanded(
                     child: Text.rich(
                       TextSpan(children: [
-                        TextSpan(text: '${safetyNote(code).title}. ', style: const TextStyle(fontWeight: FontWeight.w800)),
-                        TextSpan(text: safetyNote(code).explanation),
+                        TextSpan(text: '${safetyNote(code, l).title}. ', style: const TextStyle(fontWeight: FontWeight.w800)),
+                        TextSpan(text: safetyNote(code, l).explanation),
                         if (asked != null && (asked - s.fanPct).abs() >= 1)
-                          TextSpan(text: ' Asked ${asked.round()} %, applied ${s.fanPct.round()} %.'),
+                          TextSpan(text: ' ${l.askedApplied('${asked.round()}', '${s.fanPct.round()}')}'),
                       ]),
                       style: text.bodyMedium,
                     ),
@@ -365,17 +368,18 @@ class _FlockCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final colors = Theme.of(context).colorScheme;
+    final l = context.l;
     final summary = switch (b.status) {
       'ok' => [
-          if (b.birdCount != null) '${b.birdCount} birds seen',
-          if (b.activity != null) 'activity ${(b.activity! * 100).round()} %',
-          if ((b.huddling ?? 0) > 0.6) 'huddling: they may be cold',
-          if ((b.atWalls ?? 0) > 0.5) 'at the walls: they may be hot',
+          if (b.birdCount != null) l.birdsSeen(b.birdCount!),
+          if (b.activity != null) l.activityPct('${(b.activity! * 100).round()}'),
+          if ((b.huddling ?? 0) > 0.6) l.huddlingCold,
+          if ((b.atWalls ?? 0) > 0.5) l.wallsHot,
         ].join(' · '),
-      'stale' => 'No recent analysis from the camera',
-      'bad_quality' => 'The image is too poor to judge',
-      'count_mismatch' => 'The camera does not see every bird',
-      _ => 'No camera data yet',
+      'stale' => l.visionNoRecent,
+      'bad_quality' => l.visionPoorImage,
+      'count_mismatch' => l.visionMissingBirds,
+      _ => l.visionNoData,
     };
     return Card(
       child: InkWell(
@@ -388,7 +392,7 @@ class _FlockCard extends StatelessWidget {
             const SizedBox(width: Insets.m),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Flock, from the camera', style: text.titleSmall?.copyWith(color: colors.onSurfaceVariant)),
+                Text(l.flockFromCamera, style: text.titleSmall?.copyWith(color: colors.onSurfaceVariant)),
                 Text(summary, style: text.bodyLarge),
               ]),
             ),
@@ -409,24 +413,25 @@ class _SystemCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final v = s.batteryV;
+    final l = context.l;
     final chips = <Widget>[
       if (s.mainsOk != null)
         StatusChip(
           severity: s.mainsOk! ? Severity.ok : Severity.critical,
           icon: s.mainsOk! ? Icons.power : Icons.power_off,
-          label: s.mainsOk! ? 'Mains OK' : 'Mains LOST',
+          label: s.mainsOk! ? l.mainsOk : l.mainsLost,
         ),
       if (v != null)
         StatusChip(
           key: const Key('battery_chip'),
           severity: v < 10.5 ? Severity.critical : v < 11.1 ? Severity.warning : Severity.ok,
           icon: v < 11.1 ? Icons.battery_alert : Icons.battery_full,
-          label: 'Battery ${v.toStringAsFixed(1)} V',
+          label: l.batteryV(v.toStringAsFixed(1)),
         ),
       StatusChip(
         severity: s.sensorStatus == 'ok' ? Severity.ok : Severity.warning,
         icon: Icons.sensors,
-        label: s.sensorStatus == 'ok' ? 'Sensors OK' : 'Sensors ${s.sensorStatus}',
+        label: l.sensors(s.sensorStatus),
       ),
     ];
     return Wrap(spacing: Insets.s, runSpacing: Insets.s, children: chips);

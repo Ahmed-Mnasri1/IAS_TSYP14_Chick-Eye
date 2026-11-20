@@ -2,15 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:intl/intl.dart';
-
+import '../l10n/l10n.dart';
 import '../models/camera.dart';
 import '../models/farm_event.dart';
 import '../services/camera_client.dart';
 import '../services/farm_data.dart';
 import '../theme/app_theme.dart';
 import '../widgets/camera_view.dart';
-import '../widgets/offline_banner.dart' show timeSince;
 
 (Severity, IconData) eventLook(FarmEvent e) => switch (e.priority) {
       'critical' => (Severity.critical, Icons.error_outline),
@@ -90,18 +88,19 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
 
   Future<void> _send(String action) async {
     final messenger = ScaffoldMessenger.of(context);
+    final l = context.l;
     HapticFeedback.mediumImpact();
     setState(() => _sending = true);
     try {
       await widget.repo.sendFeedback(widget.eventId, action);
       messenger.showSnackBar(SnackBar(
           content: Text(switch (action) {
-        'ack' => 'Acknowledged. The SMS reminders stop.',
-        'confirm' => 'Confirmed. Thank you: this improves the detection.',
-        _ => 'Marked as a false alarm. Thank you.',
+        'ack' => l.ackSnack,
+        'confirm' => l.confirmSnack,
+        _ => l.rejectSnack,
       })));
     } on Exception {
-      messenger.showSnackBar(const SnackBar(content: Text('Not sent. Check the connection and try again.')));
+      messenger.showSnackBar(SnackBar(content: Text(l.notSent)));
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -118,8 +117,9 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
     final tone = context.status.tone(severity);
     final now = widget.clock().toUtc();
     final enabled = widget.enabled && !_sending;
+    final l = context.l;
     return Scaffold(
-      appBar: AppBar(title: const Text('Alert')),
+      appBar: AppBar(title: Text(l.alertTitle)),
       body: ListView(
         padding: const EdgeInsets.all(Insets.l),
         children: [
@@ -136,14 +136,14 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                   const SizedBox(width: Insets.m),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(e.headline,
+                      Text(l.headline(e),
                           style: text.headlineSmall?.copyWith(
                               fontWeight: FontWeight.w800, color: e.isActive ? tone.onContainer : null)),
                       Text(
                         [
-                          e.statusLabel,
-                          if (e.startedAt != null) 'began ${timeSince(e.startedAt!, now)}',
-                          e.priority,
+                          l.eventStatus(e),
+                          if (e.startedAt != null) l.began(l.ago(e.startedAt!, now)),
+                          l.priority(e.priority),
                         ].join(' · '),
                         style: text.bodyMedium?.copyWith(color: e.isActive ? tone.onContainer : null),
                       ),
@@ -153,7 +153,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
               ),
           ),
           const SizedBox(height: Insets.l),
-          Text(e.diagnosis, style: text.bodyLarge),
+          Text(l.diagnosis(e), style: text.bodyLarge),
           if (e.isVision) ...[
             const SizedBox(height: Insets.l),
             _MediaBlock(media: _media, event: e),
@@ -165,7 +165,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
               style: FilledButton.styleFrom(backgroundColor: tone.color, foregroundColor: tone.container),
               onPressed: enabled ? () => _send('ack') : null,
               icon: const Icon(Icons.done_all),
-              label: const Text('Acknowledge'),
+              label: Text(l.acknowledge),
             ),
           if (e.verdict == 'none') ...[
             const SizedBox(height: Insets.s),
@@ -175,7 +175,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                   key: const Key('detail_confirm'),
                   onPressed: enabled ? () => _send('confirm') : null,
                   icon: const Icon(Icons.thumb_up_alt_outlined),
-                  label: const Text('Confirm'),
+                  label: Text(l.confirm),
                 ),
               ),
               const SizedBox(width: Insets.s),
@@ -184,17 +184,17 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                   key: const Key('detail_reject'),
                   onPressed: enabled ? () => _send('reject') : null,
                   icon: const Icon(Icons.thumb_down_alt_outlined),
-                  label: const Text('False alarm'),
+                  label: Text(l.falseAlarm),
                 ),
               ),
             ]),
           ],
           if (!widget.enabled) ...[
             const SizedBox(height: Insets.s),
-            Text('Buttons are disabled while the farm or this phone is offline.', style: text.bodySmall),
+            Text(l.buttonsDisabledOffline, style: text.bodySmall),
           ],
           const SizedBox(height: Insets.xl),
-          Text('What happened', style: text.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+          Text(l.whatHappened, style: text.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
           const SizedBox(height: Insets.m),
           EventTimeline(steps: e.timeline, now: now),
         ],
@@ -212,6 +212,7 @@ class _MediaBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final l = context.l;
     return FutureBuilder<AlertMedia?>(
       future: media,
       builder: (context, snap) {
@@ -227,8 +228,7 @@ class _MediaBlock extends StatelessWidget {
                 const Icon(Icons.hide_image_outlined),
                 const SizedBox(width: Insets.m),
                 Expanded(
-                    child: Text('The frame and clip of this alert are not available yet. They come with the '
-                        'next sync from the farm.', style: text.bodyMedium)),
+                    child: Text(l.mediaNotAvailable, style: text.bodyMedium)),
               ]),
             ),
           );
@@ -237,13 +237,13 @@ class _MediaBlock extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(track == null ? 'The bird' : 'Bird #$track, highlighted in red',
+            Text(track == null ? l.theBird : l.birdHighlighted('$track'),
                 style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
             const SizedBox(height: Insets.s),
             CameraView(key: const Key('alert_frame'), frame: m.frame, highlight: track),
             if (m.clip.isNotEmpty) ...[
               const SizedBox(height: Insets.l),
-              Text('Clip, ${(m.clipLength.inMilliseconds / 1000).toStringAsFixed(0)} s before the alert',
+              Text(l.clipBefore((m.clipLength.inMilliseconds / 1000).toStringAsFixed(0)),
                   style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
               const SizedBox(height: Insets.s),
               ClipPlayer(key: const Key('alert_clip'), frames: m.clip, fps: m.clipFps, highlight: track),
@@ -280,7 +280,7 @@ class EventTimeline extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     final ok = context.status.tone(Severity.ok);
-    final fmt = DateFormat('HH:mm:ss');
+    final l = context.l;
     return Column(
       key: const Key('event_timeline'),
       children: [
@@ -306,13 +306,14 @@ class EventTimeline extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: Insets.l),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(children: [
-                      Expanded(child: Text(s.title, style: text.titleSmall?.copyWith(fontWeight: FontWeight.w800))),
-                      Text(fmt.format(s.at.toLocal()),
+                      Expanded(
+                          child: Text(l.stepTitle(s), style: text.titleSmall?.copyWith(fontWeight: FontWeight.w800))),
+                      Text(l.date('HH:mm:ss', s.at),
                           style: text.labelMedium?.copyWith(fontFeatures: tabularFigures, color: colors.onSurfaceVariant)),
                     ]),
-                    if (s.detail.isNotEmpty) Text(s.detail, style: text.bodyMedium),
+                    if (l.stepDetail(s).isNotEmpty) Text(l.stepDetail(s), style: text.bodyMedium),
                     if (i > 0)
-                      Text('+${_gap(s.at.difference(steps[i - 1].at))}',
+                      Text('+${l.gap(s.at.difference(steps[i - 1].at))}',
                           style: text.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
                   ]),
                 ),
@@ -322,10 +323,4 @@ class EventTimeline extends StatelessWidget {
       ],
     );
   }
-
-  static String _gap(Duration d) => d.inSeconds < 60
-      ? '${d.inSeconds} s'
-      : d.inMinutes < 60
-          ? '${d.inMinutes} min ${d.inSeconds % 60 == 0 ? '' : '${d.inSeconds % 60} s'}'.trim()
-          : '${d.inHours} h ${d.inMinutes % 60} min';
 }

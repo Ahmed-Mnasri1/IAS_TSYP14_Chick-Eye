@@ -68,6 +68,14 @@ def test_flood_limited_but_critical_always_pushed(em, cfg):
     em.tick(T0 + cfg.alarms["flood"]["window_s"] + 20)
     _, notes = em.drain()
     assert len(notes) == 1 and notes[0]["kind"] == "summary" and len(notes[0]["event_ids"]) == 3
+    assert notes[0]["types"] == ["heat_stress"]
+
+
+def test_pushes_name_their_alert_types(em):
+    """The bridge writes each push in the phone's language from these types (backend/bridge/push_text.py)."""
+    em.activate(1, "fan_stopped", T0, source="controller", observed={}, cause="fan_stopped", text="fan")
+    _, notes = em.drain()
+    assert notes[0]["types"] == ["fan_stopped"] and notes[0]["body"] == "fan"
 
 
 def test_low_priority_not_pushed(em):

@@ -36,4 +36,15 @@ void main() {
     expect(list.first, 't2');
     expect(list.last, 't11');
   });
+
+  test('the push language goes with the token, and follows a later switch', () async {
+    await tokens.save('a', language: 'ar');
+    var d = (await db.doc('users/u1').get()).data()!;
+    expect(d.keys.toSet(), {'fcm_tokens', 'updated_at', 'lang'});
+    expect(d['lang'], 'ar');
+    await tokens.saveLanguage('en');
+    d = (await db.doc('users/u1').get()).data()!;
+    expect(d['lang'], 'en');
+    expect(d['fcm_tokens'], ['a']);             // the switch keeps the phone's token
+  });
 }
