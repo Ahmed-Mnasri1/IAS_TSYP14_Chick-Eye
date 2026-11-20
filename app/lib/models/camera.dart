@@ -74,15 +74,6 @@ class ImageQuality {
 
   static ImageQuality? from(Object? v) =>
       v is Map && v['ok'] is bool ? ImageQuality(v['ok'] as bool, v['reason'] as String?) : null;
-
-  String get label => ok
-      ? 'Image quality good'
-      : switch (reason) {
-          'dark' => 'Too dark to see the birds',
-          'lighting_event' => 'Light changed suddenly',
-          'blur' => 'Image blurred',
-          _ => 'Bad image quality',
-        };
 }
 
 /// zones/{z}/camera/latest: the latest snapshot, mirrored by the bridge (remote view).

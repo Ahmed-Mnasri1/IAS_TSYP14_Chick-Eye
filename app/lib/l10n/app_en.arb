@@ -1,0 +1,799 @@
+{
+  "@@locale": "en",
+  "appTitle": "Smart Poultry Guardian",
+  "appTitleDemo": "SPG · Demo farm",
+  "loginTagline": "Climate, alerts and camera for your flock",
+  "email": "Email",
+  "password": "Password",
+  "showPassword": "Show the password",
+  "hidePassword": "Hide the password",
+  "signIn": "Sign in",
+  "signInFailed": "Sign-in failed. Check the email and password.",
+  "or": "or",
+  "tryDemo": "Try the demo farm",
+  "demoHint": "A simulated day with a fan failure and a camera alert. No account, no real data.",
+  "language": "Language",
+  "tabLive": "Live",
+  "tabCamera": "Camera",
+  "tabAlerts": "Alerts",
+  "tabHistory": "History",
+  "tabControl": "Control",
+  "farmStatus": "Farm status",
+  "more": "More",
+  "themeSystem": "Theme: like the phone",
+  "themeLight": "Theme: light",
+  "themeDark": "Theme: dark",
+  "demoStart": "Demo mode (jury)",
+  "demoLeave": "Leave the demo",
+  "backToSignIn": "Back to sign-in",
+  "signOut": "Sign out",
+  "demoBanner": "Demo: a simulated day, 2 min per second. No real data.",
+  "leave": "Leave",
+  "refreshFailed": "Could not refresh. Check the connection.",
+  "sent": "Sent",
+  "notSent": "Not sent. Check the connection and try again.",
+  "loading": "Loading",
+  "justNow": "just now",
+  "minutesAgo": "{count, plural, other{{count} min ago}}",
+  "@minutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursAgo": "{count, plural, other{{count} h ago}}",
+  "@hoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daysAgo": "{count, plural, =1{1 day ago} other{{count} days ago}}",
+  "@daysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "underASecond": "under a second",
+  "durSeconds": "{count, plural, other{{count} s}}",
+  "@durSeconds": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "durMinutes": "{count, plural, other{{count} min}}",
+  "@durMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "durHours": "{count, plural, other{{count} h}}",
+  "@durHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "durJoin": "{first} {second}",
+  "@durJoin": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "phoneOffline": "No connection on this phone. Commands are disabled.",
+  "phoneOfflineSince": "No connection on this phone. Last data from {since}. Commands are disabled.",
+  "@phoneOfflineSince": {
+    "placeholders": {
+      "since": {
+        "type": "String"
+      }
+    }
+  },
+  "farmNoData": "No data from the farm yet. Commands are disabled.",
+  "farmOfflineSince": "Farm offline since {since}. The fan keeps running on its own. Commands are disabled.",
+  "@farmOfflineSince": {
+    "placeholders": {
+      "since": {
+        "type": "String"
+      }
+    }
+  },
+  "waitingFarmTitle": "Waiting for the farm",
+  "waitingFarmMessage": "Readings appear here as soon as the farm sends its first update.",
+  "updatedAt": "Updated {time}",
+  "@updatedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "airTemperature": "Air temperature",
+  "feltTemperature": "Felt temperature",
+  "air": "Air",
+  "humidity": "Humidity",
+  "chickAge": "Chick age",
+  "dayN": "Day {day}",
+  "@dayN": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "target": "Target",
+  "bandRange": "Band {low} to {high} °C",
+  "@bandRange": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "alarmStrip": "{count, plural, =1{Alarm} other{{count} alarms}}: {list}",
+  "@alarmStrip": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "celsius": "°C",
+  "fan": "Fan",
+  "rpm": "{value} rpm",
+  "@rpm": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "running": "Running",
+  "stopped": "Stopped",
+  "whyFan": "Why the fan is at {pct} %",
+  "@whyFan": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "modeNoteFallback": "The farm box is silent, so the controller on the farm runs a plain thermostat on its own.",
+  "modeNoteManual": "The farmer set the fan by hand. It stays so until someone goes back to automatic.",
+  "agentNotDecided": "The climate agent has not decided yet.",
+  "askedApplied": "Asked {asked} %, applied {applied} %.",
+  "@askedApplied": {
+    "placeholders": {
+      "asked": {
+        "type": "String"
+      },
+      "applied": {
+        "type": "String"
+      }
+    }
+  },
+  "climateCold": "Felt temperature {felt} °C, below the band of {low} to {high} °C: the fan stays low to keep the chicks warm.",
+  "@climateCold": {
+    "placeholders": {
+      "felt": {
+        "type": "String"
+      },
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "climateOk": "Felt temperature {felt} °C, inside the band of {low} to {high} °C: the fan renews the air without cooling too much.",
+  "@climateOk": {
+    "placeholders": {
+      "felt": {
+        "type": "String"
+      },
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "climateHot": "Felt temperature {felt} °C, above the band of {low} to {high} °C: the fan turns faster to cool the chicks.",
+  "@climateHot": {
+    "placeholders": {
+      "felt": {
+        "type": "String"
+      },
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "flockFromCamera": "Flock, from the camera",
+  "birdsSeen": "{count, plural, =1{1 bird seen} other{{count} birds seen}}",
+  "@birdsSeen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "activityPct": "activity {pct} %",
+  "@activityPct": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "huddlingCold": "huddling: they may be cold",
+  "wallsHot": "at the walls: they may be hot",
+  "visionNoRecent": "No recent analysis from the camera",
+  "visionPoorImage": "The image is too poor to judge",
+  "visionMissingBirds": "The camera does not see every bird",
+  "visionNoData": "No camera data yet",
+  "mainsOk": "Mains OK",
+  "mainsLost": "Mains LOST",
+  "batteryV": "Battery {volts} V",
+  "@batteryV": {
+    "placeholders": {
+      "volts": {
+        "type": "String"
+      }
+    }
+  },
+  "sensorsOk": "Sensors OK",
+  "sensorsDegraded": "Sensors degraded",
+  "sensorsFailed": "Sensors failed",
+  "sensorsUnknown": "Sensors unknown",
+  "bandFarBelow": "Far below band",
+  "bandBelow": "Below band",
+  "bandInside": "In band",
+  "bandAbove": "Above band",
+  "bandFarAbove": "Far above band",
+  "noReading": "No reading",
+  "modeAuto": "AUTO",
+  "modeManual": "MANUAL",
+  "modeFallback": "FALLBACK",
+  "modeUnknown": "?",
+  "safetyColdLockoutTitle": "Cold lockout",
+  "safetyColdLockout": "The air is too cold for the chicks, so the fan is held at minimum ventilation.",
+  "safetyHeatEmergencyTitle": "Heat emergency",
+  "safetyHeatEmergency": "The air is dangerously hot, so the fan is forced to full speed.",
+  "safetyMinVentTitle": "Minimum ventilation",
+  "safetyMinVent": "The chicks always need fresh air, so the fan cannot go lower at this age.",
+  "safetyMaxFanTitle": "Draught limit",
+  "safetyMaxFan": "Young chicks must not be in a strong draught, so the fan cannot go higher at this age.",
+  "safetySlewTitle": "Changing gradually",
+  "safetySlew": "The fan speed changes step by step, and is still on its way.",
+  "safetyNoSensorTitle": "No valid sensor",
+  "safetyNoSensor": "No temperature probe can be trusted, so the fan keeps its last speed.",
+  "safetyOtherTitle": "Safety rule",
+  "safetyOther": "A safety rule changed the fan speed.",
+  "flockBehaviour": "Flock behaviour",
+  "cameraHealthAlerts": "Health alerts from the camera",
+  "activeCount": "{count} active",
+  "@activeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noUnusualChicken": "No chicken has looked unusual. When one does, its clip and a frame with it highlighted appear here, for you to confirm or reject. The app never names a disease.",
+  "imagesPrivate": "Images are only for the members of this farm: they need your sign-in (Firestore rules) or the farm camera key on the farm network. They are never public.",
+  "cameraLive": "Live",
+  "latestPhoto": "Latest photo",
+  "hideBoxes": "Hide the boxes",
+  "showBoxes": "Show the boxes",
+  "cameraOffline": "Camera offline",
+  "notOnFarmNetwork": "Not on the farm network",
+  "cameraOfflineMessage": "No image for a few seconds. The fan control does not depend on the camera.",
+  "notOnFarmNetworkMessage": "Live video works on the farm Wi-Fi. Showing the latest photo instead.",
+  "demoPen": "Demo pen",
+  "liveFromFarm": "Live from the farm",
+  "boxesFromVision": "boxes from the last vision message",
+  "noCameraPhoto": "No camera photo yet",
+  "noCameraPhotoMessage": "The farm sends a small photo every 5 minutes once the camera is connected, and one with every camera alert.",
+  "photoOfAlert": "Photo of a camera alert",
+  "latestPhotoEvery5": "Latest photo, every 5 min",
+  "birdsCount": "{count, plural, =1{1 bird} other{{count} birds}}",
+  "@birdsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noNewPhoto": "No new photo for {minutes} min: the camera or the farm box may be offline.",
+  "@noNewPhoto": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "liveNeedsFarmNetwork": "Live video needs the farm network: the free cloud plan has no video streaming.",
+  "visionStale": "Vision stale: no analysis for over 60 s. The behaviour figures are paused; the fan follows the temperature only.",
+  "visionStaleAge": "Vision stale: no analysis for over 60 s ({seconds} s). The behaviour figures are paused; the fan follows the temperature only.",
+  "@visionStaleAge": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "qualityIgnored": "{reason}. The behaviour figures are ignored until the image is good again.",
+  "@qualityIgnored": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "l3ActiveTip": "The behaviour may move the fan by one stage, in C half-days only, and never alone.",
+  "l3ShadowTip": "Shadow mode: the behaviour is logged and compared, it never moves the fan.",
+  "l3Active": "L3 active",
+  "l3Shadow": "L3 shadow",
+  "liveBadge": "LIVE",
+  "liveBadgeDemo": "LIVE · DEMO",
+  "tryAgain": "Try again",
+  "behBirds": "Birds seen",
+  "behBirdsCaption": "by the camera",
+  "behActivity": "Activity",
+  "behActivityCaption": "how much they move",
+  "behHuddling": "Huddling",
+  "behHuddlingCaption": "high: they may be cold",
+  "behWalls": "At the walls",
+  "behWallsCaption": "high: they may be hot",
+  "behPanting": "Panting",
+  "notMeasured": "Not measured",
+  "pantingNotYet": "the model cannot see it yet",
+  "shareOfBirds": "share of birds",
+  "trendRising": "rising",
+  "trendFalling": "falling",
+  "trendSteady": "steady",
+  "birdN": "Bird #{id}",
+  "@birdN": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "percentSure": "{pct} % sure",
+  "@percentSure": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "statusConfirmed": "Confirmed",
+  "statusFalseAlarm": "False alarm",
+  "qualityGood": "Image quality good",
+  "qualityDark": "Too dark to see the birds",
+  "qualityLighting": "Light changed suddenly",
+  "qualityBlur": "Image blurred",
+  "qualityBad": "Bad image quality",
+  "cameraImageOfPen": "Camera image of the pen",
+  "pause": "Pause",
+  "play": "Play",
+  "playClip": "Play the clip",
+  "clipPosition": "{at} / {total} s",
+  "@clipPosition": {
+    "placeholders": {
+      "at": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "filterActive": "Needs you",
+  "filterAll": "All",
+  "filterClimate": "Climate",
+  "filterCamera": "Camera",
+  "allClear": "All clear",
+  "noAlertsYet": "No alerts so far. You will be notified if something needs you.",
+  "nothingInList": "Nothing in this list. Other alerts are under All.",
+  "priorityCritical": "CRITICAL",
+  "priorityHigh": "HIGH",
+  "priorityMedium": "MEDIUM",
+  "priorityLow": "LOW",
+  "statusActive": "Active",
+  "statusAcked": "Acknowledged",
+  "statusClearedNotAcked": "Cleared, not acknowledged",
+  "statusCleared": "Cleared",
+  "acknowledge": "Acknowledge",
+  "confirm": "Confirm",
+  "falseAlarm": "False alarm",
+  "clipAndTimeline": "Clip and timeline ›",
+  "timelineLink": "Timeline ›",
+  "visionObservation": "Vision observation",
+  "birdTrack": "Bird track #{id}",
+  "@birdTrack": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "detectionLocation": "Detection location",
+  "positionOnly": "Position only — no camera snapshot was attached.",
+  "boxPx": "Box: {box} px",
+  "@boxPx": {
+    "placeholders": {
+      "box": {
+        "type": "String"
+      }
+    }
+  },
+  "noClip": "No short clip is attached to this alert.",
+  "previewClip": "Preview short clip",
+  "demoClipDetails": "Demo clip details",
+  "snapshotUnavailable": "Snapshot unavailable",
+  "bird": "Bird",
+  "healthAlertClip": "Health alert clip",
+  "simulatorClip": "This is a simulator-only clip reference. No video file is stored for this alert.",
+  "clipLoadFailed": "Could not load the clip.",
+  "close": "Close",
+  "evFanStopped": "Fan stopped",
+  "advFanStopped": "The fan is asked to turn but does not. Check its power and that nothing blocks it.",
+  "evFanStuckOn": "Fan will not stop",
+  "advFanStuckOn": "The fan keeps turning when it should stop. Check the fan wiring.",
+  "evPowerLoss": "Power lost",
+  "advPowerLoss": "The 12 V supply is lost. The farm runs on its battery: check the power.",
+  "evBatteryLow": "Battery low",
+  "advBatteryLow": "The battery is getting low. Recharge it soon.",
+  "evBatteryCritical": "Battery nearly empty",
+  "advBatteryCritical": "The battery is nearly empty. Recharge it now or the system will stop.",
+  "evSensorFailure": "No temperature sensor",
+  "advSensorFailure": "No temperature reading can be trusted. The fan keeps its last speed: check the sensors.",
+  "evSensorDegraded": "A sensor disagrees",
+  "advSensorDegraded": "The two sensors do not agree. The system uses the more reliable one: check them soon.",
+  "evHeatEmergency": "Dangerously hot",
+  "advHeatEmergency": "The air is dangerously hot for the chicks. The fan is at full speed: go to the pen now.",
+  "evColdEmergency": "Dangerously cold",
+  "advColdEmergency": "The air is dangerously cold for the chicks. The fan is at its minimum: check the heating now.",
+  "evHeatStress": "Too warm for the chicks",
+  "advHeatStress": "The pen is warmer than the chicks need. The fan turns faster.",
+  "evColdStress": "Too cold for the chicks",
+  "advColdStress": "The pen is colder than the chicks need. This system does not control the heating: check the heater.",
+  "evHighHumidity": "Humidity high",
+  "advHighHumidity": "The air is too humid. Check the litter and the drinkers.",
+  "evLowHumidity": "Humidity low",
+  "advLowHumidity": "The air is too dry for the chicks.",
+  "evEdgeSilent": "Farm box silent",
+  "advEdgeSilent": "The farm box sends nothing. The controller keeps the fan running on its own.",
+  "evSmsUnavailable": "SMS cannot be sent",
+  "advSmsUnavailable": "Alert SMS cannot be sent. Check the gateway phone and its credit.",
+  "evFallbackMode": "Backup thermostat in charge",
+  "advFallbackMode": "The controller runs a simple thermostat on its own until the farm box is back.",
+  "evManualOverride": "Manual fan control",
+  "advManualOverride": "The fan is set by hand. Go back to automatic when you are done.",
+  "evHealthAlert": "A chick looks unusual",
+  "advHealthAlert": "The camera noticed a chick that behaves differently from the others. Look at it: only you can tell.",
+  "evBehaviourNotClimate": "Behaviour not explained by climate",
+  "advBehaviourNotClimate": "The chicks behave in a way the temperature does not explain. Look at the pen.",
+  "evChickInactive": "A chick is not moving",
+  "evChickIsolated": "A chick is alone",
+  "evChickLame": "A chick is limping",
+  "evOther": "Alert",
+  "advOther": "Look at the details on the farm.",
+  "alertTitle": "Alert",
+  "began": "began {ago}",
+  "@began": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "ackSnack": "Acknowledged. The SMS reminders stop.",
+  "confirmSnack": "Confirmed. Thank you: this improves the detection.",
+  "rejectSnack": "Marked as a false alarm. Thank you.",
+  "buttonsDisabledOffline": "Buttons are disabled while the farm or this phone is offline.",
+  "whatHappened": "What happened",
+  "mediaNotAvailable": "The frame and clip of this alert are not available yet. They come with the next sync from the farm.",
+  "theBird": "The bird",
+  "birdHighlighted": "Bird #{id}, highlighted in red",
+  "@birdHighlighted": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "clipBefore": "Clip, {seconds} s before the alert",
+  "@clipBefore": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "stepOnset": "Problem began",
+  "stepOnsetDetail": "First sign in the readings",
+  "stepDetected": "Detected",
+  "bySafetyController": "By the safety controller on the farm",
+  "byCamera": "By the camera",
+  "byAgent": "By the climate agent",
+  "byFarmer": "Reported by a farmer",
+  "onTheFarm": "On the farm",
+  "stepAlerted": "Alert sent",
+  "stepAlertedDetail": "Push notification to the farm team",
+  "stepDelivered": "Reached the phone",
+  "deliveredDetail": "On the farmer's phone",
+  "deliveredAfter": "On the farmer's phone after {duration}",
+  "@deliveredAfter": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "stepAcked": "Acknowledged",
+  "byTheFarmer": "By the farmer",
+  "byWho": "By {who}",
+  "@byWho": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "byYou": "By you",
+  "stepConfirmed": "Confirmed",
+  "stepFalseAlarm": "Marked as false alarm",
+  "feedbackImproves": "Feedback improves the detection",
+  "stepCleared": "Cleared",
+  "stepClearedDetail": "The condition is gone",
+  "stepRecovered": "Back to normal",
+  "recoveredPlain": "Recovered",
+  "recoveredAfter": "Recovered after {duration}",
+  "@recoveredAfter": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "actionFanStage": "Fan stage {stage} ({pct} %)",
+  "@actionFanStage": {
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "actionSms": "SMS sent",
+  "actionMinVent": "Fan held at minimum ventilation",
+  "actionFanBack": "Fan turning again",
+  "actionOther": "Automatic action on the farm",
+  "onlyFarmer": "Only the farmer can control the fan.",
+  "commandsDisabled": "Commands are disabled while the farm or this phone is offline.",
+  "fanSpeed": "Fan speed",
+  "presetMin": "Min",
+  "presetMax": "Max",
+  "setManual": "Set manual speed",
+  "setFanQ": "Set the fan to {pct} %?",
+  "@setFanQ": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "manualStays": "It stays in manual until you go back to AUTO. Safety limits still apply.",
+  "setTo": "Set to {pct} %",
+  "@setTo": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "backToAuto": "Back to AUTO",
+  "backToAutoQ": "Go back to AUTO?",
+  "systemControlsAgain": "The system will control the fan again.",
+  "requested": "Requested",
+  "applied": "Applied",
+  "cancel": "Cancel",
+  "cmdPending": "Sending to the farm…",
+  "cmdSent": "Sent, waiting for the controller…",
+  "cmdApplied": "Applied",
+  "cmdClamped": "Applied, but safety limited the fan to {pct} %",
+  "@cmdClamped": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "cmdUnconfirmed": "Sent, but the controller did not confirm it",
+  "cmdExpired": "Expired before reaching the farm. Not applied.",
+  "cmdRejected": "Rejected: {reason}",
+  "@cmdRejected": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "noReasonGiven": "no reason given",
+  "range6h": "6 h",
+  "range24h": "24 h",
+  "range7d": "7 d",
+  "refresh": "Refresh",
+  "historyFailed": "Could not load the history",
+  "historyFailedMessage": "Check the connection, then pull down to try again.",
+  "noHistory": "No history yet",
+  "noHistoryMessage": "The farm saves a point every 5 minutes. Check back soon.",
+  "chartTemperature": "Temperature",
+  "chartActivity": "Flock: activity",
+  "chartHuddling": "Flock: huddling",
+  "chartHelp": "Pinch or use the buttons to zoom, drag to move along the time, touch a curve to read it.",
+  "inBandSummary": "Air temperature in the target band {pct} % of the last {span}.",
+  "@inBandSummary": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      },
+      "span": {
+        "type": "String"
+      }
+    }
+  },
+  "targetBand": "Target band",
+  "zoomIn": "Zoom in",
+  "resetZoom": "Reset the zoom",
+  "chartStats": "min {min} · avg {avg} · max {max} {unit}",
+  "@chartStats": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "avg": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "demoPenSimulated": "Demo pen (simulated)",
+  "pilotFarm": "Zaghouan pilot farm",
+  "zoneN": "Zone {zone}",
+  "@zoneN": {
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "noTelemetry": "No telemetry",
+  "systemHealthy": "System healthy",
+  "needsAttention": "Needs attention",
+  "lastUpdate": "Last update {ago}",
+  "@lastUpdate": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "devices": "Devices & connections",
+  "edgeGateway": "Edge gateway",
+  "waitingFirstTelemetry": "Waiting for first telemetry",
+  "lastSeen": "Last seen {ago}",
+  "@lastSeen": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "linkConnecting": "Connecting",
+  "linkOnline": "Online",
+  "linkPhoneOffline": "Phone offline",
+  "linkFarmOffline": "Farm offline",
+  "climateSensors": "Climate sensors",
+  "noSensorReading": "No sensor reading received",
+  "tempHumidity": "Temperature and humidity · {status}",
+  "@tempHumidity": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "ventilationFan": "Ventilation fan",
+  "waitingController": "Waiting for controller telemetry",
+  "appliedOutput": "Applied output {pct}%",
+  "@appliedOutput": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "mainsPower": "Mains power",
+  "powerAvailable": "Power available at the controller",
+  "powerLossReported": "Power loss reported by the controller",
+  "available": "Available",
+  "unavailable": "Unavailable",
+  "batteryPack": "Battery (12 V pack)",
+  "batteryNotMeasured": "Not measured by this controller",
+  "batteryDetail": "{volts} V. Recharge below 11.1 V; an SMS goes out at 10.5 V.",
+  "@batteryDetail": {
+    "placeholders": {
+      "volts": {
+        "type": "String"
+      }
+    }
+  },
+  "batteryNotFitted": "Not fitted",
+  "batteryCritical": "Critical",
+  "batteryLowLabel": "Low",
+  "batteryGood": "Good",
+  "visionCamera": "Vision camera",
+  "camAnalysing": "Analysing",
+  "camStale": "Stale",
+  "camBadImage": "Bad image",
+  "camBirdsMissing": "Birds missing",
+  "camNotConnected": "Not connected",
+  "camNoData": "No data",
+  "camDetailOk": "{birds} birds seen, analysis {age} s old",
+  "@camDetailOk": {
+    "placeholders": {
+      "birds": {
+        "type": "String"
+      },
+      "age": {
+        "type": "String"
+      }
+    }
+  },
+  "camNoVision60": "No vision message for over 60 s",
+  "camImageIgnored": "Image too dark or changing: indices ignored",
+  "camNoDataBox": "No camera data has reached the farm box yet",
+  "camWaitingFirst": "Waiting for the first vision message",
+  "farmFootnote": "Statuses come from the latest edge telemetry. The camera status comes from the vision messages the farm box received (contract v1). This pilot runs on a battery: there is no mains to watch.",
+  "sensorHealthy": "Healthy",
+  "sensorDegraded": "Degraded",
+  "sensorNoReadings": "No readings",
+  "sensorUnknown": "Unknown"
+}

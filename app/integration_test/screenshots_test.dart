@@ -7,6 +7,7 @@ import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:spg_guardian/l10n/l10n.dart';
 import 'package:spg_guardian/screens/home_screen.dart';
 import 'package:spg_guardian/screens/login_screen.dart';
 import 'package:spg_guardian/services/demo_farm.dart';
@@ -291,6 +292,88 @@ void main() {
       final later = now.add(const Duration(minutes: 12));
       await show(home(await _db(now, _state(now), alerts: false, history: false), clock: later));
       await shot('16_offline');
+    }, timeout: const Timeout(Duration(minutes: 8)));
+  }
+
+  // Arabic: right to left, Tajawal, every screen of the demo day.
+  for (final (name, mode) in [('light', ThemeMode.light), ('dark', ThemeMode.dark)]) {
+    testWidgets('screenshots arabic $name', (t) async {
+      final ar = lookupAppLocalizations(const Locale('ar'));
+      Future<void> show(Widget home) async {
+        await t.pumpWidget(MaterialApp(
+          key: UniqueKey(),
+          debugShowCheckedModeBanner: false,
+          locale: const Locale('ar'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          theme: SpgTheme.lightArabic,
+          darkTheme: SpgTheme.darkArabic,
+          themeMode: mode,
+          home: home,
+        ));
+        await settle(t);
+      }
+
+      Future<void> shot(String screen) async {
+        await settle(t, 6);
+        await binding.takeScreenshot('ar_${screen}_$name');
+      }
+
+      Widget demo(Duration at, {HomeTab tab = HomeTab.live}) {
+        final real = DateTime.now();
+        final d = DemoFarm(realNow: () => real, startAt: at);
+        return HomeScreen(
+            repo: d, clock: d.clock, onSignOut: () {}, onDemo: () {}, initialTab: tab,
+            language: 'ar', onLanguage: (_) {});
+      }
+
+      Future<void> tab(String label) async {
+        await t.tap(find.widgetWithText(NavigationDestination, label));
+        await settle(t);
+      }
+
+      await show(LoginScreen(signIn: (e, p) async {}, onDemo: () {}, language: 'ar', onLanguage: (_) {}));
+      await shot('01_login');
+
+      await show(demo(const Duration(hours: 13, minutes: 6)));
+      await shot('02_live_fan_failure');
+      await t.drag(find.byType(ListView).first, const Offset(0, -650));
+      await settle(t);
+      await shot('03_live_why');
+      await tab(ar.tabAlerts);
+      await shot('04_alerts');
+      // the link, not the middle of the card: that is the acknowledge button
+      await t.tap(find.descendant(of: find.byKey(const Key('open_demo-fan')), matching: find.text(ar.timelineLink)));
+      await settle(t, 15);
+      await shot('05_alert_timeline');
+      await t.drag(find.byType(ListView).last, const Offset(0, -600));
+      await settle(t);
+      await shot('06_alert_timeline_end');
+
+      await show(demo(const Duration(hours: 15, minutes: 16), tab: HomeTab.camera));
+      await settle(t, 10);
+      await shot('07_camera_live');
+      await t.drag(find.byType(ListView).first, const Offset(0, -600));
+      await settle(t);
+      await shot('08_camera_behaviour');
+      await t.tap(find.byKey(const Key('vision_alert_demo-chick')));
+      await settle(t, 15);
+      await shot('09_camera_alert_clip');
+
+      await show(demo(const Duration(hours: 15, minutes: 16)));
+      await tab(ar.tabHistory);
+      await settle(t, 20);
+      await shot('10_history');
+      await tab(ar.tabControl);
+      await shot('11_control');
+      await t.tap(find.byKey(const Key('menu')));
+      await settle(t);
+      await shot('12_menu_language');
+
+      await show(demo(const Duration(hours: 13, minutes: 6)));
+      await t.tap(find.byKey(const Key('open_farm')));
+      await settle(t);
+      await shot('13_farm_status');
     }, timeout: const Timeout(Duration(minutes: 8)));
   }
 }

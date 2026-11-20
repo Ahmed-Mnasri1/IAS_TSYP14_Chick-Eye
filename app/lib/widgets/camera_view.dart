@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../models/camera.dart';
 
 /// One camera frame with the vision's boxes and track ids drawn over it. The boxes are drawn here,
@@ -35,10 +36,10 @@ class CameraView extends StatelessWidget {
           children: [
             if (f.jpeg != null)
               Image.memory(f.jpeg!, fit: BoxFit.fill, gaplessPlayback: true, filterQuality: FilterQuality.medium,
-                  semanticLabel: 'Camera image of the pen')
+                  semanticLabel: context.l.cameraImageOfPen)
             else if (f.scene != null)
               Semantics(
-                label: 'Camera image of the pen',
+                label: context.l.cameraImageOfPen,
                 child: CustomPaint(painter: PenPainter(f.scene!, f.size)),
               )
             else
@@ -189,7 +190,7 @@ class _ClipPlayerState extends State<ClipPlayer> with SingleTickerProviderStateM
             IconButton(
               key: const Key('clip_play'),
               iconSize: 36,
-              tooltip: playing ? 'Pause' : 'Play the clip',
+              tooltip: playing ? context.l.pause : context.l.playClip,
               icon: Icon(playing ? Icons.pause_circle_filled : Icons.play_circle_fill),
               onPressed: () {
                 if (playing) {
@@ -211,7 +212,7 @@ class _ClipPlayerState extends State<ClipPlayer> with SingleTickerProviderStateM
                 },
               ),
             ),
-            Text('$secs / $total s', style: Theme.of(context).textTheme.labelMedium),
+            Text(context.l.clipPosition(secs, total), style: Theme.of(context).textTheme.labelMedium),
             const SizedBox(width: 8),
           ],
         ),

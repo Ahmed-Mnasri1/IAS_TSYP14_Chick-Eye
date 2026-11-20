@@ -74,6 +74,7 @@ The camera has **two jobs**:
 - [x] 🟥 **Show vision health alerts**: frame with the bird in red, the clip (10 s), confirm or reject, and the event timeline (2026-11-20).
 - [x] 📷 **Camera tab**: live MJPEG on the farm network with boxes and track ids (toggle), latest photo from Firestore away from the farm (Spark has no video), behaviour panel with trends, L3 shadow/active, camera offline / vision stale / bad quality states, members-only images (2026-11-20, `docs/camera.md`).
 - [x] 🎬 **Demo mode for the jury**: a compressed day with a fan failure, an alert, its acknowledgement and recovery, and a camera alert, on no real data (2026-11-20).
+- [x] 🌍 **Arabic for farmers who read neither French nor English**: the whole app in simple Modern Standard Arabic, right to left, bundled font, switch in the menu and on the sign-in screen, pushes in each phone's language (2026-11-20). Left: deploy the Firestore rules (`firebase deploy --only firestore:rules`) so that the phone can save its push language; have a native speaker on the farm read the texts.
 - [x] ✨ **Polished frontend**: plain-words explanation of the fan and the safety overrides, interactive charts (zoom, pan, tooltips, time in band), alert filters, theme menu, presets, screenshots of every screen (2026-11-20).
 - [ ] 🌡️ Update the bridge to send `error_c` and `band_c`, so that the app shows felt temperature and the correct band shading in history.
 

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spg_guardian/l10n/l10n.dart';
 import 'package:spg_guardian/models/command_status.dart';
 import 'package:spg_guardian/models/farm_event.dart';
 import 'package:spg_guardian/models/history_point.dart';
@@ -124,8 +125,8 @@ void main() {
         'fan_pct': 20,
         'overrides': ['COLD_LOCKOUT'],
       });
-      expect(s.label, contains('20'));
-      expect(s.label.toLowerCase(), contains('safety'));
+      expect(english.command(s), contains('20'));
+      expect(english.command(s).toLowerCase(), contains('safety'));
       expect(s.isFinal, isTrue);
     });
 
@@ -139,7 +140,7 @@ void main() {
         'status': 'rejected',
         'reason': 'wrong zone',
       });
-      expect(s.label, contains('wrong zone'));
+      expect(english.command(s), contains('wrong zone'));
       expect(s.isFinal, isTrue);
     });
   });

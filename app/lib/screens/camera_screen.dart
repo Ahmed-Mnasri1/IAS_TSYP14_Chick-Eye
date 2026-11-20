@@ -2,8 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:intl/intl.dart';
-
+import '../l10n/l10n.dart';
 import '../models/camera.dart';
 import '../models/farm_event.dart';
 import '../models/history_point.dart';
@@ -13,7 +12,6 @@ import '../services/farm_data.dart';
 import '../theme/app_theme.dart';
 import '../widgets/camera_view.dart';
 import '../widgets/feedback_states.dart';
-import '../widgets/offline_banner.dart' show timeSince;
 import '../widgets/sparkline.dart';
 import '../widgets/status_chip.dart';
 
@@ -168,6 +166,7 @@ class _CameraScreenState extends State<CameraScreen> {
   Widget build(BuildContext context) {
     final b = widget.state?.behaviour;
     final visionEvents = widget.events.where((e) => e.isVision).toList();
+    final l = context.l;
     return RefreshIndicator(
       onRefresh: () async {
         await _probeNow();
@@ -182,31 +181,23 @@ class _CameraScreenState extends State<CameraScreen> {
           _viewer(context),
           ..._visionWarnings(context, b),
           const SizedBox(height: Insets.xl),
-          _SectionTitle('Flock behaviour', trailing: _l3Chip(context)),
+          _SectionTitle(l.flockBehaviour, trailing: _l3Chip(context)),
           const SizedBox(height: Insets.s),
           BehaviourPanel(behaviour: b, trend: _trend),
           const SizedBox(height: Insets.xl),
-          _SectionTitle('Health alerts from the camera',
-              trailing: Text('${visionEvents.where((e) => e.isActive).length} active',
+          _SectionTitle(l.cameraHealthAlerts,
+              trailing: Text(l.activeCount(visionEvents.where((e) => e.isActive).length),
                   style: Theme.of(context).textTheme.labelLarge)),
           const SizedBox(height: Insets.s),
           if (visionEvents.isEmpty)
-            const _Hint(
-              icon: Icons.verified_outlined,
-              text: 'No chicken has looked unusual. When one does, its clip and a frame with it '
-                  'highlighted appear here, for you to confirm or reject. The app never names a disease.',
-            )
+            _Hint(icon: Icons.verified_outlined, text: l.noUnusualChicken)
           else
             for (final e in visionEvents) ...[
               _HealthAlertTile(event: e, now: widget.now, onTap: () => widget.onOpenEvent(e)),
               const SizedBox(height: Insets.s),
             ],
           const SizedBox(height: Insets.l),
-          const _Hint(
-            icon: Icons.lock_outline,
-            text: 'Images are only for the members of this farm: they need your sign-in (Firestore rules) '
-                'or the farm camera key on the farm network. They are never public.',
-          ),
+          _Hint(icon: Icons.lock_outline, text: l.imagesPrivate),
         ],
       ),
     );
@@ -214,6 +205,7 @@ class _CameraScreenState extends State<CameraScreen> {
 
   Widget _modeBar(BuildContext context) {
     final canLive = _demo || _lanReachable;
+    final l = context.l;
     return Row(
       children: [
         Expanded(
@@ -226,12 +218,12 @@ class _CameraScreenState extends State<CameraScreen> {
                 value: CameraMode.live,
                 enabled: canLive,
                 icon: const Icon(Icons.videocam_outlined),
-                label: const Text('Live'),
+                label: Text(l.cameraLive),
               ),
-              const ButtonSegment(
+              ButtonSegment(
                 value: CameraMode.remote,
-                icon: Icon(Icons.photo_outlined),
-                label: Text('Latest photo'),
+                icon: const Icon(Icons.photo_outlined),
+                label: Text(l.latestPhoto),
               ),
             ],
             selected: {_mode},
@@ -247,7 +239,7 @@ class _CameraScreenState extends State<CameraScreen> {
           key: const Key('boxes_toggle'),
           iconSize: 26,
           style: IconButton.styleFrom(minimumSize: const Size(minTouchTarget - 8, minTouchTarget - 8)),
-          tooltip: _showBoxes ? 'Hide the boxes' : 'Show the boxes',
+          tooltip: _showBoxes ? l.hideBoxes : l.showBoxes,
           isSelected: _showBoxes,
           icon: const Icon(Icons.crop_free),
           selectedIcon: const Icon(Icons.center_focus_strong),
@@ -262,15 +254,14 @@ class _CameraScreenState extends State<CameraScreen> {
 
   Widget _viewer(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final l = context.l;
     if (_mode == CameraMode.live) {
       final f = _frame;
       if (f == null || _liveOffline) {
         return _OfflineCard(
           key: const Key('camera_offline'),
-          title: _demo || _lanReachable ? 'Camera offline' : 'Not on the farm network',
-          message: _demo || _lanReachable
-              ? 'No image for a few seconds. The fan control does not depend on the camera.'
-              : 'Live video works on the farm Wi-Fi. Showing the latest photo instead.',
+          title: _demo || _lanReachable ? l.cameraOffline : l.notOnFarmNetwork,
+          message: _demo || _lanReachable ? l.cameraOfflineMessage : l.notOnFarmNetworkMessage,
           onRetry: _probeNow,
         );
       }
@@ -279,20 +270,19 @@ class _CameraScreenState extends State<CameraScreen> {
         showBoxes: _showBoxes,
         badge: _LiveBadge(demo: _demo),
         caption: [
-          if (_demo) 'Demo pen' else 'Live from the farm',
-          '${f.detections.length} bird${f.detections.length == 1 ? '' : 's'} seen',
-          if (f.boxesFrom == 'vision') 'boxes from the last vision message',
+          if (_demo) l.demoPen else l.liveFromFarm,
+          l.birdsSeen(f.detections.length),
+          if (f.boxesFrom == 'vision') l.boxesFromVision,
         ].join(' · '),
       );
     }
     final s = _snapshot;
     if (!_snapshotLoaded) return const SkeletonBox(height: 260);
     if (s == null) {
-      return const _OfflineCard(
-        key: Key('camera_none'),
-        title: 'No camera photo yet',
-        message: 'The farm sends a small photo every 5 minutes once the camera is connected, and one '
-            'with every camera alert.',
+      return _OfflineCard(
+        key: const Key('camera_none'),
+        title: l.noCameraPhoto,
+        message: l.noCameraPhotoMessage,
       );
     }
     final age = widget.now.difference(s.ts);
@@ -305,11 +295,11 @@ class _CameraScreenState extends State<CameraScreen> {
           badge: StatusChip(
             severity: age > snapshotOfflineAfter ? Severity.warning : Severity.info,
             icon: Icons.schedule,
-            label: timeSince(s.ts, widget.now),
+            label: l.ago(s.ts, widget.now),
           ),
           caption: [
-            s.reason == 'alert' ? 'Photo of a camera alert' : 'Latest photo, every 5 min',
-            if (s.birdCount != null) '${s.birdCount} birds',
+            s.reason == 'alert' ? l.photoOfAlert : l.latestPhotoEvery5,
+            if (s.birdCount != null) l.birdsCount(s.birdCount!),
           ].join(' · '),
         ),
         if (age > snapshotOfflineAfter) ...[
@@ -318,12 +308,11 @@ class _CameraScreenState extends State<CameraScreen> {
             key: const Key('snapshot_old'),
             severity: Severity.warning,
             icon: Icons.videocam_off_outlined,
-            text: 'No new photo for ${age.inMinutes} min: the camera or the farm box may be offline.',
+            text: l.noNewPhoto(age.inMinutes),
           ),
         ],
         const SizedBox(height: Insets.xs),
-        Text('Live video needs the farm network: the free cloud plan has no video streaming.',
-            style: text.bodySmall),
+        Text(l.liveNeedsFarmNetwork, style: text.bodySmall),
       ],
     );
   }
@@ -331,7 +320,8 @@ class _CameraScreenState extends State<CameraScreen> {
   List<Widget> _visionWarnings(BuildContext context, Behaviour? b) {
     final stale = b?.status == 'stale' || (_mode == CameraMode.live && _status?.visionStale == true);
     final quality = b?.status == 'bad_quality' || _status?.quality?.ok == false;
-    final reason = _status?.quality?.label ?? ImageQuality(false, b?.reason).label;
+    final l = context.l;
+    final reason = l.quality(_status?.quality ?? ImageQuality(false, b?.reason));
     return [
       if (stale) ...[
         const SizedBox(height: Insets.s),
@@ -339,8 +329,7 @@ class _CameraScreenState extends State<CameraScreen> {
           key: const Key('vision_stale'),
           severity: Severity.warning,
           icon: Icons.hourglass_bottom,
-          text: 'Vision stale: no analysis for over 60 s${b?.ageS != null ? ' (${b!.ageS!.round()} s)' : ''}. '
-              'The behaviour figures are paused; the fan follows the temperature only.',
+          text: b?.ageS != null ? l.visionStaleAge(b!.ageS!.round()) : l.visionStale,
         ),
       ],
       if (quality) ...[
@@ -349,7 +338,7 @@ class _CameraScreenState extends State<CameraScreen> {
           key: const Key('vision_quality'),
           severity: Severity.warning,
           icon: Icons.light_mode_outlined,
-          text: '$reason. The behaviour figures are ignored until the image is good again.',
+          text: l.qualityIgnored(reason),
         ),
       ],
     ];
@@ -359,15 +348,14 @@ class _CameraScreenState extends State<CameraScreen> {
     final l3 = widget.state?.l3;
     if (l3 == null) return null;
     final active = l3.mode == 'active';
+    final l = context.l;
     return Tooltip(
-      message: active
-          ? 'The behaviour may move the fan by one stage, in C half-days only, and never alone.'
-          : 'Shadow mode: the behaviour is logged and compared, it never moves the fan.',
+      message: active ? l.l3ActiveTip : l.l3ShadowTip,
       child: StatusChip(
         key: const Key('l3_chip'),
         severity: active ? Severity.info : Severity.neutral,
         icon: active ? Icons.psychology : Icons.visibility_outlined,
-        label: active ? 'L3 active' : 'L3 shadow',
+        label: active ? l.l3Active : l.l3Shadow,
       ),
     );
   }
@@ -401,15 +389,15 @@ class _FramedViewer extends StatelessWidget {
                     child: CameraView(key: const Key('camera_view'), frame: frame, showBoxes: showBoxes),
                   ),
                 ),
-                Positioned(left: Insets.s, bottom: Insets.s, child: badge),
-                Positioned(
-                  right: Insets.s,
+                PositionedDirectional(start: Insets.s, bottom: Insets.s, child: badge),
+                PositionedDirectional(
+                  end: Insets.s,
                   bottom: Insets.s,
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: Insets.s, vertical: Insets.xs),
                     decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(Corners.chip)),
                     child: Text(
-                      DateFormat('HH:mm:ss').format(frame.ts.toLocal()),
+                      context.l.date('HH:mm:ss', frame.ts),
                       style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontFeatures: tabularFigures),
                     ),
                   ),
@@ -442,7 +430,7 @@ class _FullScreenFrame extends StatelessWidget {
         appBar: AppBar(
           backgroundColor: Colors.black,
           foregroundColor: Colors.white,
-          title: const Text('Camera', style: TextStyle(color: Colors.white)),
+          title: Text(context.l.tabCamera, style: const TextStyle(color: Colors.white)),
         ),
         body: Center(
           child: InteractiveViewer(
@@ -493,7 +481,7 @@ class _LiveBadgeState extends State<_LiveBadge> with SingleTickerProviderStateMi
             child: const Icon(Icons.circle, size: 10, color: Colors.white),
           ),
           const SizedBox(width: 6),
-          Text(widget.demo ? 'LIVE · DEMO' : 'LIVE',
+          Text(widget.demo ? context.l.liveBadgeDemo : context.l.liveBadge,
               style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, letterSpacing: 0.6)),
         ]),
       );
@@ -528,7 +516,7 @@ class _OfflineCard extends StatelessWidget {
             Text(message, textAlign: TextAlign.center, style: text.bodyMedium?.copyWith(color: colors.onSurfaceVariant)),
             if (onRetry != null) ...[
               const SizedBox(height: Insets.m),
-              OutlinedButton.icon(onPressed: onRetry, icon: const Icon(Icons.refresh), label: const Text('Try again')),
+              OutlinedButton.icon(onPressed: onRetry, icon: const Icon(Icons.refresh), label: Text(context.l.tryAgain)),
             ],
           ],
         ),
@@ -606,46 +594,47 @@ class BehaviourPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final b = behaviour;
     final ok = b?.ok == true;
+    final l = context.l;
     String pct(double? v) => v == null ? '--' : '${(v * 100).round()} %';
     final tiles = [
       _BehaviourTile(
         key: const Key('beh_birds'),
         icon: Icons.egg_outlined,
-        label: 'Birds seen',
+        label: l.behBirds,
         value: b?.birdCount?.toString() ?? '--',
-        caption: 'by the camera',
+        caption: l.behBirdsCaption,
         series: [for (final p in trend) p.birds],
       ),
       _BehaviourTile(
         key: const Key('beh_activity'),
         icon: Icons.directions_walk,
-        label: 'Activity',
+        label: l.behActivity,
         value: ok ? pct(b!.activity) : '--',
-        caption: 'how much they move',
+        caption: l.behActivityCaption,
         series: [for (final p in trend) p.activity],
       ),
       _BehaviourTile(
         key: const Key('beh_huddling'),
         icon: Icons.join_inner,
-        label: 'Huddling',
+        label: l.behHuddling,
         value: ok ? pct(b!.huddling) : '--',
-        caption: 'high: they may be cold',
+        caption: l.behHuddlingCaption,
         series: [for (final p in trend) p.huddling],
       ),
       _BehaviourTile(
         key: const Key('beh_walls'),
         icon: Icons.crop_square,
-        label: 'At the walls',
+        label: l.behWalls,
         value: ok ? pct(b!.atWalls) : '--',
-        caption: 'high: they may be hot',
+        caption: l.behWallsCaption,
         series: [for (final p in trend) p.atWalls],
       ),
       _BehaviourTile(
         key: const Key('beh_panting'),
         icon: Icons.air,
-        label: 'Panting',
-        value: ok && b!.panting != null ? pct(b.panting) : 'Not measured',
-        caption: b?.panting == null ? 'the model cannot see it yet' : 'share of birds',
+        label: l.behPanting,
+        value: ok && b!.panting != null ? pct(b.panting) : l.notMeasured,
+        caption: b?.panting == null ? l.pantingNotYet : l.shareOfBirds,
         series: const [],
       ),
     ];
@@ -699,7 +688,11 @@ class _BehaviourTile extends StatelessWidget {
                 Icon(
                   trend > 0 ? Icons.trending_up : trend < 0 ? Icons.trending_down : Icons.trending_flat,
                   size: 18,
-                  semanticLabel: trend > 0 ? 'rising' : trend < 0 ? 'falling' : 'steady',
+                  semanticLabel: trend > 0
+                      ? context.l.trendRising
+                      : trend < 0
+                          ? context.l.trendFalling
+                          : context.l.trendSteady,
                   color: colors.onSurfaceVariant,
                 ),
             ]),
@@ -736,6 +729,7 @@ class _HealthAlertTile extends StatelessWidget {
     final tone = context.status.tone(event.isActive ? Severity.warning : Severity.neutral);
     final text = Theme.of(context).textTheme;
     final started = event.startedAt;
+    final l = context.l;
     return Card(
       key: Key('vision_alert_${event.id}'),
       child: InkWell(
@@ -754,14 +748,14 @@ class _HealthAlertTile extends StatelessWidget {
             const SizedBox(width: Insets.m),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(event.headline, style: text.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+                Text(l.headline(event), style: text.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
                 Text(
                   [
-                    if (event.trackId != null) 'Bird #${event.trackId}',
-                    if (event.confidence != null) '${(event.confidence! * 100).round()} % sure',
-                    if (started != null) timeSince(started, now),
-                    if (event.confirmed) 'Confirmed',
-                    if (event.rejected) 'False alarm',
+                    if (event.trackId != null) l.birdN('${event.trackId}'),
+                    if (event.confidence != null) l.percentSure('${(event.confidence! * 100).round()}'),
+                    if (started != null) l.ago(started, now),
+                    if (event.confirmed) l.statusConfirmed,
+                    if (event.rejected) l.statusFalseAlarm,
                   ].join(' · '),
                   style: text.bodyMedium,
                 ),

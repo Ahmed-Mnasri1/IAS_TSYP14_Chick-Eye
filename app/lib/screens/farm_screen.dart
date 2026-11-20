@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../models/zone_state.dart';
 import '../services/link_status.dart';
 import '../theme/app_theme.dart';
 import '../widgets/feedback_states.dart';
-import '../widgets/offline_banner.dart' show timeSince;
 
 class FarmScreen extends StatelessWidget {
   const FarmScreen({
@@ -37,6 +37,7 @@ class FarmScreen extends StatelessWidget {
         (state?.mainsOk ?? true) &&
         (state?.batteryV ?? 12) >= 11.1;
     final lastSeen = link.since;
+    final l = context.l;
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -62,7 +63,7 @@ class FarmScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            demo ? 'Demo pen (simulated)' : 'Zaghouan pilot farm',
+                            demo ? l.demoPenSimulated : l.pilotFarm,
                             style: Theme.of(context).textTheme.titleLarge,
                           ),
                           Text(
@@ -87,19 +88,19 @@ class FarmScreen extends StatelessWidget {
                   spacing: Insets.s,
                   runSpacing: Insets.s,
                   children: [
-                    _InfoChip(label: 'Zone $zone'),
+                    _InfoChip(label: l.zoneN('$zone')),
                     _InfoChip(
-                      label: state == null ? 'No telemetry' : state!.mode,
+                      label: state == null ? l.noTelemetry : l.mode(state!.mode),
                     ),
                     _InfoChip(
-                      label: healthy ? 'System healthy' : 'Needs attention',
+                      label: healthy ? l.systemHealthy : l.needsAttention,
                     ),
                   ],
                 ),
                 if (lastSeen != null) ...[
                   const SizedBox(height: Insets.m),
                   Text(
-                    'Last update ${timeSince(lastSeen, now)}',
+                    l.lastUpdate(l.ago(lastSeen, now)),
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ],
@@ -109,48 +110,40 @@ class FarmScreen extends StatelessWidget {
         ),
         const SizedBox(height: Insets.xl),
         Text(
-          'Devices & connections',
+          l.devices,
           style: Theme.of(context).textTheme.titleLarge,
         ),
         const SizedBox(height: Insets.s),
         _DeviceTile(
           icon: Icons.router_outlined,
-          title: 'Edge gateway',
-          detail: lastSeen == null
-              ? 'Waiting for first telemetry'
-              : 'Last seen ${timeSince(lastSeen, now)}',
-          status: link.commandsAllowed ? 'Online' : _linkLabel(link.kind),
+          title: l.edgeGateway,
+          detail: lastSeen == null ? l.waitingFirstTelemetry : l.lastSeen(l.ago(lastSeen, now)),
+          status: link.commandsAllowed ? l.linkOnline : _linkLabel(l, link.kind),
           severity: link.commandsAllowed ? Severity.ok : Severity.warning,
         ),
         const SizedBox(height: Insets.s),
         _DeviceTile(
           icon: Icons.sensors_outlined,
-          title: 'Climate sensors',
-          detail: state == null
-              ? 'No sensor reading received'
-              : 'Temperature and humidity · ${state!.sensorStatus}',
-          status: _sensorLabel(state?.sensorStatus),
+          title: l.climateSensors,
+          detail: state == null ? l.noSensorReading : l.tempHumidity(_sensorLabel(l, state!.sensorStatus)),
+          status: _sensorLabel(l, state?.sensorStatus),
           severity: _sensorSeverity(state?.sensorStatus),
         ),
         const SizedBox(height: Insets.s),
         _DeviceTile(
           icon: Icons.air_outlined,
-          title: 'Ventilation fan',
-          detail: state == null
-              ? 'Waiting for controller telemetry'
-              : 'Applied output ${state!.fanPct.round()}%',
-          status: state?.fanRunning == true ? 'Running' : 'Stopped',
+          title: l.ventilationFan,
+          detail: state == null ? l.waitingController : l.appliedOutput('${state!.fanPct.round()}'),
+          status: state?.fanRunning == true ? l.running : l.stopped,
           severity: state?.fanRunning == true ? Severity.ok : Severity.warning,
         ),
         const SizedBox(height: Insets.s),
         if (state?.mainsOk != null) ...[
           _DeviceTile(
             icon: Icons.power_outlined,
-            title: 'Mains power',
-            detail: state?.mainsOk == true
-                ? 'Power available at the controller'
-                : 'Power loss reported by the controller',
-            status: state?.mainsOk == true ? 'Available' : 'Unavailable',
+            title: l.mainsPower,
+            detail: state?.mainsOk == true ? l.powerAvailable : l.powerLossReported,
+            status: state?.mainsOk == true ? l.available : l.unavailable,
             severity: state?.mainsOk == true ? Severity.ok : Severity.critical,
           ),
           const SizedBox(height: Insets.s),
@@ -158,39 +151,38 @@ class FarmScreen extends StatelessWidget {
         _DeviceTile(
           key: const Key('battery_tile'),
           icon: Icons.battery_charging_full_outlined,
-          title: 'Battery (12 V pack)',
+          title: l.batteryPack,
           detail: state?.batteryV == null
-              ? 'Not measured by this controller'
-              : '${state!.batteryV!.toStringAsFixed(2)} V. Recharge below 11.1 V; an SMS goes out at 10.5 V.',
-          status: _batteryLabel(state?.batteryV),
+              ? l.batteryNotMeasured
+              : l.batteryDetail(state!.batteryV!.toStringAsFixed(2)),
+          status: _batteryLabel(l, state?.batteryV),
           severity: _batterySeverity(state?.batteryV),
         ),
         const SizedBox(height: Insets.s),
         _DeviceTile(
           key: const Key('camera_tile'),
           icon: Icons.videocam_outlined,
-          title: 'Vision camera',
-          detail: _cameraDetail(state?.behaviour),
-          status: _cameraLabel(state?.behaviour),
+          title: l.visionCamera,
+          detail: _cameraDetail(l, state?.behaviour),
+          status: _cameraLabel(l, state?.behaviour),
           severity: _cameraSeverity(state?.behaviour),
         ),
         const SizedBox(height: Insets.l),
         Text(
-          'Statuses come from the latest edge telemetry. The camera status comes from the vision messages '
-          'the farm box received (contract v1). This pilot runs on a battery: there is no mains to watch.',
+          l.farmFootnote,
           style: Theme.of(context).textTheme.bodySmall,
         ),
       ],
     );
   }
 
-  static String _batteryLabel(double? v) => v == null
-      ? 'Not fitted'
+  static String _batteryLabel(AppLocalizations l, double? v) => v == null
+      ? l.batteryNotFitted
       : v < 10.5
-          ? 'Critical'
+          ? l.batteryCritical
           : v < 11.1
-              ? 'Low'
-              : 'Good';
+              ? l.batteryLowLabel
+              : l.batteryGood;
 
   static Severity _batterySeverity(double? v) => v == null
       ? Severity.neutral
@@ -200,22 +192,22 @@ class FarmScreen extends StatelessWidget {
               ? Severity.warning
               : Severity.ok;
 
-  static String _cameraLabel(Behaviour? b) => switch (b?.status) {
-        'ok' => 'Analysing',
-        'stale' => 'Stale',
-        'bad_quality' => 'Bad image',
-        'count_mismatch' => 'Birds missing',
-        null => 'Not connected',
-        _ => 'No data',
+  static String _cameraLabel(AppLocalizations l, Behaviour? b) => switch (b?.status) {
+        'ok' => l.camAnalysing,
+        'stale' => l.camStale,
+        'bad_quality' => l.camBadImage,
+        'count_mismatch' => l.camBirdsMissing,
+        null => l.camNotConnected,
+        _ => l.camNoData,
       };
 
-  static String _cameraDetail(Behaviour? b) => switch (b?.status) {
-        'ok' => '${b!.birdCount ?? '?'} birds seen, analysis ${b.ageS?.round() ?? '?'} s old',
-        'stale' => 'No vision message for over 60 s',
-        'bad_quality' => 'Image too dark or changing: indices ignored',
-        'count_mismatch' => 'The camera does not see every bird',
-        null => 'No camera data has reached the farm box yet',
-        _ => 'Waiting for the first vision message',
+  static String _cameraDetail(AppLocalizations l, Behaviour? b) => switch (b?.status) {
+        'ok' => l.camDetailOk('${b!.birdCount ?? '?'}', '${b.ageS?.round() ?? '?'}'),
+        'stale' => l.camNoVision60,
+        'bad_quality' => l.camImageIgnored,
+        'count_mismatch' => l.visionMissingBirds,
+        null => l.camNoDataBox,
+        _ => l.camWaitingFirst,
       };
 
   static Severity _cameraSeverity(Behaviour? b) => switch (b?.status) {
@@ -224,18 +216,18 @@ class FarmScreen extends StatelessWidget {
         _ => Severity.warning,
       };
 
-  static String _linkLabel(LinkKind kind) => switch (kind) {
-    LinkKind.loading => 'Connecting',
-    LinkKind.online => 'Online',
-    LinkKind.phoneOffline => 'Phone offline',
-    LinkKind.farmOffline => 'Farm offline',
+  static String _linkLabel(AppLocalizations l, LinkKind kind) => switch (kind) {
+    LinkKind.loading => l.linkConnecting,
+    LinkKind.online => l.linkOnline,
+    LinkKind.phoneOffline => l.linkPhoneOffline,
+    LinkKind.farmOffline => l.linkFarmOffline,
   };
 
-  static String _sensorLabel(String? status) => switch (status) {
-    'ok' => 'Healthy',
-    'degraded' => 'Degraded',
-    'failed' => 'No readings',
-    _ => 'Unknown',
+  static String _sensorLabel(AppLocalizations l, String? status) => switch (status) {
+    'ok' => l.sensorHealthy,
+    'degraded' => l.sensorDegraded,
+    'failed' => l.sensorNoReadings,
+    _ => l.sensorUnknown,
   };
 
   static Severity _sensorSeverity(String? status) => switch (status) {

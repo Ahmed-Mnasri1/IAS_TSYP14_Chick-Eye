@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 
+import '../l10n/l10n.dart';
 import '../models/farm_event.dart';
 import '../services/farm_data.dart';
 import '../theme/app_theme.dart';
 import '../widgets/feedback_states.dart';
-import '../widgets/offline_banner.dart' show timeSince;
 import 'event_detail_screen.dart' show eventLook;
 
 enum AlertFilter { active, all, climate, camera }
@@ -57,16 +57,13 @@ class _AlertsScreenState extends State<AlertsScreen> {
 
   Future<void> _send(BuildContext context, FarmEvent e, String action) async {
     final messenger = ScaffoldMessenger.of(context);
+    final l = context.l;
     HapticFeedback.mediumImpact();
     try {
       await widget.repo.sendFeedback(e.id, action);
-      messenger.showSnackBar(const SnackBar(content: Text('Sent')));
+      messenger.showSnackBar(SnackBar(content: Text(l.sent)));
     } on Exception {
-      messenger.showSnackBar(
-        const SnackBar(
-          content: Text('Not sent. Check the connection and try again.'),
-        ),
-      );
+      messenger.showSnackBar(SnackBar(content: Text(l.notSent)));
     }
   }
 
@@ -74,11 +71,12 @@ class _AlertsScreenState extends State<AlertsScreen> {
     final count = {
       for (final f in AlertFilter.values) f: widget.events.where((e) => matches(f, e)).length,
     };
+    final l = context.l;
     String label(AlertFilter f) => switch (f) {
-          AlertFilter.active => 'Needs you',
-          AlertFilter.all => 'All',
-          AlertFilter.climate => 'Climate',
-          AlertFilter.camera => 'Camera',
+          AlertFilter.active => l.filterActive,
+          AlertFilter.all => l.filterAll,
+          AlertFilter.climate => l.filterClimate,
+          AlertFilter.camera => l.filterCamera,
         };
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -115,10 +113,8 @@ class _AlertsScreenState extends State<AlertsScreen> {
                     child: EmptyState(
                       icon: Icons.check_rounded,
                       severity: Severity.ok,
-                      title: 'All clear',
-                      message: widget.events.isEmpty
-                          ? 'No alerts so far. You will be notified if something needs you.'
-                          : 'Nothing in this list. Other alerts are under All.',
+                      title: context.l.allClear,
+                      message: widget.events.isEmpty ? context.l.noAlertsYet : context.l.nothingInList,
                     ),
                   )
                 : ListView.separated(
@@ -171,7 +167,8 @@ class _AlertCard extends StatelessWidget {
     final active = e.isActive;
     final ink = active ? tone.onContainer : colors.onSurface;
     final started = e.startedAt;
-    final title = e.headline;
+    final l = context.l;
+    final title = l.headline(e);
     return Card(
       color: active ? tone.container : null,
       shape: RoundedRectangleBorder(
@@ -211,7 +208,7 @@ class _AlertCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  e.priority.toUpperCase(),
+                  l.priority(e.priority),
                   style: text.labelMedium?.copyWith(
                     color: ink,
                     fontWeight: FontWeight.w800,
@@ -220,7 +217,7 @@ class _AlertCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: Insets.s),
-            Text(e.diagnosis, style: text.bodyLarge?.copyWith(color: ink)),
+            Text(l.diagnosis(e), style: text.bodyLarge?.copyWith(color: ink)),
             if (e.type == 'health_alert') ...[
               const SizedBox(height: Insets.s),
               _VisionEvidence(event: e, tone: tone),
@@ -228,10 +225,10 @@ class _AlertCard extends StatelessWidget {
             const SizedBox(height: Insets.s),
             Text(
               [
-                e.statusLabel,
-                if (started != null) timeSince(started, now),
-                if (e.confirmed) 'Confirmed',
-                if (e.rejected) 'False alarm',
+                l.eventStatus(e),
+                if (started != null) l.ago(started, now),
+                if (e.confirmed) l.statusConfirmed,
+                if (e.rejected) l.statusFalseAlarm,
               ].join(' · '),
               style: text.bodyMedium?.copyWith(
                 color: ink,
@@ -250,7 +247,7 @@ class _AlertCard extends StatelessWidget {
                   ),
                   onPressed: enabled ? () => send('ack') : null,
                   icon: const Icon(Icons.done_all),
-                  label: const Text('Acknowledge'),
+                  label: Text(l.acknowledge),
                 ),
               ),
             ],
@@ -262,7 +259,7 @@ class _AlertCard extends StatelessWidget {
                     child: OutlinedButton(
                       key: Key('confirm_${e.id}'),
                       onPressed: enabled ? () => send('confirm') : null,
-                      child: const Text('Confirm'),
+                      child: Text(l.confirm),
                     ),
                   ),
                   const SizedBox(width: Insets.s),
@@ -270,7 +267,7 @@ class _AlertCard extends StatelessWidget {
                     child: OutlinedButton(
                       key: Key('reject_${e.id}'),
                       onPressed: enabled ? () => send('reject') : null,
-                      child: const Text('False alarm'),
+                      child: Text(l.falseAlarm),
                     ),
                   ),
                 ],
@@ -279,8 +276,8 @@ class _AlertCard extends StatelessWidget {
             if (open != null) ...[
               const SizedBox(height: Insets.s),
               Align(
-                alignment: Alignment.centerRight,
-                child: Text(e.isVision ? 'Clip and timeline ›' : 'Timeline ›',
+                alignment: AlignmentDirectional.centerEnd,
+                child: Text(e.isVision ? l.clipAndTimeline : l.timelineLink,
                     style: text.labelLarge?.copyWith(color: ink, fontWeight: FontWeight.w800)),
               ),
             ],
@@ -312,6 +309,7 @@ class _VisionEvidence extends StatelessWidget {
     final hasSnapshot =
         snapshot?.scheme == 'https' && snapshot!.host.isNotEmpty;
     final confidence = event.confidence?.clamp(0, 1).toDouble();
+    final l = context.l;
 
     return Container(
       padding: const EdgeInsets.all(Insets.m),
@@ -329,9 +327,7 @@ class _VisionEvidence extends StatelessWidget {
               const SizedBox(width: Insets.s),
               Expanded(
                 child: Text(
-                  event.trackId == null
-                      ? 'Vision observation'
-                      : 'Bird track #${event.trackId}',
+                  event.trackId == null ? l.visionObservation : l.birdTrack('${event.trackId}'),
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
                     color: tone.onContainer,
                     fontWeight: FontWeight.w800,
@@ -363,7 +359,7 @@ class _VisionEvidence extends StatelessWidget {
           if (detectionBox != null && frameSize != null) ...[
             const SizedBox(height: Insets.m),
             Text(
-              'Detection location',
+              l.detectionLocation,
               style: Theme.of(context).textTheme.labelLarge?.copyWith(
                 color: tone.onContainer,
                 fontWeight: FontWeight.w700,
@@ -389,7 +385,8 @@ class _VisionEvidence extends StatelessWidget {
                       painter: _DetectionPainter(
                         box: detectionBox,
                         frame: frameSize,
-                        trackId: event.trackId,
+                        label: event.trackId == null ? l.bird : l.birdN('${event.trackId}'),
+                        direction: Directionality.of(context),
                       ),
                     ),
                   ],
@@ -399,7 +396,7 @@ class _VisionEvidence extends StatelessWidget {
             if (!hasSnapshot) ...[
               const SizedBox(height: Insets.xs),
               Text(
-                'Position only — no camera snapshot was attached.',
+                l.positionOnly,
                 style: Theme.of(context).textTheme.bodySmall
                     ?.copyWith(color: tone.onContainer),
               ),
@@ -407,7 +404,7 @@ class _VisionEvidence extends StatelessWidget {
           ] else if (detectionBox != null) ...[
             const SizedBox(height: Insets.s),
             Text(
-              'Box: ${detectionBox.map((v) => v.round()).join(', ')} px',
+              l.boxPx(detectionBox.map((v) => v.round()).join(', ')),
               style: Theme.of(context).textTheme.bodySmall
                   ?.copyWith(color: tone.onContainer),
             ),
@@ -415,7 +412,7 @@ class _VisionEvidence extends StatelessWidget {
           if (event.clipUrl == null) ...[
             const SizedBox(height: Insets.s),
             Text(
-              'No short clip is attached to this alert.',
+              l.noClip,
               style: Theme.of(context).textTheme.bodySmall
                   ?.copyWith(color: tone.onContainer),
             ),
@@ -428,9 +425,7 @@ class _VisionEvidence extends StatelessWidget {
               ),
               icon: const Icon(Icons.play_circle_outline),
               label: Text(
-                event.clipUrl!.startsWith('https://')
-                    ? 'Preview short clip'
-                    : 'Demo clip details',
+                event.clipUrl!.startsWith('https://') ? l.previewClip : l.demoClipDetails,
               ),
             ),
           ],
@@ -460,7 +455,7 @@ class _FramePlaceholder extends StatelessWidget {
           ),
           const SizedBox(height: Insets.xs),
           Text(
-            'Snapshot unavailable',
+            context.l.snapshotUnavailable,
             style: Theme.of(context).textTheme.labelMedium,
           ),
         ],
@@ -498,12 +493,14 @@ class _DetectionPainter extends CustomPainter {
   const _DetectionPainter({
     required this.box,
     required this.frame,
-    required this.trackId,
+    required this.label,
+    required this.direction,
   });
 
   final List<double> box;
   final List<double> frame;
-  final int? trackId;
+  final String label;
+  final TextDirection direction;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -525,36 +522,36 @@ class _DetectionPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 3,
     );
-    final label = TextPainter(
+    final tag = TextPainter(
       text: TextSpan(
-        text: trackId == null ? 'Bird' : 'Bird #$trackId',
+        text: label,
         style: const TextStyle(
           color: Colors.white,
           fontSize: 11,
           fontWeight: FontWeight.w800,
         ),
       ),
-      textDirection: TextDirection.ltr,
+      textDirection: direction,
     )..layout();
-    final labelTop = (top - label.height - 4).clamp(0.0, size.height);
+    final labelTop = (top - tag.height - 4).clamp(0.0, size.height);
     final labelRect = Rect.fromLTWH(
       left,
       labelTop,
-      label.width + 10,
-      label.height + 4,
+      tag.width + 10,
+      tag.height + 4,
     );
     canvas.drawRRect(
       RRect.fromRectAndRadius(labelRect, const Radius.circular(4)),
       Paint()..color = const Color(0xFFDC2626),
     );
-    label.paint(canvas, Offset(left + 5, labelTop + 2));
+    tag.paint(canvas, Offset(left + 5, labelTop + 2));
   }
 
   @override
   bool shouldRepaint(_DetectionPainter oldDelegate) =>
       box != oldDelegate.box ||
       frame != oldDelegate.frame ||
-      trackId != oldDelegate.trackId;
+      label != oldDelegate.label;
 }
 
 class _ClipPreviewDialog extends StatefulWidget {
@@ -588,16 +585,14 @@ class _ClipPreviewDialogState extends State<_ClipPreviewDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const Text('Health alert clip'),
+    title: Text(context.l.healthAlertClip),
     content: _controller == null
-        ? const Text(
-            'This is a simulator-only clip reference. No video file is stored for this alert.',
-          )
+        ? Text(context.l.simulatorClip)
         : FutureBuilder<void>(
             future: _initialization,
             builder: (context, snapshot) {
               if (snapshot.hasError) {
-                return const Text('Could not load the clip.');
+                return Text(context.l.clipLoadFailed);
               }
               if (snapshot.connectionState != ConnectionState.done) {
                 return const SizedBox(
@@ -613,7 +608,7 @@ class _ClipPreviewDialogState extends State<_ClipPreviewDialog> {
                     child: VideoPlayer(_controller!),
                   ),
                   IconButton(
-                    tooltip: _controller!.value.isPlaying ? 'Pause' : 'Play',
+                    tooltip: _controller!.value.isPlaying ? context.l.pause : context.l.play,
                     onPressed: () {
                       setState(() {
                         _controller!.value.isPlaying
@@ -634,7 +629,7 @@ class _ClipPreviewDialogState extends State<_ClipPreviewDialog> {
     actions: [
       TextButton(
         onPressed: () => Navigator.pop(context),
-        child: const Text('Close'),
+        child: Text(context.l.close),
       ),
     ],
   );

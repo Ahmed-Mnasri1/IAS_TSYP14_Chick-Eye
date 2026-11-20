@@ -70,11 +70,14 @@ def test_documents_reach_firestore(rig):
 
 
 def test_roles_and_tokens_are_read_from_firestore(rig):
-    _, _, cloud, _ = rig
+    client, _, cloud, _ = rig
     assert cloud.member_role(FARM, "farmer1") == "farmer"
     assert cloud.member_role(FARM, "team1") == "team"
     assert cloud.member_role(FARM, "stranger") is None
     assert cloud.member_tokens(FARM) == ["tok-1", "tok-2"]
+    client.document("users/farmer1").set({"fcm_tokens": ["tok-1"], "lang": "ar"})
+    client.document("users/team1").set({"fcm_tokens": ["tok-2"]})       # no choice yet: English
+    assert cloud.member_tokens_by_lang(FARM) == {"ar": ["tok-1"], "en": ["tok-2"]}
 
 
 def test_manual_round_trip_through_a_real_listener(rig):

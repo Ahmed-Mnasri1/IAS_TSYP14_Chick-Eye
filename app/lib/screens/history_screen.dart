@@ -1,20 +1,23 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
-
+import '../l10n/l10n.dart';
 import '../models/history_point.dart';
 import '../services/farm_data.dart';
 import '../theme/app_theme.dart';
 import '../widgets/feedback_states.dart';
 
 enum HistoryRange {
-  h6('6 h', 72),
-  h24('24 h', 288),
-  d7('7 d', 0);
+  h6(72),
+  h24(288),
+  d7(0);
 
-  const HistoryRange(this.label, this.points);
+  const HistoryRange(this.points);
 
-  final String label;
+  String label(AppLocalizations l) => switch (this) {
+        HistoryRange.h6 => l.range6h,
+        HistoryRange.h24 => l.range24h,
+        HistoryRange.d7 => l.range7d,
+      };
 
   /// 5-minute points. Zero means the week, which is sampled to save reads.
   final int points;
@@ -56,10 +59,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l;
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(Insets.l, Insets.m, Insets.s, Insets.xs),
+          padding: const EdgeInsetsDirectional.fromSTEB(Insets.l, Insets.m, Insets.s, Insets.xs),
           child: Row(
             children: [
               Expanded(
@@ -69,7 +73,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       minimumSize: WidgetStatePropertyAll(Size(0, minTouchTarget - 8))),
                   segments: [
                     for (final r in HistoryRange.values)
-                      ButtonSegment(value: r, label: Text(r.label)),
+                      ButtonSegment(value: r, label: Text(r.label(l))),
                   ],
                   selected: {_range},
                   onSelectionChanged: (v) {
@@ -79,7 +83,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 ),
               ),
               IconButton(
-                tooltip: 'Refresh',
+                tooltip: l.refresh,
                 iconSize: 28,
                 icon: const Icon(Icons.refresh),
                 onPressed: _reload,
@@ -98,19 +102,19 @@ class _HistoryScreenState extends State<HistoryScreen> {
               return RefreshIndicator(
                 onRefresh: _reload,
                 child: switch (points) {
-                  _ when snap.hasError => const CenteredScroll(
+                  _ when snap.hasError => CenteredScroll(
                       child: EmptyState(
                         icon: Icons.cloud_off,
                         severity: Severity.warning,
-                        title: 'Could not load the history',
-                        message: 'Check the connection, then pull down to try again.',
+                        title: l.historyFailed,
+                        message: l.historyFailedMessage,
                       ),
                     ),
-                  null || [] => const CenteredScroll(
+                  null || [] => CenteredScroll(
                       child: EmptyState(
                         icon: Icons.show_chart,
-                        title: 'No history yet',
-                        message: 'The farm saves a point every 5 minutes. Check back soon.',
+                        title: l.noHistory,
+                        message: l.noHistoryMessage,
                       ),
                     ),
                   final data => _Charts(data, _range, widget.currentBand),
@@ -143,17 +147,18 @@ class _Charts extends StatelessWidget {
       return p.tMean! >= lo && p.tMean! <= hi;
     }).length;
     final hasVision = points.any((p) => p.activity != null || p.huddling != null);
+    final l = context.l;
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(Insets.l),
       children: [
         if (withBand.isNotEmpty) ...[
-          _InBandSummary(pct: inBand / withBand.length, span: range.label),
+          _InBandSummary(pct: inBand / withBand.length, span: range.label(l)),
           gap,
         ],
         TrendChart(
-          title: 'Temperature',
-          unit: '°C',
+          title: l.chartTemperature,
+          unit: l.celsius,
           points: points,
           range: range,
           color: colors.primary,
@@ -162,10 +167,10 @@ class _Charts extends StatelessWidget {
           bandHigh: (p) => p.bandHigh ?? band?[1],
         ),
         gap,
-        TrendChart(title: 'Humidity', unit: '%', points: points, range: range, color: info, value: (p) => p.rhMean),
+        TrendChart(title: l.humidity, unit: '%', points: points, range: range, color: info, value: (p) => p.rhMean),
         gap,
         TrendChart(
-          title: 'Fan',
+          title: l.fan,
           unit: '%',
           points: points,
           range: range,
@@ -176,7 +181,7 @@ class _Charts extends StatelessWidget {
         if (hasVision) ...[
           gap,
           TrendChart(
-            title: 'Flock: activity',
+            title: l.chartActivity,
             unit: '%',
             points: points,
             range: range,
@@ -186,7 +191,7 @@ class _Charts extends StatelessWidget {
           ),
           gap,
           TrendChart(
-            title: 'Flock: huddling',
+            title: l.chartHuddling,
             unit: '%',
             points: points,
             range: range,
@@ -196,7 +201,7 @@ class _Charts extends StatelessWidget {
           ),
         ],
         const SizedBox(height: Insets.s),
-        Text('Pinch or use the buttons to zoom, drag to move along the time, touch a curve to read it.',
+        Text(l.chartHelp,
             style: Theme.of(context).textTheme.bodySmall, textAlign: TextAlign.center),
       ],
     );
@@ -238,7 +243,7 @@ class _InBandSummary extends StatelessWidget {
           ),
           const SizedBox(width: Insets.l),
           Expanded(
-            child: Text('Air temperature in the target band ${(pct * 100).round()} % of the last $span.',
+            child: Text(context.l.inBandSummary('${(pct * 100).round()}', span),
                 style: text.bodyLarge?.copyWith(color: tone.onContainer, fontWeight: FontWeight.w600)),
           ),
         ]),
@@ -337,6 +342,7 @@ class _TrendChartState extends State<TrendChart> {
     final colors = theme.colorScheme;
     final small = theme.textTheme.bodySmall;
     final ok = context.status.tone(Severity.ok).color;
+    final l = context.l;
     final hasBand = bandLow != null && points.any((p) => bandLow!(p) != null);
     final bars = [
       if (hasBand) _edge(_spots(bandLow!)),
@@ -361,9 +367,8 @@ class _TrendChartState extends State<TrendChart> {
     final maxY = fixedRange?.$2 ?? (seen.isEmpty ? 1.0 : seen.reduce((a, b) => a > b ? a : b) + 1).ceilToDouble();
     final first = _x(points.first);
     final last = _x(points.last);
-    final timeFormat = DateFormat(range == HistoryRange.d7 ? 'd MMM' : 'HH:mm');
-    final detailFormat = DateFormat('d MMM HH:mm');
-    String at(double x) => detailFormat.format(DateTime.fromMillisecondsSinceEpoch(x.toInt()).toLocal());
+    final timePattern = range == HistoryRange.d7 ? 'd MMM' : 'HH:mm';
+    String at(double x) => l.dateTime(DateTime.fromMillisecondsSinceEpoch(x.toInt()));
     final vals = points.map(value).whereType<double>().toList();
     final stats = vals.isEmpty
         ? null
@@ -395,16 +400,16 @@ class _TrendChartState extends State<TrendChart> {
                   ),
                 ),
                 const SizedBox(width: Insets.xs),
-                Text('Target band', style: small),
+                Text(l.targetBand, style: small),
               ],
               IconButton(
-                tooltip: 'Zoom in',
+                tooltip: l.zoomIn,
                 visualDensity: VisualDensity.compact,
                 icon: const Icon(Icons.zoom_in),
                 onPressed: () => _scale(1.6),
               ),
               IconButton(
-                tooltip: 'Reset the zoom',
+                tooltip: l.resetZoom,
                 visualDensity: VisualDensity.compact,
                 icon: const Icon(Icons.zoom_out_map),
                 onPressed: _zoomed ? () => _zoom.value = Matrix4.identity() : null,
@@ -412,7 +417,8 @@ class _TrendChartState extends State<TrendChart> {
             ]),
             if (stats != null)
               Text(
-                'min ${stats.min.toStringAsFixed(1)} · avg ${stats.mean.toStringAsFixed(1)} · max ${stats.max.toStringAsFixed(1)} $unit',
+                l.chartStats(stats.min.toStringAsFixed(1), stats.mean.toStringAsFixed(1),
+                    stats.max.toStringAsFixed(1), unit),
                 style: small?.copyWith(fontFeatures: tabularFigures),
               ),
             const SizedBox(height: Insets.m),
@@ -460,7 +466,8 @@ class _TrendChartState extends State<TrendChart> {
                                 '${s.y.toStringAsFixed(1)} $unit\n${at(s.x)}',
                                 TextStyle(
                                     color: colors.onInverseSurface,
-                                    fontFamily: 'Manrope',
+                                    fontFamily: theme.textTheme.bodyMedium?.fontFamily,
+                                    fontFamilyFallback: theme.textTheme.bodyMedium?.fontFamilyFallback,
                                     fontWeight: FontWeight.w700),
                               ),
                     ],
@@ -482,7 +489,7 @@ class _TrendChartState extends State<TrendChart> {
                       getTitlesWidget: (x, meta) => SideTitleWidget(
                         meta: meta,
                         child: Text(
-                          timeFormat.format(DateTime.fromMillisecondsSinceEpoch(x.toInt()).toLocal()),
+                          l.date(timePattern, DateTime.fromMillisecondsSinceEpoch(x.toInt())),
                           style: small,
                         ),
                       ),

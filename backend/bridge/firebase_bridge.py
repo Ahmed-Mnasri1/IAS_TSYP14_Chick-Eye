@@ -36,6 +36,7 @@ from spg.schemas import errors as schema_errors
 from spg.timeutil import iso, parse_iso
 
 from .cloud import Cloud, Messenger
+from . import push_text
 from .outbox import CloudUnavailable, Outbox
 
 log = logging.getLogger("spg.bridge")
@@ -131,7 +132,7 @@ class FirebaseBridge:
         self.cloud_ok: bool | None = None
         self._last_status = -1e18
         self._next_try = -1e18
-        self._tokens: list[str] | None = None
+        self._tokens: dict[str, list[str]] | None = None
         self._tokens_at = -1e18
         z = zone
         bus.subscribe(self.t.telemetry(z), self._on_telemetry)
@@ -309,20 +310,28 @@ class FirebaseBridge:
         elif kind == "fcm":
             self._push(doc, created)
 
-    def _member_tokens(self, now: float) -> list[str]:
+    def _member_tokens(self, now: float) -> dict[str, list[str]]:
+        """The members' phones by language, cached (one read per member at most every tokens_cache_s)."""
         if self._tokens is None or now - self._tokens_at >= self.tokens_ttl:
-            self._tokens, self._tokens_at = self.cloud.member_tokens(self.farm), now
+            by_lang = getattr(self.cloud, "member_tokens_by_lang", None)
+            self._tokens = by_lang(self.farm) if by_lang else {"en": self.cloud.member_tokens(self.farm)}
+            self._tokens_at = now
         return self._tokens
 
     def _push(self, n: dict, alerted: float) -> None:
         now = self.clock()
-        tokens = self._member_tokens(now)
+        groups = [(lang, t) for lang, t in self._member_tokens(now).items() if t] or [("en", [])]
         data = {"kind": str(n.get("kind", "")), "priority": str(n.get("priority", "")),
                 "event_ids": ",".join(n.get("event_ids", [])), "zone": str(n.get("zone", self.zone))}
-        success = self.messenger.send(tokens, n.get("title", "SPG alert"), n.get("body", ""), data)
+        success = total = 0
+        for lang, tokens in groups:          # one push per language: each phone reads it in its own
+            title, body = push_text.localize(n, lang)
+            success += self.messenger.send(tokens, title, body, data)
+            total += len(tokens)
         sent = self.clock()
-        self.outbox.log_push(alerted, sent, len(tokens), success, n.get("event_ids", []))
-        log.info("alert->FCM %.1f s, %d/%d devices, events %s", sent - alerted, success, len(tokens), n.get("event_ids"))
+        self.outbox.log_push(alerted, sent, total, success, n.get("event_ids", []))
+        log.info("alert->FCM %.1f s, %d/%d devices (%s), events %s", sent - alerted, success, total,
+                 ",".join(lang for lang, _ in groups), n.get("event_ids"))
 
     def step(self, now: float | None = None) -> None:
         now = self.clock() if now is None else now

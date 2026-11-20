@@ -64,9 +64,10 @@ service cloud.firestore {
     match /users/{uid} {
       allow read: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['fcm_tokens', 'updated_at'])
+        && request.resource.data.keys().hasOnly(['fcm_tokens', 'updated_at', 'lang'])
         && request.resource.data.fcm_tokens is list
-        && request.resource.data.fcm_tokens.size() <= 10;
+        && request.resource.data.fcm_tokens.size() <= 10
+        && (!('lang' in request.resource.data) || request.resource.data.lang in ['en', 'ar']);
       allow delete: if false;
     }
   }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../theme/app_theme.dart';
 
 /// A friendly message instead of a blank screen.
@@ -102,7 +103,7 @@ class _SkeletonGroupState extends State<SkeletonGroup>
   Widget build(BuildContext context) {
     final color = Theme.of(context).colorScheme.surfaceContainerHighest;
     return Semantics(
-      label: 'Loading',
+      label: context.l.loading,
       child: FadeTransition(
         opacity: _pulse,
         child: ListView(
@@ -134,7 +135,7 @@ class SkeletonBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        label: 'Loading',
+        label: context.l.loading,
         child: Container(
           height: height,
           decoration: BoxDecoration(
