@@ -3,3 +3,4 @@
 ultralytics==8.3.40
 numpy==2.2.6          # ultralytics 8.3.40 calls np.trapz, which newer NumPy removed
 opencv-python
+paho-mqtt>=2

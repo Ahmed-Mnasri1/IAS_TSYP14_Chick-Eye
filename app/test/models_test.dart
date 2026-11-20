@@ -58,6 +58,22 @@ void main() {
       expect(inState('ACTIVE_ACK').needsAck, isFalse);
       expect(inState('CLOSED').needsAck, isFalse);
     });
+
+    test('reads vision observation and clip metadata', () {
+      final doc = eventDoc('ev-vision')
+        ..['type'] = 'health_alert'
+        ..['observed'] = <String, dynamic>{
+          'bird_box': <num>[12, 18, 40, 45],
+          'confidence': 0.82,
+        }
+        ..['media'] = <String, dynamic>{'clip_url': 'sim://clips/bird.mp4'};
+
+      final e = FarmEvent.fromMap('ev-vision', doc);
+
+      expect(e.birdBox, [12.0, 18.0, 40.0, 45.0]);
+      expect(e.confidence, 0.82);
+      expect(e.clipUrl, 'sim://clips/bird.mp4');
+    });
   });
 
   group('HistoryPoint', () {

@@ -124,6 +124,43 @@ class _AlertCard extends StatelessWidget {
             ]),
             const SizedBox(height: Insets.s),
             Text(e.diagnosis, style: text.bodyLarge?.copyWith(color: ink)),
+            if (e.type == 'health_alert') ...[
+              const SizedBox(height: Insets.s),
+              if (e.birdBox != null)
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(Insets.m),
+                  decoration: BoxDecoration(
+                    color: tone.container,
+                    borderRadius: BorderRadius.circular(Corners.card),
+                    border: Border.all(color: tone.color),
+                  ),
+                  child: Row(children: [
+                    Icon(Icons.center_focus_weak, color: tone.color),
+                    const SizedBox(width: Insets.s),
+                    Expanded(
+                      child: Text(
+                        'Bird observation'
+                        '${e.confidence == null ? '' : ' · confidence ${(e.confidence! * 100).round()}%'}'
+                        '${e.birdBox == null ? '' : ' · box ${e.birdBox!.map((v) => v.round()).join(', ')}'}',
+                        style: text.bodyMedium?.copyWith(color: ink),
+                      ),
+                    ),
+                  ]),
+                ),
+              if (e.clipUrl != null) ...[
+                const SizedBox(height: Insets.s),
+                OutlinedButton.icon(
+                  onPressed: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Clip: ${e.clipUrl}')),
+                    );
+                  },
+                  icon: const Icon(Icons.play_circle_outline),
+                  label: const Text('View short clip'),
+                ),
+              ],
+            ],
             const SizedBox(height: Insets.s),
             Text(
               [

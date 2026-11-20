@@ -1,0 +1,197 @@
+"""Publish live YOLO detections as the SPG vision contract v1."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+
+def utc_now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+
+
+def image_quality(previous_gray, frame_gray, mean_threshold: float = 15.0) -> dict:
+    import cv2
+
+    mean_brightness = float(frame_gray.mean())
+    if mean_brightness < mean_threshold:
+        return {"ok": False, "reason": "dark"}
+
+    if previous_gray is not None:
+        diff = cv2.absdiff(previous_gray, frame_gray)
+        if float(diff.mean()) > mean_threshold * 2:
+            return {"ok": False, "reason": "lighting_event"}
+    return {"ok": True, "reason": None}
+
+
+def vision_message(
+    *,
+    zone: int,
+    model: str,
+    frame_width: int,
+    frame_height: int,
+    detections: list[dict],
+    quality: dict,
+    activity: float | None,
+    timestamp: str | None = None,
+) -> dict:
+    if not isinstance(quality, dict) or "ok" not in quality:
+        raise ValueError("image_quality must include 'ok'")
+    tracked_ids = {
+        detection["track_id"]
+        for detection in detections
+        if detection.get("track_id") is not None
+    }
+    return {
+        "contract": "v1",
+        "ts": timestamp or utc_now(),
+        "zone": zone,
+        "model": model,
+        "bird_count": len(detections),
+        "tracked": len(tracked_ids),
+        "immobile": None,
+        "image_quality": quality,
+        "activity": activity,
+        "regions": None,
+        "frame_wh": [frame_width, frame_height],
+        "detections": detections,
+        "panting_fraction": None,
+        "health_alerts": [],
+    }
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("weights", help="YOLO .pt or exported model")
+    parser.add_argument("source", help="RTSP URL, camera index, or video file")
+    parser.add_argument("--host", default="127.0.0.1")
+    parser.add_argument("--port", type=int, default=1883)
+    parser.add_argument("--user", default="vision")
+    parser.add_argument("--password")
+    parser.add_argument("--farm-id", default="zaghouan-01")
+    parser.add_argument("--zone", type=int, default=1)
+    parser.add_argument("--interval", type=float, default=10.0)
+    parser.add_argument("--imgsz", type=int, default=640)
+    parser.add_argument("--conf", type=float, default=0.35)
+    parser.add_argument("--device", default="cpu")
+    parser.add_argument("--track", action="store_true")
+    return parser.parse_args()
+
+
+def main() -> None:
+    args = parse_args()
+    if args.zone < 1:
+        raise SystemExit("--zone must be at least 1")
+    if args.interval <= 0:
+        raise SystemExit("--interval must be greater than zero")
+    if not 0 < args.conf < 1:
+        raise SystemExit("--conf must be between zero and one")
+
+    try:
+        import cv2
+        import numpy as np
+        from ultralytics import YOLO
+    except ImportError as exc:
+        raise SystemExit(
+            "Install cv-feasibility/requirements.txt and paho-mqtt before running."
+        ) from exc
+
+    try:
+        from paho.mqtt import client as mqtt
+    except ImportError as exc:
+        raise SystemExit("paho-mqtt is required: pip install paho-mqtt") from exc
+
+    client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="spg-vision-publisher")
+    if args.user:
+        client.username_pw_set(args.user, args.password)
+    client.connect(args.host, args.port, keepalive=30)
+    client.loop_start()
+
+    source: str | int = int(args.source) if args.source.isdigit() else args.source
+    cap = cv2.VideoCapture(source)
+    if not cap.isOpened():
+        client.loop_stop()
+        raise SystemExit(f"Could not open vision source: {args.source}")
+
+    model = YOLO(args.weights, task="detect")
+    model_name = Path(args.weights).stem
+    topic = f"farm/{args.farm_id}/zone/{args.zone}/vision"
+    previous_gray = None
+    previous_flow_gray = None
+    next_publish = time.monotonic()
+
+    try:
+        while True:
+            ok, frame = cap.read()
+            if not ok:
+                break
+
+            now = time.monotonic()
+            if now < next_publish:
+                continue
+
+            next_publish = now + args.interval
+            gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+            quality = image_quality(previous_gray, gray)
+
+            flow_gray = cv2.resize(gray, (480, 270))
+            activity = None
+            if previous_flow_gray is not None:
+                flow = cv2.calcOpticalFlowFarneback(
+                    previous_flow_gray, flow_gray, None, 0.5, 3, 15, 3, 5, 1.2, 0
+                )
+                activity = round(float(np.linalg.norm(flow, axis=2).mean()), 3)
+            previous_flow_gray = flow_gray
+            previous_gray = gray
+
+            result = model.track(
+                frame,
+                persist=args.track,
+                tracker="bytetrack.yaml",
+                imgsz=args.imgsz,
+                conf=args.conf,
+                max_det=1500,
+                device=args.device,
+                verbose=False,
+            )[0]
+            boxes = result.boxes
+            xyxy = boxes.xyxy.cpu().numpy() if boxes is not None and len(boxes) else np.empty((0, 4))
+            ids = boxes.id.int().tolist() if boxes is not None and boxes.id is not None else []
+            confidences = boxes.conf.cpu().numpy() if boxes is not None and len(boxes) else []
+
+            detections = []
+            for index, (x1, y1, x2, y2) in enumerate(xyxy):
+                detection = {
+                    "box": [round(float(x1), 1), round(float(y1), 1),
+                            round(float(x2 - x1), 1), round(float(y2 - y1), 1)],
+                    "track_id": int(ids[index]) if index < len(ids) else None,
+                    "confidence": round(float(confidences[index]), 3),
+                }
+                detections.append(detection)
+
+            height, width = frame.shape[:2]
+            message = vision_message(
+                zone=args.zone,
+                model=model_name,
+                frame_width=width,
+                frame_height=height,
+                detections=detections,
+                quality=quality,
+                activity=activity,
+            )
+            client.publish(topic, json.dumps(message), qos=0)
+            print(json.dumps(message), flush=True)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        cap.release()
+        client.disconnect()
+        client.loop_stop()
+
+
+if __name__ == "__main__":
+    main()

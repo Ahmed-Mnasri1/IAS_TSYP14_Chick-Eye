@@ -7,6 +7,7 @@ a plot and a short annotated clip.
 Usage: python video_test.py <weights> <video_or_rtsp> <out_dir> [seconds=180] [sample_fps=5]
 """
 
+import argparse
 import csv
 import json
 import os
@@ -28,9 +29,18 @@ ZONES = 3  # vertical zones for zone-level indices
 
 
 def main():
-    weights, src, out_dir = sys.argv[1:4]
-    seconds = float(sys.argv[4]) if len(sys.argv) > 4 else 180
-    sample_fps = float(sys.argv[5]) if len(sys.argv) > 5 else 5
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("weights")
+    parser.add_argument("video_or_rtsp")
+    parser.add_argument("out_dir")
+    parser.add_argument("seconds", nargs="?", type=float, default=180)
+    parser.add_argument("sample_fps", nargs="?", type=float, default=5)
+    parser.add_argument("--device", default="0", help="Ultralytics device: 0, cpu, or cuda")
+    args = parser.parse_args()
+
+    weights, src, out_dir = args.weights, args.video_or_rtsp, args.out_dir
+    seconds = args.seconds
+    sample_fps = args.sample_fps
     os.makedirs(out_dir, exist_ok=True)
 
     cap = cv2.VideoCapture(src, cv2.CAP_FFMPEG)
@@ -63,7 +73,7 @@ def main():
             conf=0.25,
             max_det=1500,
             half=True,
-            device=0,
+            device=args.device,
             verbose=False,
         )[0]
 

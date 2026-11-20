@@ -169,7 +169,7 @@ Lowest stable duty: __ %. Chosen minimum ventilation: __ %. Pen height: __ m. Si
 | Check | n | Result |
 |---|---|---|
 | ESP32 hung on purpose: resets within 10 s, returns to minimum ventilation | | |
-| UART frames corrupted on purpose are ignored | | |
+| USB frames corrupted on purpose are ignored | | |
 | Duration of the fan stop during an ESP32 restart | | __ s |
 
 ## Gate 1 verdict

@@ -13,6 +13,9 @@ class FarmEvent {
     required this.diagnosis,
     required this.verdict,
     this.onsetAt,
+    this.birdBox,
+    this.confidence,
+    this.clipUrl,
   });
 
   final DateTime? onsetAt;
@@ -36,10 +39,18 @@ class FarmEvent {
   final DateTime? deliveredAt;
   final String diagnosis;
   final String verdict;
+  final List<double>? birdBox;
+  final double? confidence;
+  final String? clipUrl;
 
   factory FarmEvent.fromMap(String id, Map<String, dynamic> d) {
     final diagnosis = d['diagnosis'];
     final verdict = d['verdict'];
+    final observed = d['observed'];
+    final media = d['media'];
+    final rawBirdBox = observed is Map ? observed['bird_box'] : null;
+    final rawConfidence = observed is Map ? observed['confidence'] : null;
+    final rawClipUrl = media is Map ? media['clip_url'] : null;
     return FarmEvent(
       id: id,
       type: d['type'] as String? ?? '?',
@@ -51,6 +62,11 @@ class FarmEvent {
       diagnosis: diagnosis is Map ? diagnosis['text'] as String? ?? '' : '',
       verdict: verdict is Map ? verdict['value'] as String? ?? 'none' : 'none',
       onsetAt: parseTime(d['onset_at']),
+      birdBox: rawBirdBox is List
+          ? rawBirdBox.whereType<num>().map((v) => v.toDouble()).toList()
+          : null,
+      confidence: rawConfidence is num ? rawConfidence.toDouble() : null,
+      clipUrl: rawClipUrl is String && rawClipUrl.isNotEmpty ? rawClipUrl : null,
     );
   }
 

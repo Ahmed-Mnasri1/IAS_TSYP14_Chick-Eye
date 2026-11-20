@@ -83,6 +83,19 @@ venv\Scripts\python scripts/video_test.py model/yolo11n_pio_epoch2.pt out.ps run
 # live camera: replace out.ps with rtsp://user:pass@<camera-ip>:554/Streaming/Channels/101
 ```
 
+### Publish live vision messages
+
+The live publisher sends contract-v1 messages every 10 seconds to
+`farm/{farm_id}/zone/{zone}/vision`. It sends detections and `[x, y, w, h]` boxes,
+frame dimensions, image-quality gating and optical-flow activity. It does not infer a disease
+and leaves `panting_fraction` and `health_alerts` empty until a validated model and rule exist.
+
+```bash
+python scripts/vision_publisher.py model/yolo11n_multisource.pt rtsp://camera-url ^
+  --host 192.168.1.10 --user vision --password "$SPG_VISION_PASSWORD" ^
+  --farm-id zaghouan-01 --zone 1 --interval 10 --device cpu
+```
+
 **📚 Context from the literature:** the Ultralytics benchmark gives YOLO11n ≈ 88 ms per image on a **Raspberry Pi 5** (NCNN, 640 px), i.e. ≈ 11 fps. That is enough for 1–5 fps flock analytics on a ~100 € edge board.
 
 ## 🍓 Benchmark on our Raspberry Pi 4 Model B
