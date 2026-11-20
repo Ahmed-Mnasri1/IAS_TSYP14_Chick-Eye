@@ -7,12 +7,14 @@ every controller tick of every scenario and require the two to agree. Real drive
 |---|---|
 | `lib/spg_safety/src/safety.{h,cpp}` | `SafetyController`: sensor validation, modes, hard limits, fan and power supervision, SMS (1:1 port) |
 | `lib/spg_safety/src/spg_config.{h,cpp}` | config + age curve, parsed from JSON |
-| `lib/spg_safety/src/hal.h` | HAL interfaces (T/RH, fan actuators, tachometer, mains, SMS, optional DS18B20 probes) |
+| `lib/spg_safety/src/hal.h` | HAL interfaces (T/RH, fan actuators, tachometer, optional mains sense, optional battery voltage, SMS, optional DS18B20 probes) |
+| `lib/spg_safety/src/dht22.h` | DHT22 frame decoding and the battery divider, tested natively |
+| `include/spg_hardware.h` | What is fitted (sensors, relay, mains sense, DS18B20, battery, PWM stage, link). Defaults = the pilot parts |
 | `lib/spg_safety/src/link.{h,cpp}` | Serial framing (D5 = wired, over USB): `<json>*<CRC16>\n`, line reader, loop watchdog |
 | `lib/spg_safety/src/node.{h,cpp}` | everything the ESP32 does except hardware: dispatch, ticking, telemetry, clock sync from the heartbeat, alarm outbox |
 | `src/main.cpp` | ESP32 entry point: link to the edge on `Serial` (USB port, 115200), hardware task watchdog (10 s), real drivers. Pins from `tests_bench/include/bench_pins.h` |
-| `src/drivers.{h,cpp}` | SHT31 ×2, DS18B20 (non-blocking), PWM fan + relay, tachometer, mains module, taken from the bench sketches. None has run on hardware yet |
-| `src/sms_drivers.{h,cpp}` | SMS in a background task: Android phone as gateway over its Wi-Fi hotspot (prototype), or SIM800L. Chosen by `sms.backend` in `config/secrets.local.yaml` |
+| `src/drivers.{h,cpp}` | SHT31, DHT22, battery ADC, DS18B20 (non-blocking), PWM fan with optional relay, tachometer, mains module, taken from the bench sketches. None has run on hardware yet |
+| `src/sms_drivers.{h,cpp}` | SMS in a background task: Android phone as gateway over its Wi-Fi hotspot (prototype), (the default, D10), or a SIM800L as a later option. Chosen by `sms.backend` |
 | `lib/spg_safety/src/sms_transport.{h,cpp}` | the transports' hardware-free parts (gateway JSON and replies, SIM800L replies), tested natively |
 | `tests_bench/` | One small sketch per subsystem, for wiring step by step. See [`docs/wiring/guide.md`](../docs/wiring/guide.md) |
 | `include/spg_config_json.h` | generated from `config/*.yaml` by `edge/tools/export_firmware_config.py`. Committed: its SMS recipients are placeholders only |
@@ -35,7 +37,7 @@ already in `edge/.venv`).
 ```bash
 cd edge && .venv/Scripts/python tools/export_vectors.py        # ~45 s, ~110 MB, git-ignored
 cd ../firmware
-PATH="/c/msys64/ucrt64/bin:$PATH" ../edge/.venv/Scripts/pio test -e native   # 46 cases, ~75 s
+PATH="/c/msys64/ucrt64/bin:$PATH" ../edge/.venv/Scripts/pio test -e native   # 51 cases, ~60 s
 ```
 
 | Suite | What |
@@ -48,60 +50,67 @@ PATH="/c/msys64/ucrt64/bin:$PATH" ../edge/.venv/Scripts/pio test -e native   # 4
 ## Wiring (Step 12, prepared without hardware)
 
 **Nothing here has been wired or tested yet.** The step-by-step guide with diagrams is
-[`docs/wiring/guide.md`](../docs/wiring/guide.md). The pins come from `design_system.md` §3. Parts are in
+[`docs/wiring/guide.md`](../docs/wiring/guide.md), the corrected wiring map is
+[`materiels/wiring_map.png`](../materiels/wiring_map.png). Parts are in
 [`docs/shopping_list.md`](../docs/shopping_list.md), and the bench procedure is in
 [`docs/bench_gate1.md`](../docs/bench_gate1.md).
 
+The pilot runs on a battery (the parts bought on 2026-11-20, `materiels/`): no mains, no relay, no DS18B20,
+no GSM module (SMS through the phone gateway, D10). What is fitted is chosen at build time in
+`include/spg_hardware.h`:
+
+| Build env | Parts | Use |
+|---|---|---|
+| `esp32dev` | SHT31 + DHT22, fan PWM through an NPN stage, no relay, battery voltage, no mains sense, no DS18B20, USB link | **The pilot** |
+| `esp32dev_uart2` | Same, link on UART2 (GPIO16/17 to the Pi's GPIO14/15) | Board without the USB VBUS diode |
+| `esp32dev_minimal` | One SHT31 only, no battery measurement | A missing DHT22 or divider |
+| `esp32dev_full` | Two SHT31, relay, PC817 mains sense, DS18B20, battery, PWM wired straight | The earlier mains design, a bigger farm |
+| `esp32dev_sim800l` | Pilot parts, SMS through a SIM800L | Later option only: not bought, not wired |
+
 ```mermaid
 flowchart LR
-  BAT["12 V DC battery<br/>chemistry and capacity TBD"] --> MAIN_FUSE["Main fuse<br/>near battery"]
-  MAIN_FUSE --> FAN_FUSE["Fan fuse<br/>size TBD"] --> RELAY["Relay CH1, NO"] --> FAN["12 V 4-wire fan"]
-  MAIN_FUSE --> PI_BUCK["12 V → 5.1 V converter<br/>≥ 3 A"] --> PI["Raspberry Pi 4"]
-  MAIN_FUSE --> CTRL_BUCK["12 V → 5.0 V converter"]
-  CTRL_BUCK --> ESP["ESP32 VIN"]
-  CTRL_BUCK --> RELAY
-  MAIN_FUSE --> GSM_REG["Modem-specific regulator<br/>SIM800L: ~4 V, 2 A peaks"] --> GSM["GSM module<br/>+ 1000 uF"]
-  CHARGER["Charger compatible<br/>with battery (TBD)"] -. "charge" .-> BAT
+  BAT["3S Li-ion pack + BMS<br/>12.6 V full"] --> FUSE["Fuse 3 A<br/>at P+"]
+  CHG["Li-ion 12.6 V CC/CV charger"] -. "charge, P+/P−" .-> BAT
+  FUSE --> FAN["12 V 4-wire PWM fan<br/>no relay"]
+  FUSE --> BUCK["Buck 12 V → 5.0 V"] --> ESP["ESP32 5V pin"]
+  FUSE --> DIV["47 k / 10 k + 100 nF"]
+  PB["Power bank 5 V / 3 A"] --> PI["Raspberry Pi 4"]
 
-  SHT["SHT31 x2<br/>0x44 and 0x45"] <-- "I2C: GPIO21, GPIO22" --> ESP
-  DS["DS18B20 reference<br/>4.7 k to 3V3"] -- "1-Wire: GPIO13" --> ESP
-  ESP -- "PWM: GPIO25" --> FAN
+  SHT["SHT31 0x44<br/>VIN on 3V3"] <-- "I2C: GPIO21, GPIO22" --> ESP
+  DHT["DHT22<br/>VCC on 3V3, 10 k to 3V3"] -- "GPIO4" --> ESP
+  ESP -- "GPIO25 → 1 k → NPN" --> NPN["NPN BC547 / 2N2222<br/>open collector"] -- "PWM" --> FAN
   FAN -- "tach: GPIO34, 10 k to 3V3" --> ESP
-  ESP -- "IN1: GPIO26" --> RELAY
-  ESP <-- "UART2 9600: GPIO17, GPIO16; RST GPIO18" --> GSM
+  DIV -- "GPIO39 (ADC1)" --> ESP
   ESP <-- "USB, 115200" --> PI
 ```
 
-This battery-powered diagram is a proposal, not a wiring guide. The existing parts list, wiring guide, and `PowerMonitor` pin map still describe the previous mains-powered design and must be reconciled before hardware bring-up.
-
-For the non-isolated converters shown, share DC ground between the battery, ESP32, and Pi; PWM and tachometer rely on it, and the USB cable carries it to the Pi.
+Common ground: the BMS's P− (never B−), the buck, the fan and the ESP32 on one terminal block; the USB cable
+carries it to the Pi. The buck's 5 V and the power bank's 5 V are never joined: on an ESP32-DevKitC V4 the
+diode D3 keeps the USB VBUS apart from the 5V pin (check it on a clone, guide step 3).
 
 ### Pin map
 
 | HAL interface (`lib/spg_safety/src/hal.h`) | Part | ESP32 pin | Notes |
 |---|---|---|---|
-| `THSensor` "s1" | SHT31, ADR to GND (0x44) | SDA GPIO21, SCL GPIO22, 3V3 | I²C 100 kHz, cable ≤ 1 m |
-| `THSensor` "s2" | SHT31, ADR to VIN (0x45) | same bus | |
-| `TempProbe` `ref_probe` | DS18B20 at chick level | GPIO13, 4.7 kΩ to 3V3 | KPIs only. `outdoor_probe` stays unused (D8) |
-| `Actuator` fan | Fan PWM (blue) | GPIO25 | 25 kHz (LEDC), 3.3 V logic. If the fan's input reads above 3.6 V, add 1 kΩ in series |
-| `Actuator` fan | Relay IN1 | GPIO26 | Active low, fan on the NO contact. Set PWM to minimum first, then close the relay |
-| `Tachometer` | Fan tachometer (yellow) | GPIO34, 10 kΩ to 3V3 | Open collector, 2 pulses per turn: never pull it to 12 V. `fan_monitor` in `config/safety.yaml` decides when the fan counts as stopped |
-| `PowerMonitor` | PC817 output | GPIO33 | 3V3 supply. Active level depends on the module: check it |
-| `SmsModem` | Prototype: an Android phone as SMS gateway, over its Wi-Fi hotspot | none | See `docs/bench_pc_bringup.md`. No SMS for 60 s raises `sms_unavailable` |
-| `SmsModem` (later) | GSM TXD, RXD, RST | GPIO16 (RX2), GPIO17 (TX2), GPIO18 | `sms.backend: sim800l`. 9600 baud. Supply from the TP4056 output, **never** from the ESP32's 3V3 or 5V. Module depends on D10 |
-| none (link to the edge) | Raspberry Pi USB-A | Micro-USB (`Serial`, through the CP2102N) | 115200 8N1, `/dev/ttyUSB0` on the Pi. Normal cable: do not cut its 5 V wire |
-| **missing from the HAL** | Battery level | GPIO39 (ADC1) via 100 kΩ / 100 kΩ | Not read by the firmware yet |
-| `THSensor` fallback (optional) | DHT22 | GPIO4, 10 kΩ to 3V3 | Read at most every 2 s |
+| `THSensor` "s1" | SHT31, ADR to GND (0x44) | SDA GPIO21, SCL GPIO22, 3V3 | I²C 100 kHz, cable ≤ 1 m. Powered from 3V3, never 5 V |
+| `THSensor` "s2" | DHT22 / AM2302 | GPIO4, 10 kΩ to 3V3 | Powered from 3V3. Read at most every 2 s; the last good frame is kept 10 s. Fused with s1 as two probes |
+| `Actuator` fan | Fan PWM (pin 4) | GPIO25 → 1 kΩ → NPN base (10 kΩ base to 3V3), collector to the fan's PWM | 25 kHz (LEDC), inverted (`SPG_HW_FAN_PWM_INVERTED`). No relay: the safety layer never asks for less than minimum ventilation |
+| `Tachometer` | Fan tachometer (pin 3) | GPIO34, 10 kΩ to 3V3 | Open collector, 2 pulses per turn: never pull it to 5 V or 12 V |
+| `BatteryMonitor` | Pack voltage | GPIO39 (ADC1), 47 kΩ from P+ / 10 kΩ + 100 nF to GND | 12.6 V gives 2.21 V. `battery_low` 11.1 V, `battery_critical` 10.5 V (SMS), `power_loss` under 6 V |
+| `PowerMonitor` | none on the pilot | — | `mains_ok` is null. Optional PC817 on GPIO33 (`esp32dev_full`) |
+| `TempProbe` `ref_probe` | none on the pilot | — | `t_ref_c` is null. Optional DS18B20 on GPIO13 (`esp32dev_full`) |
+| `SmsModem` | An Android phone as SMS gateway (SMSGate, local server), over its Wi-Fi hotspot | none | Default backend (`sms.backend: phone_gateway`, D10). See `docs/bench_pc_bringup.md`. No SMS for 60 s raises `sms_unavailable` |
+| none (link to the edge) | Raspberry Pi USB-A | Micro-USB (`Serial`, through the CP2102N) | 115200 8N1, `/dev/ttyUSB0` on the Pi. Normal cable: do not cut its 5 V wire. Option `esp32dev_uart2`: GPIO16 ← Pi GPIO14, GPIO17 → Pi GPIO15 |
 
-Reserved for a second fan: PWM GPIO32, tachometer GPIO35, relay GPIO27. Boot-strapping pins (0, 2, 5, 12, 15) are left free.
+Optional parts keep their pins: DS18B20 GPIO13, relay GPIO26, mains sense GPIO33. Reserved for a second fan:
+PWM GPIO32, tachometer GPIO35. Boot-strapping pins (0, 2, 5, 12, 15) are left free.
 
-**Power.** The 12 V battery feeds the fan and separate converters for the Pi, ESP32/relay, and GSM modem. Choose the
-battery, charger, and converter ratings for the actual loads and battery voltage range before wiring; this proposed
-topology has not been tested on hardware.
+A SIM800L backend stays in the code as a later option only (`src/sms_drivers.cpp`, env `esp32dev_sim800l`,
+pins in `bench_pins.h`). It is not bought, not wired and not part of this pin map.
 
 ## Not done yet
 
-* The real drivers compile (`pio run -e esp32dev`) but have not run on hardware: bench bring-up and
+* The real drivers compile for every configuration but have not run on hardware: bench bring-up and
   Gate 1 in `docs/bench_pc_bringup.md` and `docs/bench_gate1.md`.
-* The battery level (GPIO39) is not read by the firmware yet.
+* The DHT22 bit timing and the battery divider are untested on a real board (`dht22` and `battery` sketches).
 * The config is compiled in. Updating it at runtime over the link and keeping it in NVS is still open.

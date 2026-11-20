@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'firebase_options.dart';
 import 'screens/home_screen.dart';
 import 'screens/login_screen.dart';
+import 'services/demo_farm.dart';
 import 'services/farm_repository.dart';
 import 'services/push_tokens.dart';
 import 'theme/app_theme.dart';
@@ -45,37 +46,69 @@ Future<void> main() async {
   runApp(const SpgApp());
 }
 
-class SpgApp extends StatelessWidget {
+/// Start straight in the demo (screenshots, kiosk for the jury): --dart-define=SPG_DEMO=true
+const startInDemo = bool.fromEnvironment('SPG_DEMO');
+
+class SpgApp extends StatefulWidget {
   const SpgApp({super.key, this.themeMode = ThemeMode.system});
 
   final ThemeMode themeMode;
 
   @override
+  State<SpgApp> createState() => _SpgAppState();
+}
+
+class _SpgAppState extends State<SpgApp> {
+  late ThemeMode _theme = widget.themeMode;
+
+  /// The demo replaces the farm entirely: its own data, nothing read or written on Firebase.
+  DemoFarm? _demo = startInDemo ? DemoFarm() : null;
+
+  void _setTheme(ThemeMode m) => setState(() => _theme = m);
+
+  void _toggleDemo() => setState(() => _demo = _demo == null ? DemoFarm() : null);
+
+  @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Smart Poultry Guardian',
+      debugShowCheckedModeBanner: false,
       theme: SpgTheme.light,
       darkTheme: SpgTheme.dark,
-      themeMode: themeMode,
-      home: StreamBuilder<User?>(
-        stream: FirebaseAuth.instance.authStateChanges(),
-        builder: (context, snap) {
-          final user = snap.data;
-          if (user == null) {
-            return LoginScreen(
-              signIn: (email, password) => FirebaseAuth.instance
-                  .signInWithEmailAndPassword(email: email, password: password),
-            );
-          }
-          unawaited(_registerForPush(user.uid));
-          return HomeScreen(
-            key: ValueKey(user.uid),
-            repo: FarmRepository(FirebaseFirestore.instance,
-                farmId: farmId, zone: zone, uid: user.uid),
-            onSignOut: FirebaseAuth.instance.signOut,
-          );
-        },
-      ),
+      themeMode: _theme,
+      home: _demo != null
+          ? HomeScreen(
+              key: const ValueKey('demo'),
+              repo: _demo!,
+              clock: _demo!.clock,
+              onSignOut: _toggleDemo,
+              onDemo: _toggleDemo,
+              themeMode: _theme,
+              onThemeMode: _setTheme,
+            )
+          : StreamBuilder<User?>(
+              stream: FirebaseAuth.instance.authStateChanges(),
+              builder: (context, snap) {
+                final user = snap.data;
+                if (user == null) {
+                  return LoginScreen(
+                    signIn: (email, password) => FirebaseAuth.instance
+                        .signInWithEmailAndPassword(email: email, password: password),
+                    onDemo: _toggleDemo,
+                  );
+                }
+                unawaited(_registerForPush(user.uid));
+                return HomeScreen(
+                  key: ValueKey(user.uid),
+                  repo: FarmRepository(FirebaseFirestore.instance,
+                      farmId: farmId, zone: zone, uid: user.uid),
+                  onSignOut: FirebaseAuth.instance.signOut,
+                  onDemo: _toggleDemo,
+                  themeMode: _theme,
+                  onThemeMode: _setTheme,
+                );
+              },
+            ),
     );
   }
 }

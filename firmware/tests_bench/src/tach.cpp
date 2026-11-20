@@ -1,5 +1,5 @@
-// Reads the fan speed from the tachometer (2 pulses per turn) at several PWM values, then with
-// the relay open: the speed must fall to 0. Use the values to calibrate fan_monitor.rpm_per_pct.
+// Reads the fan speed from the tachometer (2 pulses per turn) at several PWM values. Use them to
+// calibrate fan_monitor.rpm_per_pct. Pilot: no relay, so 0 % shows the fan's own minimum speed.
 #include "bench_pins.h"
 
 static volatile uint32_t pulses = 0;
@@ -26,25 +26,19 @@ static void measure(const char* label, int seconds) {
 
 void setup() {
     Serial.begin(115200);
-    relay_begin();
     fan_pwm_begin(20);
-    pinMode(PIN_TACH, INPUT);           // GPIO34 has no internal pull-up: the 10 k resistor is required
+    pinMode(PIN_TACH, INPUT);           // GPIO34 has no internal pull-up: the 10 k resistor to 3V3 is required
     attachInterrupt(digitalPinToInterrupt(PIN_TACH), on_pulse, FALLING);
+    delay(3000);                        // spin-up
 }
 
 void loop() {
-    relay_close();
-    delay(3000);                        // spin-up
-    for (int pct : {20, 50, 100}) {
+    for (int pct : {20, 50, 100, 0}) {
         fan_pwm_set_pct(pct);
         delay(4000);
         char label[16];
         snprintf(label, sizeof label, "PWM %d %%", pct);
         measure(label, 4);
     }
-    fan_pwm_set_pct(20);
-    relay_open();
-    delay(5000);
-    measure("relais ouvert", 3);        // expected: 0
-    Serial.println();
+    Serial.println("Divise tr/min par PWM % : si loin de 30, regle fan_monitor.rpm_per_pct.\n");
 }

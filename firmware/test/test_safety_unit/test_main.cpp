@@ -4,6 +4,7 @@
 
 #include <string>
 
+#include "dht22.h"
 #include "safety.h"
 #include "spg_config_json.h"   // generated from config/*.yaml
 
@@ -20,7 +21,9 @@ static const char* CFG = R"({
                               "stage_pct": [null, 30, 45, 60, 80, 100]}},
   "fan_monitor": {"running_min_pct": 5, "rpm_per_pct": 30, "min_rpm_ratio": 0.4, "min_rpm": 60, "fault_delay_s": 20,
                   "stuck_on_rpm": 450},
-  "power": {"loss_debounce_s": 2},
+  "power": {"loss_debounce_s": 2,
+            "battery": {"low_v": 11.1, "critical_v": 10.5, "supply_lost_below_v": 6.0, "clear_margin_v": 0.3,
+                        "debounce_s": 30, "range_v": [0.0, 20.0]}},
   "sms": {"alarm_types": ["fan_stopped", "power_loss", "sensor_failure", "heat_emergency", "cold_emergency", "edge_silent"],
           "if_unacked_after_s": 120, "if_app_unreachable_after_s": 30, "repeat_s": 1800, "edge_timeout_s": 90,
           "recipients": ["+21600000000"]},
@@ -56,6 +59,14 @@ struct Tach : Tachometer {
 };
 struct Pw : PowerMonitor {
     bool mains_ok() override { return true; }
+};
+struct Batt : BatteryMonitor {
+    double v = 12.4;
+    bool ok = true;
+    bool read_v(double& out) override {
+        out = v;
+        return ok;
+    }
 };
 struct Modem : SmsModem {
     bool up = true;
@@ -219,7 +230,8 @@ void test_generated_farm_config_parses() {
     std::string err;
     TEST_ASSERT_TRUE_MESSAGE(parse_config(SPG_CONFIG_JSON, c, a, err), err.c_str());
     TEST_ASSERT_TRUE(a.points.size() >= 2);
-    TEST_ASSERT_EQUAL(6, (int)c.sms_alarm_types.size());
+    TEST_ASSERT_EQUAL(7, (int)c.sms_alarm_types.size());   // + battery_critical
+    TEST_ASSERT_TRUE(c.has_battery_cfg);
     TEST_ASSERT_DOUBLE_WITHIN(1e-12, 120.0, c.agent_command_ttl_s);
     TEST_ASSERT_DOUBLE_WITHIN(1e-12, 80.0, c.probe_hi_c);
 }
@@ -292,6 +304,102 @@ void test_unreachable_sms_raises_an_alarm_and_regulation_goes_on() {
     TEST_ASSERT_FALSE(has_alarm(o, "sms_unavailable"));
 }
 
+// Battery-only build (materiels/): no mains sense, battery voltage measured.
+void test_without_mains_sense_mains_ok_is_null_and_no_power_loss() {
+    Rig r;
+    r.hal.power = nullptr;
+    double now = 0;
+    Outputs o;
+    for (int i = 0; i < 40; ++i) o = r.ctl->tick(now += 5);
+    TEST_ASSERT_FALSE(o.mains_ok.has_value());
+    TEST_ASSERT_FALSE(o.battery_v.has_value());
+    TEST_ASSERT_FALSE(has_alarm(o, "power_loss"));
+    TEST_ASSERT_TRUE(o.fan_pct > 0);
+}
+
+void test_battery_low_then_critical_with_debounce_and_hysteresis() {
+    Rig r;
+    Batt b;
+    r.hal.power = nullptr;
+    r.hal.battery = &b;
+    double now = 0;
+    Outputs o;
+    auto run = [&](double secs) {
+        double end = now + secs;
+        while (now < end) {
+            r.ctl->on_edge_heartbeat(now, true);
+            o = r.ctl->tick(now += 5);
+        }
+    };
+    run(60);
+    TEST_ASSERT_DOUBLE_WITHIN(1e-9, 12.4, *o.battery_v);
+    b.v = 11.0;
+    run(20);
+    TEST_ASSERT_FALSE(has_alarm(o, "battery_low"));        // a dip shorter than 30 s
+    run(20);
+    TEST_ASSERT_TRUE(has_alarm(o, "battery_low"));
+    TEST_ASSERT_FALSE(has_alarm(o, "battery_critical"));
+    b.v = 10.4;
+    run(40);
+    TEST_ASSERT_TRUE(has_alarm(o, "battery_critical"));
+    b.v = 11.2;                                             // above 11.1 but inside the 0.3 V margin
+    run(10);
+    TEST_ASSERT_TRUE(has_alarm(o, "battery_low"));
+    TEST_ASSERT_FALSE(has_alarm(o, "battery_critical"));
+    b.v = 11.5;
+    run(10);
+    TEST_ASSERT_FALSE(has_alarm(o, "battery_low"));
+}
+
+void test_twelve_volt_line_lost_is_power_loss_not_fan_stopped() {
+    Rig r;
+    Batt b;
+    r.hal.power = nullptr;
+    r.hal.battery = &b;
+    double now = 0;
+    int seq = 0;
+    Outputs o;
+    auto run = [&](int ticks) {
+        for (int i = 0; i < ticks; ++i) {
+            r.ctl->on_agent_command({1, ++seq, 40, 2, 120}, now);
+            o = r.ctl->tick(now += 5);
+        }
+    };
+    run(24);
+    b.v = 0.2;
+    r.tach.stalled = true;
+    run(12);
+    TEST_ASSERT_TRUE(has_alarm(o, "power_loss"));
+    TEST_ASSERT_FALSE(has_alarm(o, "fan_stopped"));
+    TEST_ASSERT_FALSE(has_alarm(o, "battery_critical"));
+    TEST_ASSERT_EQUAL_STRING("12 V supply lost (battery, BMS or fuse): fans cannot run",
+                             r.ctl->alarms().at("power_loss").detail.c_str());
+}
+
+void test_dht22_frame_decoding() {
+    double t = 0, rh = 0;
+    const uint8_t ok[5] = {0x02, 0x8C, 0x01, 0x5F, 0xEE};       // 65.2 %, 35.1 C
+    TEST_ASSERT_TRUE(dht22_decode(ok, t, rh));
+    TEST_ASSERT_DOUBLE_WITHIN(1e-9, 65.2, rh);
+    TEST_ASSERT_DOUBLE_WITHIN(1e-9, 35.1, t);
+    const uint8_t neg[5] = {0x01, 0xF4, 0x80, 0x65, 0xDA};      // 50.0 %, -10.1 C (sign bit)
+    TEST_ASSERT_TRUE(dht22_decode(neg, t, rh));
+    TEST_ASSERT_DOUBLE_WITHIN(1e-9, -10.1, t);
+    const uint8_t bad_sum[5] = {0x02, 0x8C, 0x01, 0x5F, 0xEF};
+    TEST_ASSERT_FALSE(dht22_decode(bad_sum, t, rh));
+    const uint8_t zeros[5] = {0, 0, 0, 0, 0};                   // bus held low: checksum passes, reject
+    TEST_ASSERT_FALSE(dht22_decode(zeros, t, rh));
+    const uint8_t rh_over[5] = {0x03, 0xE9, 0x00, 0xFA, 0xE6};  // 100.1 %: impossible
+    TEST_ASSERT_FALSE(dht22_decode(rh_over, t, rh));
+}
+
+void test_battery_divider_conversion() {
+    // 47 k over 10 k: 12.6 V gives 2.21 V at the pin, inside the ADC's linear range at 11 dB
+    TEST_ASSERT_DOUBLE_WITHIN(0.01, 12.6, battery_volts_from_pin_mv(2211, 47.0, 10.0));
+    TEST_ASSERT_TRUE(battery_volts_from_pin_mv(2211, 47.0, 10.0) < 12.7);
+    TEST_ASSERT_TRUE(12.6 * 10.0 / 57.0 < 2.45);   // 11 dB attenuation stays linear up to ~2.45 V
+}
+
 int main(int, char**) {
     UNITY_BEGIN();
     RUN_TEST(test_age_curve_interpolates);
@@ -308,5 +416,10 @@ int main(int, char**) {
     RUN_TEST(test_committed_header_holds_only_placeholder_numbers);
     RUN_TEST(test_real_sms_numbers_replace_the_placeholders);
     RUN_TEST(test_bad_sms_numbers_are_refused_and_leave_the_config_unchanged);
+    RUN_TEST(test_without_mains_sense_mains_ok_is_null_and_no_power_loss);
+    RUN_TEST(test_battery_low_then_critical_with_debounce_and_hysteresis);
+    RUN_TEST(test_twelve_volt_line_lost_is_power_loss_not_fan_stopped);
+    RUN_TEST(test_dht22_frame_decoding);
+    RUN_TEST(test_battery_divider_conversion);
     return UNITY_END();
 }

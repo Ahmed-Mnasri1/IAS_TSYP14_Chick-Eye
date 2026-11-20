@@ -26,3 +26,6 @@ firmware/include/spg_secrets_local.h
 
 # Blender backup copies (made on every save)
 *.blend1
+
+# First draft of the wiring map (still shows the SIM800L): kept locally only
+materiels/_original/

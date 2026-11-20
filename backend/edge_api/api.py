@@ -4,6 +4,10 @@ Write side: manual commands and farmer feedback, published on the bus as the `br
 
 Every route except /health needs `Authorization: Bearer <token>`. Users and roles come with
 Firebase Auth in Step 7; here the token stands for "an authorised farm operator".
+
+/camera/* (what the vision sees, for the app's Camera tab on the farm network) also accepts a
+separate, read-only camera token, and accepts it as `?token=` because an <img> or a video player
+cannot set a header. The camera token opens no other route. Images are never public.
 """
 from __future__ import annotations
 
@@ -11,7 +15,9 @@ import secrets
 import time
 from typing import Callable, Literal
 
-from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import Response, StreamingResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field, model_validator
 
@@ -24,6 +30,7 @@ from spg.runtime.topics import Topics
 from spg.schemas import errors as schema_errors
 from spg.timeutil import iso, parse_iso
 
+from .camera import BOUNDARY, CameraHub
 from .db import Store
 
 
@@ -57,9 +64,12 @@ def _ts(s: str | None, default: float) -> float:
 
 def create_app(store: Store, bus: Bus, cfg: Config, token: str,
                clock: Callable[[], float] = time.time, ingest_errors: list | None = None,
-               schedule: ModeScheduler | None = None) -> FastAPI:
+               schedule: ModeScheduler | None = None, camera: CameraHub | None = None,
+               camera_token: str | None = None, cors_origins: list[str] | None = None) -> FastAPI:
     if not token or len(token) < 16:
         raise ValueError("API token must be at least 16 characters")
+    if camera_token is not None and (len(camera_token) < 16 or camera_token == token):
+        raise ValueError("camera token must be at least 16 characters and differ from the API token")
     t = Topics(cfg.farm["farm_id"])
     zones = {z["id"] for z in cfg.farm["zones"]}
     stress = StressIndex(cfg.agent["stress_index"], cfg.age_curve.reference_rh_pct)
@@ -76,8 +86,25 @@ def create_app(store: Store, bus: Bus, cfg: Config, token: str,
             raise HTTPException(404, f"unknown zone {zone}")
         return zone
 
-    app = FastAPI(title="SPG edge API", version="0.1.0")
+    def camera_auth(request: Request, cred: HTTPAuthorizationCredentials | None = Depends(bearer)) -> None:
+        given = cred.credentials if cred is not None else request.query_params.get("token", "")
+        ok = [t for t in (token, camera_token) if t]
+        if not given or not any(secrets.compare_digest(given, t) for t in ok):
+            raise HTTPException(401, "missing or invalid token", headers={"WWW-Authenticate": "Bearer"})
+
+    def hub(zone: int) -> CameraHub:
+        zone_ok(zone)
+        if camera is None or camera.zone != zone:
+            raise HTTPException(404, "no camera for this zone")
+        return camera
+
+    app = FastAPI(title="SPG edge API", version="0.2.0")
+    if cors_origins:       # the web build of the app on the farm network (development)
+        app.add_middleware(CORSMiddleware, allow_origins=cors_origins, allow_methods=["GET"],
+                           allow_headers=["Authorization"],
+                           expose_headers=["X-SPG-Ts", "X-SPG-Frame", "X-SPG-Detections", "X-SPG-Boxes-From"])
     secured = [Depends(auth)]
+    cam_secured = [Depends(camera_auth)]
 
     @app.get("/health")
     def health():
@@ -161,5 +188,33 @@ def create_app(store: Store, bus: Bus, cfg: Config, token: str,
         k = compute_kpis(tel, evs, [], stress, tel_period, cfg.age_curve, decisions=decs)
         k["alerting"]["sms_sent"] = None     # SMS leave from the ESP32's modem, not over the bus
         return k
+
+    # ------------------------------------------------------------------ camera (Camera tab, local)
+    @app.get("/zones/{zone}/camera/status", dependencies=cam_secured)
+    def camera_status(zone: int):
+        return hub(zone).status()
+
+    @app.get("/zones/{zone}/camera/frame.jpg", dependencies=cam_secured)
+    def camera_frame(zone: int, overlay: bool = False):
+        out = hub(zone).frame_bytes(overlay)
+        if out is None:
+            raise HTTPException(503, "camera offline: no frame yet")
+        jpeg, headers = out
+        return Response(jpeg, media_type="image/jpeg", headers={**headers, "Cache-Control": "no-store"})
+
+    @app.get("/zones/{zone}/camera/media/{event_id}", dependencies=cam_secured)
+    def camera_media(zone: int, event_id: str):
+        m = hub(zone).media.get(event_id)
+        if m is None:
+            raise HTTPException(404, "no media for this event")
+        return m
+
+    @app.get("/zones/{zone}/camera/stream.mjpg", dependencies=cam_secured)
+    def camera_stream(zone: int, overlay: bool = False, frames: int | None = Query(None, ge=1, le=100000)):
+        h = hub(zone)
+        if h.frame is None:
+            raise HTTPException(503, "camera offline: no frame yet")
+        return StreamingResponse(h.mjpeg(overlay, frames), media_type=f"multipart/x-mixed-replace; boundary={BOUNDARY}",
+                                 headers={"Cache-Control": "no-store"})
 
     return app

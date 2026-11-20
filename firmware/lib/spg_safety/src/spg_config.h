@@ -41,6 +41,9 @@ struct SafetyConfig {
            stuck_on_rpm = 450;
     // power
     double loss_debounce_s = 2;
+    bool has_battery_cfg = false;   // power.battery present in safety.yaml
+    double batt_low_v = 11.1, batt_critical_v = 10.5, batt_supply_lost_below_v = 6, batt_clear_margin_v = 0.3,
+           batt_debounce_s = 30, batt_lo_v = 0, batt_hi_v = 20;
     // sms
     std::vector<std::string> sms_alarm_types;
     double sms_if_unacked_after_s = 120, sms_if_app_unreachable_after_s = 30, sms_repeat_s = 1800,

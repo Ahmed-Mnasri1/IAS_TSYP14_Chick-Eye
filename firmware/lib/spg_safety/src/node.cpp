@@ -172,7 +172,8 @@ std::string Node::telemetry_json(const Outputs& o, double mono) const {
     d["fan_pct"] = r1(o.fan_pct);
     if (o.rpm) d["fan_rpm"] = std::round(*o.rpm); else d["fan_rpm"] = nullptr;
     d["fan_running"] = o.fan_running;
-    d["mains_ok"] = o.mains_ok;
+    if (o.mains_ok) d["mains_ok"] = *o.mains_ok; else d["mains_ok"] = nullptr;
+    if (o.battery_v) d["battery_v"] = r2(*o.battery_v); else d["battery_v"] = nullptr;
     d["edge_link"] = o.edge_link;
     d["time_synced"] = w.has_value();
     JsonArray ov = d["overrides"].to<JsonArray>();

@@ -240,12 +240,16 @@ Outputs SafetyController::tick(double now) {
     // 4. actuate and supervise
     for (Actuator* f : hal_.fans) f->set_pct(pct);
     applied_pct_ = pct;
-    bool mains_ok = hal_.power->mains_ok();
+    // No mains sense fitted: mains_ok is null (unknown), never a power_loss from the mains.
+    std::optional<bool> mains_ok;
+    if (hal_.power) mains_ok = hal_.power->mains_ok();
+    std::optional<double> batt = battery_v();
     std::optional<double> rpm;
     double measured_rpm = 0;
     if (hal_.tach && hal_.tach->read_rpm(measured_rpm)) rpm = measured_rpm;
-    o.fan_running = supervise_fan(pct, rpm, mains_ok, now);
-    supervise_edge(mains_ok, now);
+    o.fan_running = supervise_fan(pct, rpm, mains_ok, batt, now);
+    supervise_battery(batt, now);
+    supervise_edge(mains_ok.value_or(true), now);
     supervise_sms(now);
 
     // 5. SMS for critical alarms
@@ -259,6 +263,7 @@ Outputs SafetyController::tick(double now) {
     o.rpm = rpm;
     o.sensor_status = status;
     o.mains_ok = mains_ok;
+    o.battery_v = batt;
     o.edge_link = last_edge_ts_ && now - *last_edge_ts_ <= c_.sms_edge_timeout_s;
     o.t_ref = probe(hal_.ref_probe);
     o.t_out = probe(hal_.outdoor_probe);
@@ -294,14 +299,26 @@ bool SafetyController::hysteretic(const std::string& name, bool set_cond, bool r
     return active;
 }
 
-bool SafetyController::supervise_fan(double pct, std::optional<double> rpm, bool mains_ok, double now) {
-    if (!mains_ok) {
+std::optional<double> SafetyController::battery_v() {
+    double v = 0;
+    if (!hal_.battery || !hal_.battery->read_v(v)) return std::nullopt;
+    if (v < c_.batt_lo_v || v > c_.batt_hi_v) return std::nullopt;
+    return v;
+}
+
+bool SafetyController::supervise_fan(double pct, std::optional<double> rpm, std::optional<bool> mains_ok,
+                                     std::optional<double> battery_v, double now) {
+    // power: the mains (if a mains sense is fitted) or the 12 V battery line (if its voltage is measured)
+    bool mains_lost = mains_ok.has_value() && !*mains_ok;
+    bool supply_lost = c_.has_battery_cfg && battery_v && *battery_v < c_.batt_supply_lost_below_v;
+    if (mains_lost || supply_lost) {
         if (!mains_bad_since_) mains_bad_since_ = now;
     } else {
         mains_bad_since_.reset();
     }
     bool power_loss = mains_bad_since_ && now - *mains_bad_since_ >= c_.loss_debounce_s;
-    set_alarm("power_loss", power_loss, now, power_loss ? "mains lost: fans cannot run" : "mains back");
+    std::string what = mains_lost ? "mains lost" : "12 V supply lost (battery, BMS or fuse)";
+    set_alarm("power_loss", power_loss, now, power_loss ? what + ": fans cannot run" : "power back");
 
     double expected = c_.rpm_per_pct * pct;
     bool running = rpm && *rpm >= c_.min_rpm_ratio * expected && *rpm >= c_.min_rpm;
@@ -321,6 +338,33 @@ bool SafetyController::supervise_fan(double pct, std::optional<double> rpm, bool
     set_alarm("fan_stuck_on", fan_on_since_ && now - *fan_on_since_ >= c_.fault_delay_s, now,
               "fan turns while commanded off");
     return running;
+}
+
+// The 3S pack's own BMS cuts off far too late (about 2.5-3.0 V per cell) and then everything stops
+// without a word: warn while there is still time to recharge or swap it.
+void SafetyController::supervise_battery(std::optional<double> v, double now) {
+    if (!v || !c_.has_battery_cfg || *v < c_.batt_supply_lost_below_v) return;
+    const std::pair<const char*, double> levels[] = {{"battery_critical", c_.batt_critical_v},
+                                                     {"battery_low", c_.batt_low_v}};
+    for (const auto& lv : levels) {
+        std::string name = lv.first;
+        double limit = lv.second;
+        if (*v < limit) {
+            if (!batt_low_since_.count(name)) batt_low_since_[name] = now;
+        } else {
+            batt_low_since_.erase(name);
+        }
+        bool active = alarm_active(name);
+        if (!active) {
+            auto it = batt_low_since_.find(name);
+            active = it != batt_low_since_.end() && now - it->second >= c_.batt_debounce_s;
+        } else if (*v > limit + c_.batt_clear_margin_v) {
+            active = false;
+        }
+        set_alarm(name, active, now,
+                  active ? "battery " + fmt("%.2f", *v) + " V (limit " + fmt("%.1f", limit) + " V): recharge it"
+                         : "battery " + fmt("%.2f", *v) + " V");
+    }
 }
 
 // A power cut stops the Pi too, and already has its own alarm: the wait starts again when the

@@ -125,3 +125,22 @@ class _SkeletonGroupState extends State<SkeletonGroup>
     );
   }
 }
+
+/// One grey placeholder of a fixed height, while a single block loads.
+class SkeletonBox extends StatelessWidget {
+  const SkeletonBox({super.key, required this.height});
+
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        label: 'Loading',
+        child: Container(
+          height: height,
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(Corners.card),
+          ),
+        ),
+      );
+}

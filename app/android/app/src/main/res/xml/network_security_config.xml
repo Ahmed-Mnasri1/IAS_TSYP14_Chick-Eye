@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Camera tab reads the edge's camera over plain HTTP on the farm network (WPA2 hotspot or
+     farm Wi-Fi; the Pi has no certificate yet). Firebase always uses HTTPS. The camera token is
+     read-only and opens the camera routes only (backend/edge_api/api.py). -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

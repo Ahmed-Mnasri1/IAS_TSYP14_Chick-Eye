@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import '../models/command_status.dart';
 import '../models/safety_text.dart';
 import '../models/zone_state.dart';
-import '../services/farm_repository.dart';
+import '../services/farm_data.dart';
 import '../theme/app_theme.dart';
 import '../widgets/status_chip.dart';
 
@@ -18,7 +18,7 @@ class ControlScreen extends StatefulWidget {
   });
 
   final ZoneState? state;
-  final FarmRepository repo;
+  final FarmData repo;
   final bool isFarmer;
   final bool enabled;
 
@@ -112,7 +112,27 @@ class _ControlScreenState extends State<ControlScreen> {
                         }
                       : null,
                 ),
-                const SizedBox(height: Insets.s),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: Insets.s,
+                  runSpacing: Insets.xs,
+                  children: [
+                    for (final p in const [20, 50, 80, 100])
+                      ChoiceChip(
+                        key: Key('preset_$p'),
+                        tooltip: '$p %',
+                        label: Text(switch (p) { 20 => 'Min', 100 => 'Max', _ => '$p' }),
+                        selected: value.round() == p,
+                        onSelected: enabled
+                            ? (_) {
+                                HapticFeedback.selectionClick();
+                                setState(() => _chosen = p.toDouble());
+                              }
+                            : null,
+                      ),
+                  ],
+                ),
+                const SizedBox(height: Insets.m),
                 FilledButton.icon(
                   key: const Key('manual_apply'),
                   icon: const Icon(Icons.back_hand_outlined),

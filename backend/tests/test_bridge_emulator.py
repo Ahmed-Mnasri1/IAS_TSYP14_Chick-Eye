@@ -119,3 +119,19 @@ def test_listener_rejects_the_team_and_expires_old_commands(rig):
     assert wait_for(done)
     assert team.get().to_dict()["status"] == "rejected" and old.get().to_dict()["status"] == "expired"
     assert got == []
+
+
+def test_camera_snapshot_is_stored_as_bytes(rig):
+    """The remote view of the Camera tab: the JPEG is a Firestore Blob, under 1 MiB, with its boxes."""
+    from edge_api.camera import CameraHub, SyntheticPen
+
+    client, broker, _cloud, bridge = rig
+    hub = CameraHub(SyntheticPen())
+    for i in range(8):
+        hub.tick(1_795_000_000.0 + i * 0.25)
+    t = Topics(FARM)
+    broker.client("edge").publish(t.zone(1, "camera/snapshot"), hub.snapshot_message("periodic"))
+    bridge.step()
+    doc = wait_for(lambda: client.document(f"{F}/zones/1/camera/latest").get().to_dict())
+    assert isinstance(doc["jpeg"], bytes) and doc["jpeg"][:2] == b"\xff\xd8"
+    assert len(doc["jpeg"]) < 200_000 and len(doc["detections"]) == 5

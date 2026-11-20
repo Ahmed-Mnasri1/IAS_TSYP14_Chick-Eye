@@ -1,6 +1,6 @@
 // Hardware abstraction layer: the same interfaces as edge/spg/controller/hal.py.
-// Real drivers (SHT31/DHT22, PWM fan + tachometer, PC817, GSM modem, DS18B20) come in
-// Step 12; the native tests use replay drivers.
+// Real drivers: firmware/src/drivers.cpp (SHT31, DHT22, PWM fan with optional relay, tachometer,
+// optional PC817 mains sense, optional DS18B20, battery voltage); the native tests use replay drivers.
 #pragma once
 
 #include <string>
@@ -29,10 +29,18 @@ public:
     virtual bool read_rpm(double& rpm) = 0;   // false when it cannot be read; 0 for a stopped fan
 };
 
+// Mains sense (PC817). Optional: nullptr on the battery-only build -> mains_ok is null.
 class PowerMonitor {
 public:
     virtual ~PowerMonitor() = default;
     virtual bool mains_ok() = 0;
+};
+
+// 12 V battery voltage through a divider on an ADC pin. Optional.
+class BatteryMonitor {
+public:
+    virtual ~BatteryMonitor() = default;
+    virtual bool read_v(double& v) = 0;   // false when it cannot be read
 };
 
 class SmsModem {
@@ -54,7 +62,8 @@ struct ControllerHal {
     std::vector<THSensor*> sensors;
     std::vector<Actuator*> fans;          // only the "fan" actuator kind exists
     Tachometer* tach = nullptr;
-    PowerMonitor* power = nullptr;
+    PowerMonitor* power = nullptr;        // optional (no mains sense on the battery-only build)
+    BatteryMonitor* battery = nullptr;    // optional
     SmsModem* sms = nullptr;
     TempProbe* ref_probe = nullptr;       // optional
     TempProbe* outdoor_probe = nullptr;   // optional

@@ -1,15 +1,26 @@
 # app: Flutter farmer app
 
 Flutter + fl_chart + Firebase (Auth, Firestore, FCM). The data contract is `backend/bridge` and
-`firebase/firestore.rules`. Screens:
-* **Live:** temperature, humidity, age target and band, fan % and mode, active alarms.
-* **Alerts:** priority and diagnosis, acknowledge (farmer only), confirm or false alarm. Vision
-  alerts show track confidence, the detection box on a supplied snapshot, and play an HTTPS clip.
-  Simulator clip references are labelled as placeholders.
-* **Control:** manual fan % and "back to automatic", each with a confirmation (farmer only).
-* **Farm:** edge, climate sensor, fan and mains status from the latest telemetry. Camera status is
-  explicitly pending until its health is mirrored to Firestore.
-* **History:** temperature, humidity and fan over 6 h, 24 h or 7 days, with the target band shaded.
+`firebase/firestore.rules`. Tabs:
+* **Live:** felt temperature dial, air and humidity with their trend, age target and band, fan % and rpm,
+  **why the fan is at this %** in plain words (the agent's reason and every safety rule that changed it),
+  the flock from the camera, battery or mains and sensors. An alarm strip opens the alerts.
+* **Camera:** live MJPEG from the edge on the farm network, or the latest photo from Firestore away from it,
+  with the boxes and track ids drawn by the app (a button hides them), full screen with pinch zoom; the
+  flock's behaviour with 6 h trends; L3 shadow or active; the camera's health alerts. Explains camera
+  offline, vision stale (> 60 s) and bad image quality. See [`docs/camera.md`](../docs/camera.md).
+* **Alerts:** filters (needs you, all, climate, camera), priority and diagnosis, acknowledge (farmer only),
+  confirm or false alarm. A tap opens the **event timeline** (onset, detection, push, delivery, actions,
+  acknowledgement, clearing, recovery) and, for a camera alert, its frame with the bird in red and its clip.
+* **History:** temperature, humidity, fan and flock behaviour over 6 h, 24 h or 7 days, with the target band
+  shaded, time in band, min / average / max, pinch or button zoom, pan, touch tooltips.
+* **Control:** manual fan % with presets and "back to automatic", each with a confirmation (farmer only),
+  requested against applied and why.
+* **Farm status** (app bar): edge, sensors, fan, battery or mains, camera.
+
+Menu: light, dark or phone theme, demo mode, sign out. **Demo mode** (login screen or menu) plays a
+compressed day on a drawn pen, with a fan failure, an alert, its acknowledgement and recovery, and a camera
+alert; nothing touches the real farm (`lib/services/demo_farm.dart`, `--dart-define=SPG_DEMO=true` starts in it).
 
 A banner shows when the farm or the phone is offline, and commands are disabled meanwhile.
 Commands are sent in a Firestore transaction so that one made offline fails instead of being
@@ -32,8 +43,9 @@ flutter run -d chrome --dart-define=SPG_EMULATOR=true
   Needs `CHROMEDRIVER` set to a chromedriver matching the installed Chrome:
   `npx @puppeteer/browsers install chromedriver@<chrome version>`.
 
-* `$env:CHROMEDRIVER='...'; ./tool/screenshots.ps1`: every screen in light and dark, in Chrome at phone size, with
-  demo data (no farm or Firebase needed). Writes to `build/screenshots/`.
+* `$env:CHROMEDRIVER='...'; ./tool/screenshots.ps1`: 16 screens in light and dark (32 images), in Chrome at phone
+  size, on the demo farm frozen at telling moments or a fake database (no farm or Firebase needed). Writes to
+  `build/screenshots/`.
 
 The visual system (colours, type, spacing, screens) is in `design_system.md` §7.1.
 

@@ -10,6 +10,7 @@ Runs on the edge box next to Mosquitto and the edge runtime (`edge/spg/runtime`)
 | `edge_api/ingest.py` | subscribes to every farm topic as the `edge` MQTT user and stores it |
 | `edge_api/api.py` | FastAPI: state, history (raw or bucketed), events, KPIs; manual commands and feedback published as the `bridge` user |
 | `edge_api/main.py` | runs ingest + uvicorn |
+| `edge_api/camera.py` | Camera tab: frame sources (recording, USB, network, drawn pen), boxes from the vision messages, MJPEG with per-frame boxes, 10 s clip buffer, snapshots and alert media on the bus. Read-only camera token. See `docs/camera.md` |
 
 Every route except `/health` needs `Authorization: Bearer $SPG_API_TOKEN` (≥ 16 characters).
 Farmer accounts and roles come with Firebase Auth (Step 7).

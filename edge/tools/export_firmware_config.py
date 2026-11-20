@@ -100,7 +100,7 @@ def main() -> None:
     else:
         transport = load_sms_transport(cfg.config_dir)
         SECRETS_OUT.write_text(render_secrets(numbers, transport), encoding="utf-8", newline="\n")
-        how = transport["backend"] if transport else "no sms.backend: the firmware will send no SMS"
+        how = transport["backend"] if transport else "sms.backend: none, the firmware will send no SMS"
         print(f"wrote {SECRETS_OUT} ({len(numbers)} recipients, {how})")
 
 
