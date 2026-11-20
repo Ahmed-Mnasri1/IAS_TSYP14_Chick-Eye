@@ -29,7 +29,8 @@
     "fan_pct": {"$ref": "common.schema.json#/$defs/pct", "description": "what the safety layer applied"},
     "fan_rpm": {"type": ["number", "null"]},
     "fan_running": {"type": "boolean"},
-    "mains_ok": {"type": "boolean"},
+    "mains_ok": {"type": ["boolean", "null"], "description": "null when no mains sense is fitted (battery-only build)"},
+    "battery_v": {"type": ["number", "null"], "description": "12 V battery voltage; null or absent when no battery monitor is fitted"},
     "edge_link": {"type": "boolean"},
     "overrides": {"type": "array", "items": {"enum": [
       "CLAMP_MIN_VENT", "CLAMP_MAX_FAN", "COLD_LOCKOUT", "HEAT_EMERGENCY", "SLEW_LIMIT", "NO_SENSOR_HOLD"]}},

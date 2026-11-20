@@ -15,6 +15,7 @@ class FarmScreen extends StatelessWidget {
     required this.link,
     required this.loading,
     required this.now,
+    this.demo = false,
   });
 
   final String farmId;
@@ -23,6 +24,7 @@ class FarmScreen extends StatelessWidget {
   final LinkStatus link;
   final bool loading;
   final DateTime now;
+  final bool demo;
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +34,8 @@ class FarmScreen extends StatelessWidget {
         link.commandsAllowed &&
         state?.sensorStatus == 'ok' &&
         state?.fanRunning == true &&
-        state?.mainsOk == true;
+        (state?.mainsOk ?? true) &&
+        (state?.batteryV ?? 12) >= 11.1;
     final lastSeen = link.since;
 
     return ListView(
@@ -59,7 +62,7 @@ class FarmScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Zaghouan pilot farm',
+                            demo ? 'Demo pen (simulated)' : 'Zaghouan pilot farm',
                             style: Theme.of(context).textTheme.titleLarge,
                           ),
                           Text(
@@ -140,31 +143,86 @@ class FarmScreen extends StatelessWidget {
           severity: state?.fanRunning == true ? Severity.ok : Severity.warning,
         ),
         const SizedBox(height: Insets.s),
+        if (state?.mainsOk != null) ...[
+          _DeviceTile(
+            icon: Icons.power_outlined,
+            title: 'Mains power',
+            detail: state?.mainsOk == true
+                ? 'Power available at the controller'
+                : 'Power loss reported by the controller',
+            status: state?.mainsOk == true ? 'Available' : 'Unavailable',
+            severity: state?.mainsOk == true ? Severity.ok : Severity.critical,
+          ),
+          const SizedBox(height: Insets.s),
+        ],
         _DeviceTile(
-          icon: Icons.power_outlined,
-          title: 'Mains power',
-          detail: state?.mainsOk == true
-              ? 'Power available at the controller'
-              : 'Power loss reported by the controller',
-          status: state?.mainsOk == true ? 'Available' : 'Unavailable',
-          severity: state?.mainsOk == true ? Severity.ok : Severity.critical,
+          key: const Key('battery_tile'),
+          icon: Icons.battery_charging_full_outlined,
+          title: 'Battery (12 V pack)',
+          detail: state?.batteryV == null
+              ? 'Not measured by this controller'
+              : '${state!.batteryV!.toStringAsFixed(2)} V. Recharge below 11.1 V; an SMS goes out at 10.5 V.',
+          status: _batteryLabel(state?.batteryV),
+          severity: _batterySeverity(state?.batteryV),
         ),
         const SizedBox(height: Insets.s),
-        const _DeviceTile(
+        _DeviceTile(
+          key: const Key('camera_tile'),
           icon: Icons.videocam_outlined,
           title: 'Vision camera',
-          detail: 'Camera status is not yet mirrored to the app.',
-          status: 'Integration pending',
-          severity: Severity.neutral,
+          detail: _cameraDetail(state?.behaviour),
+          status: _cameraLabel(state?.behaviour),
+          severity: _cameraSeverity(state?.behaviour),
         ),
         const SizedBox(height: Insets.l),
         Text(
-          'Statuses come from the latest edge telemetry. Vision connectivity will appear here once the publisher reports camera health.',
+          'Statuses come from the latest edge telemetry. The camera status comes from the vision messages '
+          'the farm box received (contract v1). This pilot runs on a battery: there is no mains to watch.',
           style: Theme.of(context).textTheme.bodySmall,
         ),
       ],
     );
   }
+
+  static String _batteryLabel(double? v) => v == null
+      ? 'Not fitted'
+      : v < 10.5
+          ? 'Critical'
+          : v < 11.1
+              ? 'Low'
+              : 'Good';
+
+  static Severity _batterySeverity(double? v) => v == null
+      ? Severity.neutral
+      : v < 10.5
+          ? Severity.critical
+          : v < 11.1
+              ? Severity.warning
+              : Severity.ok;
+
+  static String _cameraLabel(Behaviour? b) => switch (b?.status) {
+        'ok' => 'Analysing',
+        'stale' => 'Stale',
+        'bad_quality' => 'Bad image',
+        'count_mismatch' => 'Birds missing',
+        null => 'Not connected',
+        _ => 'No data',
+      };
+
+  static String _cameraDetail(Behaviour? b) => switch (b?.status) {
+        'ok' => '${b!.birdCount ?? '?'} birds seen, analysis ${b.ageS?.round() ?? '?'} s old',
+        'stale' => 'No vision message for over 60 s',
+        'bad_quality' => 'Image too dark or changing: indices ignored',
+        'count_mismatch' => 'The camera does not see every bird',
+        null => 'No camera data has reached the farm box yet',
+        _ => 'Waiting for the first vision message',
+      };
+
+  static Severity _cameraSeverity(Behaviour? b) => switch (b?.status) {
+        'ok' => Severity.ok,
+        null => Severity.neutral,
+        _ => Severity.warning,
+      };
 
   static String _linkLabel(LinkKind kind) => switch (kind) {
     LinkKind.loading => 'Connecting',
@@ -200,6 +258,7 @@ class _InfoChip extends StatelessWidget {
 
 class _DeviceTile extends StatelessWidget {
   const _DeviceTile({
+    super.key,
     required this.icon,
     required this.title,
     required this.detail,

@@ -91,7 +91,7 @@ def test_secrets_header_is_written_then_removed_with_the_file(config_dir, tmp_pa
     monkeypatch.setenv("SPG_CONFIG_DIR", str(config_dir))
     monkeypatch.setattr(tool, "OUT", tmp_path / "spg_config_json.h")
     monkeypatch.setattr(tool, "SECRETS_OUT", tmp_path / "spg_secrets_local.h")
-    _write_secrets(config_dir, REAL)
+    _write(config_dir, {"phone_gateway": GATEWAY})   # backend: the default, phone_gateway (D10)
     tool.main()
     text = tool.SECRETS_OUT.read_text(encoding="utf-8")
     assert json.loads(re.search(r'R"SPG\((.*)\)SPG"', text).group(1)) == REAL
@@ -126,9 +126,23 @@ def _write(d: Path, sms: dict) -> None:
     (d / "secrets.local.yaml").write_text(yaml.safe_dump({"sms": {"recipients": REAL, **sms}}), encoding="utf-8")
 
 
-def test_no_backend_means_no_transport(config_dir):
+def test_no_secrets_file_means_no_transport(config_dir):
     assert load_sms_transport(config_dir) is None
+
+
+def test_the_phone_gateway_is_the_default_backend(config_dir):
+    """D10: with no `sms.backend` in the secrets file, the committed default (phone_gateway) applies,
+    so its settings are required."""
+    assert yaml.safe_load((config_dir / "safety.yaml").read_text(encoding="utf-8"))["sms"]["backend"] == "phone_gateway"
     _write_secrets(config_dir, REAL)
+    with pytest.raises(ConfigError, match="phone_gateway"):
+        load_sms_transport(config_dir)
+    _write(config_dir, {"phone_gateway": GATEWAY})
+    assert load_sms_transport(config_dir) == {"backend": "phone_gateway", **GATEWAY}
+
+
+def test_backend_none_means_no_transport(config_dir):
+    _write(config_dir, {"backend": "none"})
     assert load_sms_transport(config_dir) is None
 
 

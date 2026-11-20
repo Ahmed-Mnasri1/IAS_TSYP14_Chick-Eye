@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../models/history_point.dart';
-import '../services/farm_repository.dart';
+import '../services/farm_data.dart';
 import '../theme/app_theme.dart';
 import '../widgets/feedback_states.dart';
 
@@ -28,7 +28,7 @@ class HistoryScreen extends StatefulWidget {
     this.currentBand,
   });
 
-  final FarmRepository repo;
+  final FarmData repo;
   final DateTime Function() clock;
 
   /// Shades the chart for old points that did not record their own band.
@@ -135,11 +135,22 @@ class _Charts extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final info = context.status.tone(Severity.info).color;
+    final warn = context.status.tone(Severity.warning).color;
     const gap = SizedBox(height: Insets.m);
+    final withBand = points.where((p) => (p.bandLow ?? band?[0]) != null && p.tMean != null).toList();
+    final inBand = withBand.where((p) {
+      final lo = p.bandLow ?? band![0], hi = p.bandHigh ?? band![1];
+      return p.tMean! >= lo && p.tMean! <= hi;
+    }).length;
+    final hasVision = points.any((p) => p.activity != null || p.huddling != null);
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(Insets.l),
       children: [
+        if (withBand.isNotEmpty) ...[
+          _InBandSummary(pct: inBand / withBand.length, span: range.label),
+          gap,
+        ],
         TrendChart(
           title: 'Temperature',
           unit: '°C',
@@ -162,12 +173,81 @@ class _Charts extends StatelessWidget {
           value: (p) => p.fanMean,
           fixedRange: const (0, 100),
         ),
+        if (hasVision) ...[
+          gap,
+          TrendChart(
+            title: 'Flock: activity',
+            unit: '%',
+            points: points,
+            range: range,
+            color: colors.secondary,
+            value: (p) => p.activity == null ? null : p.activity! * 100,
+            fixedRange: const (0, 100),
+          ),
+          gap,
+          TrendChart(
+            title: 'Flock: huddling',
+            unit: '%',
+            points: points,
+            range: range,
+            color: warn,
+            value: (p) => p.huddling == null ? null : p.huddling! * 100,
+            fixedRange: const (0, 100),
+          ),
+        ],
+        const SizedBox(height: Insets.s),
+        Text('Pinch or use the buttons to zoom, drag to move along the time, touch a curve to read it.',
+            style: Theme.of(context).textTheme.bodySmall, textAlign: TextAlign.center),
       ],
     );
   }
 }
 
-class TrendChart extends StatelessWidget {
+class _InBandSummary extends StatelessWidget {
+  const _InBandSummary({required this.pct, required this.span});
+
+  final double pct;
+  final String span;
+
+  @override
+  Widget build(BuildContext context) {
+    final sev = pct >= 0.9 ? Severity.ok : pct >= 0.7 ? Severity.warning : Severity.critical;
+    final tone = context.status.tone(sev);
+    final text = Theme.of(context).textTheme;
+    return Card(
+      key: const Key('in_band_summary'),
+      color: tone.container,
+      child: Padding(
+        padding: const EdgeInsets.all(Insets.l),
+        child: Row(children: [
+          SizedBox(
+            width: 56,
+            height: 56,
+            child: Stack(fit: StackFit.expand, children: [
+              CircularProgressIndicator(
+                value: pct,
+                strokeWidth: 6,
+                color: tone.color,
+                backgroundColor: tone.color.withValues(alpha: 0.2),
+              ),
+              Center(
+                child: Text('${(pct * 100).round()}%',
+                    style: text.labelLarge?.copyWith(fontWeight: FontWeight.w800, color: tone.onContainer)),
+              ),
+            ]),
+          ),
+          const SizedBox(width: Insets.l),
+          Expanded(
+            child: Text('Air temperature in the target band ${(pct * 100).round()} % of the last $span.',
+                style: text.bodyLarge?.copyWith(color: tone.onContainer, fontWeight: FontWeight.w600)),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+class TrendChart extends StatefulWidget {
   const TrendChart({
     super.key,
     required this.title,
@@ -190,6 +270,45 @@ class TrendChart extends StatelessWidget {
   final double? Function(HistoryPoint)? bandLow;
   final double? Function(HistoryPoint)? bandHigh;
   final (double, double)? fixedRange;
+
+  @override
+  State<TrendChart> createState() => _TrendChartState();
+}
+
+class _TrendChartState extends State<TrendChart> {
+  final _zoom = TransformationController();
+  bool _zoomed = false;
+
+  String get title => widget.title;
+  String get unit => widget.unit;
+  List<HistoryPoint> get points => widget.points;
+  HistoryRange get range => widget.range;
+  Color get color => widget.color;
+  double? Function(HistoryPoint) get value => widget.value;
+  double? Function(HistoryPoint)? get bandLow => widget.bandLow;
+  double? Function(HistoryPoint)? get bandHigh => widget.bandHigh;
+  (double, double)? get fixedRange => widget.fixedRange;
+
+  @override
+  void initState() {
+    super.initState();
+    _zoom.addListener(() {
+      final z = _zoom.value.getMaxScaleOnAxis() > 1.01;
+      if (z != _zoomed) setState(() => _zoomed = z);
+    });
+  }
+
+  @override
+  void dispose() {
+    _zoom.dispose();
+    super.dispose();
+  }
+
+  void _scale(double f) {
+    final m = _zoom.value.clone()..scaleByDouble(f, 1, 1, 1);
+    final s = m.getMaxScaleOnAxis();
+    _zoom.value = s < 1 ? Matrix4.identity() : m;
+  }
 
   double _x(HistoryPoint p) => p.start.millisecondsSinceEpoch.toDouble();
 
@@ -245,6 +364,14 @@ class TrendChart extends StatelessWidget {
     final timeFormat = DateFormat(range == HistoryRange.d7 ? 'd MMM' : 'HH:mm');
     final detailFormat = DateFormat('d MMM HH:mm');
     String at(double x) => detailFormat.format(DateTime.fromMillisecondsSinceEpoch(x.toInt()).toLocal());
+    final vals = points.map(value).whereType<double>().toList();
+    final stats = vals.isEmpty
+        ? null
+        : (
+            min: vals.reduce((a, b) => a < b ? a : b),
+            mean: vals.reduce((a, b) => a + b) / vals.length,
+            max: vals.reduce((a, b) => a > b ? a : b),
+          );
 
     return Card(
       child: Padding(
@@ -270,11 +397,35 @@ class TrendChart extends StatelessWidget {
                 const SizedBox(width: Insets.xs),
                 Text('Target band', style: small),
               ],
+              IconButton(
+                tooltip: 'Zoom in',
+                visualDensity: VisualDensity.compact,
+                icon: const Icon(Icons.zoom_in),
+                onPressed: () => _scale(1.6),
+              ),
+              IconButton(
+                tooltip: 'Reset the zoom',
+                visualDensity: VisualDensity.compact,
+                icon: const Icon(Icons.zoom_out_map),
+                onPressed: _zoomed ? () => _zoom.value = Matrix4.identity() : null,
+              ),
             ]),
+            if (stats != null)
+              Text(
+                'min ${stats.min.toStringAsFixed(1)} · avg ${stats.mean.toStringAsFixed(1)} · max ${stats.max.toStringAsFixed(1)} $unit',
+                style: small?.copyWith(fontFeatures: tabularFigures),
+              ),
             const SizedBox(height: Insets.m),
             SizedBox(
               height: 160,
-              child: LineChart(LineChartData(
+              child: LineChart(
+                transformationConfig: FlTransformationConfig(
+                  scaleAxis: FlScaleAxis.horizontal,
+                  minScale: 1,
+                  maxScale: 12,
+                  transformationController: _zoom,
+                ),
+                LineChartData(
                 minY: minY,
                 maxY: maxY,
                 lineBarsData: bars,
@@ -346,3 +497,4 @@ class TrendChart extends StatelessWidget {
     );
   }
 }
+

@@ -90,6 +90,19 @@ bool parse_config(const char* json, SafetyConfig& c, AgeCurve& curve, std::strin
     c.fault_delay_s = num(fm["fault_delay_s"]);
     c.stuck_on_rpm = num(fm["stuck_on_rpm"]);
     c.loss_debounce_s = num(s["power"]["loss_debounce_s"]);
+    JsonVariantConst bt = s["power"]["battery"];
+    c.has_battery_cfg = !bt.isNull();
+    if (c.has_battery_cfg) {
+        c.batt_low_v = num(bt["low_v"]);
+        c.batt_critical_v = num(bt["critical_v"]);
+        c.batt_supply_lost_below_v = num(bt["supply_lost_below_v"]);
+        c.batt_clear_margin_v = num(bt["clear_margin_v"]);
+        c.batt_debounce_s = num(bt["debounce_s"]);
+        if (!bt["range_v"].isNull()) {
+            c.batt_lo_v = num(bt["range_v"][0]);
+            c.batt_hi_v = num(bt["range_v"][1]);
+        }
+    }
 
     JsonVariantConst sm = s["sms"];
     c.sms_alarm_types.clear();

@@ -3,16 +3,20 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../models/camera.dart';
 import '../models/farm_event.dart';
 import '../models/zone_state.dart';
-import '../services/farm_repository.dart';
+import '../services/camera_client.dart';
+import '../services/farm_data.dart';
 import '../services/link_status.dart';
 import '../theme/app_theme.dart';
 import '../widgets/offline_banner.dart';
 import 'alerts_screen.dart';
+import 'camera_screen.dart';
 import 'control_screen.dart';
-import 'history_screen.dart';
+import 'event_detail_screen.dart';
 import 'farm_screen.dart';
+import 'history_screen.dart';
 import 'live_screen.dart';
 
 /// Three missed state updates (the bridge writes about once a minute).
@@ -22,57 +26,90 @@ const offlineAfter = Duration(seconds: 180);
 /// record a meaningless latency.
 const _deliveryWindow = Duration(hours: 24);
 
+/// How many readings the Live tab keeps in memory for its trend lines.
+const _recentMax = 60;
+
+enum HomeTab { live, camera, alerts, history, control }
+
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
     required this.repo,
     required this.onSignOut,
     this.clock = DateTime.now,
+    this.themeMode = ThemeMode.system,
+    this.onThemeMode,
+    this.onDemo,
+    this.cameraClient,
+    this.initialTab = HomeTab.live,
   });
 
-  final FarmRepository repo;
+  final FarmData repo;
   final VoidCallback onSignOut;
   final DateTime Function() clock;
+  final ThemeMode themeMode;
+  final ValueChanged<ThemeMode>? onThemeMode;
+
+  /// Starts the demo (on the real farm) or leaves it (in the demo).
+  final VoidCallback? onDemo;
+  final CameraClient Function(EdgeLan lan)? cameraClient;
+  final HomeTab initialTab;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  int _tab = 0;
+  late int _tab = widget.initialTab.index;
+  final Set<int> _opened = {};
   ZoneSnapshot? _zone;
   List<FarmEvent> _events = const [];
   bool _eventsLoaded = false;
   String? _role;
   final Set<String> _reported = {};
   final List<StreamSubscription<Object?>> _subs = [];
+  final StreamController<List<FarmEvent>> _eventFeed = StreamController.broadcast();
+  final List<LiveSample> _recent = [];
   late final Timer _ticker;
 
   bool get _isFarmer => _role == 'farmer';
 
   LinkStatus get _link => LinkStatus.evaluate(
-    snapshot: _zone,
-    now: widget.clock().toUtc(),
-    offlineAfter: offlineAfter,
-  );
+        snapshot: _zone,
+        now: widget.clock().toUtc(),
+        offlineAfter: offlineAfter,
+      );
 
   @override
   void initState() {
     super.initState();
+    _opened.add(_tab);
     final r = widget.repo;
     _subs
-      ..add(r.watchZone().listen((z) => _update(() => _zone = z)))
+      ..add(r.watchZone().listen((z) => _update(() {
+            _zone = z;
+            _remember(z.state);
+          })))
       ..add(
         r.watchEvents().listen(
-          (e) => _update(() {
-            _events = e;
-            _eventsLoaded = true;
-          }),
-        ),
+              (e) => _update(() {
+                _events = e;
+                _eventsLoaded = true;
+                _eventFeed.add(e);
+              }),
+            ),
       )
       ..add(r.watchRole().listen((v) => _update(() => _role = v)));
     // The farm going silent produces no new data, so the banner needs its own clock.
     _ticker = Timer.periodic(const Duration(seconds: 5), (_) => _update(() {}));
+  }
+
+  void _remember(ZoneState? s) {
+    if (s == null) return;
+    final at = s.decidedAt ?? s.edgeSeenAt ?? widget.clock().toUtc();
+    if (_recent.isNotEmpty && !at.isAfter(_recent.last.at)) return;
+    _recent.add((at: at, air: s.tAirC, rh: s.rhPct, fan: s.fanPct));
+    if (_recent.length > _recentMax) _recent.removeAt(0);
   }
 
   void _update(VoidCallback change) {
@@ -84,7 +121,7 @@ class _HomeScreenState extends State<HomeScreen> {
   /// Tells the edge this phone received the alert: the event's delivered_at, source of the
   /// alert -> phone KPI. Only the farmer's phone counts.
   void _reportDeliveries() {
-    if (!_isFarmer || !_link.commandsAllowed) return;
+    if (!_isFarmer || !_link.commandsAllowed || widget.repo.isDemo) return;
     final now = widget.clock().toUtc();
     for (final e in _events) {
       final alerted = e.alertedAt;
@@ -105,26 +142,64 @@ class _HomeScreenState extends State<HomeScreen> {
     } on Exception {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Could not refresh. Check the connection.'),
-          ),
+          const SnackBar(content: Text('Could not refresh. Check the connection.')),
         );
       }
     }
   }
 
   Future<void> _refreshZone() => _refresh(() async {
-    final z = await widget.repo.fetchZone();
-    _update(() => _zone = z);
-  });
+        final z = await widget.repo.fetchZone();
+        _update(() => _zone = z);
+      });
 
   Future<void> _refreshEvents() => _refresh(() async {
-    final e = await widget.repo.fetchEvents();
-    _update(() {
-      _events = e;
-      _eventsLoaded = true;
+        final e = await widget.repo.fetchEvents();
+        _update(() {
+          _events = e;
+          _eventsLoaded = true;
+        });
+      });
+
+  void _go(HomeTab t) {
+    HapticFeedback.selectionClick();
+    setState(() {
+      _tab = t.index;
+      _opened.add(_tab);
     });
-  });
+  }
+
+  void _openEvent(FarmEvent e) {
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => EventDetailScreen(
+        eventId: e.id,
+        initial: e,
+        events: _eventFeed.stream,
+        repo: widget.repo,
+        isFarmer: _isFarmer,
+        enabled: _link.commandsAllowed,
+        clientFor: widget.cameraClient,
+        clock: widget.clock,
+      ),
+    ));
+  }
+
+  void _openFarm() {
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => Scaffold(
+        appBar: AppBar(title: const Text('Farm status')),
+        body: FarmScreen(
+          farmId: widget.repo.farmId,
+          zone: widget.repo.zone,
+          state: _zone?.state,
+          link: _link,
+          loading: _zone == null,
+          now: widget.clock().toUtc(),
+          demo: widget.repo.isDemo,
+        ),
+      ),
+    ));
+  }
 
   @override
   void dispose() {
@@ -132,73 +207,141 @@ class _HomeScreenState extends State<HomeScreen> {
     for (final s in _subs) {
       s.cancel();
     }
+    _eventFeed.close();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final link = _link;
+    final now = widget.clock().toUtc();
     final active = _events.where((e) => e.isActive).length;
-    final pages = [
+    final vision = _events.where((e) => e.isVision && e.isActive).length;
+    final pages = <Widget>[
       LiveScreen(
         state: _zone?.state,
         loading: _zone == null,
         onRefresh: _refreshZone,
+        recent: List.of(_recent),
+        onOpenAlerts: () => _go(HomeTab.alerts),
+        onOpenCamera: () => _go(HomeTab.camera),
       ),
+      // built only once opened: the camera streams, and its trend costs reads
+      if (_opened.contains(HomeTab.camera.index))
+        CameraScreen(
+          repo: widget.repo,
+          state: _zone?.state,
+          events: _events,
+          now: now,
+          onOpenEvent: _openEvent,
+          clientFor: widget.cameraClient,
+        )
+      else
+        const SizedBox.shrink(),
       AlertsScreen(
         events: _events,
         loading: !_eventsLoaded,
         repo: widget.repo,
         isFarmer: _isFarmer,
         enabled: link.commandsAllowed,
-        now: widget.clock().toUtc(),
+        now: now,
         onRefresh: _refreshEvents,
+        onOpen: _openEvent,
       ),
+      // built only when opened: each load costs one read per point
+      if (_tab == HomeTab.history.index)
+        HistoryScreen(repo: widget.repo, clock: widget.clock, currentBand: _zone?.state?.bandC)
+      else
+        const SizedBox.shrink(),
       ControlScreen(
         state: _zone?.state,
         repo: widget.repo,
         isFarmer: _isFarmer,
         enabled: link.commandsAllowed,
       ),
-      // built only when opened: each load costs one read per point
-      FarmScreen(
-        farmId: widget.repo.farmId,
-        zone: widget.repo.zone,
-        state: _zone?.state,
-        link: link,
-        loading: _zone == null,
-        now: widget.clock().toUtc(),
-      ),
-      if (_tab == 4)
-        HistoryScreen(
-          repo: widget.repo,
-          clock: widget.clock,
-          currentBand: _zone?.state?.bandC,
-        )
-      else
-        const SizedBox.shrink(),
     ];
+    final demo = widget.repo.isDemo;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Smart Poultry Guardian'),
+        title: Row(children: [
+          const Icon(Icons.egg_alt_outlined),
+          const SizedBox(width: Insets.s),
+          Flexible(
+            child: Text(demo ? 'SPG · Demo farm' : 'Smart Poultry Guardian', overflow: TextOverflow.ellipsis),
+          ),
+        ]),
         actions: [
           IconButton(
-            tooltip: 'Sign out',
-            icon: const Icon(Icons.logout),
-            onPressed: widget.onSignOut,
+            key: const Key('open_farm'),
+            tooltip: 'Farm status',
+            icon: Badge(
+              isLabelVisible: link.kind == LinkKind.farmOffline || link.kind == LinkKind.phoneOffline,
+              smallSize: 10,
+              child: const Icon(Icons.agriculture_outlined),
+            ),
+            onPressed: _openFarm,
+          ),
+          PopupMenuButton<String>(
+            key: const Key('menu'),
+            tooltip: 'More',
+            onSelected: (v) {
+              switch (v) {
+                case 'light':
+                  widget.onThemeMode?.call(ThemeMode.light);
+                case 'dark':
+                  widget.onThemeMode?.call(ThemeMode.dark);
+                case 'system':
+                  widget.onThemeMode?.call(ThemeMode.system);
+                case 'demo':
+                  widget.onDemo?.call();
+                case 'signout':
+                  widget.onSignOut();
+              }
+            },
+            itemBuilder: (_) => [
+              for (final (v, label, icon, mode) in [
+                ('system', 'Theme: like the phone', Icons.brightness_auto, ThemeMode.system),
+                ('light', 'Theme: light', Icons.light_mode_outlined, ThemeMode.light),
+                ('dark', 'Theme: dark', Icons.dark_mode_outlined, ThemeMode.dark),
+              ])
+                CheckedPopupMenuItem(value: v, checked: widget.themeMode == mode, child: Row(children: [
+                  Icon(icon, size: 20),
+                  const SizedBox(width: Insets.s),
+                  Text(label),
+                ])),
+              const PopupMenuDivider(),
+              if (widget.onDemo != null)
+                PopupMenuItem(
+                  key: const Key('menu_demo'),
+                  value: 'demo',
+                  child: Row(children: [
+                    Icon(demo ? Icons.stop_circle_outlined : Icons.play_circle_outline, size: 20),
+                    const SizedBox(width: Insets.s),
+                    Text(demo ? 'Leave the demo' : 'Demo mode (jury)'),
+                  ]),
+                ),
+              PopupMenuItem(
+                value: 'signout',
+                child: Row(children: [
+                  const Icon(Icons.logout, size: 20),
+                  const SizedBox(width: Insets.s),
+                  Text(demo ? 'Back to sign-in' : 'Sign out'),
+                ]),
+              ),
+            ],
           ),
         ],
       ),
       body: Column(
         children: [
+          if (demo) _DemoBanner(onLeave: widget.onDemo),
           OfflineBanner(link: link),
           Expanded(
             child: IndexedStack(
               index: _tab,
               children: [
                 // hidden tabs stop animating, which saves the battery
-                for (final (i, page) in pages.indexed)
-                  TickerMode(enabled: i == _tab, child: page),
+                for (final (i, page) in pages.indexed) TickerMode(enabled: i == _tab, child: page),
               ],
             ),
           ),
@@ -206,15 +349,21 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
-        onDestinationSelected: (i) {
-          HapticFeedback.selectionClick();
-          setState(() => _tab = i);
-        },
+        onDestinationSelected: (i) => _go(HomeTab.values[i]),
         destinations: [
           const NavigationDestination(
             icon: Icon(Icons.speed_outlined),
             selectedIcon: Icon(Icons.speed),
             label: 'Live',
+          ),
+          NavigationDestination(
+            icon: Badge(
+              isLabelVisible: vision > 0,
+              label: Text('$vision'),
+              child: const Icon(Icons.videocam_outlined),
+            ),
+            selectedIcon: const Icon(Icons.videocam),
+            label: 'Camera',
           ),
           NavigationDestination(
             icon: Badge(
@@ -225,24 +374,47 @@ class _HomeScreenState extends State<HomeScreen> {
               label: Text('$active'),
               child: const Icon(Icons.notifications_outlined),
             ),
+            selectedIcon: const Icon(Icons.notifications),
             label: 'Alerts',
+          ),
+          const NavigationDestination(
+            icon: Icon(Icons.show_chart),
+            label: 'History',
           ),
           const NavigationDestination(
             icon: Icon(Icons.tune_outlined),
             selectedIcon: Icon(Icons.tune),
             label: 'Control',
           ),
-          const NavigationDestination(
-            icon: Icon(Icons.agriculture_outlined),
-            selectedIcon: Icon(Icons.agriculture),
-            label: 'Farm',
-          ),
-          const NavigationDestination(
-            icon: Icon(Icons.show_chart),
-            label: 'History',
-          ),
         ],
       ),
+    );
+  }
+}
+
+class _DemoBanner extends StatelessWidget {
+  const _DemoBanner({this.onLeave});
+
+  final VoidCallback? onLeave;
+
+  @override
+  Widget build(BuildContext context) {
+    final tone = context.status.tone(Severity.info);
+    return Container(
+      key: const Key('demo_banner'),
+      width: double.infinity,
+      color: tone.container,
+      padding: const EdgeInsets.fromLTRB(Insets.l, Insets.xs, Insets.xs, Insets.xs),
+      child: Row(children: [
+        Icon(Icons.science_outlined, color: tone.onContainer, size: 20),
+        const SizedBox(width: Insets.s),
+        Expanded(
+          child: Text('Demo: a simulated day, 2 min per second. No real data.',
+              style: TextStyle(color: tone.onContainer, fontWeight: FontWeight.w600)),
+        ),
+        if (onLeave != null)
+          TextButton(onPressed: onLeave, child: Text('Leave', style: TextStyle(color: tone.onContainer))),
+      ]),
     );
   }
 }

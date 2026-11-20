@@ -58,11 +58,12 @@ struct SmsSent {
 struct Outputs {
     Mode mode = Mode::FALLBACK;
     double requested_pct = 0, fan_pct = 0;
-    std::optional<double> t_air, rh, rpm, t_ref, t_out;
+    std::optional<double> t_air, rh, rpm, t_ref, t_out, battery_v;
+    std::optional<bool> mains_ok;          // nullopt: no mains sense fitted
     std::string sensor_status;             // ok | degraded | failed
     std::vector<std::string> overrides;
     std::vector<std::string> active_alarms;   // sorted
-    bool fan_running = false, mains_ok = true, edge_link = false;
+    bool fan_running = false, edge_link = false;
     double age_days = 0;
     AgeTarget target;
     std::vector<AlarmTransition> alarms;   // transitions this tick
@@ -101,7 +102,10 @@ private:
     bool agent_fresh(double now) const;
     double thermostat(double t_air, const AgeTarget& tgt);
     bool hysteretic(const std::string& name, bool set_cond, bool reset_cond) const;
-    bool supervise_fan(double pct, std::optional<double> rpm, bool mains_ok, double now);
+    bool supervise_fan(double pct, std::optional<double> rpm, std::optional<bool> mains_ok,
+                       std::optional<double> battery_v, double now);
+    void supervise_battery(std::optional<double> v, double now);
+    std::optional<double> battery_v();
     void supervise_edge(bool mains_ok, double now);
     void supervise_sms(double now);
     void set_alarm(const std::string& name, bool active, double now, const std::string& detail);
@@ -127,6 +131,7 @@ private:
     bool cloud_ok_ = true;
     std::optional<double> degraded_since_, mains_bad_since_, fan_low_since_, fan_on_since_, mains_off_at_,
         sms_down_since_;
+    std::map<std::string, double> batt_low_since_;
     std::map<std::string, Alarm> alarms_;
     std::vector<AlarmTransition> out_alarms_;
 };

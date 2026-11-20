@@ -3,12 +3,15 @@ import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 
 import '../models/farm_event.dart';
-import '../services/farm_repository.dart';
+import '../services/farm_data.dart';
 import '../theme/app_theme.dart';
 import '../widgets/feedback_states.dart';
 import '../widgets/offline_banner.dart' show timeSince;
+import 'event_detail_screen.dart' show eventLook;
 
-class AlertsScreen extends StatelessWidget {
+enum AlertFilter { active, all, climate, camera }
+
+class AlertsScreen extends StatefulWidget {
   const AlertsScreen({
     super.key,
     required this.events,
@@ -18,21 +21,45 @@ class AlertsScreen extends StatelessWidget {
     required this.enabled,
     required this.now,
     required this.onRefresh,
+    this.onOpen,
   });
 
   final List<FarmEvent> events;
   final bool loading;
-  final FarmRepository repo;
+  final FarmData repo;
   final bool isFarmer;
   final bool enabled;
   final DateTime now;
   final Future<void> Function() onRefresh;
 
+  /// Opens the alert's timeline (and its camera evidence).
+  final void Function(FarmEvent)? onOpen;
+
+  @override
+  State<AlertsScreen> createState() => _AlertsScreenState();
+}
+
+class _AlertsScreenState extends State<AlertsScreen> {
+  AlertFilter _filter = AlertFilter.all;
+
+  static const _climate = {
+    'heat_stress', 'cold_stress', 'heat_emergency', 'cold_emergency', 'high_humidity', 'low_humidity',
+  };
+
+  bool _keep(FarmEvent e) => matches(_filter, e);
+
+  static bool matches(AlertFilter f, FarmEvent e) => switch (f) {
+        AlertFilter.all => true,
+        AlertFilter.active => e.isActive || e.needsAck,
+        AlertFilter.climate => _climate.contains(e.type),
+        AlertFilter.camera => e.isVision || e.type == 'behaviour_not_climate',
+      };
+
   Future<void> _send(BuildContext context, FarmEvent e, String action) async {
     final messenger = ScaffoldMessenger.of(context);
     HapticFeedback.mediumImpact();
     try {
-      await repo.sendFeedback(e.id, action);
+      await widget.repo.sendFeedback(e.id, action);
       messenger.showSnackBar(const SnackBar(content: Text('Sent')));
     } on Exception {
       messenger.showSnackBar(
@@ -43,44 +70,88 @@ class AlertsScreen extends StatelessWidget {
     }
   }
 
+  Widget _filters(BuildContext context) {
+    final count = {
+      for (final f in AlertFilter.values) f: widget.events.where((e) => matches(f, e)).length,
+    };
+    String label(AlertFilter f) => switch (f) {
+          AlertFilter.active => 'Needs you',
+          AlertFilter.all => 'All',
+          AlertFilter.climate => 'Climate',
+          AlertFilter.camera => 'Camera',
+        };
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.fromLTRB(Insets.l, Insets.m, Insets.l, 0),
+      child: Row(children: [
+        for (final f in AlertFilter.values) ...[
+          FilterChip(
+            key: Key('filter_${f.name}'),
+            label: Text('${label(f)} (${count[f]})'),
+            selected: _filter == f,
+            onSelected: (_) {
+              HapticFeedback.selectionClick();
+              setState(() => _filter = f);
+            },
+          ),
+          const SizedBox(width: Insets.s),
+        ],
+      ]),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    if (loading) return const SkeletonGroup(heights: [168, 168, 168]);
-    return RefreshIndicator(
-      onRefresh: onRefresh,
-      child: events.isEmpty
-          ? const CenteredScroll(
-              child: EmptyState(
-                icon: Icons.check_rounded,
-                severity: Severity.ok,
-                title: 'All clear',
-                message: 'No alerts so far. You will be notified if something needs you.',
-              ),
-            )
-          : ListView.separated(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(Insets.l),
-              itemCount: events.length,
-              separatorBuilder: (_, _) => const SizedBox(height: Insets.m),
-              itemBuilder: (context, i) => _AlertCard(
-                event: events[i],
-                now: now,
-                isFarmer: isFarmer,
-                enabled: enabled,
-                send: (action) => _send(context, events[i], action),
-              ),
-            ),
+    if (widget.loading) return const SkeletonGroup(heights: [168, 168, 168]);
+    final events = widget.events.where(_keep).toList();
+    return Column(
+      children: [
+        if (widget.events.isNotEmpty) _filters(context),
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: widget.onRefresh,
+            child: events.isEmpty
+                ? CenteredScroll(
+                    child: EmptyState(
+                      icon: Icons.check_rounded,
+                      severity: Severity.ok,
+                      title: 'All clear',
+                      message: widget.events.isEmpty
+                          ? 'No alerts so far. You will be notified if something needs you.'
+                          : 'Nothing in this list. Other alerts are under All.',
+                    ),
+                  )
+                : ListView.separated(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.all(Insets.l),
+                    itemCount: events.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: Insets.m),
+                    itemBuilder: (context, i) => _AlertCard(
+                      key: ValueKey(events[i].id),
+                      event: events[i],
+                      now: widget.now,
+                      isFarmer: widget.isFarmer,
+                      enabled: widget.enabled,
+                      send: (action) => _send(context, events[i], action),
+                      open: widget.onOpen == null ? null : () => widget.onOpen!(events[i]),
+                    ),
+                  ),
+          ),
+        ),
+      ],
     );
   }
 }
 
 class _AlertCard extends StatelessWidget {
   const _AlertCard({
+    super.key,
     required this.event,
     required this.now,
     required this.isFarmer,
     required this.enabled,
     required this.send,
+    this.open,
   });
 
   final FarmEvent event;
@@ -88,25 +159,19 @@ class _AlertCard extends StatelessWidget {
   final bool isFarmer;
   final bool enabled;
   final void Function(String action) send;
+  final VoidCallback? open;
 
   @override
   Widget build(BuildContext context) {
     final e = event;
-    final (severity, icon) = switch (e.priority) {
-      'critical' => (Severity.critical, Icons.error_outline),
-      'high' => (Severity.warning, Icons.warning_amber_rounded),
-      'medium' => (Severity.info, Icons.info_outline),
-      _ => (Severity.neutral, Icons.notes),
-    };
+    final (severity, icon) = eventLook(e);
     final tone = context.status.tone(severity);
     final colors = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     final active = e.isActive;
     final ink = active ? tone.onContainer : colors.onSurface;
     final started = e.startedAt;
-    final title = e.title.isEmpty
-        ? e.title
-        : e.title[0].toUpperCase() + e.title.substring(1);
+    final title = e.headline;
     return Card(
       color: active ? tone.container : null,
       shape: RoundedRectangleBorder(
@@ -115,18 +180,26 @@ class _AlertCard extends StatelessWidget {
           color: tone.color.withValues(alpha: active ? 0.7 : 0.3),
         ),
       ),
-      child: Padding(
+      child: InkWell(
+        key: Key('open_${e.id}'),
+        onTap: open == null
+            ? null
+            : () {
+                HapticFeedback.selectionClick();
+                open!();
+              },
+        child: Padding(
         padding: const EdgeInsets.all(Insets.l),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Icon(
+                Hero(tag: 'event_${e.id}', child: Icon(
                   icon,
                   color: active ? tone.onContainer : tone.color,
                   size: 28,
-                ),
+                )),
                 const SizedBox(width: Insets.m),
                 Expanded(
                   child: Text(
@@ -157,8 +230,8 @@ class _AlertCard extends StatelessWidget {
               [
                 e.statusLabel,
                 if (started != null) timeSince(started, now),
-                if (e.verdict == 'confirm') 'Confirmed',
-                if (e.verdict == 'reject') 'False alarm',
+                if (e.confirmed) 'Confirmed',
+                if (e.rejected) 'False alarm',
               ].join(' · '),
               style: text.bodyMedium?.copyWith(
                 color: ink,
@@ -203,8 +276,17 @@ class _AlertCard extends StatelessWidget {
                 ],
               ),
             ],
+            if (open != null) ...[
+              const SizedBox(height: Insets.s),
+              Align(
+                alignment: Alignment.centerRight,
+                child: Text(e.isVision ? 'Clip and timeline ›' : 'Timeline ›',
+                    style: text.labelLarge?.copyWith(color: ink, fontWeight: FontWeight.w800)),
+              ),
+            ],
           ],
         ),
+      ),
       ),
     );
   }

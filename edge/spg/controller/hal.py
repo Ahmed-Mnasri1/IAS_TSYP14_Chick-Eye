@@ -53,7 +53,17 @@ class Tachometer(Protocol):
 
 
 class PowerMonitor(Protocol):
+    """Mains sense (PC817 opto module). Optional: a battery-only build has none."""
+
     def mains_ok(self) -> bool: ...
+
+
+class BatteryMonitor(Protocol):
+    """Voltage of the 12 V battery that feeds the fan and the controller (divider on an ADC pin).
+    Optional. On the battery-only pilot (materiels/, 2026-11-20) it replaces mains sensing."""
+
+    def read_v(self) -> float | None:
+        """Volts, or None if it cannot be read."""
 
 
 class SmsModem(Protocol):
@@ -69,13 +79,14 @@ class ControllerHal:
     sensors: list[THSensor]
     fan: FanDriver
     tach: Tachometer
-    power: PowerMonitor
+    power: PowerMonitor | None   # None: no mains sense fitted (no power_loss from the mains)
     sms: SmsModem
     # further actuators as (kind, driver), e.g. a second fan: [("fan", fan2)]
     actuators: list[tuple[str, Actuator]] = field(default_factory=list)
     # Optional probes reported in telemetry for the KPIs and for context. Never used to regulate.
     ref_probe: TempProbe | None = None       # reference T at chick level, separate from the control probes
     outdoor_probe: TempProbe | None = None   # outdoor T, in the shade
+    battery: BatteryMonitor | None = None    # 12 V battery voltage: battery_low / battery_critical alarms
 
     def __post_init__(self) -> None:
         self._by_kind: dict[str, list[Actuator]] = {k: [] for k in ACTUATOR_KINDS}

@@ -5,7 +5,7 @@ PC, SMS through an Android phone. The commands are for PowerShell, from the repo
 (`C:\Users\TUF GAMING\Desktop\tsyp`). Pins: `firmware/README.md`. Wiring: `docs/wiring/guide.md`.
 Gate 1 itself: `docs/bench_gate1.md`.
 
-## 1. The phone as SMS gateway (prototype, instead of the GSM module)
+## 1. The phone as SMS gateway (D10, the default SMS backend)
 
 App: **SMS Gateway for Android** (open source, by capcom6; https://sms-gate.app, also on Google Play
 and as an APK on https://github.com/capcom6/android-sms-gateway/releases). The phone needs a SIM
@@ -29,12 +29,14 @@ that can send SMS.
    `/health` answers `"status":"pass"`, and the test SMS arrives. If the PC cannot reach the phone
    through the hotspot, the ESP32 will not either: set `host` below to the address the app shows.
 7. Copy `config/secrets.local.example.yaml` to `config/secrets.local.yaml` (git-ignored) and fill in
-   the real numbers, `backend: phone_gateway`, and the hotspot name, its password, the app's username
-   and password. `host: auto` means "the phone that shares the hotspot".
+   the real numbers and the hotspot name, its password, the app's username and password. The backend
+   is `phone_gateway` by default (`config/safety.yaml` `sms.backend`). `host: auto` means "the phone
+   that shares the hotspot".
 
 The ESP32 checks the phone every 30 s. If it cannot reach it for 60 s (hotspot off, app stopped,
 wrong password), the controller raises **sms_unavailable**: the app gets a push, the fan control
-goes on. For the GSM module later: `backend: sim800l` and wire it as in the README.
+goes on. A SIM800L stays a later option in the code only (`backend: sim800l`, build `esp32dev_sim800l`);
+it is not bought or wired for the pilot.
 
 ## 2. When the parts arrive: one bench sketch per part, in this order
 
@@ -45,18 +47,18 @@ edge\.venv\Scripts\pio run -d firmware\tests_bench -e <sketch> -t upload --uploa
 edge\.venv\Scripts\pio device monitor -b 115200 -p COM5
 ```
 
+The parts are those of `materiels/` (battery pilot); wiring and the electrical warnings in `docs/wiring/guide.md`.
+
 | # | Part | Sketch | Pass |
 |---|---|---|---|
-| 1 | Both SHT31 | `i2c_scan`, then `sht31` | 0x44 and 0x45 answer; both read, less than 2 °C apart |
-| 2 | DS18B20 | `ds18b20` | 1 probe found, never 85.00 |
-| 3 | Relay | `relay` | Clicks; COM–NO continuity when closed |
-| 4 | Fan | `fan_pwm` | Speed follows the PWM steps |
-| 5 | Tachometer | `tach` | rpm at 20, 50, 100 %, and 0 with the relay open. Divide rpm by PWM %: if far from 30, set `fan_monitor.rpm_per_pct` in `config/safety.yaml` |
-| 6 | Mains module | `mains` | Mains on and off. Note the level it shows **with mains present**: if HIGH, set `-DSPG_MAINS_PRESENT_LEVEL=HIGH` in `firmware/platformio.ini` (`esp32dev`). A 50 Hz signal works either way |
-| 7 | Battery divider | `battery` | Voltage close to a multimeter's |
-| 8 | Phone gateway | section 1, step 6 | Test SMS received |
+| 1 | SHT31 | `i2c_scan`, then `sht31` | 0x44 answers and reads plausibly |
+| 2 | DHT22 | `dht22` | Within 2 °C of the SHT31, under 5 % failed reads |
+| 3 | Battery divider | `battery` | Voltage within 0.1 V of a multimeter on P+ / P− |
+| 4 | Fan (NPN stage) | `fan_pwm` | Speed follows the PWM steps. Faster at low % means no inversion: `-DSPG_HW_FAN_PWM_INVERTED=0` |
+| 5 | Tachometer | `tach` | rpm at 20, 50, 100 % and 0 %. Divide rpm by PWM %: if far from 30, set `fan_monitor.rpm_per_pct` in `config/safety.yaml` |
+| 6 | Phone gateway | section 1, step 6 | Test SMS received |
 
-`gsm` only if a SIM800L replaces the phone.
+Optional parts only (`esp32dev_full`): `ds18b20`, `relay`, `mains`.
 
 ## 3. Flash the real firmware
 

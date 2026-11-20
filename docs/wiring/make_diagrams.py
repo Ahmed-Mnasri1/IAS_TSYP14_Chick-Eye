@@ -1,4 +1,5 @@
-"""Draws the wiring diagrams of docs/wiring/guide.md as SVG and PNG.
+"""Draws the wiring diagrams of docs/wiring/guide.md as SVG and PNG, and the corrected wiring map
+of materiels/ (the parts we buy, 2026-11-20: 3S Li-ion pack, no mains, no SIM800L).
 
     pip install matplotlib
     python docs/wiring/make_diagrams.py
@@ -88,192 +89,238 @@ class Sheet:
         self.fig.savefig(OUT / f"{self.name}.png", dpi=170, facecolor="white")
         plt.close(self.fig)
 
+    def save_also(self, folder: Path, name: str):
+        """Also write this sheet under another folder and name (the wiring map of materiels/)."""
+        folder.mkdir(parents=True, exist_ok=True)
+        self.fig.savefig(folder / f"{name}.svg", facecolor="white")
+        self.fig.savefig(folder / f"{name}.png", dpi=170, facecolor="white")
+
+
+MATERIELS = OUT.parents[1] / "materiels"
+GREEN_DARK = "#0f7a3a"
+
 
 def overview():
-    s = Sheet("01_vue_ensemble", "Vue d'ensemble du système")
-    s.zone(3, 8, 18, 74, "230 V")
-    s.part(5, 58, 14, 14, "Secteur", "L, N, terre", fill="#ffffff")
-    s.wire([(19, 65), (30, 65), (30, 76), (34, 76)], BROWN, lw=POWER)
-    s.wire([(19, 63), (27, 63), (27, 46), (34, 46)], BROWN, lw=POWER)
-    s.wire([(19, 61), (24, 61), (24, 14), (34, 14)], BROWN, lw=POWER)
-    s.part(34, 70, 17, 12, "LRS-35-12", "230 V > 12 V", fill=PSU_FILL)
-    s.part(34, 40, 17, 12, "Module PC817", "détection 230 V", fill=PSU_FILL)
-    s.part(34, 8, 17, 12, "Alim. Pi 15 W", "USB-C 5,1 V", fill=PSU_FILL)
-
-    s.wire([(51, 76), (58, 76)], RED, "12 V", lw=POWER)
-    s.part(58, 72, 10, 8, "Fusible", "2 A")
-    s.wire([(68, 76), (118, 76)], RED, "+12 V protégé", frac=0.72, lw=POWER)
-    s.wire([(72, 76), (72, 66)], RED, lw=POWER)
-    s.dot(72, 76, RED)
-    s.part(64, 56, 16, 10, "Buck", "12 V > 5,0 V")
-    s.wire([(80, 61), (87, 61)], ORANGE, "5 V", lw=POWER)
-    s.part(87, 56, 16, 10, "TP4056 + DW01", "charge, protection")
-    s.wire([(95, 56), (95, 52)], BROWN, lw=POWER)
-    s.part(87, 42, 16, 10, "2 × 18650", "en parallèle")
-    s.part(64, 42, 16, 9, "MT3608", "réglé à 5,0 V")
-    s.wire([(87, 58), (83.5, 58), (83.5, 46.5), (80, 46.5)], BROWN, "VBAT", at=1, lw=POWER)
-    s.wire([(103, 61), (112, 61), (112, 37), (118, 37)], BROWN, "VBAT 3,7 à 4,2 V", at=1, frac=0.5, lw=POWER)
-    s.wire([(72, 42), (72, 36)], ORANGE, "5 V", lw=POWER)
-
-    s.part(58, 10, 26, 26, "ESP32-DevKitC-32E", "boucle de sécurité", fill=ESP_FILL)
-    s.wire([(51, 46), (54, 46), (54, 30), (58, 30)], PURPLE, "GPIO33", at=1)
-    s.part(34, 22, 17, 13, "Raspberry Pi 4", "agent, MQTT, cloud", fill=ESP_FILL)
-    s.wire([(42.5, 20), (42.5, 22)], ORANGE, lw=POWER)
-    s.wire([(51, 26), (55, 26), (55, 18), (58, 18)], BLACK, "USB", at=1, lw=4.5)
-
-    s.part(118, 70, 19, 12, "Relais", "CH1, contact NO")
-    s.part(118, 50, 19, 13, "Ventilateur 12 V", "4 fils, PWM + tachy")
-    s.wire([(127.5, 70), (127.5, 63)], RED, "NO", lw=POWER)
-    s.wire([(84, 32), (108, 32), (108, 73), (118, 73)], GREEN, "GPIO26", at=1, frac=0.8)
-    s.wire([(84, 29), (105, 29), (105, 58), (118, 58)], BLUE, "PWM GPIO25", at=1, frac=0.25)
-    s.wire([(84, 26), (115, 26), (115, 54), (118, 54)], YELLOW, "TACH GPIO34", at=1, frac=0.14)
-
-    s.part(118, 26, 19, 14, "Module GSM", "SIM800L ou A7670\n+ 1000 µF")
-    s.wire([(84, 20), (112, 20), (112, 30), (118, 30)], BLUE, "UART2 GPIO16, 17, RST 18", frac=0.45)
-
-    s.part(88, 3, 22, 11, "SHT31 × 2", "I²C 0x44 et 0x45\nGPIO21, GPIO22")
-    s.part(113, 3, 24, 11, "DS18B20", "1-Wire, référence")
-    s.wire([(84, 11), (88, 11)], BLUE)
-    s.wire([(84, 16), (125, 16), (125, 14)], YELLOW, "GPIO13", frac=0.75)
-    s.note(3, 1.2, 80, 5.2, ["Tous les GND sont reliés entre eux (voir le schéma d'alimentation). La batterie secourt",
-                             "seulement l'ESP32 et le GSM : le ventilateur et le Pi s'arrêtent pendant une coupure."], size=8.6)
+    """The whole pilot controller. Also the corrected wiring map of materiels/."""
+    s = Sheet("01_vue_ensemble", "Pilote sur batterie : 3S Li-ion → fusible → ventilateur et buck → ESP32 et capteurs  •  power bank → Pi 4",
+              w=150, h=96)
+    s.ax.texts[0].set_fontsize(12.5)
+    # battery, charger, fuse
+    s.part(3, 66, 24, 18, "Pack 3S Li-ion + BMS", "12,6 V pleine, 10,8 V nominale\nBMS à équilibrage", fill=PSU_FILL)
+    s.part(3, 46, 24, 12, "Chargeur 12,6 V CC/CV", "Li-ion 3S, sur P+ / P−\njamais un chargeur plomb", fill="#ffffff")
+    s.wire([(15, 58), (15, 66)], GREY, "charge", lw=2.2, frac=0.5)
+    s.wire([(27, 78), (33, 78)], RED, lw=POWER)
+    s.part(33, 74, 12, 8, "Fusible", "3 A (pas 10 A)")
+    s.wire([(45, 78), (100, 78)], RED, "+12 V protégé", frac=0.55, lw=POWER)
+    # fan
+    s.part(100, 68, 22, 16, "Ventilateur 12 V PWM", "4 fils, sans relais")
+    s.wire([(56, 78), (56, 66)], RED, lw=POWER)
+    s.dot(56, 78, RED)
+    s.part(47, 54, 18, 12, "Buck 12 V → 5 V", "réglé à 5,0 V, ≥ 3 A")
+    s.wire([(65, 60), (72, 60), (72, 46)], ORANGE, "5 V", at=0, lw=POWER)
+    # ESP32
+    s.part(58, 18, 30, 28, "ESP32-DevKitC V4", "boucle de sécurité\n(diode D3 sur l'USB)", fill=ESP_FILL)
+    s.tag(72, 51, "VIN / 5V", ORANGE, 8)
+    # NPN stage and tach
+    s.part(100, 46, 22, 14, "Étage NPN", "BC547 / 2N2222\n1 kΩ base, 10 kΩ tirage")
+    s.wire([(88, 40), (94, 40), (94, 53), (100, 53)], BLUE, "GPIO25", at=1, frac=0.5)
+    s.wire([(111, 60), (111, 68)], BLUE, "PWM", lw=2.4)
+    s.wire([(88, 36), (123, 36), (123, 76), (122, 76)], YELLOW, "TACH GPIO34, 10 kΩ → 3V3", at=0, frac=0.6)
+    # battery divider
+    s.part(124, 46, 23, 14, "Pont 47 k / 10 k", "+ 100 nF\n12,6 V → 2,2 V")
+    s.wire([(96, 78), (96, 85), (135.5, 85), (135.5, 60)], RED, "+12 V", at=1, frac=0.85, lw=2.2)
+    s.dot(96, 78, RED)
+    s.wire([(88, 32), (135.5, 32), (135.5, 46)], BROWN, "GPIO39", at=0, frac=0.86)
+    # sensors on 3V3
+    s.part(96, 3, 22, 14, "SHT31", "I²C 0x44\nVIN sur 3V3")
+    s.part(122, 3, 25, 14, "DHT22", "GPIO4, 10 kΩ → 3V3\nVCC sur 3V3")
+    s.wire([(88, 26), (107, 26), (107, 17)], GREEN, "SDA 21 / SCL 22", at=0, frac=0.45)
+    s.wire([(88, 22), (134.5, 22), (134.5, 17)], YELLOW, "DATA GPIO4", at=0, frac=0.8)
+    s.wire([(76, 18), (76, 12), (96, 12)], PINK, "3V3", at=1, frac=0.3)
+    # Pi
+    s.part(3, 24, 22, 14, "Power bank", "5 V / 3 A, USB-C PD", fill=PSU_FILL)
+    s.part(30, 24, 22, 14, "Raspberry Pi 4", "agent, MQTT, cloud", fill=ESP_FILL)
+    s.wire([(25, 31), (30, 31)], BLUE, lw=POWER)
+    s.wire([(52, 28), (58, 28)], BLACK, "USB", lw=4.5)
+    s.tag(30, 20.5, "5 V du power bank : jamais relié au 5 V du buck (diode D3)", RED, 7.6)
+    # ground
+    gy = 9.5
+    s.wire([(29, gy), (92, gy)], BLACK, "GND commun : P− du BMS (jamais B−)", frac=0.5, lw=4.5)
+    s.wire([(27, 70), (29, 70), (29, gy)], BLACK, "P−", at=1, frac=0.1, lw=2.6)
+    s.dot(29, gy, BLACK)
+    for x, y in [(56, 54), (64, 18)]:
+        s.wire([(x, y), (x, gy)], BLACK, lw=2.2)
+        s.dot(x, gy, BLACK)
+    s.wire([(104, 46), (104, 43), (91, 43), (91, gy)], BLACK, lw=2.2)
+    s.dot(91, gy, BLACK)
+    s.note(3, 86.5, 144, 5, ["Aucun SIM800L : les SMS passent par le téléphone passerelle (D10, Wi-Fi). Pas de secteur, pas de relais, pas de DS18B20. "
+                             "Capteurs et tirages sur 3V3, jamais sur 5 V."], size=8.4)
+    s.save_also(MATERIELS, "wiring_map")
     s.save()
 
 
 def power():
-    s = Sheet("02_alimentation", "Alimentation : 12 V, 5 V, batterie et masse commune")
-    s.zone(3, 44, 29, 39, "230 V : personne qualifiée")
-    s.part(5, 58, 9, 18, "Arrivée", fill="#ffffff")
-    s.part(16, 58, 14, 18, "LRS-35-12", fill=PSU_FILL)
-    a = s.pin(16, 71, "L", "r")
-    b = s.pin(16, 67, "N", "r")
-    c = s.pin(16, 63, "PE", "r")
-    s.wire([(14, 71), a], BROWN, lw=POWER)
-    s.wire([(14, 67), b], BLUE, lw=POWER)
-    s.wire([(14, 63), c], GREEN, lw=POWER)
-    vp = s.pin(30, 71, "V+", "l")
-    vm = s.pin(30, 63, "V−", "l")
-    s.ax.text(17.5, 51, "Régler la sortie à 12,0 V\nau potentiomètre V.ADJ", ha="center", va="center", fontsize=8.6, color=MAINS_EDGE)
-
-    s.wire([vp, (34.5, 71), (34.5, 81), (36.5, 81)], RED, lw=POWER)
-    s.tag(34.5, 85.5, "+12 V", RED)
-    s.part(36.5, 77, 10, 8, "Fusible", "2 A")
-    s.wire([(46.5, 81), (120, 81)], RED, "+12 V protégé (après le fusible)", frac=0.78, lw=POWER)
-    s.part(120, 76, 17, 9, "Relais COM", "vers le ventilateur")
-
-    s.part(50, 48, 17, 18, "Buck 12 V > 5 V", "LM2596 ou MP1584")
-    ip = s.pin(50, 56, "IN+", "r")
-    s.wire([(48.5, 81), (48.5, 56), ip], RED, lw=POWER)
-    s.dot(48.5, 81, RED)
-    im = s.pin(53, 48, "IN−", "u")
-    bo = s.pin(67, 56, "OUT+", "l")
-    bg = s.pin(64, 48, "OUT−", "u")
-    s.part(79, 48, 20, 18, "TP4056 + DW01", "charge 18650")
-    ti = s.pin(79, 56, "IN+", "r")
-    tm = s.pin(82, 48, "IN−", "u")
-    top = s.pin(99, 56, "OUT+", "l")
-    tom = s.pin(96, 48, "OUT−", "u")
-    s.wire([bo, ti], ORANGE, "5,0 V", lw=POWER)
-
-    s.part(72, 69, 28, 9, "2 × 18650 en parallèle")
-    b1 = s.pin(83, 69, "B+", "u")
-    b2 = s.pin(92, 69, "B−", "u")
-    s.wire([(83, 66), b1], BROWN, lw=POWER)
-    s.wire([(92, 66), b2], BLACK, lw=POWER)
-    s.pin(83, 66, "", "u")
-    s.pin(92, 66, "", "u")
-    s.tag(111, 72.5, "B− n'est PAS la masse commune", RED, 8.2)
-
-    s.wire([top, (112, 56)], BROWN, lw=POWER)
-    s.tag(106.5, 59.5, "VBAT", BROWN)
-    s.dot(105, 56, BROWN)
-    s.dot(108, 56, BROWN)
-    s.part(112, 48, 25, 18, "Module GSM", "alimentation à part,\n2 A en pointe")
-    s.pin(112, 56, "VBAT", "r")
-    s.part(120, 34, 17, 8, "1000 µF", "(+) sur VBAT")
-    s.wire([(108, 56), (108, 38), (120, 38)], BROWN, lw=POWER)
-    s.wire([(128.5, 34), (128.5, 22)], BLACK, lw=POWER)
-    s.tag(128.5, 28, "(−)", BLACK)
-
-    s.part(66, 28, 20, 14, "MT3608", "réglé à 5,0 V")
-    mi = s.pin(86, 33, "IN+", "l")
-    mo = s.pin(66, 33, "OUT+", "r")
-    mg = s.pin(76, 28, "GND", "u")
-    s.wire([(105, 56), (105, 33), mi], BROWN, at=1, lw=POWER)
-
-    s.part(36, 28, 18, 14, "ESP32 DevKitC", fill=ESP_FILL)
-    ev = s.pin(54, 33, "5V", "l")
-    eg = s.pin(36, 33, "GND", "r")
-    s.wire([mo, ev], ORANGE, "5,0 V", frac=0.72, lw=POWER)
-    s.part(36, 14, 18, 11, "Relais", fill=PART_FILL)
-    rv = s.pin(54, 21, "VCC", "l")
-    rg = s.pin(54, 17, "GND", "l")
-    s.wire([(60, 33), (60, 21), rv], ORANGE, lw=POWER)
-    s.dot(60, 33, ORANGE)
-
-    gy = 9
-    s.wire([(5, gy), (136, gy)], BLACK, "MASSE COMMUNE (bornier Wago)", frac=0.25, lw=5)
-    s.wire([vm, (33, 63), (33, gy)], BLACK, lw=POWER)
-    s.wire([eg, (33, 33)], BLACK, lw=POWER)
-    s.dot(33, 33, BLACK)
-    s.wire([im, (53, 45), (58, 45), (58, gy)], BLACK, lw=POWER)
-    s.wire([bg, (64, 45), (58, 45)], BLACK, lw=POWER)
-    s.dot(58, 45, BLACK)
-    s.wire([rg, (57, 17), (57, gy)], BLACK, lw=POWER)
-    s.wire([mg, (76, gy)], BLACK, lw=POWER)
-    s.wire([tom, (96, gy)], BLACK, lw=POWER)
-    s.wire([tm, (82, 45), (96, 45)], BLACK, lw=POWER)
-    s.dot(96, 45, BLACK)
-    s.part(100, 13, 15, 9, "Ventilateur", "fil noir")
-    s.wire([(107.5, 13), (107.5, gy)], BLACK, lw=POWER)
-    s.part(120, 13, 17, 9, "Module GSM", "GND")
-    s.wire([(128.5, 13), (128.5, gy)], BLACK, lw=POWER)
-    s.dot(33, gy, BLACK)
-    s.note(3, 1.3, 134, 5.2, ["Avant de relier quoi que ce soit : régler le buck et le MT3608 à 5,0 V au multimètre (ils sortent souvent une autre tension).",
-                              "IN− et OUT− du TP4056 sont reliés sur la carte : vérifie-le en continuité. Prends toujours la masse sur OUT−, jamais sur B−."], size=8.7)
+    s = Sheet("02_alimentation", "Alimentation : pack 3S, BMS, fusible, buck et masse commune", h=86)
+    s.part(4, 52, 30, 26, "3 cellules Li-ion en série", "mêmes modèle, lot et charge\n(3,6 V nominale chacune)", fill=PSU_FILL)
+    s.part(4, 26, 30, 20, "BMS 3S à équilibrage", "≥ 10 A, coupe vers 2,5-3,0 V\npar cellule : trop tard", fill=PSU_FILL)
+    for i, name in enumerate(["B−", "B1", "B2", "B+"]):
+        x = 8 + i * 7.5
+        s.pin(x, 46, name, "u")
+        s.wire([(x, 46), (x, 52)], BLACK if name == "B−" else BROWN, lw=2.2)
+    pp = s.pin(34, 40, "P+", "l")
+    pm = s.pin(34, 31, "P−", "l")
+    s.wire([pp, (40, 40), (40, 70), (46, 70)], RED, lw=POWER)
+    s.part(46, 66, 13, 8, "Fusible", "3 A rapide")
+    s.wire([(59, 70), (136, 70)], RED, "+12 V protégé (11 à 12,6 V)", frac=0.6, lw=POWER)
+    s.part(108, 52, 28, 12, "Ventilateur", "+12 V et GND")
+    s.wire([(122, 70), (122, 64)], RED, lw=POWER)
+    s.dot(122, 70, RED)
+    s.part(64, 42, 22, 16, "Buck 12 V → 5 V", "LM2596 ou XL4015\nrégler AVANT de brancher")
+    s.wire([(68, 70), (68, 58)], RED, "IN+", lw=POWER, frac=0.4)
+    s.dot(68, 70, RED)
+    s.wire([(86, 50), (96, 50), (96, 36)], ORANGE, "OUT+ 5,0 V", at=0, lw=POWER, frac=0.4)
+    s.part(86, 22, 22, 14, "ESP32 broche 5V", "(VIN)", fill=ESP_FILL)
+    s.part(4, 6, 30, 12, "Chargeur 12,6 V Li-ion", "CC/CV, 1 à 2 A, sur P+/P−", fill="#ffffff")
+    s.wire([(19, 18), (19, 26)], GREY, "charge", lw=2.2)
+    gy = 3
+    s.wire([pm, (40, 31), (40, gy), (141, gy)], BLACK, "MASSE COMMUNE (Wago) : P− du BMS", at=2, frac=0.3, lw=5)
+    for x, y in [(75, 42), (97, 22), (135, 52)]:
+        s.wire([(x, y), (x, gy)], BLACK, lw=POWER)
+        s.dot(x, gy, BLACK)
+    s.note(110, 12, 23, 36, ["Ne prends jamais la masse", "sur B− : le BMS ne", "protégerait plus rien.", "",
+                            "Le fusible protège les fils :", "3 A suffit (ventilateur", "≈ 0,1-0,3 A, buck < 0,5 A).",
+                            "10 A ne protège pas un", "fil fin de ventilateur."], size=8.3)
     s.save()
 
 
-def sht31():
-    s = Sheet("03_sht31", "2 × SHT31 sur le bus I²C", h=72)
+def sensors():
+    s = Sheet("03_capteurs", "SHT31 (I²C) et DHT22 (1 fil), alimentés en 3V3", h=80)
     s.part(8, 13, 30, 44, "ESP32 DevKitC", fill=ESP_FILL)
-    v = s.pin(38, 46, "3V3", "l")
-    g = s.pin(38, 40, "GND", "l")
-    sda = s.pin(38, 30, "GPIO21 (SDA)", "l")
-    scl = s.pin(38, 22, "GPIO22 (SCL)", "l")
-    bus = {"v": 80, "g": 74, "d": 68, "c": 62}
-    s.wire([v, (bus["v"], 46)], PINK, "3V3", frac=0.3)
-    s.wire([g, (bus["g"], 40)], BLACK, "GND", frac=0.3)
-    s.wire([sda, (bus["d"], 30)], BLUE, "SDA", frac=0.4)
-    s.wire([scl, (bus["c"], 22)], YELLOW, "SCL", frac=0.45)
-    for y0, title, sub in [(40, "SHT31 n°1, « s1 »", "adresse 0x44"), (9, "SHT31 n°2, « s2 »", "adresse 0x45")]:
-        s.part(100, y0, 32, 22, title, sub)
-        rows = [("VIN", 14, PINK, "v"), ("GND", 11, BLACK, "g"), ("SDA", 8, BLUE, "d"), ("SCL", 5, YELLOW, "c")]
-        for name, dy, color, key in rows:
-            p = s.pin(100, y0 + dy, name, "r")
-            s.wire([(bus[key], p[1]), p], color)
-            s.dot(bus[key], p[1], color)
-        s.pin(100, y0 + 2, "ADR", "r")
-    s.wire([(bus["v"], 11), (bus["v"], 54)], PINK)
-    s.wire([(bus["g"], 20), (bus["g"], 51)], BLACK)
-    s.wire([(bus["d"], 17), (bus["d"], 48)], BLUE)
-    s.wire([(bus["c"], 14), (bus["c"], 45)], YELLOW)
-    s.dot(bus["v"], 46, PINK)
-    s.dot(bus["g"], 40, BLACK)
-    s.dot(bus["d"], 30, BLUE)
-    s.dot(bus["c"], 22, YELLOW)
-    s.wire([(100, 42), (bus["g"], 42)], BLACK, "ADR à GND", frac=0.4, lw=2)
-    s.dot(bus["g"], 42, BLACK)
-    s.wire([(100, 11), (bus["v"], 11)], PINK, "ADR à VIN (3V3)", frac=0.5, lw=2)
-    s.dot(bus["v"], 11, PINK)
-    s.note(8, 1.5, 66, 6.5, ["Pas de résistance de tirage à ajouter : elles sont sur le module GY-SHT31-D.",
-                             "Longueur maximale du câble : 1 m."], size=9)
-    s.legend(8, 64, [(PINK, "3V3"), (BLACK, "GND"), (BLUE, "SDA"), (YELLOW, "SCL")], step=14)
+    v = s.pin(38, 54, "3V3", "l")
+    g = s.pin(38, 47, "GND", "l")
+    sda = s.pin(38, 34, "GPIO21 (SDA)", "l")
+    scl = s.pin(38, 27, "GPIO22 (SCL)", "l")
+    dht = s.pin(38, 17, "GPIO4", "l")
+    bus = {"v": 80, "g": 74}
+    s.wire([v, (bus["v"], 54)], PINK, "3V3", frac=0.3)
+    s.wire([g, (bus["g"], 47)], BLACK, "GND", frac=0.3)
+    s.part(100, 38, 32, 22, "SHT31 « s1 »", "adresse 0x44")
+    for name, dy, color, src in [("VIN", 16, PINK, "v"), ("GND", 12, BLACK, "g"), ("ADR", 4, BLACK, "g")]:
+        p = s.pin(100, 38 + dy, name, "r")
+        s.wire([(bus[src], p[1]), p], color)
+        s.dot(bus[src], p[1], color)
+    pd = s.pin(100, 38 + 8, "SDA", "r")
+    pc = s.pin(100, 38 + 6, "SCL", "r")
+    s.wire([sda, (62, 34), (62, 46), pd], BLUE, "SDA", at=0, frac=0.6)
+    s.wire([scl, (66, 27), (66, 44), pc], YELLOW, "SCL", at=0, frac=0.55)
+    s.part(100, 6, 32, 22, "DHT22 / AM2302 « s2 »", "module 3 broches")
+    for name, dy, color, src in [("VCC", 16, PINK, "v"), ("GND", 6, BLACK, "g")]:
+        p = s.pin(100, 6 + dy, name, "r")
+        s.wire([(bus[src], p[1]), p], color)
+        s.dot(bus[src], p[1], color)
+    pdat = s.pin(100, 6 + 11, "DATA", "r")
+    s.wire([dht, pdat], GREEN_DARK, "DATA (10 kΩ vers VCC, souvent déjà sur le module)", frac=0.33)
+    s.wire([(bus["v"], 22), (bus["v"], 54)], PINK)
+    s.wire([(bus["g"], 12), (bus["g"], 50)], BLACK)
+    s.note(8, 63, 124, 9, ["VIN du SHT31 et VCC du DHT22 sur 3V3, jamais sur le rail 5 V : leurs résistances de tirage (sur le module)",
+                          "mettraient alors 5 V sur GPIO21, GPIO22 et GPIO4. Si le module DHT22 a déjà sa résistance de 10 kΩ, n'en ajoute pas.",
+                          "Câbles de 1 m au plus. Les deux sondes à la même hauteur, au niveau des poussins."], size=8.4)
+    s.save()
+
+
+def fan():
+    s = Sheet("04_ventilateur", "Ventilateur 12 V à 4 fils : PWM par un transistor NPN, tachymètre en 3V3", h=88)
+    s.part(6, 10, 30, 54, "ESP32 DevKitC", fill=ESP_FILL)
+    v3 = s.pin(36, 56, "3V3", "l")
+    pw = s.pin(36, 42, "GPIO25 (PWM)", "l")
+    ta = s.pin(36, 26, "GPIO34 (TACH)", "l")
+    g = s.pin(36, 15, "GND", "l")
+    s.part(64, 34, 20, 20, "NPN BC547", "ou 2N2222")
+    b = s.pin(64, 42, "B", "r")
+    c = s.pin(84, 48, "C", "l")
+    e = s.pin(74, 34, "E", "u")
+    s.wire([pw, b], BLUE, lw=2.6)
+    s.ax.add_patch(Rectangle((41, 40.9), 7, 2.2, fc="white", ec=TEXT, lw=1.5, zorder=5))
+    s.ax.text(44.5, 45, "1 kΩ", ha="center", fontsize=8.6, fontweight="bold", zorder=6)
+    s.wire([v3, (56, 56), (56, 42)], PINK, lw=2)
+    s.resistor(56, 49, "10 kΩ")
+    s.dot(56, 42, BLUE)
+    s.part(102, 10, 34, 40, "Ventilateur 80/92 mm", "4 broches, 12 V")
+    fr = s.pin(102, 42, "2 : +12 V", "r")
+    fg = s.pin(102, 36, "1 : GND", "r")
+    fp = s.pin(102, 24, "4 : PWM", "r")
+    ft = s.pin(102, 18, "3 : TACH", "r")
+    s.wire([(140, 62), (92, 62), (92, 42), fr], RED, "+12 V après le fusible 3 A (pas de relais)", at=0, frac=0.45, lw=POWER)
+    s.wire([c, (88, 48), (88, 24), fp], BLUE, "PWM", at=1, frac=0.5)
+    s.wire([ta, (58, 26), (58, 18), ft], YELLOW, "TACH", at=2, frac=0.6)
+    s.wire([(48, 26), (48, 35)], PINK, lw=2)
+    s.resistor(48, 30.5, "10 kΩ")
+    s.tag(48, 36.5, "3V3", PINK)
+    s.dot(48, 26, YELLOW)
+    s.wire([e, (74, 5), (96, 5), (96, 36), fg], BLACK, "GND commun", at=1, frac=0.5, lw=POWER)
+    s.wire([g, (40, 15), (40, 5), (74, 5)], BLACK, lw=POWER)
+    s.dot(74, 5, BLACK)
+    s.note(6, 68, 132, 15, ["Pourquoi un transistor : l'entrée PWM du ventilateur est tirée en interne vers 3,3 à 5 V. Un fil direct",
+                            "mettrait plus de 3,6 V sur GPIO25. Le NPN tire seulement à la masse : la logique est inversée (le firmware",
+                            "écrit 100 − %, SPG_HW_FAN_PWM_INVERTED). Le 10 kΩ de base vers 3V3 garde le ventilateur au minimum pendant",
+                            "un redémarrage de l'ESP32. Sans relais, 0 % ne l'arrête pas forcément : la sécurité ne descend jamais sous 20 %.",
+                            "Tachymètre : 10 kΩ vers 3V3 seulement, jamais vers 5 V ou 12 V."], size=8.4)
+    s.save()
+
+
+def battery():
+    s = Sheet("05_batterie", "Mesure de la tension du pack 12 V sur GPIO39", h=60)
+    s.part(6, 10, 30, 36, "ESP32 DevKitC", fill=ESP_FILL)
+    a = s.pin(36, 30, "GPIO39 (VN)", "l")
+    g = s.pin(36, 16, "GND", "l")
+    s.part(106, 10, 30, 36, "BMS du pack", "sorties P+ / P−", fill=PSU_FILL)
+    pp = s.pin(106, 38, "P+ (après fusible)", "r")
+    pm = s.pin(106, 16, "P−", "r")
+    s.wire([pp, (80, 38)], RED, "+12 V", frac=0.4)
+    s.resistor(80, 34, "47 kΩ")
+    s.wire([(80, 30), a], BROWN, "≈ 2,2 V à 12,6 V", frac=0.6)
+    s.dot(80, 30, BROWN)
+    s.resistor(80, 23, "10 kΩ")
+    s.wire([(80, 30), (80, 26.7)], BROWN, lw=2)
+    s.wire([(80, 19.3), (80, 16)], BLACK, lw=2)
+    s.wire([g, pm], BLACK, "GND commun", frac=0.25)
+    s.dot(80, 16, BLACK)
+    s.wire([(66, 30), (66, 26)], BROWN, lw=2)
+    s.ax.add_patch(Rectangle((63.5, 22.5), 5, 1.4, fc="white", ec=TEXT, lw=1.3, zorder=5))
+    s.ax.add_patch(Rectangle((63.5, 20.6), 5, 1.4, fc="white", ec=TEXT, lw=1.3, zorder=5))
+    s.ax.text(70, 22.2, "100 nF", fontsize=8.4, fontweight="bold", va="center")
+    s.wire([(66, 20.6), (66, 16)], BLACK, lw=2)
+    s.dot(66, 30, BROWN)
+    s.dot(66, 16, BLACK)
+    s.note(6, 47, 130, 7.6, ["12,6 V × 10 / 57 = 2,21 V : sous les 2,45 V où l'ADC reste linéaire. GPIO39 est une entrée seule, de l'ADC1 (marche avec le Wi-Fi).",
+                           "Alertes : battery_low à 11,1 V (notification), battery_critical à 10,5 V (SMS), power_loss sous 6 V (fusible ou BMS coupé).",
+                           "Ne remets jamais l'ancien pont 100 k / 100 k : 12,6 V donneraient 6,3 V sur la broche."], size=8.4)
+    s.save()
+
+
+def usb():
+    s = Sheet("06_liaison_pi", "Liaison ESP32 ↔ Raspberry Pi : USB (défaut) ou UART2 (option)", h=80)
+    s.part(6, 30, 36, 30, "Raspberry Pi 4", "USB-A : /dev/ttyUSB0\nGPIO14/15 : /dev/serial0", fill=ESP_FILL)
+    p = s.pin(42, 45, "USB-A", "l")
+    s.part(94, 30, 40, 30, "ESP32 DevKitC V4", "pont USB CP2102N", fill=ESP_FILL)
+    e = s.pin(94, 45, "micro-USB", "r")
+    s.wire([p, e], BLACK, "câble USB data, 115200 bauds", lw=5)
+    s.part(6, 62, 28, 9, "Power bank 5 V / 3 A", "USB-C PD", fill=PSU_FILL)
+    s.wire([(20, 62), (20, 60)], ORANGE, lw=POWER)
+    v = s.pin(114, 60, "", "d")
+    s.wire([(114, 68), v], ORANGE, lw=POWER)
+    s.tag(122, 65, "5V : buck", ORANGE)
+    s.part(6, 4, 36, 20, "Option UART2 (esp32dev_uart2)", "Pi GPIO14 TXD → ESP32 GPIO16\nPi GPIO15 RXD ← ESP32 GPIO17\nGND ↔ GND, rien d'autre", fill="#ffffff")
+    s.note(46, 4, 90, 20, ["La diode D3 de la DevKitC V4 empêche le buck de pousser son 5 V dans le Pi : le 5 V",
+                           "du power bank et celui du buck ne sont jamais reliés. Ne coupe pas le fil rouge du câble :",
+                           "le CP2102N s'en sert pour détecter l'USB. Une carte clone peut ne pas avoir cette diode :",
+                           "fais le test de la section 4, étape 3. Sans diode, utilise l'option UART2 : trois fils (TX, RX,",
+                           "GND), tous en 3,3 V, et `serial_link --port /dev/serial0` sur le Pi."], size=8.4)
     s.save()
 
 
 def ds18b20():
-    s = Sheet("04_ds18b20", "Sonde de référence DS18B20 (1-Wire)", h=62)
+    s = Sheet("07_ds18b20_option", "Option : sonde de référence DS18B20 (1-Wire), build esp32dev_full", h=62)
     s.part(8, 8, 30, 38, "ESP32 DevKitC", fill=ESP_FILL)
     v = s.pin(38, 38, "3V3", "l")
     d = s.pin(38, 27, "GPIO13", "l")
@@ -290,65 +337,18 @@ def ds18b20():
     s.dot(70, 27, YELLOW)
     s.ax.add_patch(Rectangle((68.8, 28.8), 2.4, 7.4, fc="white", ec=TEXT, lw=1.5, zorder=5))
     s.ax.text(73, 32.5, "4,7 kΩ", ha="left", va="center", fontsize=9, fontweight="bold", color=TEXT, zorder=6)
-    s.note(8, 48.5, 124, 8, ["La résistance de 4,7 kΩ relie DATA au 3V3, une seule fois sur le bus.",
-                             "Certaines sondes ont d'autres couleurs (bleu ou blanc pour DATA) : vérifie la fiche fournie.",
-                             "Cette sonde sert aux indicateurs seulement : elle ne règle jamais le ventilateur."], size=8.8)
-    s.save()
-
-
-def fan():
-    s = Sheet("05_ventilateur", "Ventilateur 12 V à 4 fils et relais sur le 12 V", h=92)
-    s.part(6, 10, 30, 56, "ESP32 DevKitC", fill=ESP_FILL)
-    v3 = s.pin(36, 56, "3V3", "l")
-    v5 = s.pin(36, 49, "5V", "l")
-    in1 = s.pin(36, 41, "GPIO26", "l")
-    pw = s.pin(36, 31, "GPIO25 (PWM)", "l")
-    ta = s.pin(36, 23, "GPIO34 (TACH)", "l")
-    g = s.pin(36, 15, "GND", "l")
-
-    s.part(62, 40, 30, 28, "Relais 5 V, canal CH1", "actif à l'état bas")
-    rv = s.pin(62, 58, "VCC", "r")
-    rin = s.pin(62, 52, "IN1", "r")
-    rg = s.pin(62, 46, "GND", "r")
-    com = s.pin(92, 61, "COM", "l")
-    no = s.pin(92, 52, "NO", "l")
-    s.pin(92, 44, "NC : libre", "l")
-
-    s.wire([v5, (48, 49), (48, 58), rv], ORANGE, "5 V (MT3608)", at=1, frac=0.6)
-    s.wire([in1, (52, 41), (52, 52), rin], GREEN, "IN1", at=2, frac=0.25)
-    s.wire([(138, 61), com], RED, "+12 V, après le fusible 2 A", frac=0.45, lw=POWER)
-
-    s.part(102, 8, 34, 34, "Ventilateur 80 mm", "4 fils, 12 V")
-    fr = s.pin(102, 32, "+12 V (rouge)", "r")
-    fg = s.pin(102, 27, "GND (noir)", "r")
-    fp = s.pin(102, 19, "PWM (bleu)", "r")
-    ft = s.pin(102, 13, "TACH (jaune)", "r")
-    s.wire([no, (97, 52), (97, 32), fr], RED, "+12 V commuté", at=1, frac=0.72, lw=POWER)
-    s.wire([pw, (55, 31), (55, 19), fp], BLUE, "PWM 25 kHz, 3,3 V", at=2, frac=0.55)
-    s.wire([ta, (47, 23), (47, 13), ft], YELLOW, "TACH", at=2, frac=0.3)
-    s.wire([g, (44, 15), (44, 5), (88, 5), (88, 27), fg], BLACK, "GND commun", at=2, frac=0.4, lw=POWER)
-    s.wire([rg, (44, 46), (44, 15)], BLACK)
-    s.dot(44, 15, BLACK)
-    s.wire([(88, 5), (138, 5)], BLACK, "vers V− du LRS-35-12", frac=0.6, lw=POWER)
-    s.dot(88, 5, BLACK)
-
-    s.wire([v3, (59, 56), (59, 13)], PINK)
-    s.dot(59, 13, YELLOW)
-    s.resistor(59, 27, "10 kΩ")
-    s.tag(59, 36, "3V3, jamais le 12 V", PINK)
-    s.note(6, 74, 74, 9, ["Identifie les fils par leur place dans le connecteur, pas par la couleur :",
-                             "broche 1 GND, 2 +12 V, 3 TACH, 4 PWM. Selon les marques, +12 V peut être jaune et",
-                             "TACH vert. Ne mets jamais de 12 V sur GPIO25 ni sur GPIO34."], size=8.8)
+    s.note(8, 48.5, 124, 8, ["Pas dans la liste du pilote : sans elle, t_ref_c reste vide et les indicateurs utilisent les sondes de régulation.",
+                             "Si elle est ajoutée : 4,7 kΩ entre DATA et 3V3, une seule fois sur le bus, puis le build esp32dev_full.",
+                             "Cette sonde sert aux indicateurs seulement : elle ne règle jamais le ventilateur."], size=8.6)
     s.save()
 
 
 def mains():
-    s = Sheet("06_detection_secteur", "Détection du secteur 230 V (module optocoupleur)", h=62)
+    s = Sheet("08_secteur_option", "Option : détection du secteur 230 V (module PC817), build esp32dev_full", h=62)
     s.zone(3, 8, 62, 46, "CÔTÉ 230 V : NE JAMAIS TOUCHER")
-    s.part(8, 20, 16, 18, "Secteur", "en amont des\nalimentations", fill="#ffffff")
+    s.part(8, 20, 16, 18, "Secteur", "en amont du\nchargeur", fill="#ffffff")
     s.part(42, 14, 46, 34, "Module PC817 230 V", "tout fait, sous boîtier isolé", fill=PSU_FILL)
     s.ax.plot([65, 65], [14, 41], color=MAINS_EDGE, lw=2, ls=":", zorder=5)
-    s.ax.text(65, 15, "isolation", ha="center", va="bottom", fontsize=8.2, color=MAINS_EDGE, zorder=6, bbox=dict(fc=PSU_FILL, ec="none", pad=1))
     l = s.pin(42, 34, "L", "r")
     n = s.pin(42, 24, "N", "r")
     s.wire([(24, 34), l], BROWN, "Phase", lw=POWER)
@@ -363,70 +363,12 @@ def mains():
     s.wire([v, ev], PINK, "3V3")
     s.wire([o, eo], PURPLE, "signal")
     s.wire([g, eg], BLACK, "GND")
-    s.ax.text(101, 50, "Côté basse tension : 3,3 V", ha="center", va="center", fontsize=10.5, fontweight="bold", color=GREEN)
-    s.note(8, 1.2, 128, 5.3, ["Le câblage du côté 230 V et sa vérification sont faits par une personne qualifiée, secteur coupé.",
-                              "Le niveau de OUT dépend du module : le test « mains » montre s'il est stable ou s'il oscille à 50 Hz."], size=8.8)
-    s.save()
-
-
-def gsm():
-    s = Sheet("07_gsm", "Module GSM : SIM800L ou A7670", h=92)
-    variants = [
-        (50, "SIM800L EVB (2G)", "Logique : la carte EVB accepte 3,3 V. Sur un SIM800L nu (2,8 V) :\n10 kΩ en série sur GPIO17 et 20 kΩ de RXD vers GND.", "VCC (3,4 à 4,4 V)", "antenne 2G"),
-        (8, "A7670E (4G)", "Selon la carte : VBAT (3,4 à 4,2 V) ou entrée 5 V avec régulateur.\nLis la sérigraphie, et vérifie que l'UART accepte 3,3 V et le rôle de RST.", "VBAT ou VIN", "antenne LTE"),
-    ]
-    for y0, title, note, vcc, ant in variants:
-        s.part(4, y0 + 4, 26, 30, "ESP32", fill=ESP_FILL)
-        rx = s.pin(30, y0 + 25, "GPIO16 (RX2)", "l")
-        tx = s.pin(30, y0 + 18, "GPIO17 (TX2)", "l")
-        rst = s.pin(30, y0 + 11, "GPIO18", "l")
-        g = s.pin(30, y0 + 6, "GND", "l")
-        s.part(82, y0 + 2, 32, 34, title)
-        mv = s.pin(82, y0 + 30, vcc, "r")
-        mt = s.pin(82, y0 + 25, "TXD", "r")
-        mr = s.pin(82, y0 + 18, "RXD", "r")
-        mrs = s.pin(82, y0 + 11, "RST", "r")
-        mg = s.pin(82, y0 + 6, "GND", "r")
-        s.wire([rx, mt], GREEN, "RX2 reçoit de TXD", frac=0.42)
-        s.wire([tx, mr], BLUE, "TX2 envoie vers RXD", frac=0.42)
-        s.wire([rst, mrs], GREY, "RST", frac=0.42)
-        s.wire([g, mg], BLACK, "GND", lw=POWER, frac=0.28)
-        s.part(32, y0 + 26.5, 14, 7, "TP4056 OUT+", "batterie")
-        s.wire([(46, y0 + 30), mv], BROWN, "VBAT, 2 A en pointe", lw=POWER, frac=0.33)
-        s.part(53, y0 - 0.2, 14, 4.2, "1000 µF")
-        s.wire([(72, y0 + 30), (72, y0 + 2), (67, y0 + 2)], BROWN, lw=2.4)
-        s.dot(72, y0 + 30, BROWN)
-        s.wire([(60, y0 + 4), (60, y0 + 6)], BLACK, lw=2.4)
-        s.dot(60, y0 + 6, BLACK)
-        s.wire([(114, y0 + 30), (121, y0 + 30), (121, y0 + 36)], GREY, lw=2)
-        s.tag(127, y0 + 36.5, ant, GREY)
-        s.note(116, y0 + 2, 22, 25, ["SIM : hors tension,", "sans code PIN,", "avec du crédit SMS.", "",
-                                     "Antenne vissée", "avant la mise", "sous tension.", "",
-                                     "Condensateur :", "(+) sur VBAT,", "(−) sur GND,", "au plus près."], size=8.5)
-        s.ax.text(59, y0 - 2.6, note, ha="center", va="center", fontsize=8.5, color=TEXT, linespacing=1.25)
-    s.save()
-
-
-def usb():
-    s = Sheet("08_liaison_pi", "Liaison ESP32 ↔ Raspberry Pi par USB", h=69)
-    s.part(6, 11, 36, 36, "Raspberry Pi 4", "port USB-A\n/dev/ttyUSB0", fill=ESP_FILL)
-    p = s.pin(42, 29, "USB-A", "l")
-    s.part(94, 11, 40, 36, "ESP32 DevKitC", "pont USB série CP2102N", fill=ESP_FILL)
-    e = s.pin(94, 29, "micro-USB", "r")
-    v = s.pin(114, 11, "5V : UPS (MT3608)", "u")
-    s.wire([p, e], BLACK, "câble USB normal, 115200 bauds", lw=5)
-    s.wire([(114, 7), v], ORANGE, lw=POWER)
-    s.part(6, 50, 28, 8, "Alimentation Pi 15 W", "USB-C, secteur", fill=PSU_FILL)
-    s.wire([(20, 50), (20, 47)], ORANGE, lw=POWER)
-    s.note(38, 50, 98, 8, ["La diode D3 de la DevKitC V4 sépare l'USB de la broche 5V : les deux peuvent rester branchés.",
-                           "Ne coupe pas le fil rouge du câble : le CP2102N en a besoin pour détecter l'USB.",
-                           "Une carte clone peut ne pas avoir cette diode : fais le test de l'étape 5 du guide."], size=8.5)
-    s.note(6, 1.5, 88, 6, ["Ce câble transporte aussi la masse commune entre le Pi et l'ESP32.",
-                           "Il sert aussi à flasher l'ESP32 depuis le Pi."], size=8.8)
+    s.note(8, 1.2, 128, 5.3, ["Pas dans le pilote (sur batterie, sans secteur) : mains_ok vaut null et la tension du pack remplace cette détection.",
+                              "Seulement si le pack reste sur un chargeur secteur : câblage 230 V par une personne qualifiée, secteur coupé."], size=8.6)
     s.save()
 
 
 if __name__ == "__main__":
-    for draw in (overview, power, sht31, ds18b20, fan, mains, gsm, usb):
+    for draw in (overview, power, sensors, fan, battery, usb, ds18b20, mains):
         draw()
-    print("written to", OUT)
+    print("written to", OUT, "and", MATERIELS)

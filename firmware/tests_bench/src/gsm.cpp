@@ -20,10 +20,10 @@ static void at(const char* cmd, uint32_t wait_ms = 1000) {
 
 static void reset_modem() {
     Serial.println("\nRST a 0 pendant 200 ms");
-    pinMode(PIN_GSM_RST, OUTPUT);
-    digitalWrite(PIN_GSM_RST, LOW);
+    pinMode(SIM800L_RST, OUTPUT);
+    digitalWrite(SIM800L_RST, LOW);
     delay(200);
-    pinMode(PIN_GSM_RST, INPUT);     // released: the modem keeps its own level on this pin
+    pinMode(SIM800L_RST, INPUT);     // released: the modem keeps its own level on this pin
 }
 
 static void send_sms(const String& number, const String& text) {
@@ -50,8 +50,8 @@ static void diagnostics() {
 void setup() {
     Serial.begin(115200);
     Serial.setTimeout(100);
-    pinMode(PIN_GSM_RST, INPUT);
-    Serial2.begin(9600, SERIAL_8N1, PIN_GSM_RX, PIN_GSM_TX);
+    pinMode(SIM800L_RST, INPUT);
+    Serial2.begin(9600, SERIAL_8N1, SIM800L_RX, SIM800L_TX);
     delay(5000);                     // the modem needs a few seconds after power-up
     diagnostics();
     Serial.println("\nTape une commande AT, ou : reset, ou : sms +216XXXXXXXX texte");
