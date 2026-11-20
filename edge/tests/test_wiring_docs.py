@@ -1,4 +1,5 @@
-"""The wiring guide, the bench sketches, the README pin map and the Wokwi diagram must agree."""
+"""The wiring guide, the bench sketches, the README pin map, the Wokwi diagram, the shopping list and the
+firmware's hardware switches must agree with the parts we buy (materiels/, 2026-11-20)."""
 from __future__ import annotations
 
 import json
@@ -9,13 +10,23 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 PINS_H = (ROOT / "firmware/tests_bench/include/bench_pins.h").read_text(encoding="utf-8")
+HW_H = (ROOT / "firmware/include/spg_hardware.h").read_text(encoding="utf-8")
 README = (ROOT / "firmware/README.md").read_text(encoding="utf-8")
 GUIDE = (ROOT / "docs/wiring/guide.md").read_text(encoding="utf-8")
 SHOPPING = (ROOT / "docs/shopping_list.md").read_text(encoding="utf-8")
+GATE1 = (ROOT / "docs/bench_gate1.md").read_text(encoding="utf-8")
+PIO = (ROOT / "firmware/platformio.ini").read_text(encoding="utf-8")
 DIAGRAM = json.loads((ROOT / "docs/wiring/wokwi/diagram.json").read_text(encoding="utf-8"))
 
-PINS = {m[0]: int(m[1]) for m in re.findall(r"PIN_(\w+) = (\d+);", PINS_H)}
+PINS = {m[0]: int(m[1]) for m in re.findall(r"constexpr int PIN_(\w+) = (\d+);", PINS_H)}
+PILOT = ["SDA", "SCL", "DHT", "FAN_PWM", "TACH", "BATTERY"]
+OPTIONAL = ["ONEWIRE", "RELAY", "MAINS", "LINK_RX", "LINK_TX"]
 WOKWI_NAME = {39: "VN"}
+README_PIN_MAP = README[README.index("### Pin map"):README.index("Optional parts keep their pins")]
+
+
+def hw_default(name: str) -> str:
+    return re.search(rf"#define {name} (\S+)", HW_H).group(1)
 
 
 def wokwi_net(part_pin: str) -> set[str]:
@@ -30,29 +41,52 @@ def wokwi_net(part_pin: str) -> set[str]:
 
 
 def test_the_expected_pins_are_defined():
-    assert PINS == {"SDA": 21, "SCL": 22, "ONEWIRE": 13, "FAN_PWM": 25, "RELAY": 26, "MAINS": 33,
-                    "TACH": 34, "BATTERY": 39, "GSM_RX": 16, "GSM_TX": 17, "GSM_RST": 18}
+    assert PINS == {"SDA": 21, "SCL": 22, "DHT": 4, "FAN_PWM": 25, "TACH": 34, "BATTERY": 39,
+                    "ONEWIRE": 13, "RELAY": 26, "MAINS": 33, "LINK_RX": 16, "LINK_TX": 17}
 
 
-@pytest.mark.parametrize("name", list(PINS))
+@pytest.mark.parametrize("name", PILOT + OPTIONAL)
 def test_readme_and_guide_use_each_pin(name):
     assert f"GPIO{PINS[name]}" in README
     assert f"GPIO{PINS[name]}" in GUIDE
 
 
 @pytest.mark.parametrize("name,part", [
-    ("SDA", "s1:SDA"), ("SCL", "s1:SCL"), ("SDA", "s2:SDA"), ("SCL", "s2:SCL"), ("ONEWIRE", "ds:DQ"),
-    ("FAN_PWM", "ledFan:A"), ("RELAY", "relay:IN"), ("MAINS", "mains:2"), ("TACH", "tach:CLK"),
-    ("BATTERY", "batt:SIG"), ("GSM_RX", "gsm:D1"), ("GSM_TX", "gsm:D0"), ("GSM_RST", "gsm:D2"),
+    ("SDA", "s1:SDA"), ("SCL", "s1:SCL"), ("DHT", "dht:SDA"), ("FAN_PWM", "ledFan:A"), ("TACH", "tach:CLK"),
+    ("BATTERY", "batt:SIG"),
 ])
-def test_wokwi_uses_the_same_pins(name, part):
+def test_wokwi_uses_the_pilot_pins(name, part):
     pin = PINS[name]
     assert f"esp:{WOKWI_NAME.get(pin, pin)}" in wokwi_net(part)
 
 
-def test_wokwi_address_pins_select_two_different_addresses():
+def test_wokwi_sensors_are_powered_from_3v3():
+    assert "esp:3V3" in wokwi_net("s1:VCC") and "esp:3V3" in wokwi_net("dht:VCC")
     assert "esp:GND.2" in wokwi_net("s1:AD0")
-    assert "esp:3V3" in wokwi_net("s2:AD0")
+
+
+def test_firmware_defaults_are_the_pilot_parts():
+    """esp32dev = what we buy: SHT31 + DHT22, no relay, no mains sense, no DS18B20, battery, NPN stage, USB."""
+    assert hw_default("SPG_HW_SENSOR2") == "SPG_SENSOR2_DHT22"
+    assert hw_default("SPG_HW_RELAY") == "0"
+    assert hw_default("SPG_HW_MAINS_SENSE") == "0"
+    assert hw_default("SPG_HW_DS18B20") == "0"
+    assert hw_default("SPG_HW_BATTERY") == "1"
+    assert hw_default("SPG_HW_FAN_PWM_INVERTED") == "1"
+    assert hw_default("SPG_LINK_UART2") == "0"
+    assert float(hw_default("SPG_BATT_R_TOP_KOHM")) == 47.0 and float(hw_default("SPG_BATT_R_BOTTOM_KOHM")) == 10.0
+
+
+def test_the_battery_divider_keeps_the_pin_under_the_adc_limit():
+    top, bottom = float(hw_default("SPG_BATT_R_TOP_KOHM")), float(hw_default("SPG_BATT_R_BOTTOM_KOHM"))
+    assert 12.6 * bottom / (top + bottom) < 2.45     # 11 dB attenuation stays linear up to ~2.45 V
+    assert "47 kΩ" in GUIDE and "47 kΩ" in README_PIN_MAP
+
+
+@pytest.mark.parametrize("env", ["esp32dev", "esp32dev_full", "esp32dev_minimal", "esp32dev_uart2",
+                                 "esp32dev_sim800l"])
+def test_every_hardware_configuration_has_a_build(env):
+    assert f"[env:{env}]" in PIO
 
 
 def test_every_image_in_the_guide_exists_as_png_and_svg():
@@ -63,12 +97,31 @@ def test_every_image_in_the_guide_exists_as_png_and_svg():
         assert (ROOT / "docs/wiring" / img).with_suffix(".svg").is_file()
 
 
+def test_the_corrected_wiring_map_is_in_materiels():
+    for f in ("wiring_map.png", "wiring_map.svg", "parts_list.md"):
+        assert (ROOT / "materiels" / f).is_file()
+
+
 def test_every_bench_test_named_in_the_guide_exists():
     ini = (ROOT / "firmware/tests_bench/platformio.ini").read_text(encoding="utf-8")
-    for env in re.findall(r"\*\*Test(?: \d)? ?: `(\w+)`", GUIDE):
+    names = re.findall(r"\*\*Test(?: \d)? ?: `(\w+)`", GUIDE)
+    assert {"i2c_scan", "sht31", "dht22", "battery", "fan_pwm", "tach"} <= set(names)
+    for env in names:
         assert f"[env:{env}]" in ini
 
 
 @pytest.mark.parametrize("text", [README, GUIDE, SHOPPING])
 def test_removed_parts_stay_out_of_the_wiring(text):
-    assert "ACS712" not in text and "MOSFET" not in text
+    assert "ACS712" not in text and "MOSFET" not in text and "TP4056" not in text and "MT3608" not in text
+
+
+@pytest.mark.parametrize("text", [SHOPPING, GATE1, README_PIN_MAP])
+def test_no_sim800l_on_the_pilot(text):
+    """D10: SMS through the phone gateway. The SIM800L is a later option in the code only."""
+    assert "SIM800L" not in text and "GPIO18" not in text
+
+
+def test_the_electrical_warnings_are_in_the_guide():
+    section0 = GUIDE[GUIDE.index("## 0."):GUIDE.index("## 1.")]
+    for must in ("3V3", "NPN", "10 kΩ vers 3V3", "2,5-3,0 V", "12,6 V CC/CV", "3 A", "diode D3"):
+        assert must in section0, must

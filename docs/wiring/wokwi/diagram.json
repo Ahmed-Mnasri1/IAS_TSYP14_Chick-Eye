@@ -3,77 +3,191 @@
   "author": "Smart Poultry Guardian",
   "editor": "wokwi",
   "parts": [
-    { "id": "esp", "type": "board-esp32-devkit-c-v4", "left": 0, "top": 0, "attrs": {} },
-    { "id": "s1", "type": "wokwi-mpu6050", "left": 260, "top": -170, "attrs": {} },
-    { "id": "s2", "type": "wokwi-mpu6050", "left": 420, "top": -170, "attrs": {} },
-    { "id": "ds", "type": "wokwi-ds18b20", "left": -210, "top": -140, "attrs": { "temperature": "26" } },
-    { "id": "rDs", "type": "wokwi-resistor", "left": -160, "top": -40, "attrs": { "value": "4700" } },
-    { "id": "relay", "type": "wokwi-relay-module", "left": -320, "top": 60, "attrs": { "transistor": "pnp" } },
-    { "id": "ledRelay", "type": "wokwi-led", "left": -440, "top": -30, "attrs": { "color": "red", "label": "12V fan" } },
-    { "id": "rLedRelay", "type": "wokwi-resistor", "left": -500, "top": 70, "attrs": { "value": "220" } },
-    { "id": "ledFan", "type": "wokwi-led", "left": -130, "top": 200, "attrs": { "color": "orange", "label": "PWM" } },
-    { "id": "rLedFan", "type": "wokwi-resistor", "left": -210, "top": 290, "attrs": { "value": "220" } },
-    { "id": "tach", "type": "wokwi-clock-generator", "left": -230, "top": 360, "attrs": { "frequency": "100" } },
-    { "id": "rTach", "type": "wokwi-resistor", "left": -120, "top": 150, "attrs": { "value": "10000" } },
-    { "id": "mains", "type": "wokwi-slide-switch", "left": -60, "top": 410, "attrs": { "value": "1" } },
-    { "id": "batt", "type": "wokwi-potentiometer", "left": 60, "top": 330, "attrs": { "value": "620" } },
     {
-      "id": "gsm",
-      "type": "wokwi-logic-analyzer",
+      "id": "esp",
+      "type": "board-esp32-devkit-c-v4",
+      "left": 0,
+      "top": 0,
+      "attrs": {}
+    },
+    {
+      "id": "s1",
+      "type": "wokwi-mpu6050",
       "left": 260,
-      "top": 160,
-      "attrs": { "channelNames": "GSM_TX2,GSM_RX2,GSM_RST" }
+      "top": -170,
+      "attrs": {}
+    },
+    {
+      "id": "dht",
+      "type": "wokwi-dht22",
+      "left": 420,
+      "top": -190,
+      "attrs": {
+        "temperature": "26",
+        "humidity": "62"
+      }
+    },
+    {
+      "id": "ledFan",
+      "type": "wokwi-led",
+      "left": -130,
+      "top": 200,
+      "attrs": {
+        "color": "orange",
+        "label": "PWM (inverse)"
+      }
+    },
+    {
+      "id": "rLedFan",
+      "type": "wokwi-resistor",
+      "left": -210,
+      "top": 290,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "id": "tach",
+      "type": "wokwi-clock-generator",
+      "left": -230,
+      "top": 360,
+      "attrs": {
+        "frequency": "100"
+      }
+    },
+    {
+      "id": "rTach",
+      "type": "wokwi-resistor",
+      "left": -120,
+      "top": 150,
+      "attrs": {
+        "value": "10000"
+      }
+    },
+    {
+      "id": "batt",
+      "type": "wokwi-potentiometer",
+      "left": 60,
+      "top": 330,
+      "attrs": {
+        "value": "620"
+      }
     }
   ],
   "connections": [
-    ["esp:TX", "$serialMonitor:RX", "", []],
-    ["esp:RX", "$serialMonitor:TX", "", []],
-
-    ["s1:VCC", "esp:3V3", "magenta", []],
-    ["s1:GND", "esp:GND.2", "black", []],
-    ["s1:SDA", "esp:21", "blue", []],
-    ["s1:SCL", "esp:22", "gold", []],
-    ["s1:AD0", "esp:GND.2", "black", []],
-    ["s2:VCC", "esp:3V3", "magenta", []],
-    ["s2:GND", "esp:GND.2", "black", []],
-    ["s2:SDA", "esp:21", "blue", []],
-    ["s2:SCL", "esp:22", "gold", []],
-    ["s2:AD0", "esp:3V3", "magenta", []],
-
-    ["ds:VCC", "esp:3V3", "red", []],
-    ["ds:GND", "esp:GND.1", "black", []],
-    ["ds:DQ", "esp:13", "gold", []],
-    ["rDs:1", "esp:13", "gold", []],
-    ["rDs:2", "esp:3V3", "red", []],
-
-    ["relay:VCC", "esp:5V", "orange", []],
-    ["relay:GND", "esp:GND.1", "black", []],
-    ["relay:IN", "esp:26", "green", []],
-    ["relay:COM", "esp:3V3", "red", []],
-    ["relay:NO", "ledRelay:A", "red", []],
-    ["ledRelay:C", "rLedRelay:1", "black", []],
-    ["rLedRelay:2", "esp:GND.1", "black", []],
-
-    ["esp:25", "ledFan:A", "blue", []],
-    ["ledFan:C", "rLedFan:1", "black", []],
-    ["rLedFan:2", "esp:GND.1", "black", []],
-
-    ["tach:CLK", "esp:34", "gold", []],
-    ["rTach:1", "esp:34", "gold", []],
-    ["rTach:2", "esp:3V3", "magenta", []],
-
-    ["mains:2", "esp:33", "purple", []],
-    ["mains:1", "esp:GND.1", "black", []],
-    ["mains:3", "esp:3V3", "magenta", []],
-
-    ["batt:SIG", "esp:VN", "brown", []],
-    ["batt:VCC", "esp:3V3", "magenta", []],
-    ["batt:GND", "esp:GND.1", "black", []],
-
-    ["gsm:D0", "esp:17", "blue", []],
-    ["gsm:D1", "esp:16", "green", []],
-    ["gsm:D2", "esp:18", "gray", []],
-    ["gsm:GND", "esp:GND.2", "black", []]
-  ],
-  "dependencies": {}
+    [
+      "esp:TX",
+      "$serialMonitor:RX",
+      "",
+      []
+    ],
+    [
+      "esp:RX",
+      "$serialMonitor:TX",
+      "",
+      []
+    ],
+    [
+      "s1:VCC",
+      "esp:3V3",
+      "magenta",
+      []
+    ],
+    [
+      "s1:GND",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "s1:SDA",
+      "esp:21",
+      "blue",
+      []
+    ],
+    [
+      "s1:SCL",
+      "esp:22",
+      "gold",
+      []
+    ],
+    [
+      "s1:AD0",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "dht:VCC",
+      "esp:3V3",
+      "magenta",
+      []
+    ],
+    [
+      "dht:GND",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "dht:SDA",
+      "esp:4",
+      "green",
+      []
+    ],
+    [
+      "esp:25",
+      "ledFan:A",
+      "blue",
+      []
+    ],
+    [
+      "ledFan:C",
+      "rLedFan:1",
+      "black",
+      []
+    ],
+    [
+      "rLedFan:2",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "tach:CLK",
+      "esp:34",
+      "gold",
+      []
+    ],
+    [
+      "rTach:1",
+      "esp:34",
+      "gold",
+      []
+    ],
+    [
+      "rTach:2",
+      "esp:3V3",
+      "magenta",
+      []
+    ],
+    [
+      "batt:SIG",
+      "esp:VN",
+      "brown",
+      []
+    ],
+    [
+      "batt:VCC",
+      "esp:3V3",
+      "magenta",
+      []
+    ],
+    [
+      "batt:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ]
+  ]
 }

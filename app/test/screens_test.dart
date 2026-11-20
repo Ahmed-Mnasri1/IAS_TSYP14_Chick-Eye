@@ -375,10 +375,11 @@ void main() {
 
     group('Farm', () {
       testWidgets(
-        'summarizes live devices and calls vision connectivity pending',
+        'summarizes live devices, from the app bar',
         (tester) async {
           await openApp(tester, await seed());
-          await openTab(tester, 'Farm');
+          await tester.tap(find.byKey(const Key('open_farm')));
+          await tester.pumpAndSettle();
 
           expect(find.text('Zaghouan pilot farm'), findsOneWidget);
           expect(find.text('Devices & connections'), findsOneWidget);
@@ -388,7 +389,8 @@ void main() {
           expect(find.text('Ventilation fan'), findsOneWidget);
           expect(find.text('Mains power'), findsOneWidget);
           expect(find.text('Vision camera'), findsOneWidget);
-          expect(find.text('Integration pending'), findsOneWidget);
+          expect(find.text('Not connected'), findsOneWidget);   // no vision message yet
+          expect(find.text('Not fitted'), findsOneWidget);      // no battery monitor in this state
         },
       );
     });

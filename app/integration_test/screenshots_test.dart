@@ -1,5 +1,6 @@
-// Screenshots of every screen, light and dark, in Chrome. The screens are the real app, fed with
-// demo data on a fake database: no farm or Firebase needed. Run with tool/screenshots.ps1.
+// Screenshots of every screen, light and dark, in Chrome. The screens are the real app, fed with the
+// demo farm (frozen at telling moments) or a fake database: no farm or Firebase needed.
+// Run with tool/screenshots.ps1.
 import 'dart:math' as math;
 
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
@@ -8,8 +9,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:spg_guardian/screens/home_screen.dart';
 import 'package:spg_guardian/screens/login_screen.dart';
+import 'package:spg_guardian/services/demo_farm.dart';
 import 'package:spg_guardian/services/farm_repository.dart';
 import 'package:spg_guardian/theme/app_theme.dart';
+import 'dart:convert';
+import 'package:cloud_firestore/cloud_firestore.dart' show Blob;
+
+import 'sample_snapshot.dart';
 
 const _farm = 'farms/demo';
 
@@ -195,76 +201,96 @@ void main() {
         await binding.takeScreenshot('${screen}_$name');
       }
 
-      Widget home(
-        FakeFirebaseFirestore db, {
-        String uid = 'farmer',
-        DateTime? clock,
-      }) => HomeScreen(
-        repo: FarmRepository(db, farmId: 'demo', zone: 1, uid: uid),
-        clock: () => clock ?? DateTime.now(),
-        onSignOut: () {},
-      );
+      Widget home(FakeFirebaseFirestore db, {String uid = 'farmer', DateTime? clock}) => HomeScreen(
+            repo: FarmRepository(db, farmId: 'demo', zone: 1, uid: uid),
+            clock: () => clock ?? DateTime.now(),
+            onSignOut: () {},
+          );
+
+      /// The demo farm frozen at a farm time: stable screenshots, the pen still moves.
+      Widget demo(Duration at, {HomeTab tab = HomeTab.live}) {
+        final real = DateTime.now();
+        final d = DemoFarm(realNow: () => real, startAt: at);
+        return HomeScreen(repo: d, clock: d.clock, onSignOut: () {}, onDemo: () {}, initialTab: tab);
+      }
 
       Future<void> tab(String label) async {
         await t.tap(find.widgetWithText(NavigationDestination, label));
         await settle(t);
       }
 
-      await show(LoginScreen(signIn: (e, p) async {}));
+      await show(LoginScreen(signIn: (e, p) async {}, onDemo: () {}));
       await shot('01_login');
 
-      await show(home(await _db(now, _state(now))));
-      await shot('02_live');
-      await t.drag(find.byType(ListView).first, const Offset(0, -700));
+      // the demo day: the fan has just failed
+      await show(demo(const Duration(hours: 13, minutes: 6)));
+      await shot('02_live_fan_failure');
+      await t.drag(find.byType(ListView).first, const Offset(0, -650));
       await settle(t);
-      await shot('03_live_scrolled');
+      await shot('03_live_why');
       await tab('Alerts');
       await shot('04_alerts');
-      await tab('Farm');
-      await shot('05_farm_devices');
+      await t.tap(find.byKey(const Key('open_demo-fan')));
+      await settle(t, 15);
+      await shot('05_alert_timeline');
+      await t.drag(find.byType(ListView).last, const Offset(0, -600));
+      await settle(t);
+      await shot('06_alert_timeline_end');
+
+      // the camera: a chick that does not move
+      await show(demo(const Duration(hours: 15, minutes: 16), tab: HomeTab.camera));
+      await settle(t, 10);
+      await shot('07_camera_live');
+      await t.drag(find.byType(ListView).first, const Offset(0, -600));
+      await settle(t);
+      await shot('08_camera_behaviour');
+      await t.tap(find.byKey(const Key('vision_alert_demo-chick')));
+      await settle(t, 15);
+      await shot('09_camera_alert_clip');
+
+      await show(demo(const Duration(hours: 15, minutes: 16)));
       await tab('History');
       await settle(t, 20);
-      await shot('06_history');
-
-      final limited = _state(
-        now,
-        mode: 'MANUAL',
-        fan: 52,
-        request: 80,
-        error: 0.4,
-        overrides: const ['CLAMP_MAX_FAN'],
-      );
-      await show(home(await _db(now, limited, alerts: false, history: false)));
+      await shot('10_history');
       await tab('Control');
-      await shot('06_control');
-      await t.tap(find.byKey(const Key('manual_apply')));
+      await shot('11_control');
+      await t.tap(find.byKey(const Key('open_farm')));
       await settle(t);
-      await shot('07_control_confirm');
-      await t.tap(find.byKey(const Key('confirm_no')));
-      await settle(t);
+      await shot('12_farm_status');
 
-      await show(
-        home(
-          await _db(now, _state(now), alerts: false, history: false),
-          uid: 'team',
-        ),
-      );
+      // away from the farm: the latest photo in Firestore
+      final db = await _db(now, _state(now), alerts: false, history: false);
+      await db.doc('$_farm/zones/1/camera/latest').set({
+        'ts': _iso(now.subtract(const Duration(minutes: 3))),
+        'zone': 1,
+        'reason': 'periodic',
+        'frame_wh': sampleSnapshotWh,
+        'detections': sampleSnapshotDetections,
+        'bird_count': 5,
+        'jpeg': Blob(base64Decode(sampleSnapshotJpegB64)),
+      });
+      await show(home(db));
+      await tab('Camera');
+      await settle(t, 10);
+      await shot('13_camera_remote_photo');
+
+      final stale = _state(now)
+        ..['decision'] = {
+          ...(_state(now)['decision'] as Map<String, dynamic>),
+          'behaviour': {'status': 'stale', 'age_s': 95},
+        };
+      await show(home(await _db(now, stale, alerts: false, history: false)));
+      await tab('Camera');
+      await settle(t, 10);
+      await shot('14_camera_none_and_stale');
+
+      await show(home(await _db(now, _state(now), alerts: false, history: false), uid: 'team'));
       await tab('Control');
-      await shot('08_control_team_locked');
+      await shot('15_control_team_locked');
 
       final later = now.add(const Duration(minutes: 12));
-      await show(
-        home(
-          await _db(now, _state(now), alerts: false, history: false),
-          clock: later,
-        ),
-      );
-      await shot('09_offline');
-      await tab('Alerts');
-      await shot('10_alerts_empty');
-      await tab('History');
-      await settle(t, 20);
-      await shot('11_history_empty');
+      await show(home(await _db(now, _state(now), alerts: false, history: false), clock: later));
+      await shot('16_offline');
     }, timeout: const Timeout(Duration(minutes: 8)));
   }
 }

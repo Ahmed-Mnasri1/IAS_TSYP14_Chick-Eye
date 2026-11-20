@@ -48,15 +48,32 @@ fan_monitor:
 
 power:
   loss_debounce_s: 2
+  # 12 V battery voltage, only when a battery monitor is fitted (the battery-only pilot, materiels/).
+  # 3S Li-ion: 12.6 V full, about 11.1 V nominal. Its BMS cuts off only at 2.5-3.0 V per cell
+  # (7.5-9 V), with no warning: the ESP32 warns much earlier.
+  battery:
+    low_v: 11.1                 # about 3.7 V per cell, ~20 % left under load: battery_low (pushed)
+    critical_v: 10.5            # 3.5 V per cell: battery_critical (SMS), recharge now
+    supply_lost_below_v: 6.0    # the 12 V line is gone (fuse, BMS cut-off, wire): power_loss
+    clear_margin_v: 0.3         # hysteresis: the fan's start-up dip must not chatter the alarm
+    debounce_s: 30
+    range_v: [0.0, 20.0]        # outside: the reading is ignored (broken divider)
 
 sms:
-  # SMS goes out from the farm (GSM module on the controller), so it works with no internet.
-  alarm_types: [fan_stopped, power_loss, sensor_failure, heat_emergency, cold_emergency, edge_silent]
+  # SMS goes out from the farm (phone gateway on the hotspot, D10; a GSM module later), so it works
+  # with no internet.
+  alarm_types: [fan_stopped, power_loss, sensor_failure, heat_emergency, cold_emergency, edge_silent,
+                battery_critical]
   if_unacked_after_s: 120     # farmer did not acknowledge in the app
   if_app_unreachable_after_s: 30   # edge box down, or edge reports no internet: the app cannot be reached
   repeat_s: 1800
   unavailable_alarm_after_s: 60   # no SMS can leave this long (modem or phone gateway) -> sms_unavailable
   edge_timeout_s: 90          # silent this long -> edge_silent, with an SMS at once. The app cannot be told
+  # How the ESP32 sends SMS (D10, decided 2026-11-12): phone_gateway = an Android phone running SMSGate in
+  # local-server mode, the ESP32 on its Wi-Fi hotspot. Its settings (hotspot, passwords) and the real numbers
+  # live in the git-ignored config/secrets.local.yaml, which may override this. sim800l is a later option only
+  # (not bought, not wired on the pilot); none = no SMS.
+  backend: phone_gateway
   # Placeholder only, for the simulator and the tests (+2160000000x; anything else is refused).
   # Real numbers: config/secrets.local.yaml (git-ignored), see config/secrets.local.example.yaml.
   recipients: ["+21600000000"]

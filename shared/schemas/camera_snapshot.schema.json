@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://spg.local/schemas/camera_snapshot.schema.json",
+  "title": "Camera snapshot for the app's remote view. Topic: farm/{farm}/zone/{zone}/camera/snapshot (edge -> bridge -> Firestore zones/{z}/camera/latest)",
+  "type": "object",
+  "required": [
+    "ts",
+    "zone",
+    "reason",
+    "frame_wh",
+    "detections",
+    "jpeg_b64"
+  ],
+  "properties": {
+    "ts": {
+      "$ref": "common.schema.json#/$defs/ts"
+    },
+    "zone": {
+      "$ref": "common.schema.json#/$defs/zone"
+    },
+    "reason": {
+      "enum": [
+        "periodic",
+        "alert"
+      ]
+    },
+    "event_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "source": {
+      "type": "string",
+      "description": "synthetic | video | device | url"
+    },
+    "frame_wh": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "detections": {
+      "type": "array",
+      "maxItems": 300,
+      "items": {
+        "type": "object",
+        "required": [
+          "box"
+        ],
+        "properties": {
+          "box": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 4,
+            "maxItems": 4,
+            "description": "x, y, w, h in px of frame_wh"
+          },
+          "track_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "confidence": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "boxes_from": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "bird_count": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "image_quality": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "jpeg_b64": {
+      "type": "string",
+      "maxLength": 200000,
+      "description": "un-annotated JPEG, <= 480 px wide: the app draws the boxes"
+    }
+  }
+}

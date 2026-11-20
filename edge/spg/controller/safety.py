@@ -10,8 +10,9 @@ no agent and no internet. Each tick it:
        FALLBACK -> a plain thermostat on air T with the age curve
      (no valid probe -> hold the last output, never below minimum ventilation),
   3. applies the hard limits (age clamp, cold lockout, heat emergency, slew),
-  4. drives the fan and checks it with the current sensor and the mains monitor,
-  5. raises alarms and, for critical ones, sends SMS through its own GSM modem.
+  4. drives the fan and checks it with the tachometer, the mains monitor (if fitted) and the
+     battery voltage (if fitted),
+  5. raises alarms and, for critical ones, sends SMS (phone gateway, or a GSM modem later).
 """
 from __future__ import annotations
 
@@ -140,6 +141,7 @@ class SafetyController:
         self.mains_bad_since: float | None = None
         self.fan_low_since: float | None = None
         self.fan_on_since: float | None = None
+        self.batt_low_since: dict[str, float] = {}
         self.alarms: dict[str, _Alarm] = {}
         self._out_alarms: list[dict] = []
         self.last_fused: tuple[float | None, float | None] = (None, None)
@@ -284,10 +286,13 @@ class SafetyController:
         for fan in self.hal.actuators_of("fan"):
             fan.set_pct(pct)
         self.applied_pct = pct
-        mains_ok = self.hal.power.mains_ok()
+        # No mains sense fitted: mains_ok is None (unknown), never a power_loss from the mains.
+        mains_ok = None if self.hal.power is None else self.hal.power.mains_ok()
+        battery_v = self._battery_v()
         rpm = self.hal.tach.read_rpm()
-        fan_running = self._supervise_fan(pct, rpm, mains_ok, now)
-        self._supervise_edge(mains_ok, now)
+        fan_running = self._supervise_fan(pct, rpm, mains_ok, battery_v, now)
+        self._supervise_battery(battery_v, now)
+        self._supervise_edge(mains_ok is not False, now)
         self._supervise_sms(now)
 
         # 5. SMS for critical alarms
@@ -307,7 +312,8 @@ class SafetyController:
             "t_ref_c": self._probe(self.hal.ref_probe), "t_out_c": self._probe(self.hal.outdoor_probe),
             "fan_request_pct": round(clamp(requested, 0, 100), 1), "fan_pct": round(pct, 1),
             "fan_rpm": None if rpm is None else round(rpm),
-            "fan_running": fan_running, "mains_ok": mains_ok, "edge_link": edge_link,
+            "fan_running": fan_running, "mains_ok": mains_ok,
+            "battery_v": None if battery_v is None else round(battery_v, 2), "edge_link": edge_link,
             "overrides": overrides,
             "active_alarms": sorted(k for k, a in self.alarms.items() if a.active),
         }
@@ -350,15 +356,28 @@ class SafetyController:
             return False
         return active
 
-    def _supervise_fan(self, pct: float, rpm: float | None, mains_ok: bool, now: float) -> bool:
+    def _battery_v(self) -> float | None:
+        if self.hal.battery is None:
+            return None
+        v = self.hal.battery.read_v()
+        lo, hi = self._battery_cfg().get("range_v", [0.0, 20.0])
+        return v if v is not None and lo <= v <= hi else None
+
+    def _battery_cfg(self) -> dict:
+        return self.cfg["power"].get("battery") or {}
+
+    def _supervise_fan(self, pct: float, rpm: float | None, mains_ok: bool | None, battery_v: float | None,
+                       now: float) -> bool:
         fm, pw = self.cfg["fan_monitor"], self.cfg["power"]
-        # mains
-        if not mains_ok:
+        # power: the mains (if a mains sense is fitted) or the 12 V battery line (if its voltage is measured)
+        supply_lost = battery_v is not None and battery_v < self._battery_cfg().get("supply_lost_below_v", 0.0)
+        if mains_ok is False or supply_lost:
             self.mains_bad_since = self.mains_bad_since if self.mains_bad_since is not None else now
         else:
             self.mains_bad_since = None
         power_loss = self.mains_bad_since is not None and now - self.mains_bad_since >= pw["loss_debounce_s"]
-        self._set_alarm("power_loss", power_loss, now, "mains lost: fans cannot run" if power_loss else "mains back")
+        what = "mains lost" if mains_ok is False else "12 V supply lost (battery, BMS or fuse)"
+        self._set_alarm("power_loss", power_loss, now, f"{what}: fans cannot run" if power_loss else "power back")
 
         expected = fm["rpm_per_pct"] * pct
         running = rpm is not None and rpm >= fm["min_rpm_ratio"] * expected and rpm >= fm["min_rpm"]
@@ -378,6 +397,25 @@ class SafetyController:
         self._set_alarm("fan_stuck_on", self.fan_on_since is not None and now - self.fan_on_since >= fm["fault_delay_s"],
                         now, "fan turns while commanded off")
         return running
+
+    def _supervise_battery(self, v: float | None, now: float) -> None:
+        """The 3S pack's own BMS cuts off far too late (about 2.5-3.0 V per cell) and then everything
+        stops without a word: warn while there is still time to recharge or swap it."""
+        bc = self._battery_cfg()
+        if v is None or not bc or v < bc.get("supply_lost_below_v", 0.0):
+            return   # unknown, not fitted, or the supply is gone (power_loss covers it)
+        for name, limit in (("battery_critical", bc["critical_v"]), ("battery_low", bc["low_v"])):
+            if v < limit:
+                self.batt_low_since.setdefault(name, now)
+            else:
+                self.batt_low_since.pop(name, None)
+            active = self.alarms.get(name, _Alarm()).active
+            if not active:
+                active = name in self.batt_low_since and now - self.batt_low_since[name] >= bc["debounce_s"]
+            elif v > limit + bc["clear_margin_v"]:
+                active = False
+            self._set_alarm(name, active, now, f"battery {v:.2f} V (limit {limit:.1f} V): recharge it"
+                            if active else f"battery {v:.2f} V")
 
     def _supervise_edge(self, mains_ok: bool, now: float) -> None:
         """The edge box said nothing for too long. A power cut stops the Pi too, and already has its own

@@ -57,6 +57,8 @@ def main() -> None:
     ap.add_argument("--port", type=int, default=1883)
     ap.add_argument("--password", default=os.environ.get("SPG_BRIDGE_PASSWORD"))
     ap.add_argument("--zone", type=int, default=1)
+    ap.add_argument("--camera-lan-url", default=os.environ.get("SPG_CAMERA_LAN_URL"),
+                    help="the edge API as the phone sees it on the farm network, e.g. http://192.168.43.10:8080")
     a = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     cfg = Config.load()
@@ -67,7 +69,10 @@ def main() -> None:
     bus = MqttBus("spg-bridge", a.host, a.port, "bridge", a.password,
                   will=(t.bridge_status, {"ts": None, "cloud_ok": False}))
     cloud = FirestoreCloud(client)
-    bridge = FirebaseBridge(bus, cloud, messenger, Outbox(a.outbox), cfg, a.zone)
+    lan = None
+    if a.camera_lan_url and os.environ.get("SPG_CAMERA_TOKEN"):
+        lan = {"base_url": a.camera_lan_url.rstrip("/"), "camera_token": os.environ["SPG_CAMERA_TOKEN"]}
+    bridge = FirebaseBridge(bus, cloud, messenger, Outbox(a.outbox), cfg, a.zone, edge_lan=lan)
     cloud.watch_commands(bridge.farm, bridge.handle_command)
     while True:
         bridge.step()

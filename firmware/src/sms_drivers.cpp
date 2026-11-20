@@ -117,8 +117,8 @@ String Sim800lSms::command(const char* cmd, uint32_t wait_ms, const char* until)
 }
 
 void Sim800lSms::setup_link() {
-    pinMode(PIN_GSM_RST, INPUT);     // released: the modem keeps its own level on this pin
-    Serial2.begin(9600, SERIAL_8N1, PIN_GSM_RX, PIN_GSM_TX);
+    pinMode(SIM800L_RST, INPUT);     // released: the modem keeps its own level on this pin
+    Serial2.begin(9600, SERIAL_8N1, SIM800L_RX, SIM800L_TX);
     vTaskDelay(pdMS_TO_TICKS(5000)); // the modem needs a few seconds after power-up
     command("AT", 1000);
     command("AT+CMGF=1", 1000);      // text mode

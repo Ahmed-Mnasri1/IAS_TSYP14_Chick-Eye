@@ -48,3 +48,8 @@ cloud:
   retry_s: 5                  # delay between attempts while the cloud is unreachable
   status_period_s: 30         # bridge/status refresh for the edge
   tokens_cache_s: 600         # how long the members' FCM tokens are cached
+  # Camera tab, remote view. Spark has no video streaming and no free Cloud Storage for new projects,
+  # so a small JPEG (<= 480 px, ~25-45 kB) goes into Firestore as bytes: zones/{z}/camera/latest,
+  # overwritten. 288 writes/day at 5 min (+1 per health alert), ~40 kB stored. Alert media
+  # (frame + <= 10 s clip at 2 fps, < 900 kB) in zones/{z}/media/{event}: 1 write per alert.
+  camera_snapshot_min_s: 240

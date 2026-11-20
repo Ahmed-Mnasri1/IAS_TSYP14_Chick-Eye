@@ -100,3 +100,21 @@ test("users manage only their own device tokens, never a role or phone", async (
   await assertFails(getDoc(doc(team, "users/farmerUid")));
   await assertFails(setDoc(doc(farmer, "users/farmerUid"), { fcm_tokens: [], role: "farmer" }));
 });
+
+test("camera images and the farm camera key are for members only, never written by the app", async () => {
+  await env.withSecurityRulesDisabled(async (c) => {
+    const db = c.firestore();
+    await setDoc(doc(db, `${F}/zones/1/camera/latest`), { ts: "2026-11-20T10:00:00Z", jpeg: "x" });
+    await setDoc(doc(db, `${F}/zones/1/media/ev-1`), { frame: "x", clip: [] });
+    await setDoc(doc(db, `${F}/private/edge_lan`), { base_url: "http://192.168.43.10:8080", camera_token: "t".repeat(20) });
+  });
+  for (const p of [`${F}/zones/1/camera/latest`, `${F}/zones/1/media/ev-1`, `${F}/private/edge_lan`]) {
+    await assertSucceeds(getDoc(doc(farmer, p)));
+    await assertSucceeds(getDoc(doc(team, p)));
+    await assertFails(getDoc(doc(stranger, p)));
+    await assertFails(getDoc(doc(anon, p)));
+    for (const db of [farmer, team, stranger, anon]) {
+      await assertFails(setDoc(doc(db, p), { jpeg: "forged" }));
+    }
+  }
+});

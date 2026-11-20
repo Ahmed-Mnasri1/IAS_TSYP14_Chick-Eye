@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://spg.local/schemas/camera_media.schema.json",
+  "title": "A health alert's frame and clip. Topic: farm/{farm}/zone/{zone}/camera/media (edge -> bridge -> Firestore zones/{z}/media/{event_id})",
+  "type": "object",
+  "required": [
+    "ts",
+    "zone",
+    "event_id",
+    "frame_b64",
+    "clip",
+    "clip_fps"
+  ],
+  "properties": {
+    "ts": {
+      "$ref": "common.schema.json#/$defs/ts"
+    },
+    "zone": {
+      "$ref": "common.schema.json#/$defs/zone"
+    },
+    "event_id": {
+      "type": "string"
+    },
+    "track_id": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "frame_wh": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      }
+    },
+    "frame_b64": {
+      "type": "string",
+      "description": "the frame with the bird highlighted in red"
+    },
+    "clip": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "required": [
+          "ts",
+          "jpeg_b64"
+        ],
+        "properties": {
+          "ts": {
+            "$ref": "common.schema.json#/$defs/ts"
+          },
+          "jpeg_b64": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "clip_fps": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "clip_s": {
+      "type": "number",
+      "maximum": 10
+    }
+  }
+}

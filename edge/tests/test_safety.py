@@ -126,7 +126,7 @@ def test_fan_turning_while_commanded_off_raises_stuck_on(rig, cfg):
     fm = cfg.safety["fan_monitor"]
     r = rig()
     for s in (0, fm["fault_delay_s"] + 1):
-        r.ctl._supervise_fan(0.0, fm["stuck_on_rpm"] + 100, True, r.now + s)
+        r.ctl._supervise_fan(0.0, fm["stuck_on_rpm"] + 100, True, None, r.now + s)
     assert r.active("fan_stuck_on")
 
 

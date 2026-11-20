@@ -26,6 +26,8 @@ topic write farm/+/zone/+/alarm_ack
 topic write farm/+/edge/heartbeat
 topic write farm/+/events
 topic write farm/+/notify
+# the camera hub of the edge API: snapshots and health-alert media for the app (via the bridge)
+topic write farm/+/zone/+/camera/#
 # the edge API's ingest (Step 4) stores everything, including its own outputs and manual commands
 topic read farm/+/zone/+/cmd/#
 topic read farm/+/zone/+/agent/decision
@@ -51,6 +53,8 @@ topic read farm/+/zone/+/telemetry
 topic read farm/+/zone/+/status
 topic read farm/+/zone/+/agent/decision
 topic read farm/+/edge/heartbeat
+# camera snapshots and alert media -> Firestore (remote view of the Camera tab)
+topic read farm/+/zone/+/camera/#
 
 # Simulation only: the simulated world stands in for the bridge (manual commands, farmer feedback),
 # the camera and the clock. Never create this user on the farm broker.

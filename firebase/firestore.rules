@@ -49,6 +49,11 @@ service cloud.firestore {
         allow read: if isMember(farm);
         allow write: if false;
       }
+      // where the phone finds the edge camera on the farm network, with a read-only camera token
+      match /private/{doc} {
+        allow read: if isMember(farm);
+        allow write: if false;
+      }
       match /commands/{id} {
         allow read: if isMember(farm);
         allow create: if validManual(farm) || validFeedback(farm);

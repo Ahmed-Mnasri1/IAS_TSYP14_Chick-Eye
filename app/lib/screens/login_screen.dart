@@ -3,9 +3,12 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key, required this.signIn});
+  const LoginScreen({super.key, required this.signIn, this.onDemo});
 
   final Future<void> Function(String email, String password) signIn;
+
+  /// Opens the demo farm: a simulated day, no account and no real data.
+  final VoidCallback? onDemo;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -15,6 +18,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   bool _busy = false;
+  bool _show = false;
   String? _error;
 
   @override
@@ -59,14 +63,14 @@ class _LoginScreenState extends State<LoginScreen> {
                   CircleAvatar(
                     radius: 40,
                     backgroundColor: colors.primaryContainer,
-                    child: Icon(Icons.shield_outlined, size: 44, color: colors.onPrimaryContainer),
+                    child: Icon(Icons.egg_alt_outlined, size: 44, color: colors.onPrimaryContainer),
                   ),
                   const SizedBox(height: Insets.l),
                   Text('Smart Poultry Guardian',
                       textAlign: TextAlign.center,
                       style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
                   const SizedBox(height: Insets.xs),
-                  Text('Climate monitoring for your flock',
+                  Text('Climate, alerts and camera for your flock',
                       textAlign: TextAlign.center,
                       style: text.bodyLarge?.copyWith(color: colors.onSurfaceVariant)),
                   const SizedBox(height: Insets.xxl),
@@ -82,10 +86,19 @@ class _LoginScreenState extends State<LoginScreen> {
                   TextField(
                     key: const Key('password'),
                     controller: _password,
-                    obscureText: true,
+                    obscureText: !_show,
                     autofillHints: const [AutofillHints.password],
-                    decoration: const InputDecoration(
-                        labelText: 'Password', prefixIcon: Icon(Icons.lock_outline)),
+                    textInputAction: TextInputAction.go,
+                    onSubmitted: (_) => _busy ? null : _submit(),
+                    decoration: InputDecoration(
+                      labelText: 'Password',
+                      prefixIcon: const Icon(Icons.lock_outline),
+                      suffixIcon: IconButton(
+                        tooltip: _show ? 'Hide the password' : 'Show the password',
+                        icon: Icon(_show ? Icons.visibility_off_outlined : Icons.visibility_outlined),
+                        onPressed: () => setState(() => _show = !_show),
+                      ),
+                    ),
                   ),
                   const SizedBox(height: Insets.l),
                   if (_error != null) ...[
@@ -100,6 +113,28 @@ class _LoginScreenState extends State<LoginScreen> {
                             dimension: 24, child: CircularProgressIndicator(strokeWidth: 3))
                         : const Text('Sign in'),
                   ),
+                  if (widget.onDemo != null) ...[
+                    const SizedBox(height: Insets.xl),
+                    Row(children: [
+                      const Expanded(child: Divider()),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: Insets.m),
+                        child: Text('or', style: text.bodyMedium?.copyWith(color: colors.onSurfaceVariant)),
+                      ),
+                      const Expanded(child: Divider()),
+                    ]),
+                    const SizedBox(height: Insets.xl),
+                    OutlinedButton.icon(
+                      key: const Key('try_demo'),
+                      onPressed: widget.onDemo,
+                      icon: const Icon(Icons.play_circle_outline),
+                      label: const Text('Try the demo farm'),
+                    ),
+                    const SizedBox(height: Insets.xs),
+                    Text('A simulated day with a fan failure and a camera alert. No account, no real data.',
+                        textAlign: TextAlign.center,
+                        style: text.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
+                  ],
                 ],
               ),
             ),

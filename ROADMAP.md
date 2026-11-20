@@ -21,11 +21,18 @@ Steps are in order. A step can start only when the steps and decisions it depend
   - Edge: Python, FastAPI + SQLite + Mosquitto.
   - Cloud: Firebase Spark (Firestore, Auth, FCM sent from the edge, no Cloud Functions).
   - App: Flutter + fl_chart.
-  - SMS fallback: SIM800L.
+  - SMS fallback: an Android phone as SMS gateway (D10). A SIM800L stays a later option in the code only.
+- **Pilot hardware** (bought 2026-11-20, `materiels/`): 3S Li-ion 12 V pack + BMS, 3 A fuse, 12 V 4-pin PWM fan (no relay), buck 12 V → 5 V, ESP32-DevKitC V4, one SHT31 + one DHT22, Raspberry Pi 4 on a 5 V / 3 A power bank, USB link. No mains, no PC817, no DS18B20, no SIM800L.
 
 ---
 
-## 🤝 0. Handoff (read this first; state on 2026-11-09)
+## 🤝 0. Handoff (read this first; state on 2026-11-20)
+
+**2026-11-20: software finished for the bought parts; only the wiring is left.**
+- `main` (Ahmed's 14 commits: vision publisher, Pi replays, Flutter alert and farm screens, prototype box) was merged into `ala` with no conflict (fast-forward). His app work is kept: the vision evidence in the alert card, the clip dialog, the farm screen (now opened from the app bar).
+- **Hardware matched to `materiels/`** (differences, fixes and electrical warnings in `docs/wiring/guide.md` section 0): DHT22 driver (fused with the SHT31 as two probes), battery voltage on GPIO39 (47 k / 10 k) with `battery_low` (11.1 V, push), `battery_critical` (10.5 V, SMS) and `power_loss` when the 12 V line is lost; mains sense, relay and DS18B20 optional (`firmware/include/spg_hardware.h`); fan PWM through an NPN stage. Five ESP32 builds (`esp32dev` = the pilot, `_full`, `_minimal`, `_uart2`, `_sim800l` later option). SMS: phone gateway is the default backend (`config/safety.yaml` `sms.backend`).
+- **App**: Camera tab (live MJPEG on the farm network, latest photo from Firestore away from it, behaviour panel, health-alert clips, offline / stale / bad-quality states, members-only images: `docs/camera.md`), event timeline per alert, interactive charts, plain-words "why the fan is at X %", theme menu, **demo mode for the jury**. 32 screenshots: `app/tool/screenshots.ps1`.
+- **Next**: buy the additions of `docs/shopping_list.md` (3S charger, NPN, resistors, 3 A fuse), wire step by step (`docs/wiring/guide.md`), then Gate 1.
 
 **Where we are.** Steps 1, 3, 4, 5, 6, 7 are done. `ala` was merged into `main` through a pull request on 2026-11-09, together with Ahmed's detection work in `cv-feasibility/`. **Step 8 (Flutter app) is committed and has run on a real phone against the real project, with real pushes (2026-11-09).** **Step 2 (pilot pen model, on provisional D1, D2, D3), Step 9 (L2 agent, no gain over L1 in the pen, L1 stays the default), Step 10 (vision in shadow mode) and Step 11 (L3, off by default) are done in the simulator and on Ahmed's recording, on a provisional vision contract.** Step 12 is prepared without hardware (shopping list, step-by-step wiring guide in `docs/wiring/guide.md`, bench sketches in `firmware/tests_bench/`, Gate 1 procedure). Fan-stopped detection now uses the tachometer. D3 (fan) and D10 (SMS through the phone gateway) are decided (2026-11-12); it waits for the parts.
 
@@ -90,24 +97,24 @@ Check the key at any time (prints no key material): `edge/.venv/Scripts/python -
 
 ## ✅ 1. DONE
 
-All passing, last run on 2026-11-12:
-- `cd edge && .venv/Scripts/python -m pytest -q` -> **317 passed** (15 min alone, longer when the PC is busy). `SPG_MQTT_ALL=1` adds the replays of all 11 scenarios over Mosquitto (not re-run since the pen model; before it: 139 passed, 13 min).
-- `cd backend && ../edge/.venv/Scripts/python -m pytest -q` -> **56 passed, 4 skipped** (the 4 need the emulator).
-- `cd firebase && npm test` -> **7 passed** (security rules). `npm run test:bridge` -> **4 passed** (bridge on the emulator). `npm run test:app` -> **passed** (real app in Chrome, 6 min, needs `CHROMEDRIVER`, see `app/README.md`).
-- `cd app && flutter test` -> **95 passed**.
-- `cd firmware && pio test -e native` (after `edge/tools/export_vectors.py`) -> **46 passed**.
+All passing, last run on 2026-11-20:
+- `cd edge && .venv/Scripts/python -m pytest -q` -> **333 passed** (13 min). `SPG_MQTT_ALL=1` adds the replays of all 11 scenarios over Mosquitto (not re-run since the pen model).
+- `cd backend && ../edge/.venv/Scripts/python -m pytest -q` -> **74 passed, 4 skipped** (the 4 need the emulator). Needs `pillow` and `opencv-python-headless` (camera).
+- `cd firebase && npm test` -> **8 passed** (security rules). `npm run test:bridge` -> **5 passed** (bridge on the emulator). `npm run test:app` -> **passed** (real app in Chrome, 6 min, needs `CHROMEDRIVER`, see `app/README.md`).
+- `cd app && flutter test` -> **119 passed**; `flutter analyze` clean; `tool/screenshots.ps1` -> 32 screenshots.
+- `cd firmware && pio test -e native` (after `edge/tools/export_vectors.py`) -> **51 passed**. `pio run -e esp32dev`, `esp32dev_full`, `esp32dev_minimal`, `esp32dev_uart2`, `esp32dev_sim800l` and all 10 bench sketches compile.
 
 ```mermaid
 pie showData
-    title "Passing tests per part (2026-11-12)"
-    "Edge (Python)" : 317
-    "App (Flutter)" : 95
-    "Backend" : 56
-    "Firmware (native)" : 46
-    "Firebase rules + bridge" : 11
+    title "Passing tests per part (2026-11-20)"
+    "Edge (Python)" : 333
+    "App (Flutter)" : 119
+    "Backend" : 74
+    "Firmware (native)" : 51
+    "Firebase rules + bridge" : 13
 ```
 
-**How to read it:** each slice is the number of passing automated tests in one part, from the list above (525 in all). The edge is the biggest slice because it holds the agent, the safety reference and the 10 simulated scenarios; the 4 skipped backend tests and the app's end-to-end run are not counted.
+**How to read it:** each slice is the number of passing automated tests in one part, from the list above (590 in all). The edge is the biggest slice because it holds the agent, the safety reference and the 10 simulated scenarios; the 4 skipped backend tests and the app's end-to-end run are not counted.
 
 | What | Files | Tests |
 |---|---|---|
@@ -139,6 +146,10 @@ pie showData
 | Design docs | `architecture.md`, `docs/architecture.md`, `docs/vision-contract.md`, `design_system.md` | — |
 | Flutter app: live, alerts (ack, confirm/false alarm), manual and back to automatic, history; offline banner; commands online-only; delivery report for the alert → phone KPI; FCM token registration | `app/lib/{screens,models,services,widgets}/`, `backend/tests/app_e2e_rig.py`, `firebase/tests/run_app_e2e.mjs` | `app/test/*` — 95 ✔, `app/integration_test/app_e2e_test.dart` ✔ (Step 8, redesign) |
 | App visual system: Material 3 teal theme, status colours, light and dark, bundled Manrope, felt-temperature dial, animated fan, skeletons, empty states, offline banner, screenshot run | `app/lib/theme/`, `app/lib/widgets/`, `app/lib/screens/`, `app/tool/screenshots.ps1`, `design_system.md` §7.1 | `app/test/ui_logic_test.dart`, `app/test/screens_test.dart` ✔ |
+| Pilot hardware (`materiels/`, 2026-11-20): DHT22 driver, battery voltage (`BatteryMonitor`, `battery_low`, `battery_critical`, `power_loss` from the 12 V line), mains sense, relay and DS18B20 optional, NPN PWM stage, UART2 link option, phone gateway default SMS backend, SIM800L later option only. Python reference and C++ port agree | `edge/spg/controller/{hal,safety}.py`, `firmware/lib/spg_safety/src/{hal.h,safety.*,dht22.h}`, `firmware/include/spg_hardware.h`, `firmware/src/*`, `config/{safety,alarms}.yaml`, `shared/schemas/*` | `edge/tests/test_battery_build.py` 6 ✔, `firmware/test/test_safety_unit` +5 ✔, `test_sms_secrets.py` ✔ |
+| Wiring guide (French) and docs for the bought parts: electrical review (section 0), 8 diagrams, corrected wiring map, pin map, shopping list, Gate 1, PC bring-up, Wokwi, bench sketches (`dht22`, `battery` for 12 V) | `docs/wiring/`, `materiels/`, `firmware/README.md`, `docs/{shopping_list,bench_gate1,bench_pc_bringup}.md`, `firmware/tests_bench/` | `edge/tests/test_wiring_docs.py` ✔ |
+| Camera tab, edge side: camera hub (recording as fake live stream, USB, network, drawn pen), MJPEG with per-frame boxes, read-only camera token, 10 s clip buffer, snapshots every 5 min and alert media on the bus, bridge mirrors them to Firestore as bytes (288 writes/day), behaviour and L3 in the state document | `backend/edge_api/{camera,api,main}.py`, `backend/bridge/*`, `shared/schemas/camera_*.schema.json`, `edge/mosquitto/acl`, `firebase/firestore.rules`, `docs/camera.md` | `backend/tests/test_camera.py` 18 ✔, `test_bridge_emulator.py` +1 ✔, `rules.test.js` +1 ✔, `edge/tests/test_vision_publisher_contract.py` 3 ✔ |
+| App: Camera tab (live / latest photo, boxes toggle, full screen, behaviour panel with trends, L3 chip, offline / stale / quality states, health-alert clips), event timeline, alert filters, interactive charts (zoom, pan, time in band), "why the fan is at X %", theme menu, control presets, demo mode | `app/lib/{screens,services,models,widgets}/` | `app/test/camera_test.dart` 20 ✔, `screens_test.dart` ✔, 32 screenshots |
 
 ---
 
@@ -312,16 +323,17 @@ flowchart LR
 
 ### ⬜ [ ] Step 12: Real hardware bring-up (Gate 1)
 - **BEFORE STARTING** (done 2026-11-12): the real SMS numbers come from the git-ignored `config/secrets.local.yaml` (template: `config/secrets.local.example.yaml`), not from `config/safety.yaml`. Recipients, in list order: farmer, a helper on the farm, a team member. `edge/tools/export_firmware_config.py` writes them only into the git-ignored `firmware/include/spg_secrets_local.h` (`edge/tests/test_sms_secrets.py`, 3 firmware unit tests). **Decided 2026-11-08: text everyone at once for the pilot** (the current behaviour): if the fan stops, the chicks suffer within about 10 minutes, so nobody should wait for someone else to answer.
-- **Goal**: replace the simulated HAL with real drivers (SHT31/DHT22, PWM fan + tachometer, PC817, GSM modem) and prove safety on the bench before the chicks arrive.
+- **Goal**: replace the simulated HAL with real drivers (SHT31 + DHT22, PWM fan + tachometer, battery voltage, SMS through the phone gateway) and prove safety on the bench before the chicks arrive.
 - **Files**: `firmware/src/drivers/*.cpp`, `firmware/README.md` (wiring), `docs/bench_gate1.md` (results).
 - **Tests** (on the bench, results recorded with n):
-  - Simulated power cuts are all detected, with the SMS delay recorded.
+  - 12 V supply cuts are all detected (power_loss), battery alarms fire at 11.1 V and 10.5 V, with the SMS delay recorded.
   - A blocked fan triggers an SMS.
   - Unplugging the probe or the Pi makes the system fall back to mode A.
   - Boot goes to minimum ventilation.
 - **Depends on**: Step 6, D3 (decided), **D4**, D10 (decided), parts bought.
   - **Prepared without hardware, 2026-11-09**: `docs/shopping_list.md`, wiring diagram and pin map in `firmware/README.md`, `docs/bench_gate1.md` ready to fill in. Nothing has been wired or run on an ESP32.
   - **Done 2026-11-09**: `Tachometer` in the HAL, fan-stopped and stuck-on detection from the speed in Python, C++, config, schema (`fan_rpm`) and vectors. No GSM module for the pilot (D10).
+  - **Done 2026-11-20 (software)**: every driver for the parts bought (`materiels/`), five ESP32 builds, bench sketches, wiring guide with electrical review, Gate 1 tables for a battery-powered pilot. **Only the physical wiring and the bench tests are left.**
 
 ### ⬜ [ ] Step 13 (optional): RL agent in the simulator
 - **Goal**: train an RL policy in the simulator, behind the safety layer, and compare it with L1.
@@ -337,12 +349,12 @@ flowchart LR
 |---|---|---|---|
 | D1 | **Provisional 2026-11-09**: 5-chick pen, project note version A. To confirm with the partner | Steps 9 and 13 | Before the pilot |
 | D2 | **Provisional 2026-11-09**: the farm provides a regulated lamp or brooder on its own independent thermostat, outside our system. We only monitor and alert on cold. To confirm with the partner | The start of the pilot | Before the chicks arrive |
-| D3 | **Decided 2026-11-12 by the team**: one 12 V DC 4-wire PWM exhaust fan with tachometer (4-pin PWM with tach, 80 or 92 mm), switched by a relay on its 12 V line, no direct draught on the chicks. Model to be recorded when bought | Step 12 | Done (model when bought) |
+| D3 | **Decided 2026-11-12 by the team**: one 12 V DC 4-wire PWM exhaust fan with tachometer (4-pin PWM with tach, 80 or 92 mm), no direct draught on the chicks. **2026-11-20: no relay on the pilot** (PWM through an NPN stage; the safety layer never asks for less than 20 %). Model to be recorded when bought | Step 12 | Done (model when bought) |
 | D4 | **Provisional 2026-11-09**: vision runs on a laptop, the edge on the Raspberry Pi. To confirm at merge with Ahmed | Step 12 | At merge |
 | D5 | **Wired serial** (decided 2026-11-07; moved to the ESP32's USB port on 2026-11-09: 115200 8N1, JSON lines + CRC16, serial ↔ MQTT bridge on the Pi) | — | Done |
 | D6 | **Decided 2026-11-08**: tests on the emulator (`demo-spg`); real Spark project `smart-poultry-guardian` (key in a git-ignored file). Roles: farmer (read, ack, confirm/reject, manual fan) and team (read, confirm/reject). SMS numbers from `config/secrets.local.yaml` **before Step 12**: farmer, farm helper, team member, all texted at once | Step 8 (real project), Step 12 (numbers) | See left |
 | D7 | **Provisional 2026-11-09**: contract v1 frozen on our side. Ahmed publishes raw per-zone data (bird count, detections or tracks, activity, image-quality flag), and the edge computes the indices. To confirm at merge | Merge, Gate 2 | At merge |
-| D8 | **Decided 2026-11-09: no probe for the surrounding air** (L2 infers it from the trend; `t_out_c` stays null). **Proposed** (to confirm when parts are bought): reference = DS18B20 waterproof probe at chick level, separate from the control probe, KPIs only, optional (`t_ref_c` may be null) | Step 12 (wiring) | Before buying parts |
+| D8 | **2026-11-20: no DS18B20 bought for the pilot** (optional, `esp32dev_full`; KPIs then use the control probes and say so). **Decided 2026-11-09: no probe for the surrounding air** (L2 infers it from the trend; `t_out_c` stays null). **Proposed** (to confirm when parts are bought): reference = DS18B20 waterproof probe at chick level, separate from the control probe, KPIs only, optional (`t_ref_c` may be null) | Step 12 (wiring) | Before buying parts |
 | D9 | **Decided 2026-11-09, before any trial**: time in band uses the age-curve band, on the reference probe. C is not inferior if C ≥ A − 5 percentage points. False alerts: C ≤ A, counts shown. Fan running time: C at most +10 % over A. Results described without statistical tests. The weights and thresholds of mode C are separate, fixed at Gate 2 | The closed-loop pilot | Done |
 | D10 | **Decided 2026-11-12 for the pilot**: SMS through an Android phone as gateway (SMSGate, local-server mode, ESP32 on the phone's hotspot), no GSM module. Gateway test: `/health` OK, test SMS Delivered in about 1.5 s. GSM coverage at the farm was not checked; SIM800L (2G) or A7670E (4G) stay later options (`sms.backend: sim800l`) | Step 12 | Done |
 

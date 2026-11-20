@@ -188,15 +188,18 @@ def load_sms_transport(config_dir: str | Path | None = None) -> dict | None:
     """How the ESP32 sends SMS, from config/secrets.local.yaml `sms.backend`:
     - phone_gateway: an Android phone running "SMS Gateway for Android" in local-server mode; the ESP32
       joins the phone's Wi-Fi hotspot and posts to it. Settings in `sms.phone_gateway`.
-    - sim800l: a GSM module on Serial2 (pins in firmware/README.md). No settings.
-    None when the file or `sms.backend` is missing: the firmware then sends no SMS."""
+    - sim800l (later option, not wired on the pilot): a GSM module on Serial2. No settings.
+    `sms.backend` defaults to config/safety.yaml `sms.backend` (phone_gateway, D10). None when the
+    secrets file is missing, or when the backend is explicitly `none`: the firmware then sends no SMS."""
     d = Path(config_dir or os.environ.get("SPG_CONFIG_DIR") or DEFAULT_CONFIG_DIR)
     path = d / SECRETS_FILE
     if not path.exists():
         return None
     sms = load_yaml(path).get("sms") or {}
-    backend = sms.get("backend")
-    if backend is None:
+    default = ((load_yaml(d / "safety.yaml").get("sms") or {}).get("backend")
+               if (d / "safety.yaml").exists() else None)
+    backend = sms.get("backend", default)
+    if backend in (None, "none"):
         return None
     if backend not in SMS_BACKENDS:
         raise ConfigError(f"{SECRETS_FILE} sms.backend: {backend!r}, expected one of {', '.join(SMS_BACKENDS)}")

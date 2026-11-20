@@ -9,6 +9,7 @@
 #include <OneWire.h>
 
 #include "hal.h"
+#include "spg_hardware.h"
 
 namespace spg {
 
@@ -22,6 +23,34 @@ public:
 private:
     const char* id_;
     uint8_t addr_;
+};
+
+// DHT22 / AM2302 on one GPIO (10 k pull-up to 3V3, powered from 3V3). Bit-banged, no library:
+// ~5 ms with interrupts off per read. It may be sampled every 2 s at most: a read sooner returns
+// the last good frame while it is under 10 s old. Frame decoding: lib/spg_safety/src/dht22.h.
+class Dht22 : public THSensor {
+public:
+    Dht22(const char* id, int pin) : id_(id), pin_(pin) {}
+    void begin();
+    const char* id() const override { return id_; }
+    bool read(double& t_c, double& rh_pct) override;
+
+private:
+    bool sample(uint8_t frame[5]);
+    const char* id_;
+    int pin_;
+    uint32_t last_try_ms_ = 0, last_ok_ms_ = 0;
+    bool have_ = false;
+    double t_ = 0, rh_ = 0;
+};
+
+// 12 V battery voltage through a divider on an ADC1 pin (GPIO39). 16 samples averaged; the ESP32's
+// eFuse calibration is applied by analogReadMilliVolts. Check against a multimeter at the bench
+// (`battery` sketch) and set SPG_BATT_CAL if they differ by more than 0.1 V.
+class BatteryAdc : public BatteryMonitor {
+public:
+    void begin();
+    bool read_v(double& v) override;
 };
 
 // DS18B20 reference probe (KPIs only). The conversion takes 750 ms, so it runs in the background:
@@ -40,14 +69,17 @@ private:
     float last_c_ = 0;
 };
 
-// 4-wire PWM fan (25 kHz) behind a relay. begin() opens the relay and sets the PWM to the minimum
-// before anything else; the relay closes only after the PWM has its value (as the bench sketch).
-class PwmRelayFan : public Actuator {
+// 4-wire PWM fan (25 kHz), with an optional relay on its 12 V (SPG_HW_RELAY). With the relay,
+// begin() opens it and sets the PWM first; it closes only after the PWM has its value. Without it
+// the fan cannot be stopped: 0 % only slows it to its own minimum (most PWM fans keep turning).
+class PwmFan : public Actuator {
 public:
+    explicit PwmFan(bool has_relay) : relay_(has_relay) {}
     void begin(double first_pct);
     void set_pct(double pct) override;
 
 private:
+    bool relay_;
     bool closed_ = false;
 };
 

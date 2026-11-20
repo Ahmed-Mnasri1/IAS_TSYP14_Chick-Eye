@@ -5,6 +5,10 @@ Edge -> cloud (always through the durable outbox):
     zones/{z}/state/current    about once a minute, at once when the mode or the alarms change
     zones/{z}/history/{bucket} 5-minute aggregates
     events/{id}                every change; a push for each notification from the event manager
+    zones/{z}/camera/latest    the latest camera snapshot (JPEG bytes + boxes), at most every
+                               camera_snapshot_min_s, and at once for a health alert
+    zones/{z}/media/{event}    a health alert's frame and clip (<= 10 s), for the Camera tab
+    private/edge_lan           where the phone finds the edge's camera on the farm network
 Cloud -> edge (farms/{farm}/commands, written by the app, checked again here):
     manual fan commands and event feedback, after a role check. Commands older than
     command_ttl_s are EXPIRED, never applied: a command typed during an outage must not move the
@@ -17,6 +21,7 @@ Raw telemetry is never mirrored: the writes stay well under the Spark quota (20k
 """
 from __future__ import annotations
 
+import base64
 import logging
 import threading
 import time
@@ -50,7 +55,8 @@ class _Bucket:
     def __init__(self, start: int):
         self.start, self.n = start, 0
         self.band: list[float] | None = None
-        self.vals: dict[str, list[float]] = {"t": [], "rh": [], "fan": [], "felt_err": []}
+        self.vals: dict[str, list[float]] = {"t": [], "rh": [], "fan": [], "felt_err": [], "birds": [],
+                                             "activity": [], "huddling": [], "walls": []}
 
     def add(self, key: str, v: float | None) -> None:
         if v is not None:
@@ -58,7 +64,8 @@ class _Bucket:
 
     def doc(self, seconds: int) -> dict:
         out: dict = {"start": iso(self.start), "bucket_s": seconds, "n": self.n}
-        names = {"t": "t", "rh": "rh", "fan": "fan", "felt_err": "felt_error"}
+        names = {"t": "t", "rh": "rh", "fan": "fan", "felt_err": "felt_error", "birds": "birds",
+                 "activity": "activity", "huddling": "huddling", "walls": "at_walls"}
         for k, name in names.items():
             xs = self.vals[k]
             out[f"{name}_min"] = round(min(xs), 2) if xs else None
@@ -66,6 +73,23 @@ class _Bucket:
             out[f"{name}_max"] = round(max(xs), 2) if xs else None
         out["band_c"] = self.band
         return out
+
+
+BEHAVIOUR_KEYS = ("status", "age_s", "bird_count", "huddling_index", "at_walls_ratio", "panting_score",
+                  "activity_index", "reason")
+
+
+def _blobs(doc: dict) -> dict:
+    """Base64 fields (*_b64) as bytes: Firestore stores them as Blob, a third smaller than text."""
+    out = {}
+    for k, v in doc.items():
+        if k.endswith("_b64") and isinstance(v, str):
+            out[k[:-4]] = base64.b64decode(v)
+        elif isinstance(v, list):
+            out[k] = [_blobs(x) if isinstance(x, dict) else x for x in v]
+        else:
+            out[k] = v
+    return out
 
 
 def _epoch(v) -> float | None:
@@ -81,7 +105,7 @@ def _epoch(v) -> float | None:
 
 class FirebaseBridge:
     def __init__(self, bus: Bus, cloud: Cloud, messenger: Messenger, outbox: Outbox, cfg: Config,
-                 zone: int = 1, clock=time.time):
+                 zone: int = 1, clock=time.time, edge_lan: dict | None = None):
         c = cfg.farm["cloud"]
         self.bus, self.cloud, self.messenger, self.outbox, self.zone, self.clock = bus, cloud, messenger, outbox, zone, clock
         self.t = Topics(cfg.farm["farm_id"])
@@ -93,6 +117,8 @@ class FirebaseBridge:
         self.retry_s = float(c["retry_s"])
         self.status_period = float(c["status_period_s"])
         self.tokens_ttl = float(c["tokens_cache_s"])
+        self.snapshot_min_s = float(c.get("camera_snapshot_min_s", 240))
+        self._last_snapshot = -1e18
         self.stress = StressIndex(cfg.agent["stress_index"], cfg.age_curve.reference_rh_pct)
         self._lock = threading.RLock()
         self.tel: dict | None = None
@@ -112,6 +138,11 @@ class FirebaseBridge:
         bus.subscribe(self.t.decision(z), self._on_decision)
         bus.subscribe(self.t.events, self._on_event)
         bus.subscribe(self.t.notify, self._on_notify)
+        bus.subscribe(self.t.zone(z, "camera/snapshot"), self._on_snapshot)
+        bus.subscribe(self.t.zone(z, "camera/media"), self._on_media)
+        if edge_lan:      # members only (firestore.rules); the camera token opens the camera routes only
+            self.outbox.put("set", f"farms/{self.farm}/private/edge_lan",
+                            {**edge_lan, "zone": z, "updated_at": iso(self.clock())}, self.clock(), key="edge_lan")
 
     # ------------------------------------------------------------------ paths
     def _zone_path(self, leaf: str) -> str:
@@ -123,7 +154,19 @@ class FirebaseBridge:
     # ------------------------------------------------------------------ edge -> cloud
     def _on_decision(self, _topic: str, m: dict) -> None:
         with self._lock:
-            self.decision = {k: m.get(k) for k in ("ts", "stage", "fan_pct", "error_c", "explanation", "ac_mode")}
+            self.decision = {k: m.get(k) for k in ("ts", "stage", "fan_pct", "error_c", "explanation", "ac_mode",
+                                                   "level", "reasons", "changed")}
+            b = (m.get("inputs") or {}).get("behaviour")
+            if isinstance(b, dict):
+                self.decision["behaviour"] = {k: b.get(k) for k in BEHAVIOUR_KEYS if k in b}
+                if b.get("status") == "ok" and self._bucket is not None:
+                    self._bucket.add("birds", b.get("bird_count"))
+                    self._bucket.add("activity", b.get("activity_index"))
+                    self._bucket.add("huddling", b.get("huddling_index"))
+                    self._bucket.add("walls", b.get("at_walls_ratio"))
+            l3 = m.get("l3")
+            if isinstance(l3, dict):
+                self.decision["l3"] = {k: l3.get(k) for k in ("mode", "applied", "proposed", "correction", "reasons")}
 
     def _on_telemetry(self, _topic: str, m: dict) -> None:
         with self._lock:
@@ -160,6 +203,22 @@ class FirebaseBridge:
     def _on_event(self, _topic: str, e: dict) -> None:
         with self._lock:
             self.outbox.put("set", f"farms/{self.farm}/events/{e['id']}", e, self.clock(), key=f"event:{e['id']}")
+
+    def _on_snapshot(self, _topic: str, m: dict) -> None:
+        """At most one periodic snapshot every camera_snapshot_min_s (288 writes a day at 5 min);
+        an alert's snapshot always goes. Same key: an outage keeps only the newest."""
+        with self._lock:
+            now = self.clock()
+            if m.get("reason") != "alert" and now - self._last_snapshot < self.snapshot_min_s:
+                return
+            self._last_snapshot = now
+            self.outbox.put("set", self._zone_path("camera/latest"), {**m, "received_at": iso(now)}, now,
+                            key="camera:latest")
+
+    def _on_media(self, _topic: str, m: dict) -> None:
+        with self._lock:
+            self.outbox.put("set", self._zone_path(f"media/{m['event_id']}"), m, self.clock(),
+                            key=f"media:{m['event_id']}")
 
     def _on_notify(self, _topic: str, n: dict) -> None:
         with self._lock:
@@ -244,7 +303,7 @@ class FirebaseBridge:
     # ------------------------------------------------------------------ periodic
     def _deliver(self, kind: str, path: str, doc: dict, created: float) -> None:
         if kind == "set":
-            self.cloud.set_doc(path, doc)
+            self.cloud.set_doc(path, _blobs(doc) if "/camera/" in path or "/media/" in path else doc)
         elif kind == "update":
             self.cloud.update_doc(path, doc)
         elif kind == "fcm":

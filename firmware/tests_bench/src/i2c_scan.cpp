@@ -1,4 +1,5 @@
-// Lists every device on the I2C bus. Expected: 0x44 and 0x45 (the two SHT31).
+// Lists every device on the I2C bus. Pilot (materiels/): one SHT31 at 0x44. A second SHT31 at 0x45
+// is optional (build esp32dev_full).
 #include <Wire.h>
 
 #include "bench_pins.h"
@@ -21,7 +22,8 @@ void loop() {
             ++found;
         }
     }
-    Serial.printf("%d appareil(s). 0x44 : %s, 0x45 : %s\n", found, first ? "OK" : "ABSENT", second ? "OK" : "ABSENT");
-    Serial.println(first && second && found == 2 ? "RESULTAT : OK" : "RESULTAT : A VERIFIER");
+    Serial.printf("%d appareil(s). 0x44 : %s, 0x45 (facultatif) : %s\n", found, first ? "OK" : "ABSENT",
+                  second ? "OK" : "absent");
+    Serial.println(first && found == (second ? 2 : 1) ? "RESULTAT : OK" : "RESULTAT : A VERIFIER");
     delay(3000);
 }
