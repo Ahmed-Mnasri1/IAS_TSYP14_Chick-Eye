@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../l10n/l10n.dart';
 import '../models/camera.dart';
 import '../models/farm_event.dart';
+import '../models/weather.dart';
 import '../models/zone_state.dart';
 import '../services/camera_client.dart';
 import '../services/farm_data.dart';
@@ -73,6 +74,7 @@ class _HomeScreenState extends State<HomeScreen> {
   List<FarmEvent> _events = const [];
   bool _eventsLoaded = false;
   String? _role;
+  WeatherInfo? _weather;
   final Set<String> _reported = {};
   final List<StreamSubscription<Object?>> _subs = [];
   final StreamController<List<FarmEvent>> _eventFeed = StreamController.broadcast();
@@ -106,7 +108,8 @@ class _HomeScreenState extends State<HomeScreen> {
               }),
             ),
       )
-      ..add(r.watchRole().listen((v) => _update(() => _role = v)));
+      ..add(r.watchRole().listen((v) => _update(() => _role = v)))
+      ..add(r.watchWeather().listen((w) => _update(() => _weather = w)));
     // The farm going silent produces no new data, so the banner needs its own clock.
     _ticker = Timer.periodic(const Duration(seconds: 5), (_) => _update(() {}));
   }
@@ -232,6 +235,8 @@ class _HomeScreenState extends State<HomeScreen> {
         recent: List.of(_recent),
         onOpenAlerts: () => _go(HomeTab.alerts),
         onOpenCamera: () => _go(HomeTab.camera),
+        weather: _weather,
+        now: now,
       ),
       // built only once opened: the camera streams, and its trend costs reads
       if (_opened.contains(HomeTab.camera.index))

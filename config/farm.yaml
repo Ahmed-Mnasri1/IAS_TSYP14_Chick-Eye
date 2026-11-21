@@ -53,3 +53,16 @@ cloud:
   # overwritten. 288 writes/day at 5 min (+1 per health alert), ~40 kB stored. Alert media
   # (frame + <= 10 s clip at 2 fps, < 900 kB) in zones/{z}/media/{event}: 1 write per alert.
   camera_snapshot_min_s: 240
+
+weather:
+  # Tomorrow's heat/cold warning for the farmer: advisory only, never used by the agent or the ESP32.
+  # Open-Meteo is free and needs no API key. The edge keeps the last forecast when the internet is down.
+  enabled: true
+  latitude: 36.40             # Zaghouan
+  longitude: 10.14
+  period_s: 10800             # fetch every 3 h
+  retry_s: 600                # after a failed fetch (no internet)
+  stale_after_s: 21600        # the app marks a forecast older than 6 h as old
+  heat_max_c: 35.0            # tomorrow's max >= this: heat advisory
+  cold_min_c: 10.0            # tomorrow's min <= this: cold advisory
+  evening_hour: 18            # local time from which the push for tomorrow is sent (once a day)

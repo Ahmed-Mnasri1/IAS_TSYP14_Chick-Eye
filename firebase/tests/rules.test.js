@@ -127,3 +127,17 @@ test("camera images and the farm camera key are for members only, never written 
     }
   }
 });
+
+test("tomorrow's weather advisory is for members only, never written by the app", async () => {
+  const p = `${F}/weather/current`;
+  await env.withSecurityRulesDisabled(async (c) => {
+    await setDoc(doc(c.firestore(), p), { date: "2026-11-22", t_min_c: 9, t_max_c: 18, advisories: ["cold"] });
+  });
+  await assertSucceeds(getDoc(doc(farmer, p)));
+  await assertSucceeds(getDoc(doc(team, p)));
+  await assertFails(getDoc(doc(stranger, p)));
+  await assertFails(getDoc(doc(anon, p)));
+  for (const db of [farmer, team, stranger, anon]) {
+    await assertFails(setDoc(doc(db, p), { advisories: [] }));
+  }
+});

@@ -795,5 +795,257 @@
   "sensorHealthy": "Healthy",
   "sensorDegraded": "Degraded",
   "sensorNoReadings": "No readings",
-  "sensorUnknown": "Unknown"
+  "sensorUnknown": "Unknown",
+  "weatherTomorrow": "Tomorrow's weather",
+  "weatherMinMax": "Min {min} °C · Max {max} °C",
+  "@weatherMinMax": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "weatherPushTitle": "Weather warning for tomorrow",
+  "weatherHeat": "Tomorrow up to {max} °C: heat risk. Check the fan and keep the drinkers full early in the day.",
+  "@weatherHeat": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "weatherCold": "Tomorrow down to {min} °C: cold night. Check the farm heater and close the draughts this evening.",
+  "@weatherCold": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "weatherNoWarning": "No heat or cold warning for tomorrow.",
+  "weatherNoData": "Tomorrow's forecast is not available yet.",
+  "weatherUpdated": "Forecast updated {ago}",
+  "@weatherUpdated": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "weatherStale": "Old forecast: the farm has had no internet since then.",
+  "weatherAdviceOnly": "Advice only: the fan control does not use it.",
+  "whyButton": "Why?",
+  "whyTitle": "Why {pct} %?",
+  "@whyTitle": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "whyAboveBand": "{pct} % because {t} °C > band max {hi} °C (age {age} d)",
+  "@whyAboveBand": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      },
+      "t": {
+        "type": "String"
+      },
+      "hi": {
+        "type": "String"
+      },
+      "age": {
+        "type": "String"
+      }
+    }
+  },
+  "whyAboveThreshold": "{pct} % because {t} °C > {thr} °C, the step-up point (band {lo}–{hi} °C, age {age} d)",
+  "@whyAboveThreshold": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      },
+      "t": {
+        "type": "String"
+      },
+      "thr": {
+        "type": "String"
+      },
+      "lo": {
+        "type": "String"
+      },
+      "hi": {
+        "type": "String"
+      },
+      "age": {
+        "type": "String"
+      }
+    }
+  },
+  "whyBelow": "{pct} % because {t} °C < {thr} °C, the step-down point (age {age} d)",
+  "@whyBelow": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      },
+      "t": {
+        "type": "String"
+      },
+      "thr": {
+        "type": "String"
+      },
+      "age": {
+        "type": "String"
+      }
+    }
+  },
+  "whyCold": "{pct} % (minimum ventilation) because {t} °C < band min {lo} °C (age {age} d)",
+  "@whyCold": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      },
+      "t": {
+        "type": "String"
+      },
+      "lo": {
+        "type": "String"
+      },
+      "age": {
+        "type": "String"
+      }
+    }
+  },
+  "whyHumid": "{pct} % because humidity {rh} % > {rhMax} % (age {age} d)",
+  "@whyHumid": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      },
+      "rh": {
+        "type": "String"
+      },
+      "rhMax": {
+        "type": "String"
+      },
+      "age": {
+        "type": "String"
+      }
+    }
+  },
+  "whyRise": "{pct} % because a rise is expected: {t} °C now (age {age} d)",
+  "@whyRise": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      },
+      "t": {
+        "type": "String"
+      },
+      "age": {
+        "type": "String"
+      }
+    }
+  },
+  "whyFall": "{pct} % because a fall is expected: {t} °C now (age {age} d)",
+  "@whyFall": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      },
+      "t": {
+        "type": "String"
+      },
+      "age": {
+        "type": "String"
+      }
+    }
+  },
+  "whyDwell": "{pct} % kept: the fan changed less than {min} min ago ({t} °C)",
+  "@whyDwell": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      },
+      "t": {
+        "type": "String"
+      }
+    }
+  },
+  "whyInBand": "{pct} % because {t} °C is within the band {lo}–{hi} °C (age {age} d)",
+  "@whyInBand": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      },
+      "t": {
+        "type": "String"
+      },
+      "lo": {
+        "type": "String"
+      },
+      "hi": {
+        "type": "String"
+      },
+      "age": {
+        "type": "String"
+      }
+    }
+  },
+  "whyHold": "{pct} % kept: {t} °C, band {lo}–{hi} °C (age {age} d)",
+  "@whyHold": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      },
+      "t": {
+        "type": "String"
+      },
+      "lo": {
+        "type": "String"
+      },
+      "hi": {
+        "type": "String"
+      },
+      "age": {
+        "type": "String"
+      }
+    }
+  },
+  "whyBehaviour": "{pct} % because the chicks' behaviour on camera confirms it ({t} °C, age {age} d)",
+  "@whyBehaviour": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      },
+      "t": {
+        "type": "String"
+      },
+      "age": {
+        "type": "String"
+      }
+    }
+  },
+  "whyNoSensor": "No valid temperature reading: the fan keeps its setting.",
+  "whyManual": "Manual mode: this is advice only.",
+  "whyFeltNoteText": "Felt temperature (air {air} °C, humidity {rh} %), which the fan control uses.",
+  "@whyFeltNoteText": {
+    "placeholders": {
+      "air": {
+        "type": "String"
+      },
+      "rh": {
+        "type": "String"
+      }
+    }
+  },
+  "whyNone": "No decision recorded yet.",
+  "fanDecisions": "Fan changes"
 }

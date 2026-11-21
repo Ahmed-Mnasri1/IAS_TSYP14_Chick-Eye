@@ -8,6 +8,7 @@ Edge -> cloud (always through the durable outbox):
     zones/{z}/camera/latest    the latest camera snapshot (JPEG bytes + boxes), at most every
                                camera_snapshot_min_s, and at once for a health alert
     zones/{z}/media/{event}    a health alert's frame and clip (<= 10 s), for the Camera tab
+    weather/current            tomorrow's forecast and heat/cold advisory (every 3 h, advisory only)
     private/edge_lan           where the phone finds the edge's camera on the farm network
 Cloud -> edge (farms/{farm}/commands, written by the app, checked again here):
     manual fan commands and event feedback, after a role check. Commands older than
@@ -56,6 +57,9 @@ class _Bucket:
     def __init__(self, start: int):
         self.start, self.n = start, 0
         self.band: list[float] | None = None
+        # the "Why?" of the bucket: its last stage change, else its last decision
+        self.why: dict | None = None
+        self.changed = False
         self.vals: dict[str, list[float]] = {"t": [], "rh": [], "fan": [], "felt_err": [], "birds": [],
                                              "activity": [], "huddling": [], "walls": []}
 
@@ -73,6 +77,8 @@ class _Bucket:
             out[f"{name}_mean"] = round(sum(xs) / len(xs), 2) if xs else None
             out[f"{name}_max"] = round(max(xs), 2) if xs else None
         out["band_c"] = self.band
+        out["why"] = self.why
+        out["changed"] = self.changed
         return out
 
 
@@ -141,6 +147,7 @@ class FirebaseBridge:
         bus.subscribe(self.t.notify, self._on_notify)
         bus.subscribe(self.t.zone(z, "camera/snapshot"), self._on_snapshot)
         bus.subscribe(self.t.zone(z, "camera/media"), self._on_media)
+        bus.subscribe(self.t.weather, self._on_weather)
         if edge_lan:      # members only (firestore.rules); the camera token opens the camera routes only
             self.outbox.put("set", f"farms/{self.farm}/private/edge_lan",
                             {**edge_lan, "zone": z, "updated_at": iso(self.clock())}, self.clock(), key="edge_lan")
@@ -156,7 +163,12 @@ class FirebaseBridge:
     def _on_decision(self, _topic: str, m: dict) -> None:
         with self._lock:
             self.decision = {k: m.get(k) for k in ("ts", "stage", "fan_pct", "error_c", "explanation", "ac_mode",
-                                                   "level", "reasons", "changed")}
+                                                   "level", "reasons", "changed", "why")}
+            why = m.get("why")
+            if isinstance(why, dict) and self._bucket is not None:
+                if m.get("changed") or not self._bucket.changed:
+                    self._bucket.why = why
+                self._bucket.changed = self._bucket.changed or bool(m.get("changed"))
             b = (m.get("inputs") or {}).get("behaviour")
             if isinstance(b, dict):
                 self.decision["behaviour"] = {k: b.get(k) for k in BEHAVIOUR_KEYS if k in b}
@@ -220,6 +232,12 @@ class FirebaseBridge:
         with self._lock:
             self.outbox.put("set", self._zone_path(f"media/{m['event_id']}"), m, self.clock(),
                             key=f"media:{m['event_id']}")
+
+    def _on_weather(self, _topic: str, m: dict) -> None:
+        """Tomorrow's forecast: one write per report (every 3 h). Same key: an outage keeps the newest."""
+        with self._lock:
+            self.outbox.put("set", f"farms/{self.farm}/weather/current", {**m, "received_at": iso(self.clock())},
+                            self.clock(), key="weather")
 
     def _on_notify(self, _topic: str, n: dict) -> None:
         with self._lock:

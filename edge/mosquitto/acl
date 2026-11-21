@@ -26,6 +26,8 @@ topic write farm/+/zone/+/alarm_ack
 topic write farm/+/edge/heartbeat
 topic write farm/+/events
 topic write farm/+/notify
+# tomorrow's weather advisory (Open-Meteo), retained
+topic write farm/+/weather
 # the camera hub of the edge API: snapshots and health-alert media for the app (via the bridge)
 topic write farm/+/zone/+/camera/#
 # the edge API's ingest (Step 4) stores everything, including its own outputs and manual commands
@@ -53,6 +55,8 @@ topic read farm/+/zone/+/telemetry
 topic read farm/+/zone/+/status
 topic read farm/+/zone/+/agent/decision
 topic read farm/+/edge/heartbeat
+# tomorrow's weather advisory -> Firestore
+topic read farm/+/weather
 # camera snapshots and alert media -> Firestore (remote view of the Camera tab)
 topic read farm/+/zone/+/camera/#
 

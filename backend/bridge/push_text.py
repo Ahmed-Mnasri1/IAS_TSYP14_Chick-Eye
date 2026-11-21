@@ -31,6 +31,8 @@ def localize(n: dict, lang: str) -> tuple[str, str]:
     """(title, body) of the notification `n` from the event manager, for a phone set to `lang`."""
     title, body = n.get("title", "SPG alert"), n.get("body", "")
     ar = _arabic() if lang == "ar" else None
+    if n.get("kind") == "weather":
+        return _weather(n, ar) if ar and "weather" in ar else (title, body)
     types = [t for t in n.get("types") or [] if isinstance(t, str)]
     if ar is None or not types:          # English, or an older edge that does not say the types
         return title, body
@@ -44,3 +46,15 @@ def localize(n: dict, lang: str) -> tuple[str, str]:
                 "، ".join(dict.fromkeys(headline(t) for t in types)))
     prefix = ar["escalation"] if n.get("kind") == "escalation" else ""
     return f"{prefix}{prio} · {headline(types[0])}", ar["advice"].get(types[0], ar["other_advice"])
+
+
+def _weather(n: dict, ar: dict) -> tuple[str, str]:
+    """Tomorrow's heat or cold advisory (spg/weather.py), with the app's Arabic words."""
+    w = ar["weather"]
+
+    def deg(v) -> str:
+        return "?" if v is None else f"{float(v):.0f}"
+
+    parts = [w[k].format(max=deg(n.get("t_max_c")), min=deg(n.get("t_min_c")))
+             for k in n.get("weather") or [] if k in w and k != "title"]
+    return w["title"], " ".join(parts) or n.get("body", "")

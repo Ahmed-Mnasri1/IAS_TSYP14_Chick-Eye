@@ -1354,4 +1354,132 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sensorUnknown => 'Unknown';
+
+  @override
+  String get weatherTomorrow => 'Tomorrow\'s weather';
+
+  @override
+  String weatherMinMax(String min, String max) {
+    return 'Min $min °C · Max $max °C';
+  }
+
+  @override
+  String get weatherPushTitle => 'Weather warning for tomorrow';
+
+  @override
+  String weatherHeat(String max) {
+    return 'Tomorrow up to $max °C: heat risk. Check the fan and keep the drinkers full early in the day.';
+  }
+
+  @override
+  String weatherCold(String min) {
+    return 'Tomorrow down to $min °C: cold night. Check the farm heater and close the draughts this evening.';
+  }
+
+  @override
+  String get weatherNoWarning => 'No heat or cold warning for tomorrow.';
+
+  @override
+  String get weatherNoData => 'Tomorrow\'s forecast is not available yet.';
+
+  @override
+  String weatherUpdated(String ago) {
+    return 'Forecast updated $ago';
+  }
+
+  @override
+  String get weatherStale =>
+      'Old forecast: the farm has had no internet since then.';
+
+  @override
+  String get weatherAdviceOnly =>
+      'Advice only: the fan control does not use it.';
+
+  @override
+  String get whyButton => 'Why?';
+
+  @override
+  String whyTitle(String pct) {
+    return 'Why $pct %?';
+  }
+
+  @override
+  String whyAboveBand(String pct, String t, String hi, String age) {
+    return '$pct % because $t °C > band max $hi °C (age $age d)';
+  }
+
+  @override
+  String whyAboveThreshold(
+    String pct,
+    String t,
+    String thr,
+    String lo,
+    String hi,
+    String age,
+  ) {
+    return '$pct % because $t °C > $thr °C, the step-up point (band $lo–$hi °C, age $age d)';
+  }
+
+  @override
+  String whyBelow(String pct, String t, String thr, String age) {
+    return '$pct % because $t °C < $thr °C, the step-down point (age $age d)';
+  }
+
+  @override
+  String whyCold(String pct, String t, String lo, String age) {
+    return '$pct % (minimum ventilation) because $t °C < band min $lo °C (age $age d)';
+  }
+
+  @override
+  String whyHumid(String pct, String rh, String rhMax, String age) {
+    return '$pct % because humidity $rh % > $rhMax % (age $age d)';
+  }
+
+  @override
+  String whyRise(String pct, String t, String age) {
+    return '$pct % because a rise is expected: $t °C now (age $age d)';
+  }
+
+  @override
+  String whyFall(String pct, String t, String age) {
+    return '$pct % because a fall is expected: $t °C now (age $age d)';
+  }
+
+  @override
+  String whyDwell(String pct, String min, String t) {
+    return '$pct % kept: the fan changed less than $min min ago ($t °C)';
+  }
+
+  @override
+  String whyInBand(String pct, String t, String lo, String hi, String age) {
+    return '$pct % because $t °C is within the band $lo–$hi °C (age $age d)';
+  }
+
+  @override
+  String whyHold(String pct, String t, String lo, String hi, String age) {
+    return '$pct % kept: $t °C, band $lo–$hi °C (age $age d)';
+  }
+
+  @override
+  String whyBehaviour(String pct, String t, String age) {
+    return '$pct % because the chicks\' behaviour on camera confirms it ($t °C, age $age d)';
+  }
+
+  @override
+  String get whyNoSensor =>
+      'No valid temperature reading: the fan keeps its setting.';
+
+  @override
+  String get whyManual => 'Manual mode: this is advice only.';
+
+  @override
+  String whyFeltNoteText(String air, String rh) {
+    return 'Felt temperature (air $air °C, humidity $rh %), which the fan control uses.';
+  }
+
+  @override
+  String get whyNone => 'No decision recorded yet.';
+
+  @override
+  String get fanDecisions => 'Fan changes';
 }

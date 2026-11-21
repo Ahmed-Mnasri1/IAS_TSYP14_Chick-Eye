@@ -1,3 +1,4 @@
+import 'decision_why.dart';
 import 'zone_state.dart' show parseTime;
 
 double? _num(Object? v) => v is num ? v.toDouble() : null;
@@ -16,7 +17,15 @@ class HistoryPoint {
     this.activity,
     this.huddling,
     this.atWalls,
+    this.why,
+    this.changed = false,
   });
+
+  /// The fan decision of the bucket: its last stage change, else its last decision.
+  final DecisionWhy? why;
+
+  /// The fan stage changed during these 5 minutes.
+  final bool changed;
 
   final DateTime start;
   final double? tMean;
@@ -54,6 +63,8 @@ class HistoryPoint {
       activity: _num(d['activity_mean']),
       huddling: _num(d['huddling_mean']),
       atWalls: _num(d['at_walls_mean']),
+      why: DecisionWhy.from(d['why']),
+      changed: d['changed'] == true,
     );
   }
 }

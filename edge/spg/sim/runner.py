@@ -20,6 +20,7 @@ from ..agent.l2 import PredictiveAgent, make_agent
 from ..agent.l3 import BehaviourLayer
 from ..agent.vision_ingest import VisionIngest
 from ..agent.scheduler import ModeScheduler
+from ..agent.why import explain
 from ..climate import StressIndex
 from ..config import Config
 from ..controller.hal import ControllerHal
@@ -203,9 +204,11 @@ class Simulation:
 
             if edge_ok and not self.flags["agent_crash"] and now - last_agent >= agent_period:
                 last_agent = now
+                prev_stage = self.agent.stage
                 dec, cmd = self.agent.step(tel, now)
                 dec.update(self.schedule.label(now))
                 behaviour = self.l3.step(dec, cmd, tel, self.vision_ingest.snapshot(now), self.agent, now)
+                dec["why"] = explain(dec, self.agent, prev_stage)     # read-only: the app's "Why?"
                 r.decisions.append(dec)
                 if cmd:
                     self.controller.on_agent_command(cmd, now)

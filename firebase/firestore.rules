@@ -49,6 +49,11 @@ service cloud.firestore {
         allow read: if isMember(farm);
         allow write: if false;
       }
+      // tomorrow's weather advisory, written by the bridge (advisory only)
+      match /weather/{doc} {
+        allow read: if isMember(farm);
+        allow write: if false;
+      }
       // where the phone finds the edge camera on the farm network, with a read-only camera token
       match /private/{doc} {
         allow read: if isMember(farm);

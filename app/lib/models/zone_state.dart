@@ -1,3 +1,5 @@
+import 'decision_why.dart';
+
 double? _num(Object? v) => v is num ? v.toDouble() : null;
 
 DateTime? parseTime(Object? v) =>
@@ -85,7 +87,11 @@ class ZoneState {
     this.level,
     this.decidedAt,
     this.sensors = const [],
+    this.why,
   });
+
+  /// The figures behind the last decision, for the "Why?" sentence.
+  final DecisionWhy? why;
 
   final double? fanRequestPct;
   final List<String> overrides;
@@ -158,6 +164,7 @@ class ZoneState {
       l3: L3Status.from(dec['l3']),
       level: dec['level'] as String?,
       decidedAt: parseTime(dec['ts']),
+      why: DecisionWhy.from(dec['why']),
       sensors: [
         if (d['sensors'] is List)
           for (final s in d['sensors'] as List)

@@ -366,3 +366,32 @@ def test_team_can_confirm_an_event():
     rig.advance(30 / 3600)
     assert rig.status("f1") == "applied"
     assert rig.edge.em.events[ev["id"]]["verdict"]["value"] == "confirmed"
+
+
+# ----------------------------------------------------------------------------- why + weather
+def test_the_why_of_each_decision_reaches_the_app(day):
+    why = day.cloud.docs[day.state]["decision"]["why"]
+    assert why["rule"] and why["band_c"][0] < why["band_c"][1] and "fan_pct" in why
+    hist = [v for k, v in day.cloud.docs.items() if "/history/" in k]
+    assert all("why" in h and "changed" in h for h in hist)
+    changed = [h for h in hist if h["changed"]]
+    assert changed, "a warm day changes the fan stage at least once"
+    assert all(h["why"]["rule"] != "IN_BAND_HOLD" or h["why"]["stage"] != h["why"]["prev_stage"] for h in changed)
+
+
+def test_tomorrows_weather_is_mirrored_and_pushed():
+    rig = Rig("warm_day_regulation")
+    rig.advance(0.01)
+    edge = rig.broker.client("edge")
+    t = Topics(FARM)
+    rep = {"ts": iso(rig.world.now), "date": "2026-11-22", "t_min_c": 9.0, "t_max_c": 18.0,
+           "advisories": ["cold"], "fetched_at": iso(rig.world.now), "stale": False, "text": "cold"}
+    edge.publish(t.weather, rep, qos=1, retain=True)
+    edge.publish(t.notify, {"ts": iso(rig.world.now), "kind": "weather", "priority": "medium", "zone": 1,
+                            "event_ids": [], "types": [], "weather": ["cold"], "t_min_c": 9.0, "t_max_c": 18.0,
+                            "title": "Weather warning for tomorrow", "body": "Tomorrow down to 9 °C"}, qos=1)
+    rig.bridge.step(rig.world.now)
+    doc = rig.cloud.docs[f"{F}/weather/current"]
+    assert doc["advisories"] == ["cold"] and doc["t_min_c"] == 9.0 and "received_at" in doc
+    tokens, title, body, data = rig.fcm.sent[-1]
+    assert title == "Weather warning for tomorrow" and data["kind"] == "weather" and data["event_ids"] == ""

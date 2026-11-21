@@ -5,6 +5,7 @@ import '../models/history_point.dart';
 import '../services/farm_data.dart';
 import '../theme/app_theme.dart';
 import '../widgets/feedback_states.dart';
+import '../widgets/why_sheet.dart';
 
 enum HistoryRange {
   h6(72),
@@ -200,10 +201,55 @@ class _Charts extends StatelessWidget {
             fixedRange: const (0, 100),
           ),
         ],
+        if (points.any((p) => p.changed && p.why != null)) ...[
+          gap,
+          _FanDecisions(points),
+        ],
         const SizedBox(height: Insets.s),
         Text(l.chartHelp,
             style: Theme.of(context).textTheme.bodySmall, textAlign: TextAlign.center),
       ],
+    );
+  }
+}
+
+/// The fan's stage changes in the shown period, newest first, each with its "Why?".
+class _FanDecisions extends StatelessWidget {
+  const _FanDecisions(this.points);
+
+  final List<HistoryPoint> points;
+
+  static const _max = 12;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final text = Theme.of(context).textTheme;
+    final entries = points.where((p) => p.changed && p.why != null).toList().reversed.take(_max).toList();
+    return Card(
+      key: const Key('fan_decisions'),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(Insets.l, Insets.l, Insets.s, Insets.s),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l.fanDecisions, style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+            for (final p in entries)
+              Row(
+                key: Key('fan_decision_${p.start.millisecondsSinceEpoch}'),
+                children: [
+                  Expanded(
+                    child: Text(l.dateTime(p.start), style: text.bodyMedium),
+                  ),
+                  Text('${p.why!.fanPct?.toStringAsFixed(0) ?? '--'} %',
+                      style: text.titleSmall?.copyWith(fontWeight: FontWeight.w800, fontFeatures: tabularFigures)),
+                  const SizedBox(width: Insets.s),
+                  WhyButton(why: p.why, at: p.start, compact: true),
+                ],
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

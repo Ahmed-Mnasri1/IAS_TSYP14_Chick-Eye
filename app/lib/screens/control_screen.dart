@@ -8,6 +8,7 @@ import '../models/zone_state.dart';
 import '../services/farm_data.dart';
 import '../theme/app_theme.dart';
 import '../widgets/status_chip.dart';
+import '../widgets/why_sheet.dart';
 
 class ControlScreen extends StatefulWidget {
   const ControlScreen({
@@ -260,6 +261,10 @@ class _Applied extends StatelessWidget {
               figure(l.requested, '${(s.fanRequestPct ?? s.fanPct).toStringAsFixed(0)} %'),
               figure(l.applied, '${s.fanPct.toStringAsFixed(0)} %'),
             ]),
+            if (s.why != null) ...[
+              const SizedBox(height: Insets.s),
+              Center(child: WhyButton(key: const Key('control_why'), why: s.why)),
+            ],
             for (final code in s.overrides) ...[
               const SizedBox(height: Insets.m),
               Row(

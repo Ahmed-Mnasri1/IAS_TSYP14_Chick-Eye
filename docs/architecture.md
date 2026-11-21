@@ -64,11 +64,12 @@ Root: `farm/{farm_id}`. Payloads are JSON and validated against `shared/schemas/
 | `zone/{z}/cmd/agent` | edge agent → ESP32 | `agent_command` | 1 | 30 s, TTL 120 s |
 | `zone/{z}/cmd/manual` | app → backend → edge → ESP32 | `manual_command` | 1 | on demand |
 | `zone/{z}/alarm_ack` | edge → ESP32 | `alarm_ack` | 1 | on farmer ack |
-| `zone/{z}/agent/decision` | edge agent → log/app | `decision` | 0 | 30 s |
+| `zone/{z}/agent/decision` | edge agent → log/app | `decision` (with `why`: rule, temperature, band, stage for the app's "Why?") | 0 | 30 s |
 | `zone/{z}/vision` | vision → edge | `vision` | 0 | ~10 s |
 | `edge/heartbeat` | edge → ESP32 | `edge_heartbeat` | 1, retained, LWT | 10 s |
 | `events` | edge → backend/app | `event` | 1 | on change |
 | `events/{id}/feedback` | app → backend → edge | `event_feedback` | 1 | on farmer action |
+| `weather` | edge → bridge → Firestore `weather/current` | tomorrow's min/max and heat/cold advisory (`spg/weather.py`), advisory only | 1, retained | every 3 h (Open-Meteo) |
 
 Security: Mosquitto with per-device username/password and ACLs (the ESP32 may only publish its
 zone's telemetry/alarm/status; only the edge bridge may publish `cmd/manual`). The app never talks

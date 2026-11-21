@@ -83,3 +83,29 @@ def test_each_phone_gets_the_push_in_its_language():
     assert not any("a" <= c.lower() <= "z" for c in ar_title + ar_body)
     log = rig.outbox.push_log()
     assert log and all(r["success"] == 2 for r in log)      # both phones, one log line per alert
+
+
+WEATHER = {"kind": "weather", "priority": "medium", "zone": 1, "event_ids": [], "types": [],
+           "weather": ["heat", "cold"], "t_min_c": 9.6, "t_max_c": 35.4,
+           "title": "Weather warning for tomorrow", "body": "Tomorrow up to 35 °C: heat risk."}
+
+
+def test_weather_push_text_is_the_app_translation():
+    arb_ar = json.loads(AR_ARB.read_text(encoding="utf-8"))
+    arb_en = json.loads((AR_ARB.parent / "app_en.arb").read_text(encoding="utf-8"))
+    w = json.loads(push_text.AR_TEXT.read_text(encoding="utf-8"))["weather"]
+    assert w["title"] == arb_ar["weatherPushTitle"]
+    assert w["heat"] == arb_ar["weatherHeat"] and w["cold"] == arb_ar["weatherCold"]
+    assert WEATHER["title"] == arb_en["weatherPushTitle"]
+
+
+def test_weather_in_english_keeps_the_edge_words():
+    assert push_text.localize(WEATHER, "en") == (WEATHER["title"], WEATHER["body"])
+
+
+def test_weather_in_arabic_with_the_figures():
+    title, body = push_text.localize(WEATHER, "ar")
+    w = json.loads(push_text.AR_TEXT.read_text(encoding="utf-8"))["weather"]
+    assert title == w["title"]
+    assert body == w["heat"].format(max="35") + " " + w["cold"].format(min="10")
+    assert not any("a" <= c.lower() <= "z" for c in title + body)

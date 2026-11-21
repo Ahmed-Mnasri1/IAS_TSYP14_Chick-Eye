@@ -147,6 +147,87 @@
     "ac_transition": {
       "type": "boolean",
       "description": "true in the excluded minutes after a real mode change"
+    },
+    "why": {
+      "type": "object",
+      "description": "The 'Why?' of the decision in figures, for the app's one-sentence explanation (spg/agent/why.py). Read-only summary: never used for control.",
+      "required": [
+        "rule",
+        "stage",
+        "fan_pct"
+      ],
+      "properties": {
+        "rule": {
+          "type": "string",
+          "description": "NO_VALID_SENSOR | COLD_MIN_VENT | L3_BEHAVIOUR | DWELL_HOLD | L2_PREDICTED_RISE | L2_PREDICTED_FALL | FELT_T_ABOVE_THRESHOLD | FELT_T_BELOW_THRESHOLD | HUMIDITY_EXTRA_VENT | IN_BAND_HOLD | HOLD"
+        },
+        "t_air_c": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "felt_c": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "rh_pct": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "rh_max_pct": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "band_c": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "age_days": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "prev_stage": {
+          "type": "integer"
+        },
+        "stage": {
+          "type": "integer"
+        },
+        "fan_pct": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "threshold_c": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "dwell_s": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "manual": {
+          "type": "boolean"
+        }
+      }
     }
   }
 }

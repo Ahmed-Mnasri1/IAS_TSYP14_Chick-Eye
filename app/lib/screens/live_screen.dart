@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../l10n/l10n.dart';
 import '../models/safety_text.dart';
+import '../models/weather.dart';
 import '../models/zone_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/feedback_states.dart';
@@ -23,9 +24,17 @@ class LiveScreen extends StatelessWidget {
     this.recent = const [],
     this.onOpenAlerts,
     this.onOpenCamera,
+    this.weather,
+    this.now,
   });
 
   final ZoneState? state;
+
+  /// Tomorrow's forecast (null: none yet, no card).
+  final WeatherInfo? weather;
+
+  /// The app's clock, for the forecast's age.
+  final DateTime? now;
   final bool loading;
   final Future<void> Function() onRefresh;
   final List<LiveSample> recent;
@@ -46,18 +55,20 @@ class LiveScreen extends StatelessWidget {
                 message: context.l.waitingFarmMessage,
               ),
             )
-          : _Dashboard(s, recent, onOpenAlerts, onOpenCamera),
+          : _Dashboard(s, recent, onOpenAlerts, onOpenCamera, weather, now ?? DateTime.now().toUtc()),
     );
   }
 }
 
 class _Dashboard extends StatelessWidget {
-  const _Dashboard(this.s, this.recent, this.onOpenAlerts, this.onOpenCamera);
+  const _Dashboard(this.s, this.recent, this.onOpenAlerts, this.onOpenCamera, this.weather, this.now);
 
   final ZoneState s;
   final List<LiveSample> recent;
   final VoidCallback? onOpenAlerts;
   final VoidCallback? onOpenCamera;
+  final WeatherInfo? weather;
+  final DateTime now;
 
   @override
   Widget build(BuildContext context) {
@@ -133,6 +144,7 @@ class _Dashboard extends StatelessWidget {
         gap,
         _WhyCard(s),
         if (s.behaviour != null) ...[gap, _FlockCard(s.behaviour!, onOpenCamera)],
+        if (weather != null) ...[gap, WeatherCard(weather!, now: now)],
         gap,
         _SystemCard(s),
       ],
@@ -351,6 +363,81 @@ class _WhyCard extends StatelessWidget {
                 ],
               ),
             ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Tomorrow's min/max and the heat/cold advisory, with the forecast's age. Advice only.
+class WeatherCard extends StatelessWidget {
+  const WeatherCard(this.w, {super.key, required this.now});
+
+  final WeatherInfo w;
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final colors = Theme.of(context).colorScheme;
+    final l = context.l;
+    final warn = w.advisories.isNotEmpty && w.hasForecast;
+    final tone = context.status.tone(warn ? Severity.warning : Severity.neutral);
+    final old = w.isOld(now);
+    final heat = w.advisories.contains('heat');
+    String f0(double? v) => v == null ? '--' : v.toStringAsFixed(0);
+    return Card(
+      key: const Key('weather_card'),
+      color: warn ? tone.container : null,
+      child: Padding(
+        padding: const EdgeInsets.all(Insets.l),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(children: [
+              Icon(
+                  warn ? (heat ? Icons.wb_sunny_outlined : Icons.ac_unit) : Icons.cloud_outlined,
+                  size: 20,
+                  color: warn ? tone.onContainer : colors.primary),
+              const SizedBox(width: Insets.s),
+              Expanded(
+                child: Text(l.weatherTomorrow,
+                    style: text.titleSmall?.copyWith(color: warn ? tone.onContainer : colors.onSurfaceVariant)),
+              ),
+            ]),
+            if (w.hasForecast) ...[
+              const SizedBox(height: Insets.s),
+              Text(l.weatherMinMax(f0(w.tMin), f0(w.tMax)),
+                  key: const Key('weather_minmax'),
+                  style: text.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      fontFeatures: tabularFigures,
+                      color: warn ? tone.onContainer : null)),
+            ],
+            const SizedBox(height: Insets.xs),
+            Text(l.weatherAdvice(w),
+                key: const Key('weather_advice'),
+                style: text.bodyLarge?.copyWith(color: warn ? tone.onContainer : null)),
+            const SizedBox(height: Insets.s),
+            if (w.fetchedAt != null)
+              Row(children: [
+                if (old) ...[
+                  Icon(Icons.history, size: 16, color: warn ? tone.onContainer : colors.onSurfaceVariant),
+                  const SizedBox(width: Insets.xs),
+                ],
+                Expanded(
+                  child: Text(
+                    old
+                        ? '${l.weatherUpdated(l.ago(w.fetchedAt!, now))}. ${l.weatherStale}'
+                        : l.weatherUpdated(l.ago(w.fetchedAt!, now)),
+                    key: const Key('weather_age'),
+                    style: text.bodySmall?.copyWith(
+                        color: warn ? tone.onContainer : null, fontWeight: old ? FontWeight.w700 : null),
+                  ),
+                ),
+              ]),
+            Text(l.weatherAdviceOnly, style: text.bodySmall?.copyWith(color: warn ? tone.onContainer : null)),
           ],
         ),
       ),

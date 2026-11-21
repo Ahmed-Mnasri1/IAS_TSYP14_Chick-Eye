@@ -2383,6 +2383,181 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unknown'**
   String get sensorUnknown;
+
+  /// No description provided for @weatherTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow\'s weather'**
+  String get weatherTomorrow;
+
+  /// No description provided for @weatherMinMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Min {min} °C · Max {max} °C'**
+  String weatherMinMax(String min, String max);
+
+  /// No description provided for @weatherPushTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather warning for tomorrow'**
+  String get weatherPushTitle;
+
+  /// No description provided for @weatherHeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow up to {max} °C: heat risk. Check the fan and keep the drinkers full early in the day.'**
+  String weatherHeat(String max);
+
+  /// No description provided for @weatherCold.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow down to {min} °C: cold night. Check the farm heater and close the draughts this evening.'**
+  String weatherCold(String min);
+
+  /// No description provided for @weatherNoWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'No heat or cold warning for tomorrow.'**
+  String get weatherNoWarning;
+
+  /// No description provided for @weatherNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow\'s forecast is not available yet.'**
+  String get weatherNoData;
+
+  /// No description provided for @weatherUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Forecast updated {ago}'**
+  String weatherUpdated(String ago);
+
+  /// No description provided for @weatherStale.
+  ///
+  /// In en, this message translates to:
+  /// **'Old forecast: the farm has had no internet since then.'**
+  String get weatherStale;
+
+  /// No description provided for @weatherAdviceOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Advice only: the fan control does not use it.'**
+  String get weatherAdviceOnly;
+
+  /// No description provided for @whyButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Why?'**
+  String get whyButton;
+
+  /// No description provided for @whyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Why {pct} %?'**
+  String whyTitle(String pct);
+
+  /// No description provided for @whyAboveBand.
+  ///
+  /// In en, this message translates to:
+  /// **'{pct} % because {t} °C > band max {hi} °C (age {age} d)'**
+  String whyAboveBand(String pct, String t, String hi, String age);
+
+  /// No description provided for @whyAboveThreshold.
+  ///
+  /// In en, this message translates to:
+  /// **'{pct} % because {t} °C > {thr} °C, the step-up point (band {lo}–{hi} °C, age {age} d)'**
+  String whyAboveThreshold(
+    String pct,
+    String t,
+    String thr,
+    String lo,
+    String hi,
+    String age,
+  );
+
+  /// No description provided for @whyBelow.
+  ///
+  /// In en, this message translates to:
+  /// **'{pct} % because {t} °C < {thr} °C, the step-down point (age {age} d)'**
+  String whyBelow(String pct, String t, String thr, String age);
+
+  /// No description provided for @whyCold.
+  ///
+  /// In en, this message translates to:
+  /// **'{pct} % (minimum ventilation) because {t} °C < band min {lo} °C (age {age} d)'**
+  String whyCold(String pct, String t, String lo, String age);
+
+  /// No description provided for @whyHumid.
+  ///
+  /// In en, this message translates to:
+  /// **'{pct} % because humidity {rh} % > {rhMax} % (age {age} d)'**
+  String whyHumid(String pct, String rh, String rhMax, String age);
+
+  /// No description provided for @whyRise.
+  ///
+  /// In en, this message translates to:
+  /// **'{pct} % because a rise is expected: {t} °C now (age {age} d)'**
+  String whyRise(String pct, String t, String age);
+
+  /// No description provided for @whyFall.
+  ///
+  /// In en, this message translates to:
+  /// **'{pct} % because a fall is expected: {t} °C now (age {age} d)'**
+  String whyFall(String pct, String t, String age);
+
+  /// No description provided for @whyDwell.
+  ///
+  /// In en, this message translates to:
+  /// **'{pct} % kept: the fan changed less than {min} min ago ({t} °C)'**
+  String whyDwell(String pct, String min, String t);
+
+  /// No description provided for @whyInBand.
+  ///
+  /// In en, this message translates to:
+  /// **'{pct} % because {t} °C is within the band {lo}–{hi} °C (age {age} d)'**
+  String whyInBand(String pct, String t, String lo, String hi, String age);
+
+  /// No description provided for @whyHold.
+  ///
+  /// In en, this message translates to:
+  /// **'{pct} % kept: {t} °C, band {lo}–{hi} °C (age {age} d)'**
+  String whyHold(String pct, String t, String lo, String hi, String age);
+
+  /// No description provided for @whyBehaviour.
+  ///
+  /// In en, this message translates to:
+  /// **'{pct} % because the chicks\' behaviour on camera confirms it ({t} °C, age {age} d)'**
+  String whyBehaviour(String pct, String t, String age);
+
+  /// No description provided for @whyNoSensor.
+  ///
+  /// In en, this message translates to:
+  /// **'No valid temperature reading: the fan keeps its setting.'**
+  String get whyNoSensor;
+
+  /// No description provided for @whyManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual mode: this is advice only.'**
+  String get whyManual;
+
+  /// No description provided for @whyFeltNoteText.
+  ///
+  /// In en, this message translates to:
+  /// **'Felt temperature (air {air} °C, humidity {rh} %), which the fan control uses.'**
+  String whyFeltNoteText(String air, String rh);
+
+  /// No description provided for @whyNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No decision recorded yet.'**
+  String get whyNone;
+
+  /// No description provided for @fanDecisions.
+  ///
+  /// In en, this message translates to:
+  /// **'Fan changes'**
+  String get fanDecisions;
 }
 
 class _AppLocalizationsDelegate

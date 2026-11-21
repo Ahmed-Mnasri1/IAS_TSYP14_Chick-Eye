@@ -56,6 +56,11 @@ class Topics:
         return f"{self.root}/notify"
 
     @property
+    def weather(self) -> str:
+        """Tomorrow's forecast and its heat/cold advisory (edge -> bridge, retained). Advisory only."""
+        return f"{self.root}/weather"
+
+    @property
     def bridge_status(self) -> str:
         """Whether the bridge can reach the cloud, hence the app (bridge -> edge, retained, LWT)."""
         return f"{self.root}/bridge/status"

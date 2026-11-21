@@ -2,6 +2,7 @@ import '../models/camera.dart';
 import '../models/command_status.dart';
 import '../models/farm_event.dart';
 import '../models/history_point.dart';
+import '../models/weather.dart';
 import '../models/zone_state.dart';
 
 /// Everything the screens read and send. Two implementations: [FarmRepository] (the real farm,
@@ -31,6 +32,9 @@ abstract interface class FarmData {
   Future<String> sendManual(num fanPct);
   Future<String> sendAuto();
   Future<String> sendFeedback(String eventId, String action);
+
+  /// Tomorrow's forecast and its heat/cold advisory (null: none yet). Advice only.
+  Stream<WeatherInfo?> watchWeather();
 
   /// Remote view of the Camera tab: the latest snapshot the farm sent (null: none yet).
   Stream<CameraSnapshot?> watchCameraSnapshot();

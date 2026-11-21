@@ -23,6 +23,7 @@ from ..agent.monitor import ClimateMonitor
 from ..agent.l2 import make_agent, sqlite_loader
 from ..agent.l3 import BehaviourLayer
 from ..agent.vision_ingest import VisionIngest
+from ..agent.why import explain
 from ..agent.scheduler import ModeScheduler
 from ..climate import StressIndex
 from ..config import Config
@@ -136,9 +137,11 @@ class EdgeRuntime:
             tel = self.tel
             if agent_alive and tel is not None and now - self.last_agent >= self.timing["agent_period_s"]:
                 self.last_agent = now
+                prev_stage = self.agent.stage
                 dec, cmd = self.agent.step(tel, now)
                 dec.update(self.schedule.label(now))
                 behaviour = self.l3.step(dec, cmd, tel, self.vision_ingest.snapshot(now), self.agent, now)
+                dec["why"] = explain(dec, self.agent, prev_stage)     # read-only: the app's "Why?"
                 self.bus.publish(self.t.decision(self.zone), dec)
                 if cmd:
                     self.bus.publish(self.t.cmd_agent(self.zone), cmd, qos=1)
@@ -196,6 +199,9 @@ def main() -> None:
     ap.add_argument("--l3-mode", choices=("shadow", "active"), default=None, help="overrides agent.yaml")
     ap.add_argument("--vision-any-count", action="store_true",
                     help="skip the flock-size check: for recordings of another flock")
+    ap.add_argument("--no-weather", action="store_true", help="do not fetch the weather forecast")
+    ap.add_argument("--weather-cache", default="data/weather.json",
+                    help="last forecast on disk, kept for when the internet is down")
     a = ap.parse_args()
     cfg = Config.load()
     t = Topics(cfg.farm["farm_id"])
@@ -203,6 +209,12 @@ def main() -> None:
                   will=(t.heartbeat, {"ts": iso(time.time()), "alive": False, "cloud_ok": False}))
     rt = EdgeRuntime(bus, cfg, a.zone, sim_clock=a.sim_clock, db_path=a.db, l3_mode=a.l3_mode,
                      vision_any_count=a.vision_any_count)
+    wcfg = cfg.farm.get("weather") or {}
+    if not a.sim_clock and not a.no_weather and wcfg.get("enabled"):
+        from ..weather import WeatherService
+
+        ws = WeatherService(bus, cfg.farm["farm_id"], wcfg, a.zone, cache_path=a.weather_cache)
+        threading.Thread(target=ws.run_forever, name="weather", daemon=True).start()
     if a.sim_clock:
         threading.Event().wait()      # everything happens in the clock handler
     else:

@@ -5,7 +5,9 @@ import 'package:intl/intl.dart';
 import '../models/band.dart';
 import '../models/camera.dart';
 import '../models/command_status.dart';
+import '../models/decision_why.dart';
 import '../models/farm_event.dart';
+import '../models/weather.dart';
 import '../models/zone_state.dart';
 import 'app_localizations.dart';
 
@@ -248,6 +250,46 @@ extension SpgTexts on AppLocalizations {
     if (felt < s.bandLow) return climateCold(f, lo, hi);
     if (felt > s.bandHigh) return climateHot(f, lo, hi);
     return climateOk(f, lo, hi);
+  }
+
+  /// One short sentence for "Why?": the fan output, the temperature, the limit it was compared
+  /// with and the rule, e.g. "60 % because 29.4 °C > band max 27.1 °C (age 12 d)".
+  String whySentence(DecisionWhy w) {
+    String f1(double? v) => v == null ? '--' : v.toStringAsFixed(1);
+    String f0(double? v) => v == null ? '--' : v.toStringAsFixed(0);
+    final pct = f0(w.fanPct), t = f1(w.shownC), lo = f1(w.bandLow), hi = f1(w.bandHigh), age = f0(w.ageDays);
+    final above = w.shownC != null && w.bandHigh != null && w.shownC! > w.bandHigh!;
+    final text = switch (w.rule) {
+      'NO_VALID_SENSOR' => whyNoSensor,
+      'COLD_MIN_VENT' => whyCold(pct, t, lo, age),
+      'L3_BEHAVIOUR' => whyBehaviour(pct, t, age),
+      'DWELL_HOLD' => whyDwell(pct, '${((w.dwellS ?? 60) / 60).ceil()}', t),
+      'L2_PREDICTED_RISE' => whyRise(pct, t, age),
+      'L2_PREDICTED_FALL' => whyFall(pct, t, age),
+      'FELT_T_ABOVE_THRESHOLD' when above || w.thresholdC == null => whyAboveBand(pct, t, hi, age),
+      'FELT_T_ABOVE_THRESHOLD' => whyAboveThreshold(pct, t, f1(w.thresholdC), lo, hi, age),
+      'FELT_T_BELOW_THRESHOLD' when w.thresholdC != null => whyBelow(pct, t, f1(w.thresholdC), age),
+      'HUMIDITY_EXTRA_VENT' => whyHumid(pct, f0(w.rhPct), f0(w.rhMaxPct), age),
+      'IN_BAND_HOLD' => whyInBand(pct, t, lo, hi, age),
+      _ => whyHold(pct, t, lo, hi, age),
+    };
+    return w.manual ? '${text.endsWith('.') ? text : '$text.'} $whyManual' : text;
+  }
+
+  /// The felt temperature, explained once under the sentence (null when it equals the air).
+  String? whyFeltNote(DecisionWhy w) => w.feltC == null || w.tAirC == null
+      ? null
+      : whyFeltNoteText(w.tAirC!.toStringAsFixed(1), w.rhPct?.toStringAsFixed(0) ?? '--');
+
+  /// Tomorrow's advisory in words, or that there is none.
+  String weatherAdvice(WeatherInfo w) {
+    String f0(double? v) => v == null ? '--' : v.toStringAsFixed(0);
+    if (!w.hasForecast) return weatherNoData;
+    final parts = [
+      if (w.advisories.contains('heat')) weatherHeat(f0(w.tMax)),
+      if (w.advisories.contains('cold')) weatherCold(f0(w.tMin)),
+    ];
+    return parts.isEmpty ? weatherNoWarning : parts.join(' ');
   }
 
   String sensors(String status) => switch (status) {

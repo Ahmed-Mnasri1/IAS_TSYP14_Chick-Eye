@@ -4,6 +4,7 @@ import '../models/camera.dart';
 import '../models/command_status.dart';
 import '../models/farm_event.dart';
 import '../models/history_point.dart';
+import '../models/weather.dart';
 import '../models/zone_state.dart';
 import 'farm_data.dart';
 
@@ -129,6 +130,15 @@ class FarmRepository implements FarmData {
   @override
   Future<String> sendFeedback(String eventId, String action) => _send(
       {'type': 'feedback', 'event_id': eventId, 'action': action});
+
+  /// Kept by Firestore's cache, so without internet the last forecast stays, with its age.
+  @override
+  Stream<WeatherInfo?> watchWeather() => _farm
+      .collection('weather')
+      .doc('current')
+      .snapshots()
+      .map((s) => WeatherInfo.fromMap(s.data()))
+      .handleError((Object _) {});   // rules not deployed yet: no card
 
   @override
   Stream<CameraSnapshot?> watchCameraSnapshot() => _farm

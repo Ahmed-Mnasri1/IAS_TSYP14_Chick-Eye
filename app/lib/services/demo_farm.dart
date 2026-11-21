@@ -4,8 +4,10 @@ import 'dart:ui' show Offset, Size;
 
 import '../models/camera.dart';
 import '../models/command_status.dart';
+import '../models/decision_why.dart';
 import '../models/farm_event.dart';
 import '../models/history_point.dart';
+import '../models/weather.dart';
 import '../models/zone_state.dart';
 import 'farm_data.dart';
 
@@ -147,6 +149,35 @@ class DemoFarm implements FarmData {
 
   double fanRequest(DateTime t) => _manualPct ?? _stages[_stage(t)];
 
+  /// Step-up points of the demo's stages, as felt temperature (target 27.0 °C).
+  static const _stepUp = [27.5, 28.0, 28.6, 29.3, 30.0];
+
+  double _felt(DateTime t) => air(t) + (rh(t) - 60) * 0.02;
+
+  /// The figures behind the demo's decision at [t], like the edge's decision.why.
+  DecisionWhy whyAt(DateTime t) {
+    final stage = _stage(t), felt = _felt(t), manual = _manualPct != null;
+    final rule = stage == 0
+        ? (felt < 26 ? 'COLD_MIN_VENT' : 'IN_BAND_HOLD')
+        : 'FELT_T_ABOVE_THRESHOLD';
+    return DecisionWhy(
+      rule: rule,
+      fanPct: _stages[stage],
+      stage: stage,
+      prevStage: stage == 0 ? 0 : stage - 1,
+      tAirC: double.parse(air(t).toStringAsFixed(1)),
+      feltC: double.parse(felt.toStringAsFixed(1)),
+      rhPct: rh(t).roundToDouble(),
+      rhMaxPct: 70,
+      bandLow: 26,
+      bandHigh: 28.5,
+      ageDays: (8 + _hour(t) / 24).floorToDouble(),
+      thresholdC: stage == 0 ? null : _stepUp[stage - 1],
+      dwellS: 300,
+      manual: manual,
+    );
+  }
+
   String _mood(DateTime t) {
     final h = _hour(t);
     if (!t.isBefore(_oddChick) && t.isBefore(_oddChick.add(const Duration(minutes: 40)))) return 'odd_one';
@@ -210,6 +241,7 @@ class DemoFarm implements FarmData {
       ),
       l3: const L3Status(mode: 'shadow'),
       sensors: const [(id: 's1', valid: true, fault: null), (id: 's2', valid: true, fault: null)],
+      why: whyAt(t),
     );
   }
 
@@ -331,6 +363,8 @@ class DemoFarm implements FarmData {
       activity: pen == 'huddle' ? 0.2 : pen == 'odd_one' ? 0.38 : pen == 'spread' ? 0.55 : 0.46,
       huddling: pen == 'huddle' ? 0.72 : pen == 'spread' ? 0.12 : 0.31,
       atWalls: pen == 'spread' ? 0.64 : pen == 'huddle' ? 0.08 : 0.27,
+      why: whyAt(t),
+      changed: _stage(t) != _stage(t.subtract(const Duration(minutes: 5))),
     );
   }
 
@@ -391,6 +425,23 @@ class DemoFarm implements FarmData {
     }
     return _newCommand('applied');
   }
+
+  // ---------------------------------------------------------------- weather
+  /// Tomorrow in Zaghouan in late November: a cold night, so the card shows its advisory. The
+  /// forecast is refreshed every 3 farm hours, so its age stays realistic.
+  WeatherInfo weather(DateTime t) {
+    final fetched = DateTime(t.year, t.month, t.day, t.hour ~/ 3 * 3);
+    return WeatherInfo(
+      date: _iso(t.add(const Duration(days: 1))).substring(0, 10),
+      tMin: 8.6,
+      tMax: 19.4,
+      advisories: const ['cold'],
+      fetchedAt: fetched.toUtc(),
+    );
+  }
+
+  @override
+  Stream<WeatherInfo?> watchWeather() => _every(() => weather(now), period: const Duration(seconds: 5));
 
   // ---------------------------------------------------------------- camera
   @override

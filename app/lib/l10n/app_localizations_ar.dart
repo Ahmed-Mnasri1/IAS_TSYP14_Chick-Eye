@@ -1375,4 +1375,131 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sensorUnknown => 'غير معروفة';
+
+  @override
+  String get weatherTomorrow => 'طقس الغد';
+
+  @override
+  String weatherMinMax(String min, String max) {
+    return 'الصغرى $min °م · الكبرى $max °م';
+  }
+
+  @override
+  String get weatherPushTitle => 'تحذير من طقس الغد';
+
+  @override
+  String weatherHeat(String max) {
+    return 'غدًا تصل الحرارة إلى $max °م: خطر الحر. تحقّق من المروحة واملأ المشارب في الصباح الباكر.';
+  }
+
+  @override
+  String weatherCold(String min) {
+    return 'غدًا تنخفض الحرارة إلى $min °م: ليلة باردة. تحقّق من المدفأة وأغلق منافذ الهواء هذا المساء.';
+  }
+
+  @override
+  String get weatherNoWarning => 'لا تحذير من الحر أو البرد للغد.';
+
+  @override
+  String get weatherNoData => 'توقعات الغد غير متوفرة بعد.';
+
+  @override
+  String weatherUpdated(String ago) {
+    return 'حُدّثت التوقعات $ago';
+  }
+
+  @override
+  String get weatherStale =>
+      'توقعات قديمة: لا إنترنت في المزرعة منذ ذلك الحين.';
+
+  @override
+  String get weatherAdviceOnly => 'للعلم فقط: لا يستعملها التحكم في المروحة.';
+
+  @override
+  String get whyButton => 'لماذا؟';
+
+  @override
+  String whyTitle(String pct) {
+    return 'لماذا $pct %؟';
+  }
+
+  @override
+  String whyAboveBand(String pct, String t, String hi, String age) {
+    return '$pct % لأن $t °م أعلى من الحد الأعلى للمجال $hi °م (العمر $age يوم)';
+  }
+
+  @override
+  String whyAboveThreshold(
+    String pct,
+    String t,
+    String thr,
+    String lo,
+    String hi,
+    String age,
+  ) {
+    return '$pct % لأن $t °م أعلى من $thr °م، نقطة رفع السرعة (المجال $lo–$hi °م، العمر $age يوم)';
+  }
+
+  @override
+  String whyBelow(String pct, String t, String thr, String age) {
+    return '$pct % لأن $t °م أقل من $thr °م، نقطة خفض السرعة (العمر $age يوم)';
+  }
+
+  @override
+  String whyCold(String pct, String t, String lo, String age) {
+    return '$pct % (الحد الأدنى للتهوية) لأن $t °م أقل من الحد الأدنى للمجال $lo °م (العمر $age يوم)';
+  }
+
+  @override
+  String whyHumid(String pct, String rh, String rhMax, String age) {
+    return '$pct % لأن الرطوبة $rh % أعلى من $rhMax % (العمر $age يوم)';
+  }
+
+  @override
+  String whyRise(String pct, String t, String age) {
+    return '$pct % لأن ارتفاع الحرارة متوقع: $t °م الآن (العمر $age يوم)';
+  }
+
+  @override
+  String whyFall(String pct, String t, String age) {
+    return '$pct % لأن انخفاض الحرارة متوقع: $t °م الآن (العمر $age يوم)';
+  }
+
+  @override
+  String whyDwell(String pct, String min, String t) {
+    return '$pct % دون تغيير: تغيّرت المروحة منذ أقل من $min دقيقة ($t °م)';
+  }
+
+  @override
+  String whyInBand(String pct, String t, String lo, String hi, String age) {
+    return '$pct % لأن $t °م داخل المجال $lo–$hi °م (العمر $age يوم)';
+  }
+
+  @override
+  String whyHold(String pct, String t, String lo, String hi, String age) {
+    return '$pct % دون تغيير: $t °م، المجال $lo–$hi °م (العمر $age يوم)';
+  }
+
+  @override
+  String whyBehaviour(String pct, String t, String age) {
+    return '$pct % لأن سلوك الكتاكيت في الكاميرا يؤكد ذلك ($t °م، العمر $age يوم)';
+  }
+
+  @override
+  String get whyNoSensor =>
+      'لا توجد قراءة حرارة صالحة: تحافظ المروحة على ضبطها.';
+
+  @override
+  String get whyManual => 'الوضع اليدوي: هذا مجرد اقتراح.';
+
+  @override
+  String whyFeltNoteText(String air, String rh) {
+    return 'الحرارة المحسوسة (الهواء $air °م، الرطوبة $rh %)، وهي ما يستعمله التحكم في المروحة.';
+  }
+
+  @override
+  String get whyNone => 'لم يُسجَّل أي قرار بعد.';
+
+  @override
+  String get fanDecisions => 'تغييرات المروحة';
 }
