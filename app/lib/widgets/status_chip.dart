@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../theme/app_theme.dart';
 
 class StatusChip extends StatelessWidget {
@@ -56,6 +57,6 @@ class ModeChip extends StatelessWidget {
       'FALLBACK' => (Severity.warning, Icons.shield_outlined),
       _ => (Severity.neutral, Icons.help_outline),
     };
-    return StatusChip(severity: severity, icon: icon, label: mode);
+    return StatusChip(severity: severity, icon: icon, label: context.l.mode(mode));
   }
 }

@@ -18,6 +18,8 @@ class Cloud(Protocol):
 
     def member_tokens(self, farm: str) -> list[str]: ...
 
+    # optional: member_tokens_by_lang(farm) -> {"en": [...], "ar": [...]}; without it every push is English
+
 
 class Messenger(Protocol):
     def send(self, tokens: list[str], title: str, body: str, data: dict[str, str]) -> int:
@@ -83,12 +85,24 @@ class FirestoreCloud:
         return self._members(farm).get(uid)
 
     def member_tokens(self, farm: str) -> list[str]:
-        tokens: list[str] = []
+        return sorted({t for tokens in self.member_tokens_by_lang(farm).values() for t in tokens})
+
+    def member_tokens_by_lang(self, farm: str) -> dict[str, list[str]]:
+        """Each member's phones under the language they chose in the app (users/{uid}.lang)."""
+        by_lang: dict[str, set[str]] = {}
         for uid in self._members(farm):
             snap = self._call(lambda u=uid: self.db.document(f"users/{u}").get(timeout=self.timeout))
             if snap.exists:
-                tokens.extend((snap.to_dict() or {}).get("fcm_tokens", []))
-        return sorted(set(tokens))
+                d = snap.to_dict() or {}
+                lang = d.get("lang") if d.get("lang") in ("en", "ar") else "en"
+                by_lang.setdefault(lang, set()).update(d.get("fcm_tokens", []))
+        # a phone shared by two members gets one push, in the first language found
+        seen: set[str] = set()
+        out: dict[str, list[str]] = {}
+        for lang in sorted(by_lang):
+            out[lang] = sorted(by_lang[lang] - seen)
+            seen |= by_lang[lang]
+        return out
 
     def watch_commands(self, farm: str, callback: Callable[[str, dict], None]):
         """Listener on pending commands. Firestore charges only for changes, unlike polling, which

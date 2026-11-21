@@ -42,7 +42,8 @@ Connects the farm to Firestore and FCM. No Cloud Functions (Spark plan). It uses
 |---|---|
 | `bridge/firebase_bridge.py` | mirror to Firestore, pushes, command handling, cloud reachability |
 | `bridge/outbox.py` | durable SQLite queue (same key = latest only), FCM latency log |
-| `bridge/cloud.py` | Firestore client, listener on pending commands, FCM sender |
+| `bridge/cloud.py` | Firestore client, listener on pending commands, FCM sender, members' tokens by language |
+| `bridge/push_text.py` | each push in the phone's language: English (the edge's text) or Arabic (`shared/i18n/alerts_ar.json`) |
 | `bridge/main.py` | runs the bridge |
 | `../firebase/firestore.rules` | roles and command validation |
 

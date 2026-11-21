@@ -18,9 +18,33 @@ Flutter + fl_chart + Firebase (Auth, Firestore, FCM). The data contract is `back
   requested against applied and why.
 * **Farm status** (app bar): edge, sensors, fan, battery or mains, camera.
 
-Menu: light, dark or phone theme, demo mode, sign out. **Demo mode** (login screen or menu) plays a
+Menu: **language (العربية / English)**, light, dark or phone theme, demo mode, sign out. **Demo mode** (login screen or menu) plays a
 compressed day on a drawn pen, with a fan failure, an alert, its acknowledgement and recovery, and a camera
 alert; nothing touches the real farm (`lib/services/demo_farm.dart`, `--dart-define=SPG_DEMO=true` starts in it).
+
+## Languages: English and Arabic
+
+For farmers who read neither French nor English, the whole app is in simple Modern Standard Arabic,
+right to left, with the bundled Tajawal font (`assets/fonts/tajawal/`, SIL OFL), so it works offline in the barn.
+* **Switch:** the menu (each language under its own name) or the button at the top of the sign-in screen.
+  The choice is kept on the phone (`lib/services/language_prefs.dart`); on first start the app follows the
+  phone's language (Arabic phone: Arabic, any other: English).
+* **Texts:** `lib/l10n/app_en.arb` (template) and `app_ar.arb`, generated into `app_localizations*.dart` by
+  `flutter gen-l10n` (also at build time). Arabic plurals (1, 2, 3 to 10, 11+) are ICU plurals.
+  `lib/l10n/l10n.dart` turns the farm's data into words: alert types, states, durations, timeline steps, dates
+  (always with the digits 0-9). `test/l10n_test.dart` checks that every message is translated with the same
+  figures, and renders every screen in Arabic to check that no English word is left.
+* **The farm box writes in English** (diagnosis, the agent's explanation, action reasons). In Arabic the app
+  says the same from the data: the meaning and the advice of each alert type, "why the fan is at X %" from the
+  felt temperature against the age band, the known actions (fan stage, SMS) in the timeline.
+* **Pushes** follow the language too: the app saves it next to the phone's push token (`users/{uid}.lang`),
+  and the bridge sends each phone its push in its language (`backend/bridge/push_text.py`, with the app's own
+  words from `shared/i18n/alerts_ar.json`). This needs the updated rules deployed
+  (`firebase deploy --only firestore:rules`); until then the token is saved alone and pushes stay in English.
+* **Not translated:** the SMS from the controller (`firmware/`) stay in English. The name under the launcher
+  icon follows the phone's language, not the app's (`android/app/src/main/res/values-ar/strings.xml`).
+* **Adding a text:** add it to both `.arb` files; for an alert type also to `shared/i18n/alerts_ar.json`
+  (the backend and app tests fail until they agree).
 
 A banner shows when the farm or the phone is offline, and commands are disabled meanwhile.
 Commands are sent in a Firestore transaction so that one made offline fails instead of being
@@ -43,8 +67,8 @@ flutter run -d chrome --dart-define=SPG_EMULATOR=true
   Needs `CHROMEDRIVER` set to a chromedriver matching the installed Chrome:
   `npx @puppeteer/browsers install chromedriver@<chrome version>`.
 
-* `$env:CHROMEDRIVER='...'; ./tool/screenshots.ps1`: 16 screens in light and dark (32 images), in Chrome at phone
-  size, on the demo farm frozen at telling moments or a fake database (no farm or Firebase needed). Writes to
+* `$env:CHROMEDRIVER='...'; ./tool/screenshots.ps1`: 16 screens in light and dark (32 images), plus 13 screens
+  in Arabic in light and dark (26 images, `ar_*`), in Chrome at phone size, on the demo farm frozen at telling moments or a fake database (no farm or Firebase needed). Writes to
   `build/screenshots/`.
 
 The visual system (colours, type, spacing, screens) is in `design_system.md` §7.1.

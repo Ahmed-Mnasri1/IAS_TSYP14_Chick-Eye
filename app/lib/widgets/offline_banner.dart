@@ -1,41 +1,32 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
+import '../l10n/l10n.dart';
 import '../services/link_status.dart';
 import '../theme/app_theme.dart';
 
-String formatLocal(DateTime t) => DateFormat('d MMM HH:mm').format(t.toLocal());
+/// Day, month and time, in the app's language (English by default).
+String formatLocal(DateTime t, [AppLocalizations? l]) => (l ?? english).dateTime(t);
 
 /// How long ago, in a farmer's words.
-String timeSince(DateTime t, DateTime now) {
-  final d = now.difference(t);
-  if (d.inSeconds < 60) return 'just now';
-  if (d.inMinutes < 60) return '${d.inMinutes} min ago';
-  if (d.inHours < 24) return '${d.inHours} h ago';
-  return d.inDays == 1 ? '1 day ago' : '${d.inDays} days ago';
-}
+String timeSince(DateTime t, DateTime now, [AppLocalizations? l]) => (l ?? english).ago(t, now);
 
 class OfflineBanner extends StatelessWidget {
   const OfflineBanner({super.key, required this.link});
 
   final LinkStatus link;
 
-  String? get _text {
-    final since = link.since == null ? null : formatLocal(link.since!);
+  String? _text(AppLocalizations l) {
+    final since = link.since == null ? null : l.dateTime(link.since!);
     return switch (link.kind) {
       LinkKind.online || LinkKind.loading => null,
-      LinkKind.phoneOffline => since == null
-          ? 'No connection on this phone. Commands are disabled.'
-          : 'No connection on this phone. Last data from $since. Commands are disabled.',
-      LinkKind.farmOffline => since == null
-          ? 'No data from the farm yet. Commands are disabled.'
-          : 'Farm offline since $since. The fan keeps running on its own. Commands are disabled.',
+      LinkKind.phoneOffline => since == null ? l.phoneOffline : l.phoneOfflineSince(since),
+      LinkKind.farmOffline => since == null ? l.farmNoData : l.farmOfflineSince(since),
     };
   }
 
   @override
   Widget build(BuildContext context) {
-    final text = _text;
+    final text = _text(context.l);
     final tone = context.status.tone(Severity.critical);
     final content = text == null
         ? const SizedBox(width: double.infinity)

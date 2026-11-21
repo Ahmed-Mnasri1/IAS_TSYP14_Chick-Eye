@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../models/band.dart';
 import '../theme/app_theme.dart';
 import 'status_chip.dart';
@@ -30,12 +31,13 @@ class FeltGauge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final position = value == null ? null : classifyBand(value!, low, high);
+    final l = context.l;
     final status = context.status;
     final text = Theme.of(context).textTheme;
-    final reading = '${value?.toStringAsFixed(1) ?? '--'} °C';
+    final reading = '${value?.toStringAsFixed(1) ?? '--'} ${l.celsius}';
     final colors = Theme.of(context).colorScheme;
     return Semantics(
-      label: '$label $reading, ${position?.label ?? 'no reading'}',
+      label: '$label $reading, ${position == null ? l.noReading : l.band(position)}',
       excludeSemantics: true,
       child: SizedBox(
         width: _dial,
@@ -76,13 +78,13 @@ class FeltGauge extends StatelessWidget {
                     icon: position == BandPosition.inside
                         ? Icons.check_circle_outline
                         : Icons.warning_amber_rounded,
-                    label: position.label,
+                    label: l.band(position),
                   )
                 else
-                  const StatusChip(
+                  StatusChip(
                     severity: Severity.critical,
                     icon: Icons.sensors_off,
-                    label: 'No reading',
+                    label: l.noReading,
                   ),
               ],
             ),

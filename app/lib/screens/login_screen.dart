@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../theme/app_theme.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key, required this.signIn, this.onDemo});
+  const LoginScreen({super.key, required this.signIn, this.onDemo, this.language = 'en', this.onLanguage});
 
   final Future<void> Function(String email, String password) signIn;
 
   /// Opens the demo farm: a simulated day, no account and no real data.
   final VoidCallback? onDemo;
+
+  /// en or ar: a farmer must be able to switch before signing in.
+  final String language;
+  final ValueChanged<String>? onLanguage;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -37,7 +42,7 @@ class _LoginScreenState extends State<LoginScreen> {
       await widget.signIn(_email.text.trim(), _password.text);
     } on Exception {
       if (mounted) {
-        setState(() => _error = 'Sign-in failed. Check the email and password.');
+        setState(() => _error = context.l.signInFailed);
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -49,7 +54,25 @@ class _LoginScreenState extends State<LoginScreen> {
     final colors = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     final tone = context.status.tone(Severity.critical);
+    final l = context.l;
+    final other = widget.language == 'ar' ? 'en' : 'ar';
     return Scaffold(
+      appBar: widget.onLanguage == null
+          ? null
+          : AppBar(
+              backgroundColor: Colors.transparent,
+              actions: [
+                // the other language under its own name
+                TextButton.icon(
+                  key: const Key('login_language'),
+                  onPressed: () => widget.onLanguage!(other),
+                  icon: const Icon(Icons.translate),
+                  label: Text(other == 'ar' ? 'العربية' : 'English',
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                ),
+                const SizedBox(width: Insets.s),
+              ],
+            ),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -66,11 +89,11 @@ class _LoginScreenState extends State<LoginScreen> {
                     child: Icon(Icons.egg_alt_outlined, size: 44, color: colors.onPrimaryContainer),
                   ),
                   const SizedBox(height: Insets.l),
-                  Text('Smart Poultry Guardian',
+                  Text(l.appTitle,
                       textAlign: TextAlign.center,
                       style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
                   const SizedBox(height: Insets.xs),
-                  Text('Climate, alerts and camera for your flock',
+                  Text(l.loginTagline,
                       textAlign: TextAlign.center,
                       style: text.bodyLarge?.copyWith(color: colors.onSurfaceVariant)),
                   const SizedBox(height: Insets.xxl),
@@ -79,8 +102,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     controller: _email,
                     keyboardType: TextInputType.emailAddress,
                     autofillHints: const [AutofillHints.email],
-                    decoration: const InputDecoration(
-                        labelText: 'Email', prefixIcon: Icon(Icons.mail_outline)),
+                    decoration: InputDecoration(labelText: l.email, prefixIcon: const Icon(Icons.mail_outline)),
                   ),
                   const SizedBox(height: Insets.m),
                   TextField(
@@ -91,10 +113,10 @@ class _LoginScreenState extends State<LoginScreen> {
                     textInputAction: TextInputAction.go,
                     onSubmitted: (_) => _busy ? null : _submit(),
                     decoration: InputDecoration(
-                      labelText: 'Password',
+                      labelText: l.password,
                       prefixIcon: const Icon(Icons.lock_outline),
                       suffixIcon: IconButton(
-                        tooltip: _show ? 'Hide the password' : 'Show the password',
+                        tooltip: _show ? l.hidePassword : l.showPassword,
                         icon: Icon(_show ? Icons.visibility_off_outlined : Icons.visibility_outlined),
                         onPressed: () => setState(() => _show = !_show),
                       ),
@@ -111,7 +133,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     child: _busy
                         ? const SizedBox.square(
                             dimension: 24, child: CircularProgressIndicator(strokeWidth: 3))
-                        : const Text('Sign in'),
+                        : Text(l.signIn),
                   ),
                   if (widget.onDemo != null) ...[
                     const SizedBox(height: Insets.xl),
@@ -119,7 +141,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       const Expanded(child: Divider()),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: Insets.m),
-                        child: Text('or', style: text.bodyMedium?.copyWith(color: colors.onSurfaceVariant)),
+                        child: Text(l.or, style: text.bodyMedium?.copyWith(color: colors.onSurfaceVariant)),
                       ),
                       const Expanded(child: Divider()),
                     ]),
@@ -128,10 +150,10 @@ class _LoginScreenState extends State<LoginScreen> {
                       key: const Key('try_demo'),
                       onPressed: widget.onDemo,
                       icon: const Icon(Icons.play_circle_outline),
-                      label: const Text('Try the demo farm'),
+                      label: Text(l.tryDemo),
                     ),
                     const SizedBox(height: Insets.xs),
-                    Text('A simulated day with a fan failure and a camera alert. No account, no real data.',
+                    Text(l.demoHint,
                         textAlign: TextAlign.center,
                         style: text.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
                   ],

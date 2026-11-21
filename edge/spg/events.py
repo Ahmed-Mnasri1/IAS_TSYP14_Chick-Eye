@@ -135,10 +135,10 @@ class EventManager:
                 for eid in ids:
                     self.events[eid]["alerted_at"] = self.events[eid]["alerted_at"] or iso(now)
                     self._touch(self.events[eid], now)
+                types = sorted({self.events[i]["type"] for i in ids})
                 self._emit_push(zone, now, kind="summary", event_ids=ids,
                                 priority=max((self.events[i]["priority"] for i in ids), key=PRIO_RANK.get),
-                                title=f"Zone {zone}: {len(ids)} more alerts",
-                                body=", ".join(sorted({self.events[i]['type'] for i in ids})))
+                                title=f"Zone {zone}: {len(ids)} more alerts", body=", ".join(types), types=types)
 
     def drain(self) -> tuple[list[dict], list[dict]]:
         """Event snapshots updated since the last drain, and notifications to push."""
@@ -170,9 +170,10 @@ class EventManager:
         title = {"alert": "", "escalation": "NOT RECOVERED: "}.get(kind, "") + \
             f"Zone {ev['zone']} {ev['priority'].upper()}: {ev['type'].replace('_', ' ')}"
         self._emit_push(ev["zone"], now, kind=kind, event_ids=[ev["id"]], priority=ev["priority"],
-                        title=title, body=ev["diagnosis"]["text"])
+                        title=title, body=ev["diagnosis"]["text"], types=[ev["type"]])
 
-    def _emit_push(self, zone, now, *, kind, event_ids, priority, title, body) -> None:
+    def _emit_push(self, zone, now, *, kind, event_ids, priority, title, body, types) -> None:
+        # `types` lets the bridge write the push in each phone's language (backend/bridge/push_text.py)
         self._push_times[zone].append(now)
         self._notifications.append({"ts": iso(now), "zone": zone, "kind": kind, "event_ids": event_ids,
-                                    "priority": priority, "title": title, "body": body})
+                                    "priority": priority, "title": title, "body": body, "types": types})

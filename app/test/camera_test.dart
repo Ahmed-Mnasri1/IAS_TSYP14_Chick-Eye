@@ -6,6 +6,7 @@ import 'package:cloud_firestore/cloud_firestore.dart' show Blob;
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spg_guardian/l10n/l10n.dart';
 import 'package:spg_guardian/models/camera.dart';
 import 'package:spg_guardian/models/farm_event.dart';
 import 'package:spg_guardian/models/zone_state.dart';
@@ -182,9 +183,9 @@ void main() {
       });
       expect(e.timeline.map((s) => s.kind),
           ['onset', 'detected', 'alerted', 'delivered', 'acked', 'action', 'cleared', 'recovered', 'verdict']);
-      expect(e.timeline[3].detail, contains('after 1 s'));
+      expect(english.stepDetail(e.timeline[3]), contains('after 1 s'));
       expect(e.confirmed, isTrue);
-      expect(e.headline, 'Fan stopped');
+      expect(english.headline(e), 'Fan stopped');
     });
 
     testWidgets('the detail screen shows the timeline and acknowledges', (tester) async {
@@ -300,7 +301,7 @@ void main() {
       )));
       await tester.pumpAndSettle();
       expect(find.text('A chick is not moving'), findsOneWidget);
-      expect(find.textContaining('81 % sure'), findsOneWidget);
+      expect(find.textContaining('81 % sure'), findsOneWidget);
       await tester.tap(find.byKey(const Key('vision_alert_ev-v')));
       expect(opened?.id, 'ev-v');
     });

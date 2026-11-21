@@ -1,6 +1,7 @@
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spg_guardian/l10n/l10n.dart';
 import 'package:spg_guardian/models/band.dart';
 import 'package:spg_guardian/models/farm_event.dart';
 import 'package:spg_guardian/models/history_point.dart';
@@ -28,7 +29,7 @@ void main() {
       29.6: BandPosition.farAbove,
     };
     cases.forEach((value, expected) {
-      test('$value C is ${expected.label}', () {
+      test('$value C is ${english.band(expected)}', () {
         expect(classifyBand(value, 26, 28), expected);
       });
     });
@@ -76,7 +77,7 @@ void main() {
     });
 
     test('event status', () {
-      String label(String state) => FarmEvent.fromMap('e', eventDoc('e', state: state)).statusLabel;
+      String label(String state) => english.eventStatus(FarmEvent.fromMap('e', eventDoc('e', state: state)));
       expect(label('ACTIVE_UNACK'), 'Active');
       expect(label('ACTIVE_ACK'), 'Acknowledged');
       expect(label('RTN_UNACK'), 'Cleared, not acknowledged');
