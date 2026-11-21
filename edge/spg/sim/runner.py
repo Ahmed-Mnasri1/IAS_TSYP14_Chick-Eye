@@ -29,7 +29,7 @@ from ..events import EventManager
 from ..kpi import compute_kpis, compute_kpis_by_mode, fault_detection
 from ..timeutil import age_days, epoch_of, iso, parse_iso
 from .birds import SimFlock
-from .hal_sim import SimFan, SimPower, SimSms, SimTachometer, SimTempProbe, SimTHSensor
+from .hal_sim import SimBattery, SimFan, SimPower, SimSms, SimTachometer, SimTempProbe, SimTHSensor
 from .house import House, HouseParams, Weather
 
 CLIMATE_EVENT_TYPES = ("heat_stress", "cold_stress", "high_humidity")
@@ -101,8 +101,13 @@ class Simulation:
         self.t_out = self.weather.at(0.0, 0.0)[0]
         self.ref_probe = SimTempProbe("ref", lambda: self.house.t, prng, bias=0.15) if "t_ref" in probes else None
         self.outdoor_probe = SimTempProbe("out", lambda: self.t_out, prng, noise=0.1) if "t_out" in probes else None
+        # optional 3S pack voltage (the battery-only pilot). Own random stream, like the probes.
+        self.run_h = 0.0
+        bat = scenario.get("battery")
+        self.battery = None if not bat else SimBattery(lambda: self.run_h, lambda: self.house.fan_speed,
+                                                       random.Random(scenario.get("seed", 0) + 104729), **bat)
         hal = ControllerHal(self.sensors, self.fan, self.tach, self.power, self.sms,
-                            ref_probe=self.ref_probe, outdoor_probe=self.outdoor_probe)
+                            ref_probe=self.ref_probe, outdoor_probe=self.outdoor_probe, battery=self.battery)
         age_of = lambda now: age_days(self.placement, now)  # noqa: E731
         self.controller = SafetyController(self.zone, cfg.safety, self.timing, cfg.age_curve, hal, age_of)
 
@@ -128,6 +133,7 @@ class Simulation:
 
     # ------------------------------------------------------------------ faults
     def _apply_faults(self, run_h: float) -> None:
+        self.run_h = run_h
         active = [f for f in self.faults if f["at_h"] <= run_h < f.get("until_h", float("inf"))]
         kinds = {f["kind"] for f in active}
         self.flags = {k: k in kinds for k in ("fan_failure", "power_cut", "internet_down", "edge_down",

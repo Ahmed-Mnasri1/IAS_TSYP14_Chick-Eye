@@ -29,3 +29,6 @@ firmware/include/spg_secrets_local.h
 
 # First draft of the wiring map (still shows the SIM800L): kept locally only
 materiels/_original/
+# Video build outputs (tools/video): web build, live run logs, frames
+/tools/video/work/
+/tools/video/node_modules/

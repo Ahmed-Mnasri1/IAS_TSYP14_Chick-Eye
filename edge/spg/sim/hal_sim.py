@@ -69,7 +69,12 @@ class SimTachometer:
             return None
         if not self.power.ok:
             return 0.0
-        return max(0.0, self.k * 100.0 * self.house.fan_speed + self.rng.gauss(0, 15.0))
+        noise = self.rng.gauss(0, 15.0)      # drawn even when stopped: the run's random stream is unchanged
+        rpm = self.k * 100.0 * self.house.fan_speed
+        if rpm < 30.0:                      # under 1 pulse/s (2 per turn) a 1 s window counts none:
+            # a stopped or coasting fan reads 0, as on the ESP32
+            return 0.0
+        return max(0.0, rpm + noise)
 
 
 class SimPower:
@@ -78,6 +83,21 @@ class SimPower:
 
     def mains_ok(self) -> bool:
         return self.ok
+
+
+class SimBattery:
+    """The pilot's 3S Li-ion pack seen through the ESP32's divider (materiels/, 2026-11-20).
+    Optional: a scenario turns it on with `battery: {start_v, drain_v_per_h, fan_sag_v}`.
+    Linear discharge plus the fan's load: illustrative, not a measured discharge curve."""
+
+    def __init__(self, run_h, fan_speed, rng: random.Random, start_v: float = 12.4,
+                 drain_v_per_h: float = 0.08, fan_sag_v: float = 0.15, noise_v: float = 0.01):
+        self.run_h, self.fan_speed, self.rng = run_h, fan_speed, rng
+        self.start_v, self.drain_v_per_h, self.fan_sag_v, self.noise_v = start_v, drain_v_per_h, fan_sag_v, noise_v
+
+    def read_v(self) -> float | None:
+        v = self.start_v - self.drain_v_per_h * self.run_h() - self.fan_sag_v * self.fan_speed()
+        return round(v + self.rng.gauss(0, self.noise_v), 3)
 
 
 class SimSms:

@@ -41,7 +41,7 @@ Scenarios (`scenarios/*.yaml`): winter brooding, warm-day regulation, heat wave 
 fan failure, power cut with internet down, sensor faults, agent/edge crash, manual override,
 farm-heater failure at night, cold with no farm heater (`house: {farm_heater: none}`). Faults: `fan_failure`, `power_cut`, `internet_down`, `edge_down`,
 `agent_crash`, `heater_failure`, `gsm_down`, `tach_dead`,
-`sensor_{dropout,stuck,spike,drift}`.
+`sensor_{dropout,stuck,spike,drift}`. Optional `battery: {start_v, drain_v_per_h, fan_sag_v}` adds the 3S pack voltage (battery-only pilot), for `battery_low` and `battery_critical`.
 
 ## MQTT runtime (Mosquitto)
 
