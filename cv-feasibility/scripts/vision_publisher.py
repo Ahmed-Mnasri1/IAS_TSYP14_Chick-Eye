@@ -38,6 +38,7 @@ def vision_message(
     quality: dict,
     activity: float | None,
     timestamp: str | None = None,
+    health_alerts: list[dict] | None = None,
 ) -> dict:
     if not isinstance(quality, dict) or "ok" not in quality:
         raise ValueError("image_quality must include 'ok'")
@@ -60,7 +61,7 @@ def vision_message(
         "frame_wh": [frame_width, frame_height],
         "detections": detections,
         "panting_fraction": None,
-        "health_alerts": [],
+        "health_alerts": health_alerts or [],
     }
 
 
@@ -79,6 +80,29 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--conf", type=float, default=0.35)
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--track", action="store_true")
+    parser.add_argument(
+        "--enable-twin",
+        action="store_true",
+        default=True,
+        help="Enable individual behavioral digital twin and anomaly tracking",
+    )
+    parser.add_argument(
+        "--clip-dir",
+        default="clips",
+        help="Directory to save 5-second incident evidence clips",
+    )
+    parser.add_argument(
+        "--anomaly-thresh",
+        type=float,
+        default=0.70,
+        help="Composite anomaly score threshold (0-1) for raising health alerts",
+    )
+    parser.add_argument(
+        "--alert-cooldown",
+        type=float,
+        default=3600.0,
+        help="Cooldown in seconds between alerts for the same bird track (default: 1 hour)",
+    )
     return parser.parse_args()
 
 
@@ -104,6 +128,29 @@ def main() -> None:
         from paho.mqtt import client as mqtt
     except ImportError as exc:
         raise SystemExit("paho-mqtt is required: pip install paho-mqtt") from exc
+
+    # Import digital twin and ring buffer
+    try:
+        from behavioral_digital_twin import BehavioralDigitalTwin
+        from incident_ring_buffer import IncidentRingBuffer
+    except ImportError:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from behavioral_digital_twin import BehavioralDigitalTwin
+        from incident_ring_buffer import IncidentRingBuffer
+
+    twin = (
+        BehavioralDigitalTwin(
+            alert_score_threshold=args.anomaly_thresh,
+            alert_cooldown_s=args.alert_cooldown,
+        )
+        if args.track and args.enable_twin
+        else None
+    )
+    ring_buffer = (
+        IncidentRingBuffer(buffer_seconds=5.0)
+        if twin is not None
+        else None
+    )
 
     client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="spg-vision-publisher")
     if args.user:
@@ -131,6 +178,9 @@ def main() -> None:
                 break
 
             now = time.monotonic()
+            if ring_buffer is not None:
+                ring_buffer.push(frame, timestamp=now)
+
             if now < next_publish:
                 continue
 
@@ -174,6 +224,36 @@ def main() -> None:
                 detections.append(detection)
 
             height, width = frame.shape[:2]
+
+            health_alerts = []
+            if twin is not None:
+                raw_alerts = twin.update(
+                    detections=detections,
+                    frame_wh=[width, height],
+                    zone_activity=activity,
+                    now=now,
+                )
+                for alert in raw_alerts:
+                    clip_info = (
+                        ring_buffer.export_incident(
+                            track_id=alert["track_id"],
+                            bird_box=alert["bird_box"],
+                            alert_type=alert["type"],
+                            score=alert.get("_score", 0.8),
+                            out_dir=args.clip_dir,
+                        )
+                        if ring_buffer is not None
+                        else {}
+                    )
+                    health_alerts.append({
+                        "track_id": alert["track_id"],
+                        "bird_box": alert["bird_box"],
+                        "type": alert["type"],
+                        "confidence": alert["confidence"],
+                        "clip_url": clip_info.get("clip_url"),
+                        "snapshot_url": clip_info.get("snapshot_url"),
+                    })
+
             message = vision_message(
                 zone=args.zone,
                 model=model_name,
@@ -182,6 +262,7 @@ def main() -> None:
                 detections=detections,
                 quality=quality,
                 activity=activity,
+                health_alerts=health_alerts,
             )
             client.publish(topic, json.dumps(message), qos=0)
             print(json.dumps(message), flush=True)
