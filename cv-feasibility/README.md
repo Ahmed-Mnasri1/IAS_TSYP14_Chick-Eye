@@ -144,6 +144,31 @@ python scripts/pi_live_replay.py model/yolo11n_multisource_640_ncnn_model path/t
 
 Use the official Pi power supply and cooling. The temperature guard pauses inference at 75 °C and resumes below 65 °C; the replay clock continues, so frames missed during cooling are dropped and reported. ByteTrack is off by default because per-bird IDs are unreliable at low Pi 4 frame rates; `--track` is available for comparison. This tests paced video inference, not camera capture, actual farm lighting, or the real enclosure.
 
+### Two synchronized camera views
+
+[MVBroTrack](https://github.com/decide-ugent/Multi-View-Broiler-Tracking#mvbrotrack-dataset) provides synchronized recordings of the same pen. For a detection demo, use sample 1 cameras 9 and 12. On the Pi, from the vision checkout, fetch the two clips and resize them for lower decoding load:
+
+```sh
+sample=MVBroTrack/Multi-View-Tracking/sample_1/videos
+suffix=2023-04-22_15_05_00_15_05_30
+venv/bin/python scripts/fetch_mvbrotrack.py --output heldout/mvbrotrack_sample1 \
+  "$sample/3_9_$suffix.mp4" "$sample/3_12_$suffix.mp4"
+for camera in 9 12; do
+  clip="heldout/mvbrotrack_sample1/3_${camera}_$suffix"
+  ffmpeg -threads 2 -i "$clip.mp4" -an -vf 'scale=960:-2,fps=25' \
+    -c:v libx264 -preset ultrafast -threads 2 "${clip}_960.mp4"
+done
+venv/bin/python scripts/pi_dual_camera_replay.py \
+  model/yolo11n_multisource_640_ncnn_model \
+  "heldout/mvbrotrack_sample1/3_12_${suffix}_960.mp4" \
+  "heldout/mvbrotrack_sample1/3_9_${suffix}_960.mp4" \
+  --imgsz 640 --sample-fps 0.2 --output results/mvbrotrack_sample1_dual_640
+```
+
+The replay releases aligned frame pairs at playback speed, keeps the latest pair available for inference, and shares one model across the two views. The result directory contains per-view counts and latency, frame timing, thermal readings, and two annotated stills. Counts are per camera and may include the same bird in both views.
+
+For a 10-minute soak test, add `--loop --seconds 600` to the replay command and choose a separate output directory. Both views restart on the same frame at each loop boundary. The replay stops and saves a partial report if the CPU reaches the 72 °C default cutoff.
+
 #### Latest-frame replay (recommended low-load comparison)
 
 [`scripts/pi_live_latest_replay.py`](scripts/pi_live_latest_replay.py) more closely models a live camera consumer: video frames arrive at the recorded rate on a capture thread, while inference samples the newest frame on its own schedule. Slow inference does not create a backlog of old frames. It defaults to one inference every 5 seconds, keeps the model input at 640 px, and disables annotated-video writing to avoid adding unnecessary work. The thermal guard remains enabled.

@@ -1,0 +1,132 @@
+{
+  "views": [
+    "heldout/mvbrotrack/3_12_2023-03-29_15_05_00_15_05_30_960.mp4",
+    "heldout/mvbrotrack/3_9_2023-03-29_15_05_00_15_05_30_960.mp4"
+  ],
+  "source_fps_per_view": 25.0,
+  "frames_per_view": 715,
+  "replay_seconds": 28.6,
+  "target_sample_fps_per_view": 0.2,
+  "sampled_pairs": 6,
+  "missed_pair_slots": 0,
+  "publish_lag_p95_ms": 49.2,
+  "peak_temp_c": 67.679,
+  "throttling_before": "throttled=0x0",
+  "throttling_after": "throttled=0x0",
+  "samples": [
+    {
+      "source_frame": 0,
+      "source_seconds": 0.0,
+      "publish_lag_ms": 49.2,
+      "views": [
+        {
+          "camera": "3_12_2023-03-29_15_05_00_15_05_30_960",
+          "chickens": 0,
+          "inference_ms": 609.2,
+          "frame_age_ms": 0.8
+        },
+        {
+          "camera": "3_9_2023-03-29_15_05_00_15_05_30_960",
+          "chickens": 0,
+          "inference_ms": 428.1,
+          "frame_age_ms": 610.0
+        }
+      ]
+    },
+    {
+      "source_frame": 124,
+      "source_seconds": 4.96,
+      "publish_lag_ms": 6.6,
+      "views": [
+        {
+          "camera": "3_12_2023-03-29_15_05_00_15_05_30_960",
+          "chickens": 0,
+          "inference_ms": 589.0,
+          "frame_age_ms": 34.1
+        },
+        {
+          "camera": "3_9_2023-03-29_15_05_00_15_05_30_960",
+          "chickens": 0,
+          "inference_ms": 544.1,
+          "frame_age_ms": 623.1
+        }
+      ]
+    },
+    {
+      "source_frame": 249,
+      "source_seconds": 9.96,
+      "publish_lag_ms": 5.3,
+      "views": [
+        {
+          "camera": "3_12_2023-03-29_15_05_00_15_05_30_960",
+          "chickens": 0,
+          "inference_ms": 558.2,
+          "frame_age_ms": 35.7
+        },
+        {
+          "camera": "3_9_2023-03-29_15_05_00_15_05_30_960",
+          "chickens": 0,
+          "inference_ms": 472.0,
+          "frame_age_ms": 594.0
+        }
+      ]
+    },
+    {
+      "source_frame": 374,
+      "source_seconds": 14.96,
+      "publish_lag_ms": 4.6,
+      "views": [
+        {
+          "camera": "3_12_2023-03-29_15_05_00_15_05_30_960",
+          "chickens": 0,
+          "inference_ms": 575.6,
+          "frame_age_ms": 36.1
+        },
+        {
+          "camera": "3_9_2023-03-29_15_05_00_15_05_30_960",
+          "chickens": 0,
+          "inference_ms": 609.3,
+          "frame_age_ms": 611.8
+        }
+      ]
+    },
+    {
+      "source_frame": 499,
+      "source_seconds": 19.96,
+      "publish_lag_ms": 4.8,
+      "views": [
+        {
+          "camera": "3_12_2023-03-29_15_05_00_15_05_30_960",
+          "chickens": 0,
+          "inference_ms": 500.6,
+          "frame_age_ms": 35.9
+        },
+        {
+          "camera": "3_9_2023-03-29_15_05_00_15_05_30_960",
+          "chickens": 0,
+          "inference_ms": 595.0,
+          "frame_age_ms": 536.5
+        }
+      ]
+    },
+    {
+      "source_frame": 624,
+      "source_seconds": 24.96,
+      "publish_lag_ms": 4.5,
+      "views": [
+        {
+          "camera": "3_12_2023-03-29_15_05_00_15_05_30_960",
+          "chickens": 0,
+          "inference_ms": 478.1,
+          "frame_age_ms": 36.2
+        },
+        {
+          "camera": "3_9_2023-03-29_15_05_00_15_05_30_960",
+          "chickens": 0,
+          "inference_ms": 552.2,
+          "frame_age_ms": 514.4
+        }
+      ]
+    }
+  ]
+}
