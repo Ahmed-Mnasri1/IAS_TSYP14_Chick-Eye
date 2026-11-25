@@ -334,7 +334,7 @@ Disease diagnosis stays out of scope.
 | Detector mAP@50 / count error (day-separated test) | n/a | ≥ 0.88 / ≤ 20 % (PIO baseline, §4.3) on Zaghouan frames | PIO + Zaghouan |
 | Energy per day for ventilation/heating | baseline | measured | Relay logs × rated power |
 
-**What changes from the current poster** ([poster/poster.html](poster/poster.html)):
+**Proposed changes from the earlier poster draft**:
 - Keep the header stats, the style and the power-cut story as **the extreme case**.
 - Replace the single "power-cut gap" problem with the **three-timescale detection-latency problem**.
 - Swap the alternatives and matrix for the A0–A4 set above.

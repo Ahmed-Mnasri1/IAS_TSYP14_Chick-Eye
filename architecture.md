@@ -9,7 +9,7 @@ mortality gain is claimed anywhere.
 
 **📚 Sources read for this document**
 - Problem framing: `problem.md`, `overview.md`, `anomaly-detection-plan.md`.
-- Posters: `poster/TSYP14_IAS_Phase1_Poster_preview.pdf`, plus the French project note in
+- Posters: `poster/final.pdf`, plus the French project note in
   `poster/Régulation intelligente du climat d'un poulailler notre idée et notre projet.pdf`.
 - Existing docs: `docs/architecture.md`, `docs/vision-contract.md`.
 - Ahmed's vision work: `cv-feasibility/` (code and results).
@@ -36,7 +36,7 @@ mortality gain is claimed anywhere.
 
 | Component | Owner | Status | Proof (paths) | Notes |
 |---|---|---|---|---|
-| Problem, AS-IS, state of the art, alternatives | Team | Implemented (docs) | `problem.md`, `overview.md`, `anomaly-detection-plan.md`, `poster/TSYP14_IAS_Phase1_Poster_preview.pdf` | The poster selects "Approach C built on A" (behaviour-in-the-loop on top of age-curve control). |
+| Problem, AS-IS, state of the art, alternatives | Team | Implemented (docs) | `problem.md`, `overview.md`, `anomaly-detection-plan.md`, `poster/final.pdf` | The poster selects "Approach C built on A" (behaviour-in-the-loop on top of age-curve control). |
 | Project note: scope, modes A/C, validation gates, KPIs | Ala | Implemented (doc) | `poster/Régulation intelligente du climat d'un poulailler notre idée et notre projet.pdf` | Defines the A vs C comparison, the 3 gates and the "never deprive chicks of heat" rule. |
 | Software architecture (previous version) | Ala | Implemented (doc) | `docs/architecture.md` | This file extends it; it does not replace it. |
 | Vision ↔ control interface | Ala + Ahmed | Planned (draft contract) | `docs/vision-contract.md`, `shared/schemas/vision.schema.json` | Not yet agreed with Ahmed; 5 open questions. |

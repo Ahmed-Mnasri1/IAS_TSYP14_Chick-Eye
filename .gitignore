@@ -32,3 +32,4 @@ materiels/_original/
 # Video build outputs (tools/video): web build, live run logs, frames
 /tools/video/work/
 /tools/video/node_modules/
+/graphify-out/

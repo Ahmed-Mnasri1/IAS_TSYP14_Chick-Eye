@@ -11,9 +11,7 @@
 - *`IAS CHALLENGE — TSYP14.pdf`: the specification book.*
 - *`Smart-Poultry-Guardian.pdf`: Rana Touati's proposal.*
 - *`alaproposal.pdf`: Ala Jouili's proposal.*
-- *Ala's Phase 1 poster and project note, in [poster/](poster/) (with an English translation of the note).*
-- *`poster/Smart_Poultry_Guardian_Phase1_Poster_v2.pptx`: a third poster draft.*
-- *[comparing.md](comparing.md): honest comparison of the three drafts.*
+- *The Phase 1 poster and the project note in French and English are in [poster/](poster/).*
 - *Public sources, listed in §13.*
 
 ---
@@ -114,7 +112,7 @@ flowchart LR
 
 ### 🖼️ 3.1 Three Phase 1 drafts, one final poster (29 Oct)
 
-Three posters were drafted on the official template. The final poster keeps the best of each; [comparing.md](comparing.md) has the detailed review.
+The team merged three drafts into the [final Phase 1 poster](poster/final.pdf).
 
 | Draft | Kept in the final poster | Left out |
 |---|---|---|
@@ -544,13 +542,6 @@ gantt
 **🏁 Final submission, on the official template:**
 - [poster/final.pdf](poster/final.pdf): **submit this one**.
 - [poster/Smart-Poultry-Guardian_TSYP14_Poster_final.pptx](poster/Smart-Poultry-Guardian_TSYP14_Poster_final.pptx): editable. Re-saving it in PowerPoint writes your name into the metadata, so clear it (File → Info → Inspect Document) before exporting again.
-- [poster/Smart-Poultry-Guardian_TSYP14_Poster_final_preview.png](poster/Smart-Poultry-Guardian_TSYP14_Poster_final_preview.png): preview.
-
-**Earlier drafts** (kept for reference; don't submit):
-- Ahmed's first template version: [poster/Smart-Poultry-Guardian_TSYP14_Poster.pdf](poster/Smart-Poultry-Guardian_TSYP14_Poster.pdf) (+ .pptx, preview).
-- Ala's version: [poster/TSYP14_IAS_Phase1_Poster_preview.pdf](poster/TSYP14_IAS_Phase1_Poster_preview.pdf) (not anonymous).
-- The v2 pptx: [poster/Smart_Poultry_Guardian_Phase1_Poster_v2.pptx](poster/Smart_Poultry_Guardian_Phase1_Poster_v2.pptx) (still has "[Team Name]" and a reference naming a member).
-- A1 portrait version (more detail, 21 references): [poster/poster_v3.html](poster/poster_v3.html) → [poster/Smart-Poultry-Guardian_Poster_v3_A1.pdf](poster/Smart-Poultry-Guardian_Poster_v3_A1.pdf).
 
 ---
 
