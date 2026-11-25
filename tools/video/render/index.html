@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Real-software simulation</title>
+<style>
+  @font-face { font-family: Manrope; src: url(/fonts/Manrope-Regular.ttf); font-weight: 400; }
+  @font-face { font-family: Manrope; src: url(/fonts/Manrope-Medium.ttf); font-weight: 500; }
+  @font-face { font-family: Manrope; src: url(/fonts/Manrope-SemiBold.ttf); font-weight: 600; }
+  @font-face { font-family: Manrope; src: url(/fonts/Manrope-Bold.ttf); font-weight: 700; }
+  @font-face { font-family: Manrope; src: url(/fonts/Manrope-ExtraBold.ttf); font-weight: 800; }
+  :root {
+    --bg: #0d1512; --panel: rgba(16, 26, 22, 0.82); --line: rgba(255,255,255,0.12);
+    --ink: #f1f5f2; --muted: #9fb2a8; --green: #34d399; --amber: #fbbf24; --red: #f87171; --blue: #60a5fa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); color: var(--ink);
+    font-family: Manrope, "Segoe UI", sans-serif; }
+  #top { position: absolute; left: 0; top: 0; width: 1920px; height: 64px; display: flex; align-items: center;
+    padding: 0 28px; gap: 16px; background: linear-gradient(#0b1210, #0f1915); border-bottom: 1px solid var(--line); }
+  #top img { height: 40px; }
+  #top .brand { font-weight: 800; font-size: 22px; letter-spacing: .2px; }
+  #top .sub { color: var(--muted); font-size: 16px; font-weight: 500; }
+  #top .clock { margin-left: auto; display: flex; gap: 18px; align-items: baseline; }
+  #top .clock .t { font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  #top .clock .d { color: var(--muted); font-size: 15px; }
+  #top .clock .x { font-size: 15px; font-weight: 700; color: #0d1512; background: var(--green); border-radius: 6px; padding: 2px 8px; }
+  #vig { position: absolute; left: 0; top: 64px; width: 1440px; height: 972px; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(0,0,0,.45)); }
+  #view { position: absolute; left: 0; top: 64px; width: 1440px; height: 972px; }
+  #view canvas { display: block; }
+  #overlay { position: absolute; left: 0; top: 64px; width: 1440px; height: 972px; pointer-events: none; }
+  #calls { position: absolute; inset: 0; }
+  .call { position: absolute; background: rgba(250, 252, 250, 0.94); color: #0f1f18; border-radius: 10px;
+    padding: 8px 12px 9px; box-shadow: 0 6px 18px rgba(0,0,0,.35); max-width: 330px; border-left: 4px solid #16a34a; }
+  .call b { display: block; font-size: 17px; font-weight: 800; line-height: 1.15; }
+  .call span { display: block; font-size: 13.5px; font-weight: 500; color: #3c5248; line-height: 1.3; margin-top: 2px; }
+  .call.alert { border-left-color: #dc2626; }
+  #hud { position: absolute; left: 22px; top: 18px; display: flex; flex-direction: column; gap: 10px; width: 250px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; backdrop-filter: blur(6px); }
+  .k { color: var(--muted); font-size: 12.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .6px; }
+  .v { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .v small { font-size: 14px; font-weight: 600; color: var(--muted); }
+  #thermo { display: flex; gap: 14px; align-items: stretch; }
+  #thermo .tube { position: relative; width: 22px; height: 150px; border-radius: 11px; background: #1f2b26; border: 2px solid #33443c; overflow: hidden; }
+  #thermo .band { position: absolute; left: 0; right: 0; background: rgba(52, 211, 153, .28); border-top: 1px dashed var(--green); border-bottom: 1px dashed var(--green); }
+  #thermo .fill { position: absolute; left: 3px; right: 3px; bottom: 3px; border-radius: 8px; }
+  #alarms { display: flex; flex-direction: column; gap: 6px; }
+  .pill { font-size: 13px; font-weight: 800; padding: 4px 9px; border-radius: 999px; display: inline-block; }
+  .pill.crit { background: #dc2626; color: white; }
+  .pill.high { background: #f59e0b; color: #1c1917; }
+  .pill.ok { background: rgba(52,211,153,.18); color: var(--green); }
+  #subs { position: absolute; left: 0; right: 0; bottom: 150px; text-align: center; }
+  #subs span { display: inline-block; max-width: 1320px; font-size: 26px; font-weight: 700; line-height: 1.3;
+    background: rgba(5, 10, 8, 0.78); padding: 8px 18px; border-radius: 10px; }
+  #strip { position: absolute; left: 22px; right: 22px; bottom: 14px; height: 118px; display: grid;
+    grid-template-columns: repeat(7, 1fr); gap: 10px; }
+  .sc { border-radius: 12px; padding: 10px 12px; background: rgba(16, 26, 22, 0.55); border: 1px dashed rgba(255,255,255,.16);
+    opacity: .0; transform: translateY(8px); transition: none; }
+  .sc .n { font-size: 13px; font-weight: 800; color: var(--muted); }
+  .sc .h { font-size: 17.5px; font-weight: 800; line-height: 1.15; margin-top: 2px; }
+  .sc .p { font-size: 13.5px; font-weight: 500; color: #c5d3cc; line-height: 1.3; margin-top: 4px; }
+  .sc.past { opacity: .55; background: rgba(16, 26, 22, 0.75); border-style: solid; transform: none; }
+  .sc.now { opacity: 1; background: rgba(240, 253, 244, 0.96); color: #0f1f18; border: 2px solid #16a34a; transform: none;
+    box-shadow: 0 8px 26px rgba(0,0,0,.4); }
+  .sc.now .p { color: #2f473c; } .sc.now .n { color: #15803d; }
+  .sc.now.bad { background: #fff1f2; border-color: #dc2626; } .sc.now.bad .n { color: #b91c1c; }
+  #side { position: absolute; left: 1440px; top: 64px; width: 480px; height: 972px; background: linear-gradient(#101a16, #0c1411);
+    border-left: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; padding-top: 14px; }
+  #side .lbl { font-size: 14px; color: var(--muted); font-weight: 600; text-align: center; line-height: 1.35; }
+  #side .lbl b { color: var(--ink); font-size: 16px; }
+  #phone { position: relative; margin-top: 12px; width: 404px; height: 872px; border-radius: 46px; background: #0a0a0a;
+    box-shadow: 0 0 0 2px #2b2f2d, 0 20px 50px rgba(0,0,0,.6); padding: 12px; }
+  #screen { position: relative; width: 380px; height: 824px; border-radius: 34px; overflow: hidden; background: #fff; margin-top: 12px; }
+  #screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #phone .notch { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); width: 90px; height: 8px; border-radius: 4px; background: #222; }
+  #simlabel { position: absolute; left: 14px; top: 357px; z-index: 4; display: none; background: #fef3c7; color: #92400e;
+    border: 1.5px solid #f59e0b; border-radius: 8px; padding: 3px 9px; font: 700 12.5px Manrope, sans-serif;
+    box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+  #push { position: absolute; left: 10px; right: 10px; top: 40px; z-index: 5; display: none; background: rgba(245, 247, 246, .97);
+    color: #111827; border-radius: 22px; padding: 12px 14px 13px; box-shadow: 0 10px 28px rgba(0,0,0,.35); font-family: Manrope, sans-serif; }
+  #push .hd { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #4b5563; font-weight: 600; }
+  #push .hd img { width: 18px; height: 18px; }
+  #push .ti { font-size: 15.5px; font-weight: 800; margin-top: 6px; }
+  #push .bo { font-size: 14px; font-weight: 500; line-height: 1.35; margin-top: 3px; color: #1f2937; }
+  .tap { position: absolute; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%;
+    background: rgba(22, 163, 74, .35); border: 3px solid rgba(22, 163, 74, .9); }
+  #ticker { position: absolute; left: 0; top: 1036px; width: 1920px; height: 44px; background: #070c0a; border-top: 1px solid var(--line);
+    display: flex; align-items: center; overflow: hidden; font-family: Consolas, "Cascadia Mono", monospace; font-size: 15.5px; }
+  #ticker .lab { flex: none; height: 100%; display: flex; align-items: center; gap: 10px; padding: 0 16px; background: #0f1a15;
+    border-right: 1px solid var(--line); font-family: Manrope, sans-serif; font-weight: 800; font-size: 14px; color: var(--green); }
+  #ticker .run { white-space: nowrap; padding-left: 16px; color: #b8c9c0; }
+  #ticker .run i { font-style: normal; color: var(--muted); }
+  #ticker .run em { font-style: normal; color: #86efac; }
+  #ticker .run .r { color: #fca5a5; }
+  #ticker .run .s { color: #fcd34d; }
+  .full { position: absolute; inset: 0; display: none; }
+  #title, #outro { background: radial-gradient(circle at 50% 40%, rgba(20,40,32,.88), rgba(6,10,8,.96)); flex-direction: column;
+    align-items: center; justify-content: center; text-align: center; gap: 16px; z-index: 20; }
+  #title img, #outro img { width: 150px; }
+  #title h1 { font-size: 66px; font-weight: 800; letter-spacing: -.5px; }
+  #title h2 { font-size: 30px; font-weight: 600; color: #b7d9c7; }
+  #title p, #outro p { font-size: 21px; color: var(--muted); max-width: 1200px; line-height: 1.45; font-weight: 500; }
+  #outro h1 { font-size: 44px; font-weight: 800; }
+  #outro .ai { font-size: 24px; color: var(--ink); max-width: 1250px; line-height: 1.45; font-weight: 600; }
+  #arch { left: 0; top: 64px; width: 1440px; height: 972px; background: rgba(8, 14, 11, .86); z-index: 10; flex-direction: column;
+    align-items: center; justify-content: center; }
+  #arch h3 { font-size: 34px; font-weight: 800; margin-bottom: 30px; }
+  #arch svg { width: 1360px; }
+  #arch .note { margin-top: 26px; font-size: 21px; color: #d8e6df; max-width: 1150px; text-align: center; line-height: 1.45; font-weight: 600; }
+  #arch .note b { color: var(--green); }
+  #arch .note i { font-style: normal; color: var(--amber); }
+</style>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+</head>
+<body>
+  <div id="top">
+    <img src="/assets/logo.svg" alt="">
+    <div class="brand">Smart Poultry Guardian</div>
+    <div class="sub">· Prototype run: our real software, simulated hardware</div>
+    <div class="clock"><span class="x" id="speed">×1</span><span class="d" id="date"></span><span class="t" id="clock">07:00</span></div>
+  </div>
+  <div id="view"></div>
+  <div id="vig"></div>
+  <div id="overlay">
+    <svg id="lines" width="1440" height="972" style="position:absolute;inset:0"></svg>
+    <div id="calls"></div>
+    <div id="hud">
+      <div class="card">
+        <div class="k">Air at chick height</div>
+        <div id="thermo">
+          <div class="tube"><div class="band" id="tband"></div><div class="fill" id="tfill"></div></div>
+          <div>
+            <div class="v" id="tval">--</div>
+            <div class="k" style="margin-top:2px">band for the age</div>
+            <div style="font-weight:700;font-size:15px" id="tbandv">--</div>
+            <div class="k" style="margin-top:8px">humidity</div>
+            <div style="font-weight:700;font-size:15px" id="rh">--</div>
+          </div>
+        </div>
+      </div>
+      <div class="card"><div class="k">Fan</div><div class="v" id="fan">--</div><div class="k" id="rpm" style="text-transform:none;letter-spacing:0;font-size:14px">--</div></div>
+      <div class="card"><div class="k">3S battery</div><div class="v" id="bat">--</div></div>
+      <div class="card"><div class="k">Alarms (ESP32 / edge)</div><div id="alarms"></div></div>
+    </div>
+    <div id="subs"><span id="subtxt"></span></div>
+    <div id="strip"></div>
+  </div>
+  <div id="arch" class="full">
+    <h3>Our real chain</h3>
+    <svg id="archsvg" viewBox="0 0 1360 380"></svg>
+    <div class="note">The AI running today: <b>the L1 rules agent</b> and <b>Ahmed's chick detection</b>.<br>
+      <i>L2 is off (no gain over L1); L3 runs in shadow mode</i> (it logs, it never moves the fan).</div>
+  </div>
+  <div id="side">
+    <div class="lbl"><b>The real app</b><br>Flutter in Chrome (Playwright), Firebase emulator</div>
+    <div id="phone"><div class="notch"></div><div id="screen"><img id="app" alt=""><div id="taps"></div><div id="simlabel">Simulated pen data (5 chicks)</div><div id="push"><div class="hd"><img src="/assets/logo.svg" alt="">Smart Poultry Guardian · <span id="pushtime"></span></div><div class="ti" id="pushtitle"></div><div class="bo" id="pushbody"></div></div></div></div>
+  </div>
+  <div id="ticker"><div class="lab">Real MQTT <span id="tickclock" style="color:#d1fae5"></span></div><div class="run" id="run"></div></div>
+  <div id="title" class="full">
+    <img src="/assets/logo.svg" alt="">
+    <h1>Smart Poultry Guardian</h1>
+    <h2>Our prototype, run for real in simulation</h2>
+    <p>A 5-chick pilot pen, built only from the parts we bought. The hardware is simulated;
+       the software is ours: simulator, edge runtime on Mosquitto, bridge to the Firebase emulator,
+       Flutter app. Accelerated time.</p>
+  </div>
+  <div id="outro" class="full">
+    <img src="/assets/logo.svg" alt="">
+    <h1>Smart Poultry Guardian</h1>
+    <div class="ai">The AI running today: the L1 rules agent and Ahmed's chick detection.<br>
+      L2 is off; L3 runs in shadow mode. "Why?" explains each decision; the weather warning is advice only.</div>
+    <p>Next: wire the bought parts (wiring guide) and pass Gate 1 on the real pen.<br>
+       Scripts: tools/video · scenario: tools/video/scenario_video.yaml</p>
+  </div>
+  <script type="module" src="/render/main.js"></script>
+</body>
+</html>

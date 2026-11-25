@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Smart Poultry Guardian">
+  <!-- Placeholder mark for the video (no project logo in the repo): a shield with a chick. Replace this file to use the real logo. -->
+  <path d="M60 6 L104 22 V58 C104 86 84 104 60 114 C36 104 16 86 16 58 V22 Z" fill="#14532d"/>
+  <path d="M60 14 L96 27 V58 C96 81 80 96 60 105 C40 96 24 81 24 58 V27 Z" fill="none" stroke="#86efac" stroke-width="3"/>
+  <ellipse cx="58" cy="70" rx="22" ry="18" fill="#fde047"/>
+  <circle cx="70" cy="48" r="12" fill="#fde047"/>
+  <path d="M81 47 L90 50 L81 53 Z" fill="#f97316"/>
+  <circle cx="73" cy="45" r="2.2" fill="#1c1917"/>
+  <path d="M44 66 C52 60 60 64 62 72 C54 76 47 74 44 66 Z" fill="#facc15"/>
+  <path d="M52 88 L50 96 M64 88 L66 96" stroke="#f97316" stroke-width="3" stroke-linecap="round"/>
+</svg>

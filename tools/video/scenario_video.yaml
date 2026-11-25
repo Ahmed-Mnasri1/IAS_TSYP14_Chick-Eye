@@ -1,0 +1,44 @@
+name: video_story
+description: >-
+  The pilot pen on a warm day, for the demo video (tools/video). Day 10 chicks. Morning in the band with
+  the fan at its minimum; a hot afternoon (the fan speeds up); the fan breaks at 14:00 local (fan_stopped,
+  push, nobody answers, SMS through the phone gateway); the farmer acknowledges in the real app; the fan
+  is repaired at 14:15; in the evening the 3S pack reaches 11.1 V (battery_low).
+  Times: start 06:00 UTC = 07:00 Africa/Tunis.
+start: '2026-12-11T06:00:00Z'
+duration_h: 11.25
+placement_date: '2026-12-01'
+seed: 11
+initial:
+  t_c: 25.5
+  rh_pct: 60
+weather:
+  t_mean: 19.5
+  t_amp: 7.0
+  rh_mean: 55.0
+  rh_amp: 15.0
+  t_peak_hour: 14
+faults:
+- kind: fan_failure
+  at_h: 7.0          # 14:00 local
+  until_h: 7.25      # repaired 14:15
+battery:
+  start_v: 12.45
+  drain_v_per_h: 0.12
+  fan_sag_v: 0.15
+vision:
+  health_alerts_per_day: 0
+farmer:
+  # the real app answers in the live run; in a plain replay the simulated farmer acks after 4 min
+  ack_after_s: 240
+# Only for tools/video/live_run.py: wall-clock pacing of the live run (simulated s per wall s), by hour
+# since the start. Slow where the app is used (sign-in, fan failure, battery), fast elsewhere.
+video:
+  default_speed: 200
+  pace:
+  - {from_h: 0.0, to_h: 0.25, speed: 20}       # 07:00-07:15 the app opens on Live
+  - {from_h: 6.3667, to_h: 6.5, speed: 8}      # 13:22-13:30 fan to 60 %: Control tab, "Why?"
+  - {from_h: 6.8333, to_h: 7.5, speed: 8}      # 13:50-14:30 fan failure, SMS, acknowledgement, camera, Arabic
+  - {from_h: 10.6333, to_h: 11.1, speed: 8}    # 17:38-18:06 battery low, weather card, 18:00 weather push
+  # SIMULATED forecast for the weather warning (no Open-Meteo call in the video): a cold night tomorrow.
+  weather: {today_min_c: 11.0, today_max_c: 22.0, tomorrow_min_c: 7.0, tomorrow_max_c: 16.0}
