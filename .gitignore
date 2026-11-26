@@ -33,3 +33,7 @@ materiels/_original/
 /tools/video/work/
 /tools/video/node_modules/
 /graphify-out/
+# Rendered videos are shared outside git (too big); the .srt files stay
+/video/*.mp4
+# Phase 2 deliverables: the video copies stay out of git
+/livrable 2/*.mp4

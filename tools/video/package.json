@@ -1,0 +1,14 @@
+{
+  "name": "spg-video",
+  "private": true,
+  "type": "module",
+  "description": "Builds video/simulation_reelle.mp4 from a live run of our software (see README.md)",
+  "scripts": {
+    "record": "node record_live.mjs",
+    "render": "node render.mjs"
+  },
+  "dependencies": {
+    "playwright": "1.58.2",
+    "three": "0.170.0"
+  }
+}

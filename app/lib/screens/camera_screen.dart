@@ -271,7 +271,9 @@ class _CameraScreenState extends State<CameraScreen> {
         badge: _LiveBadge(demo: _demo),
         caption: [
           if (_demo) l.demoPen else l.liveFromFarm,
-          l.birdsSeen(f.detections.length),
+          // 'none': the edge has no boxes for this frame (stale vision, or a recording with its own
+          // detections drawn in), so the count is unknown, not zero.
+          if (f.boxesFrom != 'none') l.birdsSeen(f.detections.length),
           if (f.boxesFrom == 'vision') l.boxesFromVision,
         ].join(' · '),
       );

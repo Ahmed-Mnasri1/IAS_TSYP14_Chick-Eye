@@ -279,6 +279,18 @@ void main() {
       await client.frames$.close();
     });
 
+    testWidgets('no boxes from the edge: no bird count (unknown, not zero)', (tester) async {
+      final client = FakeClient();
+      await pumpCamera(tester, LanRepo(db), client: (_) => client);
+      client.frames$.add(CameraFrame(
+        ts: t0, size: const Size(640, 480), jpeg: jpeg1, detections: const [], boxesFrom: 'none',
+      ));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('live_badge')), findsOneWidget);
+      expect(find.textContaining('0 birds seen'), findsNothing);
+      await client.frames$.close();
+    });
+
     testWidgets('the edge says the camera is offline', (tester) async {
       final client = FakeClient(online: false);
       await pumpCamera(tester, LanRepo(db), client: (_) => client);
