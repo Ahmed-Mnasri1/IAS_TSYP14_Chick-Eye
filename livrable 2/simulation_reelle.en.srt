@@ -1,0 +1,111 @@
+1
+00:00:06,500 --> 00:00:11,000
+Our pilot pen: 80 × 60 cm, five 10-day-old chicks, a heat lamp on its own thermostat.
+
+2
+00:00:11,200 --> 00:00:15,000
+Two probes at chick height: SHT31 and DHT22.
+
+3
+00:00:15,200 --> 00:00:19,500
+The 12 V PWM fan, our only actuator, behind a 3 A fuse.
+
+4
+00:00:19,700 --> 00:00:24,000
+The ESP32 runs the safety loop; the Raspberry Pi runs the agent, MQTT and the database.
+
+5
+00:00:24,200 --> 00:00:28,000
+A camera above the flock; a phone as SMS gateway.
+
+6
+00:00:38,500 --> 00:00:45,500
+Morning: the temperature stays in the band for the chicks' age, the fan at its 20 % minimum.
+
+7
+00:00:46,500 --> 00:00:52,000
+In the afternoon the air warms up.
+
+8
+00:00:52,000 --> 00:00:57,500
+The L1 agent raises the fan step by step.
+
+9
+00:00:58,500 --> 00:01:04,000
+13:24: the fan has just gone up to 60 %. The farmer opens the Control tab.
+
+10
+00:01:04,500 --> 00:01:09,000
+"Why?" gives the reason in one sentence, from the agent's own decision.
+
+11
+00:01:09,000 --> 00:01:13,500
+Why 60 %? The agent holds this step while the felt temperature stays in the band.
+
+12
+00:01:18,500 --> 00:01:24,000
+14:00: the fan breaks. The tachometer reads nothing.
+
+13
+00:01:24,000 --> 00:01:29,000
+20 s later, the ESP32 raises the fan_stopped alarm.
+
+14
+00:01:29,000 --> 00:01:33,500
+The critical alert reaches the app.
+
+15
+00:01:34,500 --> 00:01:39,500
+No acknowledgement after 2 minutes…
+
+16
+00:01:39,500 --> 00:01:44,500
+… so the ESP32 sends an SMS through the gateway phone. Simulated here: no real SMS.
+
+17
+00:01:45,500 --> 00:01:50,000
+The farmer acknowledges: the SMS reminders stop.
+
+18
+00:01:50,500 --> 00:01:58,000
+Camera tab: Ahmed's real detections (YOLO11n + ByteTrack) on a recorded broiler house.
+
+19
+00:01:58,500 --> 00:02:03,500
+In the pen (simulated), the chicks spread out: it is hot.
+
+20
+00:02:04,500 --> 00:02:10,500
+The alarm stays on while the fan is stopped.
+
+21
+00:02:11,000 --> 00:02:15,500
+14:15: the fan is repaired, it restarts, the alarm clears.
+
+22
+00:02:15,500 --> 00:02:21,500
+The app also runs in Arabic, for the farmers.
+
+23
+00:02:22,500 --> 00:02:31,500
+In the evening, the 3S Li-ion pack runs down…
+
+24
+00:02:32,000 --> 00:02:37,000
+17:45: 11.1 V. The ESP32 raises battery_low, well before the BMS cuts off.
+
+25
+00:02:37,000 --> 00:02:40,000
+The farmer is warned in time to recharge the pack.
+
+26
+00:02:40,500 --> 00:02:46,000
+Live tab: tomorrow's forecast, a cold night. Forecast simulated for this video.
+
+27
+00:02:46,000 --> 00:02:49,700
+On the farm the edge reads Open-Meteo every 3 h. Advice only: the fan control ignores it.
+
+28
+00:02:49,800 --> 00:02:55,000
+18:00: the warning is pushed to the farmer the evening before, once.

@@ -1,0 +1,1526 @@
+{
+ "meta": {
+  "label": "SIMULATION",
+  "generated": "2026-11-25T16:45:24",
+  "tool": "edge/tools/compare_modes.py",
+  "d9": {
+   "time_in_band_margin_pp": 5.0,
+   "fan_max_increase": 0.1
+  },
+  "note": "Simulated pen and flock; behaviour curves invented; no farm data."
+ },
+ "rows": [
+  {
+   "scenario": "ac_comparison",
+   "duration_h": 48,
+   "variants": {
+    "thermostat": {
+     "pct_time_felt_t_in_band": 86.4,
+     "pct_time_rh_in_band": 4.8,
+     "mean_abs_error_c": 0.61,
+     "temperature_source": {
+      "reference": 17281,
+      "control": 0
+     },
+     "alerts_raised": 3,
+     "alerts_pushed": 3,
+     "alerts_by_type": {
+      "health_alert": 3
+     },
+     "sms_sent": 0,
+     "fan_runtime_h": 48.0,
+     "mean_fan_pct": 23.2,
+     "stage_changes_per_h": null,
+     "pct_time_by_mode": {
+      "AUTO": 0.0,
+      "MANUAL": 0.0,
+      "FALLBACK": 100.0
+     },
+     "l3_corrections_applied": 0,
+     "decisions": 0
+    },
+    "L1": {
+     "pct_time_felt_t_in_band": 86.9,
+     "pct_time_rh_in_band": 4.8,
+     "mean_abs_error_c": 0.6,
+     "temperature_source": {
+      "reference": 17281,
+      "control": 0
+     },
+     "alerts_raised": 5,
+     "alerts_pushed": 3,
+     "alerts_by_type": {
+      "health_alert": 3,
+      "low_humidity": 2
+     },
+     "sms_sent": 0,
+     "fan_runtime_h": 48.0,
+     "mean_fan_pct": 25.8,
+     "stage_changes_per_h": 0.46,
+     "pct_time_by_mode": {
+      "AUTO": 100.0,
+      "MANUAL": 0.0,
+      "FALLBACK": 0.0
+     },
+     "l3_corrections_applied": 0,
+     "decisions": 5761
+    },
+    "L1+L3": {
+     "pct_time_felt_t_in_band": 86.9,
+     "pct_time_rh_in_band": 4.8,
+     "mean_abs_error_c": 0.6,
+     "temperature_source": {
+      "reference": 17281,
+      "control": 0
+     },
+     "alerts_raised": 9,
+     "alerts_pushed": 3,
+     "alerts_by_type": {
+      "behaviour_not_climate": 4,
+      "health_alert": 3,
+      "low_humidity": 2
+     },
+     "sms_sent": 0,
+     "fan_runtime_h": 48.0,
+     "mean_fan_pct": 25.8,
+     "stage_changes_per_h": 0.46,
+     "pct_time_by_mode": {
+      "AUTO": 100.0,
+      "MANUAL": 0.0,
+      "FALLBACK": 0.0
+     },
+     "l3_corrections_applied": 5761,
+     "decisions": 5761
+    }
+   },
+   "d9": {
+    "L1_vs_thermostat": {
+     "delta_time_in_band_pp": 0.5,
+     "time_in_band_not_inferior": true,
+     "pushed_alerts_not_more": true,
+     "fan_runtime_within_10pct": true,
+     "mean_fan_within_10pct": false
+    },
+    "L1+L3_vs_L1": {
+     "delta_time_in_band_pp": 0.0,
+     "time_in_band_not_inferior": true,
+     "pushed_alerts_not_more": true,
+     "fan_runtime_within_10pct": true,
+     "mean_fan_within_10pct": true
+    },
+    "L1+L3_vs_thermostat": {
+     "delta_time_in_band_pp": 0.5,
+     "time_in_band_not_inferior": true,
+     "pushed_alerts_not_more": true,
+     "fan_runtime_within_10pct": true,
+     "mean_fan_within_10pct": false
+    }
+   }
+  },
+  {
+   "scenario": "agent_crash",
+   "duration_h": 24,
+   "variants": {
+    "thermostat": {
+     "pct_time_felt_t_in_band": 64.1,
+     "pct_time_rh_in_band": 50.7,
+     "mean_abs_error_c": 2.0,
+     "temperature_source": {
+      "reference": 0,
+      "control": 8641
+     },
+     "alerts_raised": 4,
+     "alerts_pushed": 4,
+     "alerts_by_type": {
+      "health_alert": 3,
+      "heat_emergency": 1
+     },
+     "sms_sent": 3,
+     "fan_runtime_h": 24.0,
+     "mean_fan_pct": 44.7,
+     "stage_changes_per_h": null,
+     "pct_time_by_mode": {
+      "AUTO": 0.0,
+      "MANUAL": 0.0,
+      "FALLBACK": 100.0
+     },
+     "l3_corrections_applied": 0,
+     "decisions": 0
+    },
+    "L1": {
+     "pct_time_felt_t_in_band": 65.3,
+     "pct_time_rh_in_band": 50.9,
+     "mean_abs_error_c": 1.96,
+     "temperature_source": {
+      "reference": 0,
+      "control": 8641
+     },
+     "alerts_raised": 5,
+     "alerts_pushed": 5,
+     "alerts_by_type": {
+      "health_alert": 3,
+      "heat_stress": 1,
+      "heat_emergency": 1
+     },
+     "sms_sent": 3,
+     "fan_runtime_h": 24.0,
+     "mean_fan_pct": 48.1,
+     "stage_changes_per_h": 0.42,
+     "pct_time_by_mode": {
+      "AUTO": 87.6,
+      "MANUAL": 0.0,
+      "FALLBACK": 12.4
+     },
+     "l3_corrections_applied": 0,
+     "decisions": 2521
+    },
+    "L1+L3": {
+     "pct_time_felt_t_in_band": 65.3,
+     "pct_time_rh_in_band": 50.9,
+     "mean_abs_error_c": 1.96,
+     "temperature_source": {
+      "reference": 0,
+      "control": 8641
+     },
+     "alerts_raised": 6,
+     "alerts_pushed": 5,
+     "alerts_by_type": {
+      "health_alert": 3,
+      "heat_stress": 1,
+      "heat_emergency": 1,
+      "behaviour_not_climate": 1
+     },
+     "sms_sent": 3,
+     "fan_runtime_h": 24.0,
+     "mean_fan_pct": 48.2,
+     "stage_changes_per_h": 0.5,
+     "pct_time_by_mode": {
+      "AUTO": 87.6,
+      "MANUAL": 0.0,
+      "FALLBACK": 12.4
+     },
+     "l3_corrections_applied": 2521,
+     "decisions": 2521
+    }
+   },
+   "d9": {
+    "L1_vs_thermostat": {
+     "delta_time_in_band_pp": 1.2,
+     "time_in_band_not_inferior": true,
+     "pushed_alerts_not_more": false,
+     "fan_runtime_within_10pct": true,
+     "mean_fan_within_10pct": true
+    },
+    "L1+L3_vs_L1": {
+     "delta_time_in_band_pp": 0.0,
+     "time_in_band_not_inferior": true,
+     "pushed_alerts_not_more": true,
+     "fan_runtime_within_10pct": true,
+     "mean_fan_within_10pct": true
+    },
+    "L1+L3_vs_thermostat": {
+     "delta_time_in_band_pp": 1.2,
+     "time_in_band_not_inferior": true,
+     "pushed_alerts_not_more": false,
+     "fan_runtime_within_10pct": true,
+     "mean_fan_within_10pct": true
+    }
+   }
+  },
+  {
+   "scenario": "cold_no_heater",
+   "duration_h": 6,
+   "variants": {
+    "thermostat": {
+     "pct_time_felt_t_in_band": 0.1,
+     "pct_time_rh_in_band": 4.9,
+     "mean_abs_error_c": 14.34,
+     "temperature_source": {
+      "reference": 0,
+      "control": 2161
+     },
+     "alerts_raised": 1,
+     "alerts_pushed": 1,
+     "alerts_by_type": {
+      "cold_emergency": 1
+     },
+     "sms_sent": 12,
+     "fan_runtime_h": 6.0,
+     "mean_fan_pct": 20.0,
+     "stage_changes_per_h": null,
+     "pct_time_by_mode": {
+      "AUTO": 0.0,
+      "MANUAL": 0.0,
+      "FALLBACK": 100.0
+     },
+     "l3_corrections_applied": 0,
+     "decisions": 0
+    },
+    "L1": {
+     "pct_time_felt_t_in_band": 0.1,
+     "pct_time_rh_in_band": 4.9,
+     "mean_abs_error_c": 14.34,
+     "temperature_source": {
+      "reference": 0,
+      "control": 2161
+     },
+     "alerts_raised": 3,
+     "alerts_pushed": 3,
+     "alerts_by_type": {
+      "cold_stress": 1,
+      "cold_emergency": 1,
+      "high_humidity": 1
+     },
+     "sms_sent": 12,
+     "fan_runtime_h": 6.0,
+     "mean_fan_pct": 20.0,
+     "stage_changes_per_h": 0.0,
+     "pct_time_by_mode": {
+      "AUTO": 99.8,
+      "MANUAL": 0.0,
+      "FALLBACK": 0.2
+     },
+     "l3_corrections_applied": 0,
+     "decisions": 721
+    },
+    "L1+L3": {
+     "pct_time_felt_t_in_band": 0.1,
+     "pct_time_rh_in_band": 4.9,
+     "mean_abs_error_c": 14.34,
+     "temperature_source": {
+      "reference": 0,
+      "control": 2161
+     },
+     "alerts_raised": 3,
+     "alerts_pushed": 3,
+     "alerts_by_type": {
+      "cold_stress": 1,
+      "cold_emergency": 1,
+      "high_humidity": 1
+     },
+     "sms_sent": 12,
+     "fan_runtime_h": 6.0,
+     "mean_fan_pct": 20.0,
+     "stage_changes_per_h": 0.0,
+     "pct_time_by_mode": {
+      "AUTO": 99.8,
+      "MANUAL": 0.0,
+      "FALLBACK": 0.2
+     },
+     "l3_corrections_applied": 721,
+     "decisions": 721
+    }
+   },
+   "d9": {
+    "L1_vs_thermostat": {
+     "delta_time_in_band_pp": 0.0,
+     "time_in_band_not_inferior": true,
+     "pushed_alerts_not_more": false,
+     "fan_runtime_within_10pct": true,
+     "mean_fan_within_10pct": true
+    },
+    "L1+L3_vs_L1": {
+     "delta_time_in_band_pp": 0.0,
+     "time_in_band_not_inferior": true,
+     "pushed_alerts_not_more": true,
+     "fan_runtime_within_10pct": true,
+     "mean_fan_within_10pct": true
+    },
+    "L1+L3_vs_thermostat": {
+     "delta_time_in_band_pp": 0.0,
+     "time_in_band_not_inferior": true,
+     "pushed_alerts_not_more": false,
+     "fan_runtime_within_10pct": true,
+     "mean_fan_within_10pct": true
+    }
+   }
+  },
+  {
+   "scenario": "false_panting",
+   "duration_h": 8,
+   "variants": {
+    "thermostat": {
+     "pct_time_felt_t_in_band": 100.0,
+     "pct_time_rh_in_band": 0.1,
+     "mean_abs_error_c": 0.34,
+     "temperature_source": {
+      "reference": 0,
+      "control": 2881
+     },
+     "alerts_raised": 0,
+     "alerts_pushed": 0,
+     "alerts_by_type": {},
+     "sms_sent": 0,
+     "fan_runtime_h": 8.0,
+     "mean_fan_pct": 20.0,
+     "stage_changes_per_h": null,
+     "pct_time_by_mode": {
+      "AUTO": 0.0,
+      "MANUAL": 0.0,
+      "FALLBACK": 100.0
+     },
+     "l3_corrections_applied": 0,
+     "decisions": 0
+    },
+    "L1": {
+     "pct_time_felt_t_in_band": 100.0,
+     "pct_time_rh_in_band": 0.1,
+     "mean_abs_error_c": 0.34,
+     "temperature_source": {
+      "reference": 0,
+      "control": 2881
+     },
+     "alerts_raised": 0,
+     "alerts_pushed": 0,
+     "alerts_by_type": {},
+     "sms_sent": 0,
+     "fan_runtime_h": 8.0,
+     "mean_fan_pct": 20.0,
+     "stage_changes_per_h": 0.0,
+     "pct_time_by_mode": {
+      "AUTO": 99.9,
+      "MANUAL": 0.0,
+      "FALLBACK": 0.1
+     },
+     "l3_corrections_applied": 0,
+     "decisions": 961
+    },
+    "L1+L3": {
+     "pct_time_felt_t_in_band": 100.0,
+     "pct_time_rh_in_band": 0.1,
+     "mean_abs_error_c": 0.34,
+     "temperature_source": {
+      "reference": 0,
+      "control": 2881
+     },
+     "alerts_raised": 1,
+     "alerts_pushed": 0,
+     "alerts_by_type": {
+      "behaviour_not_climate": 1
+     },
+     "sms_sent": 0,
+     "fan_runtime_h": 8.0,
+     "mean_fan_pct": 20.0,
+     "stage_changes_per_h": 0.0,
+     "pct_time_by_mode": {
+      "AUTO": 99.9,
+      "MANUAL": 0.0,
+      "FALLBACK": 0.1
+     },
+     "l3_corrections_applied": 961,
+     "decisions": 961
+    }
+   },
+   "d9": {
+    "L1_vs_thermostat": {
+     "delta_time_in_band_pp": 0.0,
+     "time_in_band_not_inferior": true,
+     "pushed_alerts_not_more": true,
+     "fan_runtime_within_10pct": true,
+     "mean_fan_within_10pct": true
+    },
+    "L1+L3_vs_L1": {
+     "delta_time_in_band_pp": 0.0,
+     "time_in_band_not_inferior": true,
+     "pushed_alerts_not_more": true,
+     "fan_runtime_within_10pct": true,
+     "mean_fan_within_10pct": true
+    },
+    "L1+L3_vs_thermostat": {
+     "delta_time_in_band_pp": 0.0,
+     "time_in_band_not_inferior": true,
+     "pushed_alerts_not_more": true,
+     "fan_runtime_within_10pct": true,
+     "mean_fan_within_10pct": true
+    }
+   }
+  },
+  {
+   "scenario": "fan_failure",
+   "duration_h": 24,
+   "variants": {
+    "thermostat": {
+     "pct_time_felt_t_in_band": 57.6,
+     "pct_time_rh_in_band": 69.2,
+     "mean_abs_error_c": 2.7,
+     "temperature_source": {
+      "reference": 0,
+      "control": 8641
+     },
+     "alerts_raised": 3,
+     "alerts_pushed": 3,
+     "alerts_by_type": {
+      "health_alert": 1,
+      "heat_emergency": 1,
+      "fan_stopped": 1
+     },
+     "sms_sent": 2,
+     "fan_runtime_h": 23.0,
+     "mean_fan_pct": 50.7,
+     "stage_changes_per_h": null,
+     "pct_time_by_mode": {
+      "AUTO": 0.0,
+      "MANUAL": 0.0,
+      "FALLBACK": 100.0
+     },
+     "l3_corrections_applied": 0,
+     "decisions": 0
+    },
+    "L1": {
+     "pct_time_felt_t_in_band": 59.3,
+     "pct_time_rh_in_band": 69.0,
+     "mean_abs_error_c": 2.6,
+     "temperature_source": {
+      "reference": 0,
+      "control": 8641
+     },
+     "alerts_raised": 4,
+     "alerts_pushed": 4,
+     "alerts_by_type": {
+      "health_alert": 1,
+      "heat_stress": 1,
+      "fan_stopped": 1,
+      "heat_emergency": 1
+     },
+     "sms_sent": 2,
+     "fan_runtime_h": 23.0,
+     "mean_fan_pct": 57.0,
+     "stage_changes_per_h": 1.25,
+     "pct_time_by_mode": {
+      "AUTO": 100.0,
+      "MANUAL": 0.0,
+      "FALLBACK": 0.0
+     },
+     "l3_corrections_applied": 0,
+     "decisions": 2881
+    },
+    "L1+L3": {
+     "pct_time_felt_t_in_band": 59.4,
+     "pct_time_rh_in_band": 69.0,
+     "mean_abs_error_c": 2.6,
+     "temperature_source": {
+      "reference": 0,
+      "control": 8641
+     },
+     "alerts_raised": 5,
+     "alerts_pushed": 4,
+     "alerts_by_type": {
+      "health_alert": 1,
+      "heat_stress": 1,
+      "fan_stopped": 1,
+      "heat_emergency": 1,
+      "behaviour_not_climate": 1
+     },
+     "sms_sent": 2,
+     "fan_runtime_h": 23.0,
+     "mean_fan_pct": 57.2,
+     "stage_changes_per_h": 1.25,
+     "pct_time_by_mode": {
+      "AUTO": 100.0,
+      "MANUAL": 0.0,
+      "FALLBACK": 0.0
+     },
+     "l3_corrections_applied": 2881,
+     "decisions": 2881
+    }
+   },
+   "d9": {
+    "L1_vs_thermostat": {
+     "delta_time_in_band_pp": 1.7,
+     "time_in_band_not_inferior": true,
+     "pushed_alerts_not_more": false,
+     "fan_runtime_within_10pct": true,
+     "mean_fan_within_10pct": false
+    },
+    "L1+L3_vs_L1": {
+     "delta_time_in_band_pp": 0.1,
+     "time_in_band_not_inferior": true,
+     "pushed_alerts_not_more": true,
+     "fan_runtime_within_10pct": true,
+     "mean_fan_within_10pct": true
+    },
+    "L1+L3_vs_thermostat": {
+     "delta_time_in_band_pp": 1.8,
+     "time_in_band_not_inferior": true,
+     "pushed_alerts_not_more": false,
+     "fan_runtime_within_10pct": true,
+     "mean_fan_within_10pct": false
+    }
+   }
+  },
+  {
+   "scenario": "heat_panting",
+   "duration_h": 10,
+   "variants": {
+    "thermostat": {
+     "pct_time_felt_t_in_band": 12.4,
+     "pct_time_rh_in_band": 1.5,
+     "mean_abs_error_c": 2.84,
+     "temperature_source": {
+      "reference": 0,
+      "control": 3601
+     },
+     "alerts_raised": 1,
+     "alerts_pushed": 1,
+     "alerts_by_type": {
+      "health_alert": 1
+     },
+     "sms_sent": 0,
+     "fan_runtime_h": 10.0,
+     "mean_fan_pct": 52.9,
+     "stage_changes_per_h": null,
+     "pct_time_by_mode": {
+      "AUTO": 0.0,
+      "MANUAL": 0.0,
+      "FALLBACK": 100.0
+     },
+     "l3_corrections_applied": 0,
+     "decisions": 0
+    },
+    "L1": {
+     "pct_time_felt_t_in_band": 23.2,
+     "pct_time_rh_in_band": 0.4,
+     "mean_abs_error_c": 2.53,
+     "temperature_source": {
+      "reference": 0,
+      "control": 3601
+     },
+     "alerts_raised": 2,
+     "alerts_pushed": 2,
+     "alerts_by_type": {
+      "heat_stress": 1,
+      "health_alert": 1
+     },
+     "sms_sent": 0,
+     "fan_runtime_h": 10.0,
+     "mean_fan_pct": 94.3,
+     "stage_changes_per_h": 0.5,
+     "pct_time_by_mode": {
+      "AUTO": 99.9,
+      "MANUAL": 0.0,
+      "FALLBACK": 0.1
+     },
+     "l3_corrections_applied": 0,
+     "decisions": 1201
+    },
+    "L1+L3": {
+     "pct_time_felt_t_in_band": 24.0,
+     "pct_time_rh_in_band": 0.4,
+     "mean_abs_error_c": 2.52,
+     "temperature_source": {
+      "reference": 0,
+      "control": 3601
+     },
+     "alerts_raised": 4,
+     "alerts_pushed": 2,
+     "alerts_by_type": {
+      "behaviour_not_climate": 2,
+      "heat_stress": 1,
+      "health_alert": 1
+     },
+     "sms_sent": 0,
+     "fan_runtime_h": 10.0,
+     "mean_fan_pct": 95.6,
+     "stage_changes_per_h": 1.3,
+     "pct_time_by_mode": {
+      "AUTO": 99.9,
+      "MANUAL": 0.0,
+      "FALLBACK": 0.1
+     },
+     "l3_corrections_applied": 1201,
+     "decisions": 1201
+    }
+   },
+   "d9": {
+    "L1_vs_thermostat": {
+     "delta_time_in_band_pp": 10.8,
+     "time_in_band_not_inferior": true,
+     "pushed_alerts_not_more": false,
+     "fan_runtime_within_10pct": true,
+     "mean_fan_within_10pct": false
+    },
+    "L1+L3_vs_L1": {
+     "delta_time_in_band_pp": 0.8,
+     "time_in_band_not_inferior": true,
+     "pushed_alerts_not_more": true,
+     "fan_runtime_within_10pct": true,
+     "mean_fan_within_10pct": true
+    },
+    "L1+L3_vs_thermostat": {
+     "delta_time_in_band_pp": 11.6,
+     "time_in_band_not_inferior": true,
+     "pushed_alerts_not_more": false,
+     "fan_runtime_within_10pct": true,
+     "mean_fan_within_10pct": false
+    }
+   }
+  },
+  {
+   "scenario": "heat_wave",
+   "duration_h": 24,
+   "variants": {
+    "thermostat": {
+     "pct_time_felt_t_in_band": 0.0,
+     "pct_time_rh_in_band": 55.1,
+     "mean_abs_error_c": 12.3,
+     "temperature_source": {
+      "reference": 0,
+      "control": 8641
+     },
+     "alerts_raised": 1,
+     "alerts_pushed": 1,
+     "alerts_by_type": {
+      "heat_emergency": 1
+     },
+     "sms_sent": 1,
+     "fan_runtime_h": 24.0,
+     "mean_fan_pct": 100.0,
+     "stage_changes_per_h": null,
+     "pct_time_by_mode": {
+      "AUTO": 0.0,
+      "MANUAL": 0.0,
+      "FALLBACK": 100.0
+     },
+     "l3_corrections_applied": 0,
+     "decisions": 0
+    },
+    "L1": {
+     "pct_time_felt_t_in_band": 0.0,
+     "pct_time_rh_in_band": 55.1,
+     "mean_abs_error_c": 12.3,
+     "temperature_source": {
+      "reference": 0,
+      "control": 8641
+     },
+     "alerts_raised": 3,
+     "alerts_pushed": 2,
+     "alerts_by_type": {
+      "heat_emergency": 1,
+      "heat_stress": 1,
+      "low_humidity": 1
+     },
+     "sms_sent": 1,
+     "fan_runtime_h": 24.0,
+     "mean_fan_pct": 100.0,
+     "stage_changes_per_h": 0.21,
+     "pct_time_by_mode": {
+      "AUTO": 100.0,
+      "MANUAL": 0.0,
+      "FALLBACK": 0.0
+     },
+     "l3_corrections_applied": 0,
+     "decisions": 2881
+    },
+    "L1+L3": {
+     "pct_time_felt_t_in_band": 0.0,
+     "pct_time_rh_in_band": 55.1,
+     "mean_abs_error_c": 12.3,
+     "temperature_source": {
+      "reference": 0,
+      "control": 8641
+     },
+     "alerts_raised": 3,
+     "alerts_pushed": 2,
+     "alerts_by_type": {
+      "heat_emergency": 1,
+      "heat_stress": 1,
+      "low_humidity": 1
+     },
+     "sms_sent": 1,
+     "fan_runtime_h": 24.0,
+     "mean_fan_pct": 100.0,
+     "stage_changes_per_h": 0.21,
+     "pct_time_by_mode": {
+      "AUTO": 100.0,
+      "MANUAL": 0.0,
+      "FALLBACK": 0.0
+     },
+     "l3_corrections_applied": 2881,
+     "decisions": 2881
+    }
+   },
+   "d9": {
+    "L1_vs_thermostat": {
+     "delta_time_in_band_pp": 0.0,
+     "time_in_band_not_inferior": true,
+     "pushed_alerts_not_more": false,
+     "fan_runtime_within_10pct": true,
+     "mean_fan_within_10pct": true
+    },
+    "L1+L3_vs_L1": {
+     "delta_time_in_band_pp": 0.0,
+     "time_in_band_not_inferior": true,
+     "pushed_alerts_not_more": true,
+     "fan_runtime_within_10pct": true,
+     "mean_fan_within_10pct": true
+    },
+    "L1+L3_vs_thermostat": {
+     "delta_time_in_band_pp": 0.0,
+     "time_in_band_not_inferior": true,
+     "pushed_alerts_not_more": false,
+     "fan_runtime_within_10pct": true,
+     "mean_fan_within_10pct": true
+    }
+   }
+  },
+  {
+   "scenario": "heater_failure_night",
+   "duration_h": 8,
+   "variants": {
+    "thermostat": {
+     "pct_time_felt_t_in_band": 55.9,
+     "pct_time_rh_in_band": 4.4,
+     "mean_abs_error_c": 5.4,
+     "temperature_source": {
+      "reference": 0,
+      "control": 2881
+     },
+     "alerts_raised": 2,
+     "alerts_pushed": 2,
+     "alerts_by_type": {
+      "cold_emergency": 1,
+      "health_alert": 1
+     },
+     "sms_sent": 7,
+     "fan_runtime_h": 8.0,
+     "mean_fan_pct": 20.0,
+     "stage_changes_per_h": null,
+     "pct_time_by_mode": {
+      "AUTO": 0.0,
+      "MANUAL": 0.0,
+      "FALLBACK": 100.0
+     },
+     "l3_corrections_applied": 0,
+     "decisions": 0
+    },
+    "L1": {
+     "pct_time_felt_t_in_band": 56.0,
+     "pct_time_rh_in_band": 4.2,
+     "mean_abs_error_c": 5.38,
+     "temperature_source": {
+      "reference": 0,
+      "control": 2881
+     },
+     "alerts_raised": 6,
+     "alerts_pushed": 4,
+     "alerts_by_type": {
+      "low_humidity": 2,
+      "cold_stress": 1,
+      "cold_emergency": 1,
+      "high_humidity": 1,
+      "health_alert": 1
+     },
+     "sms_sent": 7,
+     "fan_runtime_h": 8.0,
+     "mean_fan_pct": 20.1,
+     "stage_changes_per_h": 0.25,
+     "pct_time_by_mode": {
+      "AUTO": 99.9,
+      "MANUAL": 0.0,
+      "FALLBACK": 0.1
+     },
+     "l3_corrections_applied": 0,
+     "decisions": 961
+    },
+    "L1+L3": {
+     "pct_time_felt_t_in_band": 56.0,
+     "pct_time_rh_in_band": 4.2,
+     "mean_abs_error_c": 5.38,
+     "temperature_source": {
+      "reference": 0,
+      "control": 2881
+     },
+     "alerts_raised": 6,
+     "alerts_pushed": 4,
+     "alerts_by_type": {
+      "low_humidity": 2,
+      "cold_stress": 1,
+      "cold_emergency": 1,
+      "high_humidity": 1,
+      "health_alert": 1
+     },
+     "sms_sent": 7,
+     "fan_runtime_h": 8.0,
+     "mean_fan_pct": 20.1,
+     "stage_changes_per_h": 0.25,
+     "pct_time_by_mode": {
+      "AUTO": 99.9,
+      "MANUAL": 0.0,
+      "FALLBACK": 0.1
+     },
+     "l3_corrections_applied": 961,
+     "decisions": 961
+    }
+   },
+   "d9": {
+    "L1_vs_thermostat": {
+     "delta_time_in_band_pp": 0.1,
+     "time_in_band_not_inferior": true,
+     "pushed_alerts_not_more": false,
+     "fan_runtime_within_10pct": true,
+     "mean_fan_within_10pct": true
+    },
+    "L1+L3_vs_L1": {
+     "delta_time_in_band_pp": 0.0,
+     "time_in_band_not_inferior": true,
+     "pushed_alerts_not_more": true,
+     "fan_runtime_within_10pct": true,
+     "mean_fan_within_10pct": true
+    },
+    "L1+L3_vs_thermostat": {
+     "delta_time_in_band_pp": 0.1,
+     "time_in_band_not_inferior": true,
+     "pushed_alerts_not_more": false,
+     "fan_runtime_within_10pct": true,
+     "mean_fan_within_10pct": true
+    }
+   }
+  },
+  {
+   "scenario": "huddle_cold",
+   "duration_h": 6,
+   "variants": {
+    "thermostat": {
+     "pct_time_felt_t_in_band": 2.4,
+     "pct_time_rh_in_band": 94.7,
+     "mean_abs_error_c": 6.05,
+     "temperature_source": {
+      "reference": 0,
+      "control": 2161
+     },
+     "alerts_raised": 2,
+     "alerts_pushed": 2,
+     "alerts_by_type": {
+      "cold_emergency": 1,
+      "health_alert": 1
+     },
+     "sms_sent": 1,
+     "fan_runtime_h": 6.0,
+     "mean_fan_pct": 20.1,
+     "stage_changes_per_h": null,
+     "pct_time_by_mode": {
+      "AUTO": 0.0,
+      "MANUAL": 0.0,
+      "FALLBACK": 100.0
+     },
+     "l3_corrections_applied": 0,
+     "decisions": 0
+    },
+    "L1": {
+     "pct_time_felt_t_in_band": 2.4,
+     "pct_time_rh_in_band": 94.7,
+     "mean_abs_error_c": 6.06,
+     "temperature_source": {
+      "reference": 0,
+      "control": 2161
+     },
+     "alerts_raised": 3,
+     "alerts_pushed": 3,
+     "alerts_by_type": {
+      "cold_stress": 1,
+      "cold_emergency": 1,
+      "health_alert": 1
+     },
+     "sms_sent": 1,
+     "fan_runtime_h": 6.0,
+     "mean_fan_pct": 20.1,
+     "stage_changes_per_h": 0.33,
+     "pct_time_by_mode": {
+      "AUTO": 99.8,
+      "MANUAL": 0.0,
+      "FALLBACK": 0.2
+     },
+     "l3_corrections_applied": 0,
+     "decisions": 721
+    },
+    "L1+L3": {
+     "pct_time_felt_t_in_band": 2.4,
+     "pct_time_rh_in_band": 94.7,
+     "mean_abs_error_c": 6.06,
+     "temperature_source": {
+      "reference": 0,
+      "control": 2161
+     },
+     "alerts_raised": 3,
+     "alerts_pushed": 3,
+     "alerts_by_type": {
+      "cold_stress": 1,
+      "cold_emergency": 1,
+      "health_alert": 1
+     },
+     "sms_sent": 1,
+     "fan_runtime_h": 6.0,
+     "mean_fan_pct": 20.1,
+     "stage_changes_per_h": 0.33,
+     "pct_time_by_mode": {
+      "AUTO": 99.8,
+      "MANUAL": 0.0,
+      "FALLBACK": 0.2
+     },
+     "l3_corrections_applied": 721,
+     "decisions": 721
+    }
+   },
+   "d9": {
+    "L1_vs_thermostat": {
+     "delta_time_in_band_pp": 0.0,
+     "time_in_band_not_inferior": true,
+     "pushed_alerts_not_more": false,
+     "fan_runtime_within_10pct": true,
+     "mean_fan_within_10pct": true
+    },
+    "L1+L3_vs_L1": {
+     "delta_time_in_band_pp": 0.0,
+     "time_in_band_not_inferior": true,
+     "pushed_alerts_not_more": true,
+     "fan_runtime_within_10pct": true,
+     "mean_fan_within_10pct": true
+    },
+    "L1+L3_vs_thermostat": {
+     "delta_time_in_band_pp": 0.0,
+     "time_in_band_not_inferior": true,
+     "pushed_alerts_not_more": false,
+     "fan_runtime_within_10pct": true,
+     "mean_fan_within_10pct": true
+    }
+   }
+  },
+  {
+   "scenario": "manual_override",
+   "duration_h": 12,
+   "variants": {
+    "thermostat": {
+     "pct_time_felt_t_in_band": 100.0,
+     "pct_time_rh_in_band": 0.2,
+     "mean_abs_error_c": 0.46,
+     "temperature_source": {
+      "reference": 0,
+      "control": 4321
+     },
+     "alerts_raised": 3,
+     "alerts_pushed": 2,
+     "alerts_by_type": {
+      "health_alert": 2,
+      "manual_override": 1
+     },
+     "sms_sent": 0,
+     "fan_runtime_h": 12.0,
+     "mean_fan_pct": 21.3,
+     "stage_changes_per_h": null,
+     "pct_time_by_mode": {
+      "AUTO": 0.0,
+      "MANUAL": 8.3,
+      "FALLBACK": 91.7
+     },
+     "l3_corrections_applied": 0,
+     "decisions": 0
+    },
+    "L1": {
+     "pct_time_felt_t_in_band": 100.0,
+     "pct_time_rh_in_band": 0.1,
+     "mean_abs_error_c": 0.46,
+     "temperature_source": {
+      "reference": 0,
+      "control": 4321
+     },
+     "alerts_raised": 4,
+     "alerts_pushed": 2,
+     "alerts_by_type": {
+      "low_humidity": 1,
+      "health_alert": 2,
+      "manual_override": 1
+     },
+     "sms_sent": 0,
+     "fan_runtime_h": 12.0,
+     "mean_fan_pct": 21.4,
+     "stage_changes_per_h": 0.17,
+     "pct_time_by_mode": {
+      "AUTO": 91.6,
+      "MANUAL": 8.3,
+      "FALLBACK": 0.1
+     },
+     "l3_corrections_applied": 0,
+     "decisions": 1441
+    },
+    "L1+L3": {
+     "pct_time_felt_t_in_band": 100.0,
+     "pct_time_rh_in_band": 0.1,
+     "mean_abs_error_c": 0.46,
+     "temperature_source": {
+      "reference": 0,
+      "control": 4321
+     },
+     "alerts_raised": 4,
+     "alerts_pushed": 2,
+     "alerts_by_type": {
+      "low_humidity": 1,
+      "health_alert": 2,
+      "manual_override": 1
+     },
+     "sms_sent": 0,
+     "fan_runtime_h": 12.0,
+     "mean_fan_pct": 21.4,
+     "stage_changes_per_h": 0.17,
+     "pct_time_by_mode": {
+      "AUTO": 91.6,
+      "MANUAL": 8.3,
+      "FALLBACK": 0.1
+     },
+     "l3_corrections_applied": 1321,
+     "decisions": 1441
+    }
+   },
+   "d9": {
+    "L1_vs_thermostat": {
+     "delta_time_in_band_pp": 0.0,
+     "time_in_band_not_inferior": true,
+     "pushed_alerts_not_more": true,
+     "fan_runtime_within_10pct": true,
+     "mean_fan_within_10pct": true
+    },
+    "L1+L3_vs_L1": {
+     "delta_time_in_band_pp": 0.0,
+     "time_in_band_not_inferior": true,
+     "pushed_alerts_not_more": true,
+     "fan_runtime_within_10pct": true,
+     "mean_fan_within_10pct": true
+    },
+    "L1+L3_vs_thermostat": {
+     "delta_time_in_band_pp": 0.0,
+     "time_in_band_not_inferior": true,
+     "pushed_alerts_not_more": true,
+     "fan_runtime_within_10pct": true,
+     "mean_fan_within_10pct": true
+    }
+   }
+  },
+  {
+   "scenario": "power_cut_offline",
+   "duration_h": 24,
+   "variants": {
+    "thermostat": {
+     "pct_time_felt_t_in_band": 57.6,
+     "pct_time_rh_in_band": 66.7,
+     "mean_abs_error_c": 2.68,
+     "temperature_source": {
+      "reference": 0,
+      "control": 8641
+     },
+     "alerts_raised": 3,
+     "alerts_pushed": 3,
+     "alerts_by_type": {
+      "heat_emergency": 1,
+      "power_loss": 1,
+      "health_alert": 1
+     },
+     "sms_sent": 2,
+     "fan_runtime_h": 23.5,
+     "mean_fan_pct": 50.7,
+     "stage_changes_per_h": null,
+     "pct_time_by_mode": {
+      "AUTO": 0.0,
+      "MANUAL": 0.0,
+      "FALLBACK": 100.0
+     },
+     "l3_corrections_applied": 0,
+     "decisions": 0
+    },
+    "L1": {
+     "pct_time_felt_t_in_band": 59.3,
+     "pct_time_rh_in_band": 66.4,
+     "mean_abs_error_c": 2.58,
+     "temperature_source": {
+      "reference": 0,
+      "control": 8641
+     },
+     "alerts_raised": 4,
+     "alerts_pushed": 4,
+     "alerts_by_type": {
+      "heat_stress": 1,
+      "heat_emergency": 1,
+      "power_loss": 1,
+      "health_alert": 1
+     },
+     "sms_sent": 2,
+     "fan_runtime_h": 23.5,
+     "mean_fan_pct": 57.0,
+     "stage_changes_per_h": 1.33,
+     "pct_time_by_mode": {
+      "AUTO": 100.0,
+      "MANUAL": 0.0,
+      "FALLBACK": 0.0
+     },
+     "l3_corrections_applied": 0,
+     "decisions": 2881
+    },
+    "L1+L3": {
+     "pct_time_felt_t_in_band": 59.3,
+     "pct_time_rh_in_band": 66.4,
+     "mean_abs_error_c": 2.58,
+     "temperature_source": {
+      "reference": 0,
+      "control": 8641
+     },
+     "alerts_raised": 5,
+     "alerts_pushed": 4,
+     "alerts_by_type": {
+      "heat_stress": 1,
+      "heat_emergency": 1,
+      "power_loss": 1,
+      "health_alert": 1,
+      "behaviour_not_climate": 1
+     },
+     "sms_sent": 2,
+     "fan_runtime_h": 23.5,
+     "mean_fan_pct": 57.1,
+     "stage_changes_per_h": 1.33,
+     "pct_time_by_mode": {
+      "AUTO": 100.0,
+      "MANUAL": 0.0,
+      "FALLBACK": 0.0
+     },
+     "l3_corrections_applied": 2881,
+     "decisions": 2881
+    }
+   },
+   "d9": {
+    "L1_vs_thermostat": {
+     "delta_time_in_band_pp": 1.7,
+     "time_in_band_not_inferior": true,
+     "pushed_alerts_not_more": false,
+     "fan_runtime_within_10pct": true,
+     "mean_fan_within_10pct": false
+    },
+    "L1+L3_vs_L1": {
+     "delta_time_in_band_pp": 0.0,
+     "time_in_band_not_inferior": true,
+     "pushed_alerts_not_more": true,
+     "fan_runtime_within_10pct": true,
+     "mean_fan_within_10pct": true
+    },
+    "L1+L3_vs_thermostat": {
+     "delta_time_in_band_pp": 1.7,
+     "time_in_band_not_inferior": true,
+     "pushed_alerts_not_more": false,
+     "fan_runtime_within_10pct": true,
+     "mean_fan_within_10pct": false
+    }
+   }
+  },
+  {
+   "scenario": "sensor_faults",
+   "duration_h": 24,
+   "variants": {
+    "thermostat": {
+     "pct_time_felt_t_in_band": 100.0,
+     "pct_time_rh_in_band": 11.1,
+     "mean_abs_error_c": 0.43,
+     "temperature_source": {
+      "reference": 0,
+      "control": 8287
+     },
+     "alerts_raised": 4,
+     "alerts_pushed": 4,
+     "alerts_by_type": {
+      "sensor_degraded": 3,
+      "sensor_failure": 1
+     },
+     "sms_sent": 1,
+     "fan_runtime_h": 24.0,
+     "mean_fan_pct": 20.0,
+     "stage_changes_per_h": null,
+     "pct_time_by_mode": {
+      "AUTO": 0.0,
+      "MANUAL": 0.0,
+      "FALLBACK": 100.0
+     },
+     "l3_corrections_applied": 0,
+     "decisions": 0
+    },
+    "L1": {
+     "pct_time_felt_t_in_band": 100.0,
+     "pct_time_rh_in_band": 11.1,
+     "mean_abs_error_c": 0.43,
+     "temperature_source": {
+      "reference": 0,
+      "control": 8287
+     },
+     "alerts_raised": 5,
+     "alerts_pushed": 4,
+     "alerts_by_type": {
+      "low_humidity": 1,
+      "sensor_degraded": 3,
+      "sensor_failure": 1
+     },
+     "sms_sent": 1,
+     "fan_runtime_h": 24.0,
+     "mean_fan_pct": 20.0,
+     "stage_changes_per_h": 0.0,
+     "pct_time_by_mode": {
+      "AUTO": 95.9,
+      "MANUAL": 0.0,
+      "FALLBACK": 4.1
+     },
+     "l3_corrections_applied": 0,
+     "decisions": 2881
+    },
+    "L1+L3": {
+     "pct_time_felt_t_in_band": 100.0,
+     "pct_time_rh_in_band": 11.1,
+     "mean_abs_error_c": 0.43,
+     "temperature_source": {
+      "reference": 0,
+      "control": 8287
+     },
+     "alerts_raised": 5,
+     "alerts_pushed": 4,
+     "alerts_by_type": {
+      "low_humidity": 1,
+      "sensor_degraded": 3,
+      "sensor_failure": 1
+     },
+     "sms_sent": 1,
+     "fan_runtime_h": 24.0,
+     "mean_fan_pct": 20.0,
+     "stage_changes_per_h": 0.0,
+     "pct_time_by_mode": {
+      "AUTO": 95.9,
+      "MANUAL": 0.0,
+      "FALLBACK": 4.1
+     },
+     "l3_corrections_applied": 2763,
+     "decisions": 2881
+    }
+   },
+   "d9": {
+    "L1_vs_thermostat": {
+     "delta_time_in_band_pp": 0.0,
+     "time_in_band_not_inferior": true,
+     "pushed_alerts_not_more": true,
+     "fan_runtime_within_10pct": true,
+     "mean_fan_within_10pct": true
+    },
+    "L1+L3_vs_L1": {
+     "delta_time_in_band_pp": 0.0,
+     "time_in_band_not_inferior": true,
+     "pushed_alerts_not_more": true,
+     "fan_runtime_within_10pct": true,
+     "mean_fan_within_10pct": true
+    },
+    "L1+L3_vs_thermostat": {
+     "delta_time_in_band_pp": 0.0,
+     "time_in_band_not_inferior": true,
+     "pushed_alerts_not_more": true,
+     "fan_runtime_within_10pct": true,
+     "mean_fan_within_10pct": true
+    }
+   }
+  },
+  {
+   "scenario": "warm_day_regulation",
+   "duration_h": 48,
+   "variants": {
+    "thermostat": {
+     "pct_time_felt_t_in_band": 99.0,
+     "pct_time_rh_in_band": 36.1,
+     "mean_abs_error_c": 0.67,
+     "temperature_source": {
+      "reference": 0,
+      "control": 17281
+     },
+     "alerts_raised": 0,
+     "alerts_pushed": 0,
+     "alerts_by_type": {},
+     "sms_sent": 0,
+     "fan_runtime_h": 48.0,
+     "mean_fan_pct": 23.4,
+     "stage_changes_per_h": null,
+     "pct_time_by_mode": {
+      "AUTO": 0.0,
+      "MANUAL": 0.0,
+      "FALLBACK": 100.0
+     },
+     "l3_corrections_applied": 0,
+     "decisions": 0
+    },
+    "L1": {
+     "pct_time_felt_t_in_band": 100.0,
+     "pct_time_rh_in_band": 36.1,
+     "mean_abs_error_c": 0.59,
+     "temperature_source": {
+      "reference": 0,
+      "control": 17281
+     },
+     "alerts_raised": 0,
+     "alerts_pushed": 0,
+     "alerts_by_type": {},
+     "sms_sent": 0,
+     "fan_runtime_h": 48.0,
+     "mean_fan_pct": 29.1,
+     "stage_changes_per_h": 0.29,
+     "pct_time_by_mode": {
+      "AUTO": 100.0,
+      "MANUAL": 0.0,
+      "FALLBACK": 0.0
+     },
+     "l3_corrections_applied": 0,
+     "decisions": 5761
+    },
+    "L1+L3": {
+     "pct_time_felt_t_in_band": 100.0,
+     "pct_time_rh_in_band": 36.1,
+     "mean_abs_error_c": 0.59,
+     "temperature_source": {
+      "reference": 0,
+      "control": 17281
+     },
+     "alerts_raised": 4,
+     "alerts_pushed": 0,
+     "alerts_by_type": {
+      "behaviour_not_climate": 4
+     },
+     "sms_sent": 0,
+     "fan_runtime_h": 48.0,
+     "mean_fan_pct": 29.2,
+     "stage_changes_per_h": 1.17,
+     "pct_time_by_mode": {
+      "AUTO": 100.0,
+      "MANUAL": 0.0,
+      "FALLBACK": 0.0
+     },
+     "l3_corrections_applied": 5761,
+     "decisions": 5761
+    }
+   },
+   "d9": {
+    "L1_vs_thermostat": {
+     "delta_time_in_band_pp": 1.0,
+     "time_in_band_not_inferior": true,
+     "pushed_alerts_not_more": true,
+     "fan_runtime_within_10pct": true,
+     "mean_fan_within_10pct": false
+    },
+    "L1+L3_vs_L1": {
+     "delta_time_in_band_pp": 0.0,
+     "time_in_band_not_inferior": true,
+     "pushed_alerts_not_more": true,
+     "fan_runtime_within_10pct": true,
+     "mean_fan_within_10pct": true
+    },
+    "L1+L3_vs_thermostat": {
+     "delta_time_in_band_pp": 1.0,
+     "time_in_band_not_inferior": true,
+     "pushed_alerts_not_more": true,
+     "fan_runtime_within_10pct": true,
+     "mean_fan_within_10pct": false
+    }
+   }
+  },
+  {
+   "scenario": "winter_brooding",
+   "duration_h": 48,
+   "variants": {
+    "thermostat": {
+     "pct_time_felt_t_in_band": 100.0,
+     "pct_time_rh_in_band": 0.0,
+     "mean_abs_error_c": 0.45,
+     "temperature_source": {
+      "reference": 0,
+      "control": 17281
+     },
+     "alerts_raised": 2,
+     "alerts_pushed": 2,
+     "alerts_by_type": {
+      "health_alert": 2
+     },
+     "sms_sent": 0,
+     "fan_runtime_h": 48.0,
+     "mean_fan_pct": 20.0,
+     "stage_changes_per_h": null,
+     "pct_time_by_mode": {
+      "AUTO": 0.0,
+      "MANUAL": 0.0,
+      "FALLBACK": 100.0
+     },
+     "l3_corrections_applied": 0,
+     "decisions": 0
+    },
+    "L1": {
+     "pct_time_felt_t_in_band": 100.0,
+     "pct_time_rh_in_band": 0.0,
+     "mean_abs_error_c": 0.45,
+     "temperature_source": {
+      "reference": 0,
+      "control": 17281
+     },
+     "alerts_raised": 3,
+     "alerts_pushed": 2,
+     "alerts_by_type": {
+      "low_humidity": 1,
+      "health_alert": 2
+     },
+     "sms_sent": 0,
+     "fan_runtime_h": 48.0,
+     "mean_fan_pct": 20.0,
+     "stage_changes_per_h": 0.04,
+     "pct_time_by_mode": {
+      "AUTO": 100.0,
+      "MANUAL": 0.0,
+      "FALLBACK": 0.0
+     },
+     "l3_corrections_applied": 0,
+     "decisions": 5761
+    },
+    "L1+L3": {
+     "pct_time_felt_t_in_band": 100.0,
+     "pct_time_rh_in_band": 0.0,
+     "mean_abs_error_c": 0.45,
+     "temperature_source": {
+      "reference": 0,
+      "control": 17281
+     },
+     "alerts_raised": 3,
+     "alerts_pushed": 2,
+     "alerts_by_type": {
+      "low_humidity": 1,
+      "health_alert": 2
+     },
+     "sms_sent": 0,
+     "fan_runtime_h": 48.0,
+     "mean_fan_pct": 20.0,
+     "stage_changes_per_h": 0.04,
+     "pct_time_by_mode": {
+      "AUTO": 100.0,
+      "MANUAL": 0.0,
+      "FALLBACK": 0.0
+     },
+     "l3_corrections_applied": 5761,
+     "decisions": 5761
+    }
+   },
+   "d9": {
+    "L1_vs_thermostat": {
+     "delta_time_in_band_pp": 0.0,
+     "time_in_band_not_inferior": true,
+     "pushed_alerts_not_more": true,
+     "fan_runtime_within_10pct": true,
+     "mean_fan_within_10pct": true
+    },
+    "L1+L3_vs_L1": {
+     "delta_time_in_band_pp": 0.0,
+     "time_in_band_not_inferior": true,
+     "pushed_alerts_not_more": true,
+     "fan_runtime_within_10pct": true,
+     "mean_fan_within_10pct": true
+    },
+    "L1+L3_vs_thermostat": {
+     "delta_time_in_band_pp": 0.0,
+     "time_in_band_not_inferior": true,
+     "pushed_alerts_not_more": true,
+     "fan_runtime_within_10pct": true,
+     "mean_fan_within_10pct": true
+    }
+   }
+  }
+ ]
+}
