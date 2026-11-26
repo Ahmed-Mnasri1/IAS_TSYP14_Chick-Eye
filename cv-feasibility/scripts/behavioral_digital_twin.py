@@ -65,6 +65,19 @@ class BehavioralDigitalTwin:
 
         self.birds: dict[int, BirdProfile] = {}
 
+    def observe_visible_ids(self, visible_ids: set[int], now: float) -> None:
+        """Break continuous behavioural evidence whenever the tracker loses sight of an ID."""
+        for track_id, profile in list(self.birds.items()):
+            if now - profile.last_seen > self.track_expiry_s:
+                del self.birds[track_id]
+            elif track_id in visible_ids:
+                profile.last_seen = now
+            elif profile.history:
+                profile.history.clear()
+                profile.recent_scores.clear()
+                profile.still_duration_s = 0.0
+                profile.consecutive_anomaly_count = 0
+
     def update(
         self,
         detections: list[dict[str, Any]],
@@ -89,6 +102,7 @@ class BehavioralDigitalTwin:
         tracked_entries: list[tuple[dict[str, Any], BirdProfile, float, float, float, float]] = []
         centroids: list[tuple[float, float]] = []
 
+        self.observe_visible_ids({det["track_id"] for det in detections if det.get("track_id") is not None}, now)
         for det in detections:
             track_id = det.get("track_id")
             if track_id is None:
@@ -111,11 +125,6 @@ class BehavioralDigitalTwin:
 
             profile.last_seen = now
             tracked_entries.append((det, profile, cx, cy, w, h))
-
-        # 2. Prune dead tracks
-        expired = [tid for tid, p in self.birds.items() if now - p.last_seen > self.track_expiry_s]
-        for tid in expired:
-            del self.birds[tid]
 
         # 3. Compute flock-level spacing for social isolation baseline
         mean_nn_dist = frame_diag * 0.15
@@ -147,6 +156,7 @@ class BehavioralDigitalTwin:
                 else:
                     profile.still_duration_s = now - profile.last_moved
             else:
+                profile.last_moved = now
                 profile.still_duration_s = 0.0
 
             profile.history.append((now, cx, cy, w, h))

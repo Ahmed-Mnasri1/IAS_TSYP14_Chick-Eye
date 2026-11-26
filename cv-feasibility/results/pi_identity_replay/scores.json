@@ -1,0 +1,858 @@
+{
+  "overhead": {
+    "handoff_checks": [
+      {
+        "old": 6,
+        "new": 30,
+        "before": null,
+        "after": null,
+        "seconds": 320.72
+      },
+      {
+        "old": 3,
+        "new": 36,
+        "before": null,
+        "after": null,
+        "seconds": 414.92
+      },
+      {
+        "old": 47,
+        "new": 53,
+        "before": 3557,
+        "after": null,
+        "seconds": 469.36
+      },
+      {
+        "old": 43,
+        "new": 57,
+        "before": null,
+        "after": null,
+        "seconds": 490.88
+      },
+      {
+        "old": 57,
+        "new": 58,
+        "before": null,
+        "after": null,
+        "seconds": 513.6
+      },
+      {
+        "old": 39,
+        "new": 61,
+        "before": 3557,
+        "after": 3557,
+        "seconds": 530.04
+      }
+    ],
+    "per_bird": {
+      "3552": {
+        "matched": 552,
+        "tracker_ids": 7,
+        "adjacent_switches": 0
+      },
+      "3553": {
+        "matched": 621,
+        "tracker_ids": 2,
+        "adjacent_switches": 0
+      },
+      "3554": {
+        "matched": 632,
+        "tracker_ids": 3,
+        "adjacent_switches": 0
+      },
+      "3555": {
+        "matched": 434,
+        "tracker_ids": 4,
+        "adjacent_switches": 1
+      },
+      "3556": {
+        "matched": 657,
+        "tracker_ids": 3,
+        "adjacent_switches": 0
+      },
+      "3557": {
+        "matched": 729,
+        "tracker_ids": 9,
+        "adjacent_switches": 1
+      },
+      "3558": {
+        "matched": 580,
+        "tracker_ids": 7,
+        "adjacent_switches": 0
+      },
+      "3559": {
+        "matched": 782,
+        "tracker_ids": 2,
+        "adjacent_switches": 0
+      }
+    },
+    "horizons": {
+      "30": {
+        "eligible": 52,
+        "same": 50,
+        "new_id": 2
+      },
+      "60": {
+        "eligible": 48,
+        "same": 36,
+        "new_id": 9,
+        "unresolved": 1,
+        "wrong_bird": 2
+      }
+    },
+    "samples": 832,
+    "start": 0.28,
+    "end": 599.8,
+    "rate": 1.3861088871096878,
+    "median_birds": 8.0,
+    "raw_ids": 36,
+    "median_span": 84.35999999999996,
+    "longest_span": 526.16,
+    "labelled_frames": 831,
+    "visible_gt_observations": 5125,
+    "matched": 4987,
+    "ground_ids_matched": 8,
+    "adjacent_pairs": 4790,
+    "adjacent_switches": 2,
+    "longest_labelled_same_id": 313.12,
+    "multi_bird_raw_ids": {
+      "6": [
+        3555,
+        3558
+      ],
+      "15": [
+        3552,
+        3558
+      ],
+      "22": [
+        3556,
+        3557
+      ],
+      "30": [
+        3552,
+        3555
+      ],
+      "39": [
+        3557,
+        3558
+      ],
+      "60": [
+        3557,
+        3558
+      ],
+      "61": [
+        3557,
+        3558
+      ]
+    },
+    "example_switches": [
+      [
+        3555,
+        55.36,
+        10,
+        6
+      ],
+      [
+        3557,
+        472.92,
+        53,
+        43
+      ]
+    ],
+    "proposed_links": 6,
+    "labelled_links": 1,
+    "correct_links": 1,
+    "wrong_links": 0
+  },
+  "comparison_control": {
+    "handoff_checks": [],
+    "per_bird": {
+      "3552": {
+        "matched": 552,
+        "tracker_ids": 7,
+        "adjacent_switches": 0
+      },
+      "3553": {
+        "matched": 621,
+        "tracker_ids": 2,
+        "adjacent_switches": 0
+      },
+      "3554": {
+        "matched": 632,
+        "tracker_ids": 3,
+        "adjacent_switches": 0
+      },
+      "3555": {
+        "matched": 434,
+        "tracker_ids": 4,
+        "adjacent_switches": 1
+      },
+      "3556": {
+        "matched": 657,
+        "tracker_ids": 3,
+        "adjacent_switches": 0
+      },
+      "3557": {
+        "matched": 729,
+        "tracker_ids": 9,
+        "adjacent_switches": 1
+      },
+      "3558": {
+        "matched": 580,
+        "tracker_ids": 7,
+        "adjacent_switches": 0
+      },
+      "3559": {
+        "matched": 782,
+        "tracker_ids": 2,
+        "adjacent_switches": 0
+      }
+    },
+    "horizons": {
+      "30": {
+        "eligible": 52,
+        "same": 50,
+        "new_id": 2
+      },
+      "60": {
+        "eligible": 48,
+        "same": 36,
+        "new_id": 9,
+        "unresolved": 1,
+        "wrong_bird": 2
+      }
+    },
+    "samples": 832,
+    "start": 0.28,
+    "end": 599.8,
+    "rate": 1.3861088871096878,
+    "median_birds": 8.0,
+    "raw_ids": 36,
+    "median_span": 84.35999999999996,
+    "longest_span": 526.16,
+    "labelled_frames": 831,
+    "visible_gt_observations": 5125,
+    "matched": 4987,
+    "ground_ids_matched": 8,
+    "adjacent_pairs": 4790,
+    "adjacent_switches": 2,
+    "longest_labelled_same_id": 313.12,
+    "multi_bird_raw_ids": {
+      "6": [
+        3555,
+        3558
+      ],
+      "15": [
+        3552,
+        3558
+      ],
+      "22": [
+        3556,
+        3557
+      ],
+      "30": [
+        3552,
+        3555
+      ],
+      "39": [
+        3557,
+        3558
+      ],
+      "60": [
+        3557,
+        3558
+      ],
+      "61": [
+        3557,
+        3558
+      ]
+    },
+    "example_switches": [
+      [
+        3555,
+        55.36,
+        10,
+        6
+      ],
+      [
+        3557,
+        472.92,
+        53,
+        43
+      ]
+    ],
+    "proposed_links": 6,
+    "labelled_links": 1,
+    "correct_links": 1,
+    "wrong_links": 0
+  },
+  "comparison_sparse": {
+    "handoff_checks": [],
+    "per_bird": {
+      "3552": {
+        "matched": 37,
+        "tracker_ids": 5,
+        "adjacent_switches": 0
+      },
+      "3553": {
+        "matched": 42,
+        "tracker_ids": 3,
+        "adjacent_switches": 0
+      },
+      "3554": {
+        "matched": 45,
+        "tracker_ids": 3,
+        "adjacent_switches": 0
+      },
+      "3555": {
+        "matched": 32,
+        "tracker_ids": 3,
+        "adjacent_switches": 0
+      },
+      "3556": {
+        "matched": 48,
+        "tracker_ids": 2,
+        "adjacent_switches": 0
+      },
+      "3557": {
+        "matched": 47,
+        "tracker_ids": 5,
+        "adjacent_switches": 1
+      },
+      "3558": {
+        "matched": 39,
+        "tracker_ids": 5,
+        "adjacent_switches": 2
+      },
+      "3559": {
+        "matched": 56,
+        "tracker_ids": 2,
+        "adjacent_switches": 0
+      }
+    },
+    "horizons": {
+      "30": {
+        "eligible": 51,
+        "same": 47,
+        "unresolved": 3,
+        "new_id": 1
+      },
+      "60": {
+        "eligible": 49,
+        "same": 35,
+        "new_id": 11,
+        "unresolved": 3
+      }
+    },
+    "samples": 60,
+    "start": 0.28,
+    "end": 590.36,
+    "rate": 0.09998644251626897,
+    "median_birds": 8.0,
+    "raw_ids": 28,
+    "median_span": 120.30000000000001,
+    "longest_span": 519.96,
+    "labelled_frames": 60,
+    "visible_gt_observations": 379,
+    "matched": 346,
+    "ground_ids_matched": 8,
+    "adjacent_pairs": 296,
+    "adjacent_switches": 3,
+    "longest_labelled_same_id": 409.88,
+    "multi_bird_raw_ids": {
+      "8": [
+        3552,
+        3558
+      ],
+      "2": [
+        3552,
+        3554,
+        3557
+      ],
+      "6": [
+        3555,
+        3558
+      ],
+      "24": [
+        3557,
+        3558
+      ]
+    },
+    "example_switches": [
+      [
+        3557,
+        190.12,
+        20,
+        2
+      ],
+      [
+        3558,
+        120.52,
+        12,
+        8
+      ],
+      [
+        3558,
+        420.48,
+        24,
+        12
+      ]
+    ],
+    "proposed_links": 0,
+    "labelled_links": 0,
+    "correct_links": 0,
+    "wrong_links": 0
+  },
+  "comparison_short_memory": {
+    "handoff_checks": [],
+    "per_bird": {
+      "3552": {
+        "matched": 552,
+        "tracker_ids": 7,
+        "adjacent_switches": 0
+      },
+      "3553": {
+        "matched": 621,
+        "tracker_ids": 2,
+        "adjacent_switches": 0
+      },
+      "3554": {
+        "matched": 632,
+        "tracker_ids": 3,
+        "adjacent_switches": 0
+      },
+      "3555": {
+        "matched": 434,
+        "tracker_ids": 3,
+        "adjacent_switches": 0
+      },
+      "3556": {
+        "matched": 656,
+        "tracker_ids": 3,
+        "adjacent_switches": 0
+      },
+      "3557": {
+        "matched": 729,
+        "tracker_ids": 8,
+        "adjacent_switches": 0
+      },
+      "3558": {
+        "matched": 580,
+        "tracker_ids": 7,
+        "adjacent_switches": 0
+      },
+      "3559": {
+        "matched": 782,
+        "tracker_ids": 2,
+        "adjacent_switches": 0
+      }
+    },
+    "horizons": {
+      "30": {
+        "eligible": 52,
+        "same": 50,
+        "new_id": 2
+      },
+      "60": {
+        "eligible": 48,
+        "same": 36,
+        "new_id": 10,
+        "unresolved": 1,
+        "wrong_bird": 1
+      }
+    },
+    "samples": 832,
+    "start": 0.28,
+    "end": 599.8,
+    "rate": 1.3861088871096878,
+    "median_birds": 8.0,
+    "raw_ids": 36,
+    "median_span": 89.17999999999998,
+    "longest_span": 526.16,
+    "labelled_frames": 831,
+    "visible_gt_observations": 5125,
+    "matched": 4986,
+    "ground_ids_matched": 8,
+    "adjacent_pairs": 4790,
+    "adjacent_switches": 0,
+    "longest_labelled_same_id": 313.12,
+    "multi_bird_raw_ids": {
+      "15": [
+        3552,
+        3558
+      ],
+      "30": [
+        3552,
+        3555
+      ],
+      "39": [
+        3557,
+        3558
+      ],
+      "60": [
+        3557,
+        3558
+      ],
+      "61": [
+        3557,
+        3558
+      ]
+    },
+    "example_switches": [],
+    "proposed_links": 4,
+    "labelled_links": 1,
+    "correct_links": 1,
+    "wrong_links": 0
+  },
+  "comparison_looser_match": {
+    "handoff_checks": [],
+    "per_bird": {
+      "3552": {
+        "matched": 553,
+        "tracker_ids": 4,
+        "adjacent_switches": 1
+      },
+      "3553": {
+        "matched": 621,
+        "tracker_ids": 1,
+        "adjacent_switches": 0
+      },
+      "3554": {
+        "matched": 635,
+        "tracker_ids": 1,
+        "adjacent_switches": 0
+      },
+      "3555": {
+        "matched": 438,
+        "tracker_ids": 2,
+        "adjacent_switches": 0
+      },
+      "3556": {
+        "matched": 660,
+        "tracker_ids": 3,
+        "adjacent_switches": 2
+      },
+      "3557": {
+        "matched": 738,
+        "tracker_ids": 5,
+        "adjacent_switches": 1
+      },
+      "3558": {
+        "matched": 581,
+        "tracker_ids": 3,
+        "adjacent_switches": 0
+      },
+      "3559": {
+        "matched": 783,
+        "tracker_ids": 1,
+        "adjacent_switches": 0
+      }
+    },
+    "horizons": {
+      "30": {
+        "eligible": 52,
+        "same": 51,
+        "new_id": 1
+      },
+      "60": {
+        "eligible": 49,
+        "same": 41,
+        "new_id": 5,
+        "unresolved": 1,
+        "wrong_bird": 2
+      }
+    },
+    "samples": 832,
+    "start": 0.28,
+    "end": 599.8,
+    "rate": 1.3861088871096878,
+    "median_birds": 8.0,
+    "raw_ids": 15,
+    "median_span": 341.04,
+    "longest_span": 599.52,
+    "labelled_frames": 831,
+    "visible_gt_observations": 5125,
+    "matched": 5009,
+    "ground_ids_matched": 8,
+    "adjacent_pairs": 4819,
+    "adjacent_switches": 4,
+    "longest_labelled_same_id": 313.12,
+    "multi_bird_raw_ids": {
+      "5": [
+        3555,
+        3556
+      ],
+      "6": [
+        3552,
+        3555,
+        3558
+      ],
+      "10": [
+        3556,
+        3557
+      ],
+      "18": [
+        3552,
+        3557
+      ],
+      "17": [
+        3557,
+        3558
+      ],
+      "21": [
+        3557,
+        3558
+      ]
+    },
+    "example_switches": [
+      [
+        3552,
+        123.32,
+        6,
+        8
+      ],
+      [
+        3556,
+        452.88,
+        1,
+        5
+      ],
+      [
+        3556,
+        453.4,
+        5,
+        10
+      ],
+      [
+        3557,
+        473.84,
+        18,
+        17
+      ]
+    ],
+    "proposed_links": 0,
+    "labelled_links": 0,
+    "correct_links": 0,
+    "wrong_links": 0
+  },
+  "linked": {
+    "handoff_checks": [],
+    "per_bird": {
+      "3552": {
+        "matched": 552,
+        "tracker_ids": 7,
+        "adjacent_switches": 0
+      },
+      "3553": {
+        "matched": 621,
+        "tracker_ids": 2,
+        "adjacent_switches": 0
+      },
+      "3554": {
+        "matched": 632,
+        "tracker_ids": 3,
+        "adjacent_switches": 0
+      },
+      "3555": {
+        "matched": 434,
+        "tracker_ids": 3,
+        "adjacent_switches": 1
+      },
+      "3556": {
+        "matched": 657,
+        "tracker_ids": 3,
+        "adjacent_switches": 0
+      },
+      "3557": {
+        "matched": 729,
+        "tracker_ids": 7,
+        "adjacent_switches": 1
+      },
+      "3558": {
+        "matched": 580,
+        "tracker_ids": 6,
+        "adjacent_switches": 0
+      },
+      "3559": {
+        "matched": 782,
+        "tracker_ids": 2,
+        "adjacent_switches": 0
+      }
+    },
+    "horizons": {
+      "30": {
+        "eligible": 52,
+        "same": 50,
+        "new_id": 2
+      },
+      "60": {
+        "eligible": 48,
+        "same": 36,
+        "new_id": 9,
+        "unresolved": 1,
+        "wrong_bird": 2
+      }
+    },
+    "samples": 832,
+    "start": 0.28,
+    "end": 599.8,
+    "rate": 1.3861088871096878,
+    "median_birds": 8.0,
+    "raw_ids": 30,
+    "median_span": 105.72,
+    "longest_span": 599.52,
+    "labelled_frames": 831,
+    "visible_gt_observations": 5125,
+    "matched": 4987,
+    "ground_ids_matched": 8,
+    "adjacent_pairs": 4790,
+    "adjacent_switches": 2,
+    "longest_labelled_same_id": 313.12,
+    "multi_bird_raw_ids": {
+      "6": [
+        3552,
+        3555,
+        3558
+      ],
+      "12": [
+        3552,
+        3558
+      ],
+      "15": [
+        3556,
+        3557
+      ],
+      "22": [
+        3557,
+        3558
+      ],
+      "30": [
+        3557,
+        3558
+      ]
+    },
+    "example_switches": [
+      [
+        3555,
+        55.36,
+        9,
+        6
+      ],
+      [
+        3557,
+        472.92,
+        26,
+        24
+      ]
+    ],
+    "proposed_links": 0,
+    "labelled_links": 0,
+    "correct_links": 0,
+    "wrong_links": 0
+  },
+  "control_exact_ids": true,
+  "angled": {
+    "handoff_checks": [
+      {
+        "old": 41,
+        "new": 44,
+        "before": null,
+        "after": null,
+        "seconds": 140.36
+      }
+    ],
+    "per_bird": {
+      "2404": {
+        "matched": 2,
+        "tracker_ids": 1,
+        "adjacent_switches": 0
+      },
+      "2405": {
+        "matched": 11,
+        "tracker_ids": 2,
+        "adjacent_switches": 1
+      },
+      "2406": {
+        "matched": 7,
+        "tracker_ids": 1,
+        "adjacent_switches": 0
+      },
+      "2407": {
+        "matched": 11,
+        "tracker_ids": 1,
+        "adjacent_switches": 0
+      },
+      "2408": {
+        "matched": 15,
+        "tracker_ids": 1,
+        "adjacent_switches": 0
+      },
+      "2409": {
+        "matched": 10,
+        "tracker_ids": 2,
+        "adjacent_switches": 1
+      },
+      "2410": {
+        "matched": 23,
+        "tracker_ids": 1,
+        "adjacent_switches": 0
+      },
+      "2411": {
+        "matched": 13,
+        "tracker_ids": 2,
+        "adjacent_switches": 0
+      }
+    },
+    "horizons": {
+      "30": {},
+      "60": {}
+    },
+    "samples": 871,
+    "start": 0.44,
+    "end": 608.48,
+    "rate": 1.4308269192816263,
+    "median_birds": 10,
+    "raw_ids": 32,
+    "median_span": 60.219999999999985,
+    "longest_span": 608.04,
+    "labelled_frames": 156,
+    "visible_gt_observations": 156,
+    "matched": 92,
+    "ground_ids_matched": 8,
+    "adjacent_pairs": 72,
+    "adjacent_switches": 2,
+    "longest_labelled_same_id": 13.319999999999993,
+    "multi_bird_raw_ids": {
+      "19": [
+        2404,
+        2405,
+        2406,
+        2407
+      ],
+      "41": [
+        2408,
+        2409,
+        2410,
+        2411
+      ]
+    },
+    "example_switches": [
+      [
+        2405,
+        114.24,
+        14,
+        19
+      ],
+      [
+        2409,
+        270.36,
+        41,
+        46
+      ]
+    ],
+    "proposed_links": 1,
+    "labelled_links": 0,
+    "correct_links": 0,
+    "wrong_links": 0
+  }
+}

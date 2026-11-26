@@ -85,6 +85,7 @@ vision:
   # Provisional, to confirm at merge with Ahmed and to calibrate at Gate 2.
   frame_wh: [1296, 972]         # used by the simulator; real messages carry their own
   pen_roi_frac: [0.1, 0.1, 0.9, 0.9]   # the pen's outline in the image, as fractions. Drawn once per camera.
+  equipment_rois_frac: []       # feeder/drinker rectangles [left, top, right, bottom] as fractions of the full frame
   wall_margin_frac: 0.06        # "at the wall": this close to the outline, as a fraction of the image width
   comfort_nn_frac: 0.2          # nearest-neighbour distance of comfortable birds, as a fraction of the image diagonal
   activity_full_scale: 1.0      # optical flow (px per frame pair) that counts as activity 1.0

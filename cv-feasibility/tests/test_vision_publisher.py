@@ -1,13 +1,35 @@
 import sys
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import MagicMock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from vision_publisher import vision_message
+from vision_publisher import main, vision_message
 
 
 class VisionPublisherTests(unittest.TestCase):
+    def test_tracking_and_reporting_cadences(self):
+        for tracking, expected_calls in [(True, 5), (False, 2)]:
+            with self.subTest(tracking=tracking):
+                cv, mqtt, yolo = MagicMock(), MagicMock(), MagicMock()
+                frame = SimpleNamespace(shape=(480, 640, 3))
+                cv.VideoCapture.return_value.read.side_effect = [(True, frame)] * 5 + [(False, None)]
+                model = yolo.YOLO.return_value
+                model.track.return_value = [SimpleNamespace(boxes=None)]
+                modules = {"cv2": cv, "numpy": MagicMock(), "ultralytics": yolo,
+                           "paho.mqtt": SimpleNamespace(client=mqtt)}
+                argv = ["publisher", "model.pt", "0", "--interval", "1", "--track-fps", "4"]
+                if tracking:
+                    argv.append("--track")
+                with patch.dict(sys.modules, modules), patch.object(sys, "argv", argv), \
+                     patch("vision_publisher.time.monotonic", side_effect=[0, 0, .25, .5, .75, 1]), \
+                     patch("vision_publisher.image_quality", return_value={"ok": True}), patch("builtins.print"):
+                    main()
+                self.assertEqual(model.track.call_count, expected_calls)
+                self.assertEqual(mqtt.Client.return_value.publish.call_count, 2)
+
     def test_message_uses_contract_v1_shape_and_xywh_boxes(self):
         message = vision_message(
             zone=1,

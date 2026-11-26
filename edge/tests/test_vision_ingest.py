@@ -51,6 +51,22 @@ def test_birds_along_the_walls_count_as_at_walls(ingest):
     assert s["at_walls_ratio"] == 1.0 and s["huddling_index"] < 0.1       # 300 px apart, comfort is 324
 
 
+@pytest.mark.parametrize("points, expected_ratio, expected_huddling", [
+    ([(50, 500), (100, 300), (100, 500), (500, 400), (500, 700)], 0.5, 0.0),
+    ([(50, 500), (100, 300), (100, 400), (500, 400), (500, 700)], 0.0, None),
+    ([(50, 500), (100, 300), (100, 400), (500, 400), (800, 300)], None, None),
+])
+def test_spatial_indices_use_only_eligible_centres(cfg, points, expected_ratio, expected_huddling):
+    vision = dict(cfg.agent["vision"], equipment_rois_frac=[[0.1, 0.2, 0.5, 0.4],
+                                                            [0.8, 0.2, 0.9, 0.4]])
+    ingest = VisionIngest(vision, 60, expected_birds=5)
+    assert ingest.update(msg(points=points, frame_wh=[1000, 1000]), T0)
+    result = ingest.snapshot(T0)
+    assert result["bird_count"] == 5
+    assert result["at_walls_ratio"] == expected_ratio
+    assert result["huddling_index"] == expected_huddling
+
+
 def test_stale_data_is_ignored(ingest, cfg):
     ingest.update(msg(), T0)
     limit = cfg.timing["vision_stale_s"]

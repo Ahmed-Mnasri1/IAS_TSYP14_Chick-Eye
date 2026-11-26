@@ -25,6 +25,18 @@ class BehavioralDigitalTwinTests(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.tmp_dir, ignore_errors=True)
 
+    def test_missing_intermediate_id_breaks_stillness_and_expired_id_starts_fresh(self):
+        twin = BehavioralDigitalTwin(track_expiry_s=60)
+        det = [{"box": [20, 20, 40, 40], "track_id": 3}]
+        twin.update(det, [100, 100], now=0)
+        twin.observe_visible_ids(set(), 5)
+        twin.update(det, [100, 100], now=20)
+        self.assertEqual(twin.birds[3].still_duration_s, 0)
+        twin.update(det, [100, 100], now=22)
+        self.assertEqual(twin.birds[3].still_duration_s, 2)
+        twin.update(det, [100, 100], now=100)
+        self.assertEqual(twin.birds[3].first_seen, 100)
+
     def test_rest_suppression_prevents_false_alerts(self):
         """ALA'S CORE RULE: Rest must not become an alert!
 
@@ -122,7 +134,9 @@ class BehavioralDigitalTwinTests(unittest.TestCase):
         alerts2 = twin.update(det, frame_wh=[1000, 1000], zone_activity=0.5, now=80.0)
         self.assertEqual(len(alerts2), 0)
 
-        # After 650 seconds (cooldown expired) -> can alert again
+        # Keep observing the track during cooldown, then check the next report.
+        for now in range(90, 700, 10):
+            twin.observe_visible_ids({5}, now)
         alerts3 = twin.update(det, frame_wh=[1000, 1000], zone_activity=0.5, now=700.0)
         self.assertEqual(len(alerts3), 1)
 

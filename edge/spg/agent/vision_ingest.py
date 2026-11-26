@@ -65,8 +65,24 @@ class VisionIngest:
         if not det or not frame:
             return None, None
         w, h = frame
-        points = [(d["box"][0] + d["box"][2] / 2, d["box"][1] + d["box"][3] / 2) for d in det]
-        x0, y0, x1, y1 = (a * b for a, b in zip(self.c["pen_roi_frac"], (w, h, w, h)))
+
+        def pixel_rect(rect):
+            left, top, right, bottom = rect
+            return left * w, top * h, right * w, bottom * h
+
+        x0, y0, x1, y1 = pixel_rect(self.c["pen_roi_frac"])
+        exclusions = [pixel_rect(rect) for rect in self.c.get("equipment_rois_frac", [])]
+        points = []
+        for detection in det:
+            left, top, width, height = detection["box"]
+            x, y = left + width / 2, top + height / 2
+            if not (x0 <= x <= x1 and y0 <= y <= y1):
+                continue
+            if any(left <= x <= right and top <= y <= bottom for left, top, right, bottom in exclusions):
+                continue
+            points.append((x, y))
+        if not points:
+            return None, None
         margin = self.c["wall_margin_frac"] * w
         near = sum(1 for x, y in points if min(x - x0, x1 - x, y - y0, y1 - y) <= margin)
         at_walls = round(near / len(points), 3)

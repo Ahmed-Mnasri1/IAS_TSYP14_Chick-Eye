@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 import time
 from datetime import datetime, timezone
@@ -75,7 +76,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--password")
     parser.add_argument("--farm-id", default="zaghouan-01")
     parser.add_argument("--zone", type=int, default=1)
-    parser.add_argument("--interval", type=float, default=10.0)
+    parser.add_argument("--interval", type=float, default=10.0, help="Seconds between MQTT reports")
+    parser.add_argument("--track-fps", type=float, default=5.0,
+                        help="Target tracker updates per second with --track (hardware permitting)")
     parser.add_argument("--imgsz", type=int, default=640)
     parser.add_argument("--conf", type=float, default=0.35)
     parser.add_argument("--device", default="cpu")
@@ -110,8 +113,10 @@ def main() -> None:
     args = parse_args()
     if args.zone < 1:
         raise SystemExit("--zone must be at least 1")
-    if args.interval <= 0:
+    if not math.isfinite(args.interval) or args.interval <= 0:
         raise SystemExit("--interval must be greater than zero")
+    if not math.isfinite(args.track_fps) or args.track_fps <= 0:
+        raise SystemExit("--track-fps must be finite and greater than zero")
     if not 0 < args.conf < 1:
         raise SystemExit("--conf must be between zero and one")
 
@@ -170,6 +175,12 @@ def main() -> None:
     previous_gray = None
     previous_flow_gray = None
     next_publish = time.monotonic()
+    next_track = next_publish
+    # A file capture decodes as fast as possible. Pace it by source time so
+    # the tracking interval corresponds to movement in the recorded scene.
+    file_fps = cap.get(cv2.CAP_PROP_FPS) if isinstance(source, str) and Path(source).is_file() else 0
+    playback_start = next_publish
+    frame_index = 0
 
     try:
         while True:
@@ -177,26 +188,22 @@ def main() -> None:
             if not ok:
                 break
 
+            if file_fps > 0 and math.isfinite(file_fps):
+                due = playback_start + frame_index / file_fps
+                frame_index += 1
+                delay = due - time.monotonic()
+                if delay > 0:
+                    time.sleep(delay)
+                elif delay < -1 / file_fps:
+                    continue
             now = time.monotonic()
             if ring_buffer is not None:
                 ring_buffer.push(frame, timestamp=now)
 
-            if now < next_publish:
+            report_due = now >= next_publish
+            if not report_due and (not args.track or now < next_track):
                 continue
-
-            next_publish = now + args.interval
-            gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
-            quality = image_quality(previous_gray, gray)
-
-            flow_gray = cv2.resize(gray, (480, 270))
-            activity = None
-            if previous_flow_gray is not None:
-                flow = cv2.calcOpticalFlowFarneback(
-                    previous_flow_gray, flow_gray, None, 0.5, 3, 15, 3, 5, 1.2, 0
-                )
-                activity = round(float(np.linalg.norm(flow, axis=2).mean()), 3)
-            previous_flow_gray = flow_gray
-            previous_gray = gray
+            next_track = now + 1 / args.track_fps
 
             result = model.track(
                 frame,
@@ -209,8 +216,25 @@ def main() -> None:
                 verbose=False,
             )[0]
             boxes = result.boxes
-            xyxy = boxes.xyxy.cpu().numpy() if boxes is not None and len(boxes) else np.empty((0, 4))
             ids = boxes.id.int().tolist() if boxes is not None and boxes.id is not None else []
+            if not report_due:
+                if twin is not None:
+                    twin.observe_visible_ids(set(ids), now)
+                continue
+
+            next_publish = now + args.interval
+            gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+            quality = image_quality(previous_gray, gray)
+            flow_gray = cv2.resize(gray, (480, 270))
+            activity = None
+            if previous_flow_gray is not None:
+                flow = cv2.calcOpticalFlowFarneback(
+                    previous_flow_gray, flow_gray, None, 0.5, 3, 15, 3, 5, 1.2, 0
+                )
+                activity = round(float(np.linalg.norm(flow, axis=2).mean()), 3)
+            previous_flow_gray = flow_gray
+            previous_gray = gray
+            xyxy = boxes.xyxy.cpu().numpy() if boxes is not None and len(boxes) else np.empty((0, 4))
             confidences = boxes.conf.cpu().numpy() if boxes is not None and len(boxes) else []
 
             detections = []

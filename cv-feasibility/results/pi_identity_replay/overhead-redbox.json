@@ -1,0 +1,232 @@
+{
+  "samples": 832,
+  "outcomes": {
+    "observed_id_change": {
+      "original_id": {
+        "no_box": 22,
+        "wrong_labelled_bird": 1
+      },
+      "geometry": {
+        "wrong_labelled_bird": 2,
+        "correct": 6,
+        "no_box": 15
+      },
+      "geometry_and_appearance": {
+        "no_box": 19,
+        "correct": 4
+      }
+    },
+    "hidden_10s": {
+      "original_id": {
+        "correct": 105,
+        "no_box": 4
+      },
+      "geometry": {
+        "correct": 104,
+        "no_box": 4,
+        "wrong_labelled_bird": 1
+      },
+      "geometry_and_appearance": {
+        "correct": 104,
+        "no_box": 5
+      }
+    },
+    "hidden_3s": {
+      "original_id": {
+        "correct": 103
+      },
+      "geometry": {
+        "correct": 103
+      },
+      "geometry_and_appearance": {
+        "correct": 103
+      }
+    }
+  },
+  "natural_changes": [
+    {
+      "reference": 3558,
+      "start": 43.0,
+      "end": 52.6,
+      "old_id": 6,
+      "true_new_id": 11,
+      "selected": null
+    },
+    {
+      "reference": 3555,
+      "start": 54.52,
+      "end": 55.36,
+      "old_id": 10,
+      "true_new_id": 6,
+      "selected": 6
+    },
+    {
+      "reference": 3559,
+      "start": 70.4,
+      "end": 73.64,
+      "old_id": 7,
+      "true_new_id": 14,
+      "selected": null
+    },
+    {
+      "reference": 3558,
+      "start": 117.44,
+      "end": 119.56,
+      "old_id": 11,
+      "true_new_id": 15,
+      "selected": null
+    },
+    {
+      "reference": 3552,
+      "start": 119.56,
+      "end": 122.6,
+      "old_id": 8,
+      "true_new_id": 15,
+      "selected": null
+    },
+    {
+      "reference": 3552,
+      "start": 122.6,
+      "end": 127.44,
+      "old_id": 15,
+      "true_new_id": 19,
+      "selected": 19
+    },
+    {
+      "reference": 3557,
+      "start": 128.2,
+      "end": 129.52,
+      "old_id": 4,
+      "true_new_id": 20,
+      "selected": null
+    },
+    {
+      "reference": 3557,
+      "start": 129.52,
+      "end": 131.56,
+      "old_id": 20,
+      "true_new_id": 22,
+      "selected": null
+    },
+    {
+      "reference": 3554,
+      "start": 148.72,
+      "end": 150.28,
+      "old_id": 2,
+      "true_new_id": 23,
+      "selected": null
+    },
+    {
+      "reference": 3554,
+      "start": 158.12,
+      "end": 160.96,
+      "old_id": 23,
+      "true_new_id": 25,
+      "selected": null
+    },
+    {
+      "reference": 3558,
+      "start": 208.64,
+      "end": 214.04,
+      "old_id": 15,
+      "true_new_id": 26,
+      "selected": null
+    },
+    {
+      "reference": 3552,
+      "start": 341.32,
+      "end": 343.84,
+      "old_id": 19,
+      "true_new_id": 32,
+      "selected": null
+    },
+    {
+      "reference": 3553,
+      "start": 405.16,
+      "end": 407.04,
+      "old_id": 3,
+      "true_new_id": 35,
+      "selected": null
+    },
+    {
+      "reference": 3552,
+      "start": 416.48,
+      "end": 419.52,
+      "old_id": 32,
+      "true_new_id": 40,
+      "selected": null
+    },
+    {
+      "reference": 3558,
+      "start": 417.12,
+      "end": 419.52,
+      "old_id": 26,
+      "true_new_id": 39,
+      "selected": null
+    },
+    {
+      "reference": 3556,
+      "start": 442.44,
+      "end": 448.68,
+      "old_id": 1,
+      "true_new_id": 45,
+      "selected": null
+    },
+    {
+      "reference": 3556,
+      "start": 451.64,
+      "end": 453.4,
+      "old_id": 45,
+      "true_new_id": 22,
+      "selected": null
+    },
+    {
+      "reference": 3557,
+      "start": 467.76,
+      "end": 470.0,
+      "old_id": 47,
+      "true_new_id": 53,
+      "selected": 53
+    },
+    {
+      "reference": 3557,
+      "start": 472.32,
+      "end": 472.92,
+      "old_id": 53,
+      "true_new_id": 43,
+      "selected": null
+    },
+    {
+      "reference": 3552,
+      "start": 471.56,
+      "end": 475.4,
+      "old_id": 30,
+      "true_new_id": 54,
+      "selected": null
+    },
+    {
+      "reference": 3557,
+      "start": 472.92,
+      "end": 475.4,
+      "old_id": 43,
+      "true_new_id": 39,
+      "selected": null
+    },
+    {
+      "reference": 3557,
+      "start": 528.44,
+      "end": 530.04,
+      "old_id": 39,
+      "true_new_id": 61,
+      "selected": 61
+    },
+    {
+      "reference": 3557,
+      "start": 531.56,
+      "end": 533.08,
+      "old_id": 61,
+      "true_new_id": 60,
+      "selected": null
+    }
+  ]
+}

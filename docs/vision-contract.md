@@ -47,7 +47,7 @@ Any index that is null counts as no evidence. The agent never acts on what it ca
 Thresholds are in `config/agent.yaml` under `vision`, and are provisional until the calibration at Gate 2.
 
 * **Huddling:** `1 − median nearest-neighbour distance / comfort distance`, between 0 and 1.
-* **At walls:** the share of birds within a margin of the pen's edge. The pen's outline is drawn once per camera.
+* **At walls:** the share of eligible bird centres within the wall margin. For both spatial indices, a centre must be inside or on the pen outline and outside every feeder/drinker rectangle (including its boundary). Configure `pen_roi_frac` and `equipment_rois_frac` in `config/agent.yaml` using full-frame fractions in left, top, right, bottom order. With no eligible centres both spatial indices are null. One eligible centre is enough for the wall ratio. The message's bird count still covers the whole frame.
 * **Activity:** `activity / full scale`, between 0 and 1.
 * **Panting:** `panting_fraction` as sent.
 
@@ -55,6 +55,12 @@ The indices are suppressed when the data is older than 60 s, when `image_quality
 when `bird_count` differs from the flock size by more than the tolerance. The agent then runs on sensors only.
 
 ## To confirm at merge
+
+With `vision_publisher.py --track`, `--track-fps` sets the target frequency for ByteTrack
+updates (default 5 Hz). MQTT reports and behavioural scoring use `--interval` (default 10 s).
+Inference speed and available camera frames limit the actual tracking rate. When an ID disappears
+from a processed frame, the twin breaks its continuous stillness and anomaly evidence.
+Identity switches during a crossing still require evaluation against labelled footage.
 
 1. Ahmed agrees to publish these raw fields, at this rate, on this topic.
 2. His publisher sends `detections` and `frame_wh`. His recorded output has neither, so huddling

@@ -1,0 +1,48 @@
+{
+  "samples": 871,
+  "outcomes": {
+    "observed_id_change": {
+      "original_id": {
+        "no_box": 1,
+        "unverified_box": 1
+      },
+      "geometry": {
+        "correct": 1,
+        "unverified_box": 1
+      },
+      "geometry_and_appearance": {
+        "correct": 1,
+        "unverified_box": 1
+      }
+    },
+    "hidden_3s": {
+      "original_id": {
+        "correct": 1
+      },
+      "geometry": {
+        "correct": 1
+      },
+      "geometry_and_appearance": {
+        "correct": 1
+      }
+    }
+  },
+  "natural_changes": [
+    {
+      "reference": 2405,
+      "start": 113.68,
+      "end": 114.24,
+      "old_id": 14,
+      "true_new_id": 19,
+      "selected": 19
+    },
+    {
+      "reference": 2409,
+      "start": 269.8,
+      "end": 270.36,
+      "old_id": 41,
+      "true_new_id": 46,
+      "selected": 41
+    }
+  ]
+}
