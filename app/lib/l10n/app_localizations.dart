@@ -2558,6 +2558,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fan changes'**
   String get fanDecisions;
+
+  /// No description provided for @tabAssistant.
+  ///
+  /// In en, this message translates to:
+  /// **'Assistant'**
+  String get tabAssistant;
+
+  /// No description provided for @assistantIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about your farm. I answer only from the farm\'s own data, and I never change the fan.'**
+  String get assistantIntro;
+
+  /// No description provided for @assistantReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Read only'**
+  String get assistantReadOnly;
+
+  /// No description provided for @askTemperature.
+  ///
+  /// In en, this message translates to:
+  /// **'Current temperature'**
+  String get askTemperature;
+
+  /// No description provided for @askFan.
+  ///
+  /// In en, this message translates to:
+  /// **'Fan status'**
+  String get askFan;
+
+  /// No description provided for @askAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Active alerts'**
+  String get askAlerts;
+
+  /// No description provided for @askWhatToDo.
+  ///
+  /// In en, this message translates to:
+  /// **'What should I do now?'**
+  String get askWhatToDo;
+
+  /// No description provided for @askTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow\'s weather'**
+  String get askTomorrow;
+
+  /// No description provided for @assistantEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a question above.'**
+  String get assistantEmpty;
+
+  /// No description provided for @assistantLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the advice…'**
+  String get assistantLoading;
+
+  /// No description provided for @ansNoReading.
+  ///
+  /// In en, this message translates to:
+  /// **'I have no reading from the farm yet.'**
+  String get ansNoReading;
+
+  /// No description provided for @ansAir.
+  ///
+  /// In en, this message translates to:
+  /// **'The air in the pen is {temp} °C.'**
+  String ansAir(String temp);
+
+  /// No description provided for @ansBand.
+  ///
+  /// In en, this message translates to:
+  /// **'Today the chicks need {low} to {high} °C: {position}.'**
+  String ansBand(String low, String high, String position);
+
+  /// No description provided for @ansHumidity.
+  ///
+  /// In en, this message translates to:
+  /// **'Humidity is {rh} %.'**
+  String ansHumidity(String rh);
+
+  /// No description provided for @ansNoAir.
+  ///
+  /// In en, this message translates to:
+  /// **'No temperature can be trusted right now: the sensors have a problem.'**
+  String get ansNoAir;
+
+  /// No description provided for @ansLastReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Last reading {ago}.'**
+  String ansLastReading(String ago);
+
+  /// No description provided for @ansStale.
+  ///
+  /// In en, this message translates to:
+  /// **'Careful: the farm has not reported since {ago}. This may be out of date.'**
+  String ansStale(String ago);
+
+  /// No description provided for @ansStaleNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Careful: the farm is not reporting. This may be out of date.'**
+  String get ansStaleNever;
+
+  /// No description provided for @ansFanRuns.
+  ///
+  /// In en, this message translates to:
+  /// **'The fan runs at {pct} %.'**
+  String ansFanRuns(String pct);
+
+  /// No description provided for @ansFanStill.
+  ///
+  /// In en, this message translates to:
+  /// **'The fan is stopped.'**
+  String get ansFanStill;
+
+  /// No description provided for @ansFanRpm.
+  ///
+  /// In en, this message translates to:
+  /// **'It turns at {rpm} rpm.'**
+  String ansFanRpm(String rpm);
+
+  /// No description provided for @ansFanMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Mode: {mode}.'**
+  String ansFanMode(String mode);
+
+  /// No description provided for @ansFanReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'I cannot change the fan: use the Control tab for that.'**
+  String get ansFanReadOnly;
+
+  /// No description provided for @ansNoAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'No alert is open.'**
+  String get ansNoAlerts;
+
+  /// No description provided for @ansAlertCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One alert is open:} other{{count} alerts are open:}}'**
+  String ansAlertCount(int count);
+
+  /// No description provided for @ansAlertLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} ({priority}), since {ago}'**
+  String ansAlertLine(String name, String priority, String ago);
+
+  /// No description provided for @ansTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow: minimum {min} °C, maximum {max} °C.'**
+  String ansTomorrow(String min, String max);
+
+  /// No description provided for @todoTooHot.
+  ///
+  /// In en, this message translates to:
+  /// **'Too hot'**
+  String get todoTooHot;
+
+  /// No description provided for @todoTooCold.
+  ///
+  /// In en, this message translates to:
+  /// **'Too cold'**
+  String get todoTooCold;
+
+  /// No description provided for @todoNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'No live data'**
+  String get todoNoData;
+
+  /// No description provided for @todoAllClear.
+  ///
+  /// In en, this message translates to:
+  /// **'All is well'**
+  String get todoAllClear;
+
+  /// No description provided for @readAloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Read aloud'**
+  String get readAloud;
+
+  /// No description provided for @stopReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop reading'**
+  String get stopReading;
+
+  /// No description provided for @readAloudUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone has no voice for this language.'**
+  String get readAloudUnavailable;
+
+  /// No description provided for @spokenDegrees.
+  ///
+  /// In en, this message translates to:
+  /// **'degrees'**
+  String get spokenDegrees;
+
+  /// No description provided for @spokenPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'percent'**
+  String get spokenPercent;
 }
 
 class _AppLocalizationsDelegate

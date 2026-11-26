@@ -1,0 +1,200 @@
+# The app's Assistant tab: fixed answers to "What should I do now?", one list of steps per
+# situation. The assistant never writes free text and never commands the fan: it reads the farm's
+# data and shows these steps.
+#
+# Edit here, then regenerate the app's copy:
+#   python tools/assistant_config.py          (writes app/assets/assistant.json)
+#   python tools/assistant_config.py --check  (fails when the copy is out of date; also a test)
+#
+# Keys:
+#   - every alarm type of config/alarms.yaml (edge/tests/test_assistant_config.py checks it)
+#   - too_hot / too_cold: the air is outside the age band but no alarm is open yet
+#   - no_data: the phone has no live reading from the farm
+#   - all_clear: nothing to do
+# Each one: steps in English (en) and Arabic (ar), the same number, most urgent first.
+# Placeholder advice for the pilot: review it with the farm partner and the vet.
+
+recommendations:
+  fan_stopped:
+    en:
+      - "Go to the pen now: the fan is asked to run but does not turn."
+      - "Check the fan's 12 V supply and fuse, and that nothing blocks the blades."
+      - "If the pen is hot, open the pen's vents and make sure the drinkers are full."
+      - "Acknowledge the alert in the Alerts tab once you are on it."
+    ar:
+      - "اذهب إلى الحظيرة الآن: المروحة مطلوب منها أن تدور لكنها لا تدور."
+      - "تحقّق من تغذية المروحة 12 فولت ومن المصهر، ومن عدم وجود ما يعيق الشفرات."
+      - "إن كانت الحظيرة حارة، افتح فتحات التهوية وتأكد من امتلاء المشارب."
+      - "أكّد التنبيه في تبويب التنبيهات عندما تتكفّل به."
+  fan_stuck_on:
+    en:
+      - "The fan keeps running when it should stop: check that the chicks are not cold."
+      - "Check the fan's wiring and the controller box at your next visit."
+    ar:
+      - "المروحة تستمر في الدوران حين يجب أن تتوقف: تأكد أن الكتاكيت لا تشعر بالبرد."
+      - "تحقّق من توصيلات المروحة وصندوق التحكم في زيارتك القادمة."
+  power_loss:
+    en:
+      - "The 12 V supply is off: the farm runs on its battery."
+      - "Check the mains, the charger and its plug."
+      - "Watch the battery level until the power is back."
+    ar:
+      - "انقطعت تغذية 12 فولت: تعمل المزرعة على البطارية."
+      - "تحقّق من الكهرباء ومن الشاحن وقابسه."
+      - "راقب مستوى البطارية حتى تعود الكهرباء."
+  battery_low:
+    en:
+      - "Recharge the battery pack today."
+      - "Check that the charger is plugged in and its light is on."
+    ar:
+      - "أعد شحن البطارية اليوم."
+      - "تحقّق أن الشاحن موصول وأن ضوءه مضاء."
+  battery_critical:
+    en:
+      - "Recharge the battery now: the system stops when it is empty."
+      - "Until then, check the pen yourself: the fan may stop at any moment."
+    ar:
+      - "أعد شحن البطارية الآن: يتوقف النظام عندما تفرغ."
+      - "حتى ذلك الحين، راقب الحظيرة بنفسك: قد تتوقف المروحة في أي لحظة."
+  sensor_failure:
+    en:
+      - "No temperature can be trusted: the fan holds its last speed."
+      - "Check the two sensors' cables and that they are not wet or covered."
+      - "Use a thermometer in the pen until the sensors are back."
+    ar:
+      - "لا يمكن الوثوق بأي قراءة للحرارة: تحافظ المروحة على آخر سرعة."
+      - "تحقّق من أسلاك المستشعرين وأنهما غير مبللين أو مغطّيين."
+      - "استعمل ميزان حرارة في الحظيرة حتى تعود المستشعرات."
+  sensor_degraded:
+    en:
+      - "The two sensors disagree: the system uses the more reliable one."
+      - "Check that both sensors are clean, dry and at chick height."
+    ar:
+      - "المستشعران غير متطابقين: يستخدم النظام الأكثر موثوقية."
+      - "تحقّق أن المستشعرين نظيفان وجافّان وعلى ارتفاع الكتاكيت."
+  heat_emergency:
+    en:
+      - "Go to the pen now: the air is dangerously hot for the chicks."
+      - "Open the pen's vents and shade it from the sun."
+      - "Make sure the drinkers are full of fresh water."
+      - "Switch off or raise the farm's heat lamp if it is on."
+    ar:
+      - "اذهب إلى الحظيرة الآن: الهواء حار بشكل خطير على الكتاكيت."
+      - "افتح فتحات التهوية وظلّل الحظيرة من الشمس."
+      - "تأكد أن المشارب مليئة بماء نظيف."
+      - "أطفئ مصباح التدفئة أو ارفعه إن كان مشتعلًا."
+  cold_emergency:
+    en:
+      - "Go to the pen now: the air is dangerously cold for the chicks."
+      - "Check the farm's heat lamp: this system does not control heating."
+      - "Close the draughts around the pen."
+    ar:
+      - "اذهب إلى الحظيرة الآن: الهواء بارد بشكل خطير على الكتاكيت."
+      - "تحقّق من مصباح التدفئة: هذا النظام لا يتحكم في التدفئة."
+      - "أغلق تيارات الهواء حول الحظيرة."
+  heat_stress:
+    en:
+      - "The pen is warmer than the chicks need: the fan already runs faster."
+      - "Check that the drinkers are full."
+      - "Lower or switch off the heat lamp if it is on."
+    ar:
+      - "الحظيرة أدفأ مما تحتاجه الكتاكيت: المروحة تدور أسرع."
+      - "تحقّق أن المشارب مليئة."
+      - "اخفض مصباح التدفئة أو أطفئه إن كان مشتعلًا."
+  cold_stress:
+    en:
+      - "The pen is colder than the chicks need."
+      - "Check the farm's heat lamp: this system does not control heating."
+      - "Look whether the chicks huddle under the lamp."
+    ar:
+      - "الحظيرة أبرد مما تحتاجه الكتاكيت."
+      - "تحقّق من مصباح التدفئة: هذا النظام لا يتحكم في التدفئة."
+      - "انظر إن كانت الكتاكيت تتجمّع تحت المصباح."
+  high_humidity:
+    en:
+      - "The air is too damp: check the litter for wet spots."
+      - "Check that no drinker leaks."
+    ar:
+      - "الهواء رطب جدًا: تحقّق من وجود بقع مبللة في الفرشة."
+      - "تحقّق أن لا مشرب يسرّب الماء."
+  low_humidity:
+    en:
+      - "The air is very dry: check that the drinkers are full."
+    ar:
+      - "الهواء جاف جدًا: تحقّق أن المشارب مليئة."
+  edge_silent:
+    en:
+      - "The farm box sends nothing: the controller keeps the fan running on its own."
+      - "Check the farm box's power and its cable to the controller."
+    ar:
+      - "صندوق المزرعة لا يرسل شيئًا: يحافظ المتحكم على تشغيل المروحة وحده."
+      - "تحقّق من تغذية صندوق المزرعة ومن سلكه إلى المتحكم."
+  sms_unavailable:
+    en:
+      - "Alert text messages cannot be sent."
+      - "Check the gateway phone: switched on, on the farm's Wi-Fi, with credit."
+    ar:
+      - "لا يمكن إرسال رسائل التنبيه النصية."
+      - "تحقّق من هاتف البوابة: مشغّل، متصل بشبكة المزرعة، وفيه رصيد."
+  fallback_mode:
+    en:
+      - "The controller runs a simple thermostat on its own until the farm box is back."
+      - "Check the farm box's power and its cable to the controller."
+    ar:
+      - "يشغّل المتحكم منظّم حرارة بسيطًا وحده حتى يعود صندوق المزرعة."
+      - "تحقّق من تغذية صندوق المزرعة ومن سلكه إلى المتحكم."
+  manual_override:
+    en:
+      - "The fan is set by hand."
+      - "Put it back to automatic in the Control tab when you are done."
+    ar:
+      - "المروحة مضبوطة يدويًا."
+      - "أعدها إلى الوضع التلقائي في تبويب التحكم عند الانتهاء."
+  health_alert:
+    en:
+      - "The camera saw a chick behaving differently from the others."
+      - "Look at it in the Alerts tab, then in the pen: only you can judge."
+      - "If it looks sick, separate it and call the vet."
+    ar:
+      - "لاحظت الكاميرا كتكوتًا يتصرف بشكل مختلف عن الآخرين."
+      - "انظر إليه في تبويب التنبيهات ثم في الحظيرة: أنت وحدك من يستطيع الحكم."
+      - "إن بدا مريضًا، اعزله واتصل بالطبيب البيطري."
+  behaviour_not_climate:
+    en:
+      - "The chicks behave in a way the temperature does not explain."
+      - "Have a look at the pen: feed, water, light and noise."
+    ar:
+      - "تتصرف الكتاكيت بطريقة لا تفسّرها الحرارة."
+      - "ألقِ نظرة على الحظيرة: العلف والماء والضوء والضجيج."
+  too_hot:
+    en:
+      - "The air is above the chicks' band."
+      - "Check that the fan turns and that the drinkers are full."
+      - "Lower or switch off the heat lamp if it is on."
+    ar:
+      - "الهواء فوق المجال المناسب للكتاكيت."
+      - "تحقّق أن المروحة تدور وأن المشارب مليئة."
+      - "اخفض مصباح التدفئة أو أطفئه إن كان مشتعلًا."
+  too_cold:
+    en:
+      - "The air is below the chicks' band."
+      - "Check the farm's heat lamp: this system does not control heating."
+    ar:
+      - "الهواء تحت المجال المناسب للكتاكيت."
+      - "تحقّق من مصباح التدفئة: هذا النظام لا يتحكم في التدفئة."
+  no_data:
+    en:
+      - "I have no live reading from the farm, so I cannot advise."
+      - "Check this phone's internet, then the farm box's power."
+      - "If in doubt, go and look at the pen."
+    ar:
+      - "لا تصلني قراءة حيّة من المزرعة، لذا لا أستطيع أن أنصح."
+      - "تحقّق من إنترنت هذا الهاتف، ثم من تغذية صندوق المزرعة."
+      - "إن كنت في شك، اذهب وانظر إلى الحظيرة."
+  all_clear:
+    en:
+      - "Nothing to do: no alert is open and the air is in the chicks' band."
+      - "Keep your usual rounds: feed, water and litter."
+    ar:
+      - "لا شيء لتفعله: لا يوجد تنبيه مفتوح والهواء في المجال المناسب للكتاكيت."
+      - "واصل جولاتك المعتادة: العلف والماء والفرشة."

@@ -1482,4 +1482,145 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fanDecisions => 'Fan changes';
+
+  @override
+  String get tabAssistant => 'Assistant';
+
+  @override
+  String get assistantIntro =>
+      'Ask about your farm. I answer only from the farm\'s own data, and I never change the fan.';
+
+  @override
+  String get assistantReadOnly => 'Read only';
+
+  @override
+  String get askTemperature => 'Current temperature';
+
+  @override
+  String get askFan => 'Fan status';
+
+  @override
+  String get askAlerts => 'Active alerts';
+
+  @override
+  String get askWhatToDo => 'What should I do now?';
+
+  @override
+  String get askTomorrow => 'Tomorrow\'s weather';
+
+  @override
+  String get assistantEmpty => 'Tap a question above.';
+
+  @override
+  String get assistantLoading => 'Loading the advice…';
+
+  @override
+  String get ansNoReading => 'I have no reading from the farm yet.';
+
+  @override
+  String ansAir(String temp) {
+    return 'The air in the pen is $temp °C.';
+  }
+
+  @override
+  String ansBand(String low, String high, String position) {
+    return 'Today the chicks need $low to $high °C: $position.';
+  }
+
+  @override
+  String ansHumidity(String rh) {
+    return 'Humidity is $rh %.';
+  }
+
+  @override
+  String get ansNoAir =>
+      'No temperature can be trusted right now: the sensors have a problem.';
+
+  @override
+  String ansLastReading(String ago) {
+    return 'Last reading $ago.';
+  }
+
+  @override
+  String ansStale(String ago) {
+    return 'Careful: the farm has not reported since $ago. This may be out of date.';
+  }
+
+  @override
+  String get ansStaleNever =>
+      'Careful: the farm is not reporting. This may be out of date.';
+
+  @override
+  String ansFanRuns(String pct) {
+    return 'The fan runs at $pct %.';
+  }
+
+  @override
+  String get ansFanStill => 'The fan is stopped.';
+
+  @override
+  String ansFanRpm(String rpm) {
+    return 'It turns at $rpm rpm.';
+  }
+
+  @override
+  String ansFanMode(String mode) {
+    return 'Mode: $mode.';
+  }
+
+  @override
+  String get ansFanReadOnly =>
+      'I cannot change the fan: use the Control tab for that.';
+
+  @override
+  String get ansNoAlerts => 'No alert is open.';
+
+  @override
+  String ansAlertCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count alerts are open:',
+      one: 'One alert is open:',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ansAlertLine(String name, String priority, String ago) {
+    return '$name ($priority), since $ago';
+  }
+
+  @override
+  String ansTomorrow(String min, String max) {
+    return 'Tomorrow: minimum $min °C, maximum $max °C.';
+  }
+
+  @override
+  String get todoTooHot => 'Too hot';
+
+  @override
+  String get todoTooCold => 'Too cold';
+
+  @override
+  String get todoNoData => 'No live data';
+
+  @override
+  String get todoAllClear => 'All is well';
+
+  @override
+  String get readAloud => 'Read aloud';
+
+  @override
+  String get stopReading => 'Stop reading';
+
+  @override
+  String get readAloudUnavailable =>
+      'This phone has no voice for this language.';
+
+  @override
+  String get spokenDegrees => 'degrees';
+
+  @override
+  String get spokenPercent => 'percent';
 }

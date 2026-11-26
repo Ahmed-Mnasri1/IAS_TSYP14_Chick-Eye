@@ -45,6 +45,7 @@ dependencies:
   video_player: ^2.14.1
   http: ^1.6.0
   shared_preferences: ^2.5.6
+  flutter_tts: ^4.2.5
 
 dev_dependencies:
   flutter_test:
@@ -99,6 +100,11 @@ flutter:
           weight: 700
         - asset: assets/fonts/tajawal/Tajawal-ExtraBold.ttf
           weight: 800
+
+  # The Assistant tab's fixed advice, generated from config/assistant.yaml
+  # (python tools/assistant_config.py).
+  assets:
+    - assets/assistant.json
 
   # To add assets to your application, add an assets section, like this:
   # assets:

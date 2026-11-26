@@ -1502,4 +1502,144 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get fanDecisions => 'تغييرات المروحة';
+
+  @override
+  String get tabAssistant => 'المساعد';
+
+  @override
+  String get assistantIntro =>
+      'اسأل عن مزرعتك. أجيب فقط من بيانات المزرعة نفسها، ولا أغيّر المروحة أبدًا.';
+
+  @override
+  String get assistantReadOnly => 'للقراءة فقط';
+
+  @override
+  String get askTemperature => 'الحرارة الآن';
+
+  @override
+  String get askFan => 'حالة المروحة';
+
+  @override
+  String get askAlerts => 'التنبيهات المفتوحة';
+
+  @override
+  String get askWhatToDo => 'ماذا أفعل الآن؟';
+
+  @override
+  String get askTomorrow => 'طقس الغد';
+
+  @override
+  String get assistantEmpty => 'اضغط على سؤال في الأعلى.';
+
+  @override
+  String get assistantLoading => 'جارٍ تحميل النصائح…';
+
+  @override
+  String get ansNoReading => 'لم تصلني بعد أي قراءة من المزرعة.';
+
+  @override
+  String ansAir(String temp) {
+    return 'حرارة الهواء في الحظيرة $temp درجة.';
+  }
+
+  @override
+  String ansBand(String low, String high, String position) {
+    return 'تحتاج الكتاكيت اليوم من $low إلى $high درجة: $position.';
+  }
+
+  @override
+  String ansHumidity(String rh) {
+    return 'الرطوبة $rh بالمئة.';
+  }
+
+  @override
+  String get ansNoAir =>
+      'لا يمكن الوثوق بأي قراءة للحرارة الآن: في المستشعرات مشكلة.';
+
+  @override
+  String ansLastReading(String ago) {
+    return 'آخر قراءة $ago.';
+  }
+
+  @override
+  String ansStale(String ago) {
+    return 'انتبه: المزرعة لم ترسل شيئًا منذ $ago. قد تكون هذه المعلومات قديمة.';
+  }
+
+  @override
+  String get ansStaleNever =>
+      'انتبه: المزرعة لا ترسل. قد تكون هذه المعلومات قديمة.';
+
+  @override
+  String ansFanRuns(String pct) {
+    return 'المروحة تدور بنسبة $pct بالمئة.';
+  }
+
+  @override
+  String get ansFanStill => 'المروحة متوقفة.';
+
+  @override
+  String ansFanRpm(String rpm) {
+    return 'تدور بسرعة $rpm دورة في الدقيقة.';
+  }
+
+  @override
+  String ansFanMode(String mode) {
+    return 'الوضع: $mode.';
+  }
+
+  @override
+  String get ansFanReadOnly =>
+      'لا أستطيع تغيير المروحة: استعمل تبويب التحكم لذلك.';
+
+  @override
+  String get ansNoAlerts => 'لا يوجد أي تنبيه مفتوح.';
+
+  @override
+  String ansAlertCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'عدد التنبيهات المفتوحة: $count',
+      one: 'يوجد تنبيه واحد مفتوح:',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ansAlertLine(String name, String priority, String ago) {
+    return '$name ($priority)، منذ $ago';
+  }
+
+  @override
+  String ansTomorrow(String min, String max) {
+    return 'غدًا: الحد الأدنى $min درجة، والحد الأقصى $max درجة.';
+  }
+
+  @override
+  String get todoTooHot => 'حار جدًا';
+
+  @override
+  String get todoTooCold => 'بارد جدًا';
+
+  @override
+  String get todoNoData => 'لا توجد بيانات حيّة';
+
+  @override
+  String get todoAllClear => 'كل شيء على ما يرام';
+
+  @override
+  String get readAloud => 'اقرأ بصوت عالٍ';
+
+  @override
+  String get stopReading => 'أوقف القراءة';
+
+  @override
+  String get readAloudUnavailable => 'لا يوجد في هذا الهاتف صوت لهذه اللغة.';
+
+  @override
+  String get spokenDegrees => 'درجة';
+
+  @override
+  String get spokenPercent => 'بالمئة';
 }

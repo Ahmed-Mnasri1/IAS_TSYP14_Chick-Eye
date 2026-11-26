@@ -11,9 +11,11 @@ import '../models/zone_state.dart';
 import '../services/camera_client.dart';
 import '../services/farm_data.dart';
 import '../services/link_status.dart';
+import '../services/speaker.dart';
 import '../theme/app_theme.dart';
 import '../widgets/offline_banner.dart';
 import 'alerts_screen.dart';
+import 'assistant_screen.dart';
 import 'camera_screen.dart';
 import 'control_screen.dart';
 import 'event_detail_screen.dart';
@@ -31,7 +33,7 @@ const _deliveryWindow = Duration(hours: 24);
 /// How many readings the Live tab keeps in memory for its trend lines.
 const _recentMax = 60;
 
-enum HomeTab { live, camera, alerts, history, control }
+enum HomeTab { live, camera, alerts, history, control, assistant }
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
@@ -46,6 +48,7 @@ class HomeScreen extends StatefulWidget {
     this.initialTab = HomeTab.live,
     this.language = 'en',
     this.onLanguage,
+    this.speaker,
   });
 
   final FarmData repo;
@@ -62,6 +65,9 @@ class HomeScreen extends StatefulWidget {
   /// en or ar; the menu switches it.
   final String language;
   final ValueChanged<String>? onLanguage;
+
+  /// The Assistant's read-aloud (the phone's voice when null).
+  final Speaker? speaker;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -271,6 +277,18 @@ class _HomeScreenState extends State<HomeScreen> {
         isFarmer: _isFarmer,
         enabled: link.commandsAllowed,
       ),
+      // read only: it gets the data, not the repository, so it cannot send a command
+      if (_opened.contains(HomeTab.assistant.index))
+        AssistantScreen(
+          state: _zone?.state,
+          link: link,
+          events: _events,
+          weather: _weather,
+          now: now,
+          speaker: widget.speaker,
+        )
+      else
+        const SizedBox.shrink(),
     ];
     final demo = widget.repo.isDemo;
     final l = context.l;
@@ -415,6 +433,12 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: const Icon(Icons.tune_outlined),
             selectedIcon: const Icon(Icons.tune),
             label: l.tabControl,
+          ),
+          NavigationDestination(
+            key: const Key('tab_assistant'),
+            icon: const Icon(Icons.support_agent_outlined),
+            selectedIcon: const Icon(Icons.support_agent),
+            label: l.tabAssistant,
           ),
         ],
       ),

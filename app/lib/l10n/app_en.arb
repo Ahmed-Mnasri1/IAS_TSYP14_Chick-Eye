@@ -1047,5 +1047,133 @@
     }
   },
   "whyNone": "No decision recorded yet.",
-  "fanDecisions": "Fan changes"
+  "fanDecisions": "Fan changes",
+  "tabAssistant": "Assistant",
+  "assistantIntro": "Ask about your farm. I answer only from the farm's own data, and I never change the fan.",
+  "assistantReadOnly": "Read only",
+  "askTemperature": "Current temperature",
+  "askFan": "Fan status",
+  "askAlerts": "Active alerts",
+  "askWhatToDo": "What should I do now?",
+  "askTomorrow": "Tomorrow's weather",
+  "assistantEmpty": "Tap a question above.",
+  "assistantLoading": "Loading the advice…",
+  "ansNoReading": "I have no reading from the farm yet.",
+  "ansAir": "The air in the pen is {temp} °C.",
+  "@ansAir": {
+    "placeholders": {
+      "temp": {
+        "type": "String"
+      }
+    }
+  },
+  "ansBand": "Today the chicks need {low} to {high} °C: {position}.",
+  "@ansBand": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      },
+      "position": {
+        "type": "String"
+      }
+    }
+  },
+  "ansHumidity": "Humidity is {rh} %.",
+  "@ansHumidity": {
+    "placeholders": {
+      "rh": {
+        "type": "String"
+      }
+    }
+  },
+  "ansNoAir": "No temperature can be trusted right now: the sensors have a problem.",
+  "ansLastReading": "Last reading {ago}.",
+  "@ansLastReading": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "ansStale": "Careful: the farm has not reported since {ago}. This may be out of date.",
+  "@ansStale": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "ansStaleNever": "Careful: the farm is not reporting. This may be out of date.",
+  "ansFanRuns": "The fan runs at {pct} %.",
+  "@ansFanRuns": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "ansFanStill": "The fan is stopped.",
+  "ansFanRpm": "It turns at {rpm} rpm.",
+  "@ansFanRpm": {
+    "placeholders": {
+      "rpm": {
+        "type": "String"
+      }
+    }
+  },
+  "ansFanMode": "Mode: {mode}.",
+  "@ansFanMode": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "ansFanReadOnly": "I cannot change the fan: use the Control tab for that.",
+  "ansNoAlerts": "No alert is open.",
+  "ansAlertCount": "{count, plural, =1{One alert is open:} other{{count} alerts are open:}}",
+  "@ansAlertCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ansAlertLine": "{name} ({priority}), since {ago}",
+  "@ansAlertLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "priority": {
+        "type": "String"
+      },
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "ansTomorrow": "Tomorrow: minimum {min} °C, maximum {max} °C.",
+  "@ansTomorrow": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "todoTooHot": "Too hot",
+  "todoTooCold": "Too cold",
+  "todoNoData": "No live data",
+  "todoAllClear": "All is well",
+  "readAloud": "Read aloud",
+  "stopReading": "Stop reading",
+  "readAloudUnavailable": "This phone has no voice for this language.",
+  "spokenDegrees": "degrees",
+  "spokenPercent": "percent"
 }

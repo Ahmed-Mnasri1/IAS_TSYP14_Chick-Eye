@@ -44,7 +44,13 @@ right to left, with the bundled Tajawal font (`assets/fonts/tajawal/`, SIL OFL),
 * **Not translated:** the SMS from the controller (`firmware/`) stay in English. The name under the launcher
   icon follows the phone's language, not the app's (`android/app/src/main/res/values-ar/strings.xml`).
 * **Adding a text:** add it to both `.arb` files; for an alert type also to `shared/i18n/alerts_ar.json`
-  (the backend and app tests fail until they agree).
+  (the backend and app tests fail until they agree). A new alarm type also needs its "What should I do now?"
+  steps in `config/assistant.yaml`, then `python tools/assistant_config.py` (the edge test fails until then).
+
+**Assistant tab** (read only): preset questions answered from the farm's data already on screen, the fixed
+advice of `config/assistant.yaml` (bundled as `assets/assistant.json`) and a read-aloud button using the
+phone's own voice (`flutter_tts`; Arabic needs an Arabic text-to-speech voice installed on the phone). It is
+given the data, not the repository, so it cannot send a command.
 
 A banner shows when the farm or the phone is offline, and commands are disabled meanwhile.
 Commands are sent in a Firestore transaction so that one made offline fails instead of being
