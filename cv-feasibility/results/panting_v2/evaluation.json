@@ -1,0 +1,103 @@
+{
+  "training_hard_rest_negatives": 288,
+  "training_windows": 6257,
+  "test_windows": 5629,
+  "positive_test_windows": 44,
+  "validation_candidate": {
+    "threshold": 0.028602154329419156,
+    "confirmed": 13,
+    "unmatched": 177,
+    "missed": 13,
+    "event_recall": 0.5,
+    "observed_camera_hours": 0.45444444444444443,
+    "false_reviews_per_observed_camera_hour": 389.4865525672372,
+    "met_validation_goal": false
+  },
+  "validation_baseline": {
+    "threshold": 0.5528349161148071,
+    "confirmed": 13,
+    "unmatched": 40,
+    "missed": 13,
+    "event_recall": 0.5,
+    "observed_camera_hours": 0.45444444444444443,
+    "false_reviews_per_observed_camera_hour": 88.0195599022005,
+    "met_validation_goal": false
+  },
+  "test_candidate": {
+    "confirmed": 2,
+    "unmatched": 300,
+    "missed": 1,
+    "event_recall": 0.6666666666666666,
+    "observed_camera_hours": 0.16666666666666666,
+    "false_reviews_per_observed_camera_hour": 1800.0,
+    "threshold": 0.028602154329419156,
+    "average_precision": 0.023955186363796087,
+    "precision": 0.011487115802545793,
+    "recall": 0.8409090909090909,
+    "rest_false_windows": 2139
+  },
+  "test_v1_original": {
+    "confirmed": 2,
+    "unmatched": 136,
+    "missed": 1,
+    "event_recall": 0.6666666666666666,
+    "observed_camera_hours": 0.16666666666666666,
+    "false_reviews_per_observed_camera_hour": 816.0,
+    "threshold": 0.3361669234175102,
+    "average_precision": 0.1192282512804629,
+    "precision": 0.029992684711046085,
+    "recall": 0.9318181818181818,
+    "rest_false_windows": 1035
+  },
+  "test_v1_recalibrated": {
+    "confirmed": 2,
+    "unmatched": 90,
+    "missed": 1,
+    "event_recall": 0.6666666666666666,
+    "observed_camera_hours": 0.16666666666666666,
+    "false_reviews_per_observed_camera_hour": 540.0,
+    "threshold": 0.5528349161148071,
+    "average_precision": 0.1192282512804629,
+    "precision": 0.037460978147762745,
+    "recall": 0.8181818181818182,
+    "rest_false_windows": 722
+  },
+  "negative_action_counts": {
+    "inactive": {
+      "windows": 3054,
+      "original_flags": 879,
+      "recalibrated_flags": 618,
+      "candidate_flags": 1836
+    },
+    "sleeping": {
+      "windows": 632,
+      "original_flags": 156,
+      "recalibrated_flags": 104,
+      "candidate_flags": 303
+    },
+    "resting": {
+      "windows": 0,
+      "original_flags": 0,
+      "recalibrated_flags": 0,
+      "candidate_flags": 0
+    },
+    "eat": {
+      "windows": 717,
+      "original_flags": 84,
+      "recalibrated_flags": 56,
+      "candidate_flags": 388
+    },
+    "drink": {
+      "windows": 225,
+      "original_flags": 23,
+      "recalibrated_flags": 13,
+      "candidate_flags": 112
+    },
+    "preening": {
+      "windows": 315,
+      "original_flags": 60,
+      "recalibrated_flags": 41,
+      "candidate_flags": 202
+    }
+  }
+}
