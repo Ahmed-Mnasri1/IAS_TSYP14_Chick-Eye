@@ -56,6 +56,8 @@ Remplace `i2c_scan` par le nom du test indiqué à chaque étape. Quitte le moni
 
 ![Vue d'ensemble du système](01_vue_ensemble.png)
 
+Le circuit complet et chaque branche (alimentation et masse, sondes, ventilateur, mesure du pack, Pi) sur une seule page, avec la table des broches et l'ordre de montage : [`pilot_wiring.html`](pilot_wiring.html), à ouvrir dans un navigateur.
+
 ## 3. Table des broches
 
 | Composant | Broche du composant | Broche ESP32 | Couleur du fil | Note |
@@ -215,6 +217,8 @@ edge/.venv/Scripts/python docs/wiring/make_pdf.py
 ```
 
 `make_diagrams.py` écrit aussi la carte de câblage corrigée dans `materiels/wiring_map.png`.
+
+La page `pilot_wiring.html` se refait avec `edge/.venv/Scripts/python docs/wiring/make_wiring_page.py` (texte de la page dans `wiring_page_template.html`).
 
 ## Annexe : pièces facultatives
 
