@@ -50,7 +50,7 @@ flowchart LR
     BAT["2 × 18650 + TP4056 + MT3608"]
   end
 
-  subgraph EDGE["Raspberry Pi 4 (2 Go)"]
+  subgraph EDGE["Raspberry Pi 4 (8 Go)"]
     VIS["Vision : détection,<br/>halètement, regroupement, dispersion"]
     SCORE["Score de stress (mode C)<br/>correction bornée ±1"]
     MQTT["Mosquitto (local)"]
@@ -90,7 +90,7 @@ Reprise de la liste du prototype. Aucune pièce nouvelle n'est ajoutée ici. Deu
 
 | # | Composant | Référence | Rôle |
 |---|---|---|---|
-| 1 | Ordinateur embarqué | Raspberry Pi 4 Model B, 2 Go | Vision, MQTT, journal, passerelle cloud |
+| 1 | Ordinateur embarqué | Raspberry Pi 4 Model B, 8 Go (déjà acquis) | Vision, MQTT, journal, passerelle cloud |
 | 2 | Microcontrôleur | ESP32-DevKitC-32E | Régulation mode A, sécurité, détection de coupure, SMS |
 | 3 | Caméra | Module 5 MP OV5647 (CSI) | Observation continue de l'enclos |
 | 4 | Nappe + support | Nappe CSI 50 cm + support réglable | Caméra à ~1 m au-dessus de l'enclos |
@@ -249,7 +249,7 @@ tâche supervision (1 s):
 
 **Limite de résolution (proposition, à vérifier sur image réelle).** À 1 m, en 2592 px pour environ 1 m de champ, un bec de poussin d'environ 1 cm fait environ 25 px. C'est juste assez pour un classifieur. En 1296 px, il n'en fait qu'environ 12. D'où les recadrages en pleine résolution.
 
-**Puissance de calcul.** Le Raspberry Pi 4 (2 Go) n'a pas été évalué pour cette charge. Le chiffre de référence (≈ 11 images/s) concerne un Raspberry Pi 5. Si le Pi 4 ne suit pas, la note prévoit une variante : la vidéo est traitée sur un ordinateur portable, et l'ESP32 garde la commande.
+**Puissance de calcul (mesurée en novembre 2026).** Sur notre Raspberry Pi 4 Model B 8 Go, YOLO11n (NCNN) avec suivi traite 1,12 image/s en 640 px et 1,47 image/s en 480 px, avec environ 225 poussins par image. La vision utilise 570 à 770 Mo de RAM (`cv-feasibility/README.md`). Cela suffit pour les indices du troupeau (une image toutes les 5 à 10 s), pas pour suivre chaque poussin (environ 5 images/s). Un refroidissement actif est nécessaire : sans ventilateur, le processeur atteint 75 °C en moins d'une minute à 1 image/s. Un Raspberry Pi 5 de 1 Go a été écarté : l'ensemble vision, Mosquitto, agent, API et passerelle demande environ 1,2 à 1,7 Go (estimation), ce qui imposerait un swap sur la carte SD. Pour le suivi individuel, la note garde une variante : la vidéo est traitée sur un ordinateur portable, et l'ESP32 garde la commande.
 
 ### 🔁 4.3 Communication ESP32 ↔ Raspberry Pi (proposition)
 
@@ -728,7 +728,7 @@ Avec 5 poussins sur une dizaine de jours, les résultats sont **décrits sans te
 
 | # | Décision | Options |
 |---|---|---|
-| E1 | Le Raspberry Pi 4 (2 Go) suffit-il pour la vision ? | Mesurer tôt. Sinon, variante de la note : vision sur un portable, ESP32 pour la commande |
+| E1 | Le Raspberry Pi 4 (8 Go) suffit-il pour la vision ? | **Mesuré (novembre 2026)** : oui pour les indices du troupeau, en 480 px, une image toutes les 5 à 10 s, avec refroidissement actif. Non pour le suivi de chaque poussin : vision sur un portable, ou plus tard un Pi 5 avec accélérateur Hailo |
 | E2 | Liaison ESP32 ↔ Pi | Série par le câble USB de l'ESP32 (provisoire) |
 | E3 | Type de ventilateur | 4 fils PWM (provisoire) : il donne le tachymètre et le PWM sans MOSFET |
 | E4 | Valeurs de `PWM_min`, des paliers, de l'hystérésis et du temps d'attente | Calibration sur banc (phase 1) |

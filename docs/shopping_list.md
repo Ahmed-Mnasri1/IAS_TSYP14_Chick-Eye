@@ -22,7 +22,8 @@ the ESP32 on the phone's Wi-Fi hotspot. Already tested: test SMS Delivered in ab
 | Microcontroller | **ESP32-DevKitC V4** (ESP32-WROOM-32E), genuine | 1 | 1 | Safety loop, fan control, battery watch, SMS through the phone. Works alone if the Pi or the internet is lost. A clone may lack the USB diode D3 (guide, step 3) |
 | T/RH sensor | SHT31 (GY-SHT31-D) | 1 | 1 | Control probe s1 at chick level, I²C 0x44, powered from 3V3 |
 | T/RH sensor | DHT22 / AM2302, 3-pin module | 1 | 1 | Second probe s2, fused with the SHT31 so that a bad probe is detected. Powered from 3V3 |
-| Edge computer | Raspberry Pi 4, 2 GB or more, 32 GB microSD | 1 | 0 | Agent, MQTT broker, log, cloud bridge, camera stream (D4, provisional) |
+| Edge computer | Raspberry Pi 4 Model B **8 GB** (already owned), 32 GB microSD | 1 | 0 | Agent, MQTT broker, log, cloud bridge, camera stream. The board is settled; where vision runs is D4, provisional |
+| Pi cooling | Heatsinks plus a 5 V fan, or a heatsink case with a fan | 1 | 0 | Without a fan, the CPU reached 75 °C in under a minute of vision at 1 fps (`cv-feasibility/README.md`). Keep the Pi outside the heated box |
 | Pi power | USB-C PD power bank, **5 V / 3 A**, 20,000 mAh | 1 | 0 | Its own supply, never joined to the buck's 5 V. About 15–20 h: recharge daily. Check `vcgencmd get_throttled` = `0x0` |
 | USB cable | USB-A to micro-USB, data capable | 1 | 1 | ESP32 to Pi link, and flashing |
 

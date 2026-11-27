@@ -92,7 +92,7 @@ mortality gain is claimed anywhere.
 | `health_alerts` with `track_id` and `clip_url` | Ahmed | **Missing** | none | The immobility flag exists but is not baselined (the README shows it flagging resting birds). |
 | Panting detection | Ahmed | **Missing** | Poster §5 and §8 list panting | `anomaly-detection-plan.md` §4.1 rates it "optional, needs a close camera". |
 | Zaghouan dataset, local fine-tune, day-split evaluation | Ahmed + Ala | Planned | `anomaly-detection-plan.md` §5–6 | Needs filming consent. |
-| Edge-board deployment (Raspberry Pi) | Ahmed | **Missing** | Only laptop timing; the Raspberry Pi 5 figure comes from the literature (`cv-feasibility/README.md`) | The French note budgets a Raspberry Pi 4 (2 GB), which has not been benchmarked. |
+| Edge-board deployment (Raspberry Pi) | Ahmed | **Partial** | Raspberry Pi 4B 8 GB benchmarked on 12 Nov 2026 (`cv-feasibility/results/pi4_benchmark/`), plus 10-minute replays and a two-camera soak test (`cv-feasibility/results/latest_replay_report.md`) | Flock indices fit: 1.12 fps at 640 px with tracking, 570–770 MB of RAM. Per-bird tracking (about 5 fps) does not. Needs active cooling. The Pi is not yet set up as the permanent farm box (services at boot). |
 | Image-quality gate (lighting jumps → suppress behaviour alarms) | Ahmed | **Missing** (recommended) | `cv-feasibility/README.md` ("Data-quality gating is required") | |
 
 **Housekeeping.**
@@ -130,7 +130,7 @@ unresolved decision in §4.3.
 | Heating | The poster (§1, §8) and the project note (version A) include a "regulated heat source with an independent backup thermostat". The simulator models an 8 kW farm heater (`edge/spg/sim/house.py`) and a `heater_failure_night` scenario. | **There is no heater.** | With no heat source, cold is the main winter risk, and the fan can only reduce heat loss. The system can only hold minimum ventilation and alert. The simulator's heater, the `heater_failure_night` scenario and the "check heater" alarm text in `safety.py` describe hardware that does not exist. |
 | Pilot size | Project note and poster: **5 chicks, 0.5 m² pen, 2 weeks** | `config/farm.yaml`: **300 birds**, placement on 2026-11-16 | Changes the house model, the vision density, the fan sizing and the min-vent numbers. |
 | Fans | Project note: "1 to 2 × 12 V exhaust fans" | Constraint: one fan | A single fan means one actuator channel and no redundancy. Whether it is 12 V DC or mains AC decides PWM vs relay (§3.2). |
-| Edge hardware | Project note budget: Raspberry Pi 4 (2 GB). Alternative in the note: an ESP32 plus an existing PC. | `docs/architecture.md`: ESP32 + edge box (Raspberry Pi or laptop) | The edge box must run Mosquitto, the agent, the API, the bridge and possibly YOLO. A Raspberry Pi 4 with 2 GB is not benchmarked for this. |
+| Edge hardware | Project note budget: Raspberry Pi 4 (2 GB). Alternative in the note: an ESP32 plus an existing PC. The team now uses a Raspberry Pi 4B **8 GB** (owned and benchmarked). | `docs/architecture.md`: ESP32 + edge box (Raspberry Pi or laptop) | The edge box must run Mosquitto, the agent, the API, the bridge and possibly YOLO: about 1.2–1.7 GB together (estimate; vision measured at 570–770 MB). The 8 GB Pi 4B has room. A 1 GB Raspberry Pi 5 was ruled out: it would need swap on the SD card. |
 | "L1/L2/L3" naming | Poster §8 and anomaly plan: ISA-95 levels (L0 sensors, L1 deterministic controller, L2 AI supervisor, L3 app) | Brief and code: agent levels (L1 rules, L2 predictive, L3 behaviour) | The same labels mean different things. This document writes **"agent L1/L2/L3"** for intelligence levels and **"ISA-95 level n"** for the control hierarchy. |
 | Disease and health | Project note: health signs are an extension, never a diagnosis | Brief: `health_alerts` with farmer confirm/reject | Consistent, as long as health alerts stay advisory events and never drive the fan. |
 
@@ -736,8 +736,10 @@ are added here.
 8. **Scale.** The pilot pen size (5 chicks or 300 birds) changes everything on the vision side.
    - 5 chicks: counts and huddling become trivial, while tracking and statistics become weak.
    - 300 birds: closer to the PIO density.
-9. **Compute budget.** If vision shares the edge box with the broker, the API and the bridge, it must
-   be benchmarked on the actual board. Only a laptop and a literature Raspberry Pi 5 figure exist.
+9. **Compute budget.** Measured on the actual board, the Raspberry Pi 4B 8 GB (12 Nov 2026,
+   `cv-feasibility/results/pi4_benchmark/`): vision alone takes 1.12 fps at 640 px with tracking
+   and 570–770 MB of RAM. Running it next to the broker, the API and the bridge has not been measured
+   yet; the RAM estimate for the whole stack is 1.2–1.7 GB.
 
 ---
 
@@ -775,7 +777,7 @@ chicks arrive: backup thermostat, power-cut alert") drives priorities P0–P3.
 | R6 | Firebase Spark limits: quotas, no Functions, Storage | No server-side offline watchdog; quota stalls | Downsample. Decide D6. Clips on the edge. |
 | R7 | Pilot size inconsistent (5 chicks vs 300 birds) | Wrong model, thresholds and vision expectations | D1 before P0 is closed |
 | R8 | Behaviour indices unreliable (resting birds, ID switches, lighting, feeders and drinkers) | False alarms or wrong L3 actions | L3 bounded to ±1 stage, never alone, never on the cold side. Shadow mode first. Quality gate. |
-| R9 | Vision compute on a Raspberry Pi 4 (2 GB) alongside the broker, API and bridge | Missed deadlines, swapping | Benchmark early. Fall back to the laptop for vision (option in the project note). |
+| R9 | Vision compute on the Raspberry Pi 4B (8 GB) alongside the broker, API and bridge | Missed deadlines, overheating | **Measured**: flock indices fit at 480 px, one frame every 5–10 s, with no throttling; RAM is not the limit. Active cooling required. Per-bird tracking falls back to the laptop (option in the project note). |
 | R10 | Simulator uncalibrated, placeholder age curve | Thresholds tuned to a model, not to the pen | Recalibrate from the first days of observation-only logs (project note phase "days 1–4"). Use the strain guide. |
 | R11 | Remote fan command is a safety-relevant attack surface | Misuse of manual mode | Roles, Firestore rules, command TTL, and ESP32 hard limits (cold lockout in manual) |
 | R12 | Only 5 birds and 2 weeks (if D1 = pen) | No statistical claims | Already accepted in the project note: describe the results without statistical tests. Report n next to every rate. |
@@ -787,7 +789,7 @@ chicks arrive: backup thermostat, power-cut alert") drives priorities P0–P3.
 | D1 | Pilot scale | 5-chick pen (project note, poster) vs 300 birds (`config/farm.yaml`) | Ala + partner | P0, house model, vision |
 | D2 | How chicks are kept warm when the project has no heater | Partner's existing brooder or thermostat (outside our control), or the project adds a heater later (§3.0) | Partner | Cold safety, scenarios |
 | D3 | Fan type | **Decided 2026-11-12**: one 12 V DC 4-wire PWM fan with tachometer (80 or 92 mm), relay on its 12 V line. Model to be recorded when bought | Ala | Firmware, min-vent logic |
-| D4 | Edge board | Raspberry Pi 4 2 GB / Raspberry Pi 5 / laptop; vision on the same board or not | Ala + Ahmed | P1, P7 |
+| D4 | Edge board | Board: **Raspberry Pi 4B 8 GB** (owned and benchmarked; a 1 GB Raspberry Pi 5 lacks RAM for the full stack). Still open: vision on the same board or on the laptop | Ala + Ahmed | P1, P7 |
 | D5 | Connectivity | Farm Wi-Fi or 4G router. Pilot SMS: **decided 2026-11-12**, an Android phone as SMS gateway (SMSGate, local server, ESP32 on its hotspot), no GSM module; SIM800L or A7670E later (D10 in `ROADMAP.md`) | Partner | SMS, app |
 | D6 | Farm-offline detection | App-side banner only / Blaze plan / external scheduler | Ala | P4 |
 | D7 | Firebase role model | owner / operator / viewer; who may use manual control | Ala + partner | Rules, app |
