@@ -1,0 +1,200 @@
+{
+ "label": "SIMULATION",
+ "experiment": "E1 closed-loop verification under airflow faults",
+ "house": "commercial section, 1000 birds (experiments/common.py COMMERCIAL_PER_1000)",
+ "fault_duration_h": 3.0,
+ "twin": {
+  "param_error": 0.15,
+  "horizon_s": 900.0,
+  "cusum_k": 0.157,
+  "cusum_h": 2.7,
+  "calibration_days": 12,
+  "residual_mean": 0.022,
+  "residual_sd": 0.135
+ },
+ "detection": {
+  "belt_snap (flow x0.05)": {
+   "tach": {
+    "detected_pct": 0.0,
+    "latency_s": {
+     "n": 0
+    }
+   },
+   "climate": {
+    "detected_pct": 83.3,
+    "latency_s": {
+     "n": 10,
+     "mean": 4278.3,
+     "median": 3684.22,
+     "p05": 581.34,
+     "p95": 10402.74,
+     "min": 581.34,
+     "max": 10402.74
+    }
+   },
+   "behaviour": {
+    "detected_pct": 25.0,
+    "latency_s": {
+     "n": 3,
+     "mean": 2813.98,
+     "median": 1804.16,
+     "p05": 1379.84,
+     "p95": 5257.93,
+     "min": 1379.84,
+     "max": 5257.93
+    }
+   },
+   "twin": {
+    "detected_pct": 83.3,
+    "latency_s": {
+     "n": 10,
+     "mean": 5185.35,
+     "median": 4877.08,
+     "p05": 3097.93,
+     "p95": 8493.54,
+     "min": 3097.93,
+     "max": 8493.54
+    }
+   },
+   "max_felt_err_c": {
+    "n": 12,
+    "mean": 5.04,
+    "median": 4.93,
+    "p05": 2.35,
+    "p95": 7.59,
+    "min": 1.75,
+    "max": 7.97
+   }
+  },
+  "severe (flow x0.25)": {
+   "tach": {
+    "detected_pct": 0.0,
+    "latency_s": {
+     "n": 0
+    }
+   },
+   "climate": {
+    "detected_pct": 50.0,
+    "latency_s": {
+     "n": 6,
+     "mean": 5338.98,
+     "median": 5341.0,
+     "p05": 1358.92,
+     "p95": 9433.38,
+     "min": 1358.92,
+     "max": 9433.38
+    }
+   },
+   "behaviour": {
+    "detected_pct": 50.0,
+    "latency_s": {
+     "n": 6,
+     "mean": 3279.65,
+     "median": 2902.78,
+     "p05": 881.0,
+     "p95": 6919.31,
+     "min": 881.0,
+     "max": 6919.31
+    }
+   },
+   "twin": {
+    "detected_pct": 91.7,
+    "latency_s": {
+     "n": 11,
+     "mean": 7419.41,
+     "median": 7609.31,
+     "p05": 5541.0,
+     "p95": 10668.91,
+     "min": 5541.0,
+     "max": 10668.91
+    }
+   },
+   "max_felt_err_c": {
+    "n": 12,
+    "mean": 3.91,
+    "median": 3.44,
+    "p05": 2.19,
+    "p95": 6.74,
+    "min": 2.03,
+    "max": 6.8
+   }
+  },
+  "partial (flow x0.5)": {
+   "tach": {
+    "detected_pct": 0.0,
+    "latency_s": {
+     "n": 0
+    }
+   },
+   "climate": {
+    "detected_pct": 66.7,
+    "latency_s": {
+     "n": 8,
+     "mean": 4246.9,
+     "median": 3692.23,
+     "p05": 534.1,
+     "p95": 9284.84,
+     "min": 534.1,
+     "max": 9284.84
+    }
+   },
+   "behaviour": {
+    "detected_pct": 16.7,
+    "latency_s": {
+     "n": 2,
+     "mean": 4309.71,
+     "median": 4309.71,
+     "p05": 3924.58,
+     "p95": 4694.84,
+     "min": 3924.58,
+     "max": 4694.84
+    }
+   },
+   "twin": {
+    "detected_pct": 0.0,
+    "latency_s": {
+     "n": 0
+    }
+   },
+   "max_felt_err_c": {
+    "n": 12,
+    "mean": 3.73,
+    "median": 4.09,
+    "p05": 1.22,
+    "p95": 5.62,
+    "min": 0.91,
+    "max": 5.67
+   }
+  }
+ },
+ "false_alarms": {
+  "mild days": {
+   "tach": 0,
+   "climate": 10,
+   "behaviour": 9,
+   "twin": 0,
+   "days": 12
+  },
+  "hot days (fans saturated)": {
+   "tach": 0,
+   "climate": 8,
+   "behaviour": 1,
+   "twin": 0,
+   "days": 4
+  }
+ },
+ "manual_rounds": {
+  "mean_latency_s": 7200,
+  "range_s": [
+   0,
+   21600.0
+  ],
+  "model": "next walk-through, uniform phase, interval U(2 h, 6 h): mean = interval/2"
+ },
+ "runs": {
+  "calibration": 12,
+  "test_fault_free": 12,
+  "hot": 4,
+  "faulty_per_severity": 12
+ }
+}

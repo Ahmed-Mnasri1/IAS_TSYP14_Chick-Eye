@@ -1,0 +1,61 @@
+{
+ "label": "REAL VIDEO (MVBroTrack cam 10), laptop CPU",
+ "experiment": "E6 evidence clip buffer",
+ "input_fps": 5.0,
+ "buffer_s": 5.0,
+ "rows": [
+  {
+   "resolution": "1920x1080",
+   "storage": "raw",
+   "frames_in_buffer": 25,
+   "ram_mb": 155.52,
+   "push_ms_median": 0.48,
+   "export_s": 0.485,
+   "clip_kb": 6734.5,
+   "snapshot_kb": 960.3
+  },
+  {
+   "resolution": "1920x1080",
+   "storage": "jpeg q80",
+   "frames_in_buffer": 25,
+   "ram_mb": 19.02,
+   "push_ms_median": 8.48,
+   "export_s": 0.776,
+   "clip_kb": 7212.5,
+   "snapshot_kb": 947.8
+  },
+  {
+   "resolution": "640x360",
+   "storage": "raw",
+   "frames_in_buffer": 25,
+   "ram_mb": 17.28,
+   "push_ms_median": 0.01,
+   "export_s": 0.049,
+   "clip_kb": 668.7,
+   "snapshot_kb": 103.9
+  },
+  {
+   "resolution": "640x360",
+   "storage": "jpeg q80",
+   "frames_in_buffer": 25,
+   "ram_mb": 1.99,
+   "push_ms_median": 1.0,
+   "export_s": 0.089,
+   "clip_kb": 818.8,
+   "snapshot_kb": 103.8
+  }
+ ],
+ "bandwidth": {
+  "per_alert_mb": 0.9,
+  "stream_24h_same_quality_mb": 13817.0,
+  "alerts_5_per_day_mb": 4.5,
+  "reduction_factor_5_alerts": 3067.0,
+  "alerts_20_per_day_mb": 18.0,
+  "reduction_factor_20_alerts": 767.0
+ },
+ "example": {
+  "clip": "example_incident_clip.mp4",
+  "snapshot": "example_incident_snapshot.jpg",
+  "bird": "ground-truth box of the bird that moved least in the clip (a real, healthy bird; the red box shows the format, not a diagnosis)"
+ }
+}

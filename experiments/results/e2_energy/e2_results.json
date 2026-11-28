@@ -1,0 +1,425 @@
+{
+ "label": "SIMULATION",
+ "experiment": "E2 energy / cost / CO2 vs bang-bang",
+ "house": "commercial section 1000 birds, scaled to 10 000 birds and 252 production days/year",
+ "assumptions": {
+  "affinity_exponent_conservative": 2.5,
+  "affinity_exponent_ideal": 3.0,
+  "grid_kgco2_per_kwh": 0.467,
+  "tariff_tnd_per_kwh_low": 0.341,
+  "tariff_tnd_per_kwh_cost": 0.472,
+  "house_birds": 10000,
+  "house_fans": 8,
+  "house_fan_kw": 1.1,
+  "house_flocks_per_year": 6,
+  "house_days_per_flock": 42,
+  "retrofit_cost_tnd": [
+   2500.0,
+   6000.0
+  ]
+ },
+ "day_types": {
+  "cool (12+-5 C)": {
+   "weather": {
+    "t_mean": 12.0,
+    "t_amp": 5.0,
+    "rh_mean": 70.0,
+    "rh_amp": 12.0
+   },
+   "share": 0.25
+  },
+  "mild (16+-6 C)": {
+   "weather": {
+    "t_mean": 16.0,
+    "t_amp": 6.0,
+    "rh_mean": 60.0,
+    "rh_amp": 15.0
+   },
+   "share": 0.3
+  },
+  "warm (21+-6 C)": {
+   "weather": {
+    "t_mean": 21.0,
+    "t_amp": 6.0,
+    "rh_mean": 55.0,
+    "rh_amp": 15.0
+   },
+   "share": 0.25
+  },
+  "humid warm (21 C, 80 %)": {
+   "weather": {
+    "t_mean": 21.0,
+    "t_amp": 5.0,
+    "rh_mean": 80.0,
+    "rh_amp": 8.0
+   },
+   "share": 0.05
+  },
+  "hot (28+-7 C)": {
+   "weather": {
+    "t_mean": 28.0,
+    "t_amp": 7.0,
+    "rh_mean": 45.0,
+    "rh_amp": 15.0
+   },
+   "share": 0.15
+  }
+ },
+ "per_day_per_1000_birds": {
+  "cool (12+-5 C)": {
+   "share": 0.25,
+   "farm": {
+    "kwh_n25": 3.962,
+    "kwh_n30": 3.962,
+    "tdh": 1.149,
+    "pct_in_band": 97.7,
+    "mean_abs_err": 0.52,
+    "max_err": 0.085,
+    "mean_fan_pct": 18.75,
+    "fan_starts": 152.5,
+    "rated_kw": 0.88
+   },
+   "staged": {
+    "kwh_n25": 0.378,
+    "kwh_n30": 0.169,
+    "tdh": 3.168,
+    "pct_in_band": 94.8,
+    "mean_abs_err": 0.65,
+    "max_err": 0.005,
+    "mean_fan_pct": 20.0,
+    "fan_starts": 0.0,
+    "rated_kw": 0.88
+   },
+   "spg": {
+    "kwh_n25": 0.378,
+    "kwh_n30": 0.169,
+    "tdh": 3.168,
+    "pct_in_band": 94.8,
+    "mean_abs_err": 0.65,
+    "max_err": 0.005,
+    "mean_fan_pct": 20.0,
+    "fan_starts": 0.0,
+    "rated_kw": 0.88
+   },
+   "spg+L3": {
+    "kwh_n25": 0.378,
+    "kwh_n30": 0.169,
+    "tdh": 3.168,
+    "pct_in_band": 94.8,
+    "mean_abs_err": 0.65,
+    "max_err": 0.005,
+    "mean_fan_pct": 20.0,
+    "fan_starts": 0.0,
+    "rated_kw": 0.88
+   }
+  },
+  "mild (16+-6 C)": {
+   "share": 0.3,
+   "farm": {
+    "kwh_n25": 6.411,
+    "kwh_n30": 6.411,
+    "tdh": 0.296,
+    "pct_in_band": 99.0,
+    "mean_abs_err": 0.46,
+    "max_err": 1.005,
+    "mean_fan_pct": 30.35,
+    "fan_starts": 124.5,
+    "rated_kw": 0.88
+   },
+   "staged": {
+    "kwh_n25": 0.512,
+    "kwh_n30": 0.25,
+    "tdh": 0.452,
+    "pct_in_band": 98.4,
+    "mean_abs_err": 0.62,
+    "max_err": 1.63,
+    "mean_fan_pct": 22.0,
+    "fan_starts": 0.0,
+    "rated_kw": 0.88
+   },
+   "spg": {
+    "kwh_n25": 0.965,
+    "kwh_n30": 0.604,
+    "tdh": 0.452,
+    "pct_in_band": 98.4,
+    "mean_abs_err": 0.54,
+    "max_err": 1.265,
+    "mean_fan_pct": 25.4,
+    "fan_starts": 0.0,
+    "rated_kw": 0.88
+   },
+   "spg+L3": {
+    "kwh_n25": 0.965,
+    "kwh_n30": 0.604,
+    "tdh": 0.452,
+    "pct_in_band": 98.4,
+    "mean_abs_err": 0.54,
+    "max_err": 1.265,
+    "mean_fan_pct": 25.4,
+    "fan_starts": 0.0,
+    "rated_kw": 0.88
+   }
+  },
+  "warm (21+-6 C)": {
+   "share": 0.25,
+   "farm": {
+    "kwh_n25": 12.091,
+    "kwh_n30": 12.091,
+    "tdh": 21.762,
+    "pct_in_band": 62.25,
+    "mean_abs_err": 1.985,
+    "max_err": 5.86,
+    "mean_fan_pct": 57.25,
+    "fan_starts": 78.0,
+    "rated_kw": 0.88
+   },
+   "staged": {
+    "kwh_n25": 6.2,
+    "kwh_n30": 5.785,
+    "tdh": 22.172,
+    "pct_in_band": 60.75,
+    "mean_abs_err": 2.06,
+    "max_err": 5.86,
+    "mean_fan_pct": 46.85,
+    "fan_starts": 0.0,
+    "rated_kw": 0.88
+   },
+   "spg": {
+    "kwh_n25": 9.025,
+    "kwh_n30": 8.793,
+    "tdh": 21.753,
+    "pct_in_band": 62.35,
+    "mean_abs_err": 2.01,
+    "max_err": 5.86,
+    "mean_fan_pct": 55.25,
+    "fan_starts": 0.0,
+    "rated_kw": 0.88
+   },
+   "spg+L3": {
+    "kwh_n25": 9.029,
+    "kwh_n30": 8.797,
+    "tdh": 21.754,
+    "pct_in_band": 62.35,
+    "mean_abs_err": 2.01,
+    "max_err": 5.86,
+    "mean_fan_pct": 55.3,
+    "fan_starts": 0.0,
+    "rated_kw": 0.88
+   }
+  },
+  "humid warm (21 C, 80 %)": {
+   "share": 0.05,
+   "farm": {
+    "kwh_n25": 12.077,
+    "kwh_n30": 12.077,
+    "tdh": 54.28,
+    "pct_in_band": 23.65,
+    "mean_abs_err": 4.13,
+    "max_err": 4.865,
+    "mean_fan_pct": 57.2,
+    "fan_starts": 78.0,
+    "rated_kw": 0.88
+   },
+   "staged": {
+    "kwh_n25": 4.338,
+    "kwh_n30": 3.731,
+    "tdh": 55.374,
+    "pct_in_band": 23.2,
+    "mean_abs_err": 4.175,
+    "max_err": 4.965,
+    "mean_fan_pct": 42.05,
+    "fan_starts": 0.0,
+    "rated_kw": 0.88
+   },
+   "spg": {
+    "kwh_n25": 16.675,
+    "kwh_n30": 16.365,
+    "tdh": 50.935,
+    "pct_in_band": 29.9,
+    "mean_abs_err": 3.86,
+    "max_err": 4.865,
+    "mean_fan_pct": 87.35,
+    "fan_starts": 0.0,
+    "rated_kw": 0.88
+   },
+   "spg+L3": {
+    "kwh_n25": 16.686,
+    "kwh_n30": 16.378,
+    "tdh": 50.935,
+    "pct_in_band": 29.95,
+    "mean_abs_err": 3.86,
+    "max_err": 4.865,
+    "mean_fan_pct": 87.4,
+    "fan_starts": 0.0,
+    "rated_kw": 0.88
+   }
+  },
+  "hot (28+-7 C)": {
+   "share": 0.15,
+   "farm": {
+    "kwh_n25": 19.571,
+    "kwh_n30": 19.571,
+    "tdh": 124.534,
+    "pct_in_band": 24.4,
+    "mean_abs_err": 6.875,
+    "max_err": 13.85,
+    "mean_fan_pct": 92.65,
+    "fan_starts": 14.0,
+    "rated_kw": 0.88
+   },
+   "staged": {
+    "kwh_n25": 14.567,
+    "kwh_n30": 14.255,
+    "tdh": 124.869,
+    "pct_in_band": 22.7,
+    "mean_abs_err": 6.99,
+    "max_err": 13.85,
+    "mean_fan_pct": 79.2,
+    "fan_starts": 0.0,
+    "rated_kw": 0.88
+   },
+   "spg": {
+    "kwh_n25": 16.995,
+    "kwh_n30": 16.795,
+    "tdh": 124.554,
+    "pct_in_band": 24.25,
+    "mean_abs_err": 6.915,
+    "max_err": 13.85,
+    "mean_fan_pct": 87.1,
+    "fan_starts": 0.0,
+    "rated_kw": 0.88
+   },
+   "spg+L3": {
+    "kwh_n25": 17.003,
+    "kwh_n30": 16.805,
+    "tdh": 124.554,
+    "pct_in_band": 24.25,
+    "mean_abs_err": 6.915,
+    "max_err": 13.85,
+    "mean_fan_pct": 87.1,
+    "fan_starts": 0.0,
+    "rated_kw": 0.88
+   }
+  }
+ },
+ "yearly_house": {
+  "farm": {
+   "kwh_n25": 23880.0,
+   "kwh_n30": 23880.0,
+   "tdh": 6857.1,
+   "fan_starts": 25446.0
+  },
+  "staged": {
+   "kwh_n25": 10584.0,
+   "kwh_n30": 9799.0,
+   "tdh": 7048.4,
+   "fan_starts": 0.0
+  },
+  "spg": {
+   "kwh_n25": 15179.0,
+   "kwh_n30": 14513.0,
+   "tdh": 6954.1,
+   "fan_starts": 0.0
+  },
+  "spg+L3": {
+   "kwh_n25": 15186.0,
+   "kwh_n30": 14521.0,
+   "tdh": 6954.2,
+   "fan_starts": 0.0
+  }
+ },
+ "vs_farm": {
+  "staged": {
+   "kwh_n25": {
+    "kwh_saved_per_year": 13296.0,
+    "saving_pct": 55.7,
+    "tnd_saved_per_year": [
+     4534,
+     6276
+    ],
+    "kgco2_avoided_per_year": 6209,
+    "payback_years": [
+     0.6,
+     1.3
+    ]
+   },
+   "kwh_n30": {
+    "kwh_saved_per_year": 14081.0,
+    "saving_pct": 59.0,
+    "tnd_saved_per_year": [
+     4802,
+     6646
+    ],
+    "kgco2_avoided_per_year": 6576,
+    "payback_years": [
+     0.5,
+     1.2
+    ]
+   },
+   "tdh_change_pct": 2.8
+  },
+  "spg": {
+   "kwh_n25": {
+    "kwh_saved_per_year": 8701.0,
+    "saving_pct": 36.4,
+    "tnd_saved_per_year": [
+     2967,
+     4107
+    ],
+    "kgco2_avoided_per_year": 4063,
+    "payback_years": [
+     0.8,
+     2.0
+    ]
+   },
+   "kwh_n30": {
+    "kwh_saved_per_year": 9367.0,
+    "saving_pct": 39.2,
+    "tnd_saved_per_year": [
+     3194,
+     4421
+    ],
+    "kgco2_avoided_per_year": 4374,
+    "payback_years": [
+     0.8,
+     1.9
+    ]
+   },
+   "tdh_change_pct": 1.4
+  },
+  "spg+L3": {
+   "kwh_n25": {
+    "kwh_saved_per_year": 8694.0,
+    "saving_pct": 36.4,
+    "tnd_saved_per_year": [
+     2965,
+     4104
+    ],
+    "kgco2_avoided_per_year": 4060,
+    "payback_years": [
+     0.8,
+     2.0
+    ]
+   },
+   "kwh_n30": {
+    "kwh_saved_per_year": 9359.0,
+    "saving_pct": 39.2,
+    "tnd_saved_per_year": [
+     3191,
+     4417
+    ],
+    "kgco2_avoided_per_year": 4371,
+    "payback_years": [
+     0.8,
+     1.9
+    ]
+   },
+   "tdh_change_pct": 1.4
+  }
+ },
+ "seeds": [
+  11,
+  12
+ ],
+ "hours_per_day_run": 24.0
+}

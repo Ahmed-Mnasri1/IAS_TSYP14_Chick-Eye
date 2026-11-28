@@ -1,0 +1,66 @@
+{
+ "label": "ANALYSIS (no simulation)",
+ "experiment": "E3 (T, RH) decision map",
+ "stress_index_method": "rh_adjusted",
+ "reference_rh_pct": 60.0,
+ "ages": {
+  "21": {
+   "target_c": 22.0,
+   "t_range_c": [
+    18.0,
+    34.0
+   ],
+   "rh_range_pct": [
+    25.0,
+    95.0
+   ],
+   "pct_thermostat_under_ventilates": 22.6,
+   "pct_thermostat_over_ventilates": 0.0,
+   "pct_agree": 77.4,
+   "example": {
+    "t_c": 24.5,
+    "rh_40": 2.5,
+    "rh_85": 8.0
+   }
+  },
+  "35": {
+   "target_c": 20.0,
+   "t_range_c": [
+    16.0,
+    32.0
+   ],
+   "rh_range_pct": [
+    25.0,
+    95.0
+   ],
+   "pct_thermostat_under_ventilates": 22.6,
+   "pct_thermostat_over_ventilates": 0.0,
+   "pct_agree": 77.4,
+   "example": {
+    "t_c": 22.5,
+    "rh_40": 2.5,
+    "rh_85": 8.0
+   }
+  }
+ },
+ "esi_examples": {
+  "28C_50pct": {
+   "esi_no_behaviour": 0.205,
+   "esi_full_panting": 0.555,
+   "category_no_behaviour": "COMFORT",
+   "category_full_panting": "DANGER"
+  },
+  "30C_40pct": {
+   "esi_no_behaviour": 0.243,
+   "esi_full_panting": 0.593,
+   "category_no_behaviour": "COMFORT",
+   "category_full_panting": "DANGER"
+  },
+  "30C_85pct": {
+   "esi_no_behaviour": 0.501,
+   "esi_full_panting": 0.851,
+   "category_no_behaviour": "DANGER",
+   "category_full_panting": "EMERGENCY"
+  }
+ }
+}

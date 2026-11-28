@@ -7,7 +7,7 @@ Matches shared/schemas/vision.schema.json health_alerts requirements.
 
 from __future__ import annotations
 
-import os
+import math
 import time
 from collections import deque
 from pathlib import Path
@@ -15,24 +15,47 @@ from typing import Any
 
 
 class IncidentRingBuffer:
-    """Maintains a rolling RAM buffer of video frames and exports incident clips."""
+    """Maintains a rolling RAM buffer of video frames and exports incident clips.
 
-    def __init__(self, buffer_seconds: float = 5.0, max_fps: float = 10.0):
+    jpeg_quality=None keeps raw frames (fastest export, ~6 MB per 1080p frame);
+    jpeg_quality=80 keeps each frame JPEG-encoded in RAM (~20-40x smaller, costs one encode
+    per pushed frame). Measured in experiments/e6_evidence_clip_benchmark.py.
+    """
+
+    def __init__(self, buffer_seconds: float = 5.0, max_fps: float = 10.0, jpeg_quality: int | None = None):
         self.buffer_seconds = float(buffer_seconds)
-        self.max_frames = max(10, int(math.ceil(self.buffer_seconds * max_fps))) if "math" in globals() else 50
-        import math
         self.max_frames = max(10, int(math.ceil(self.buffer_seconds * max_fps)))
-        # deque stores: (timestamp, frame)
+        self.jpeg_quality = jpeg_quality
+        # deque stores: (timestamp, frame or JPEG bytes)
         self.frames: deque[tuple[float, Any]] = deque(maxlen=self.max_frames)
 
     def push(self, frame: Any, timestamp: float | None = None) -> None:
         """Add a frame to the circular buffer."""
         now = time.monotonic() if timestamp is None else float(timestamp)
-        self.frames.append((now, frame))
+        if self.jpeg_quality is not None:
+            import cv2
+            ok, buf = cv2.imencode(".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, int(self.jpeg_quality)])
+            item = buf.tobytes() if ok else frame
+        else:
+            item = frame
+        self.frames.append((now, item))
         # prune frames older than buffer_seconds
         cutoff = now - self.buffer_seconds
         while self.frames and self.frames[0][0] < cutoff:
             self.frames.popleft()
+
+    def memory_bytes(self) -> int:
+        """RAM held by the buffered frames (payload only)."""
+        return sum(len(f) if isinstance(f, (bytes, bytearray)) else int(getattr(f, "nbytes", 0))
+                   for _, f in self.frames)
+
+    @staticmethod
+    def _decode(item: Any) -> Any:
+        if isinstance(item, (bytes, bytearray)):
+            import cv2
+            import numpy as np
+            return cv2.imdecode(np.frombuffer(item, np.uint8), cv2.IMREAD_COLOR)
+        return item
 
     def export_incident(
         self,
@@ -72,7 +95,7 @@ class IncidentRingBuffer:
             return {"clip_path": None, "snapshot_path": None, "clip_url": None, "snapshot_url": None}
 
         # Snapshot from the latest frame
-        _, latest_frame = self.frames[-1]
+        latest_frame = self._decode(self.frames[-1][1])
         snap_img = latest_frame.copy()
         self._draw_overlay(snap_img, bird_box, track_id, alert_type, score)
         cv2.imwrite(str(snap_full_path), snap_img, [cv2.IMWRITE_JPEG_QUALITY, 88])
@@ -89,7 +112,7 @@ class IncidentRingBuffer:
 
         if writer is not None and writer.isOpened():
             for _, f in self.frames:
-                frame_draw = f.copy()
+                frame_draw = self._decode(f).copy()
                 self._draw_overlay(frame_draw, bird_box, track_id, alert_type, score)
                 writer.write(frame_draw)
             writer.release()

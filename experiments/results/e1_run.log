@@ -1,0 +1,9 @@
+calibration: 12 fault-free days, residual mean +0.022 K sd 0.135 -> k 0.157 h 2.70 (120 s)
+belt_snap (flow x0.05): 12 runs (404 s)
+severe (flow x0.25): 12 runs (528 s)
+partial (flow x0.5): 12 runs (651 s)
+belt_snap (flow x0.05) {'tach': (0.0, None), 'climate': (83.3, 3684.22), 'behaviour': (25.0, 1804.16), 'twin': (83.3, 4877.08)}
+severe (flow x0.25) {'tach': (0.0, None), 'climate': (50.0, 5341.0), 'behaviour': (50.0, 2902.78), 'twin': (91.7, 7609.31)}
+partial (flow x0.5) {'tach': (0.0, None), 'climate': (66.7, 3692.23), 'behaviour': (16.7, 4309.71), 'twin': (0.0, None)}
+false alarms: {'mild days': {'tach': 0, 'climate': 10, 'behaviour': 9, 'twin': 0, 'days': 12}, 'hot days (fans saturated)': {'tach': 0, 'climate': 8, 'behaviour': 1, 'twin': 0, 'days': 4}}
+-> C:\Users\ahmed\Desktop\IAS_TSYP\experiments\results\e1_closed_loop (653 s)

@@ -1,0 +1,8 @@
+cool (12+-5 C)             kWh farm   3.96 staged   0.38 spg   0.38 | TDH farm  1.15 spg  3.17 | starts farm 152 (94 s)
+mild (16+-6 C)             kWh farm   6.41 staged   0.51 spg   0.96 | TDH farm  0.30 spg  0.45 | starts farm 124 (186 s)
+warm (21+-6 C)             kWh farm  12.09 staged   6.20 spg   9.03 | TDH farm 21.76 spg 21.75 | starts farm 78 (278 s)
+humid warm (21 C, 80 %)    kWh farm  12.08 staged   4.34 spg  16.68 | TDH farm 54.28 spg 50.94 | starts farm 78 (369 s)
+hot (28+-7 C)              kWh farm  19.57 staged  14.57 spg  17.00 | TDH farm 124.53 spg 124.55 | starts farm 14 (460 s)
+yearly: {'farm': {'kwh_n25': 23880.0, 'kwh_n30': 23880.0, 'tdh': 6857.1, 'fan_starts': 25446.0}, 'staged': {'kwh_n25': 10584.0, 'kwh_n30': 9799.0, 'tdh': 7048.4, 'fan_starts': 0.0}, 'spg': {'kwh_n25': 15179.0, 'kwh_n30': 14513.0, 'tdh': 6954.1, 'fan_starts': 0.0}, 'spg+L3': {'kwh_n25': 15186.0, 'kwh_n30': 14521.0, 'tdh': 6954.2, 'fan_starts': 0.0}}
+vs farm: {'staged': 55.7, 'spg': 36.4, 'spg+L3': 36.4}
+-> C:\Users\ahmed\Desktop\IAS_TSYP\experiments\results\e2_energy (461 s)
