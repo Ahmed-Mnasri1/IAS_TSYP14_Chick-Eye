@@ -1,0 +1,64 @@
+<template>
+  <style>
+    @font-face { font-family: "Archivo X"; src: url("assets/fonts/archivo.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; }
+    @font-face { font-family: "JB Mono"; src: url("assets/fonts/jbmono-500.woff2") format("woff2"); font-weight: 500; }
+    @font-face { font-family: "Geist V"; src: url("assets/fonts/geist.woff2") format("woff2"); font-weight: 100 900; }
+    #root { position: absolute; inset: 0; color: #e6efe9; font-family: "Geist V", sans-serif; }
+    .v-tile { position: absolute; width: 760px; height: 428px; box-shadow: 0 0 0 1.5px rgba(90, 168, 255, 0.35); }
+    #v-grid { position: absolute; left: 191px; top: 100px; width: 1538px; height: 874px; }
+    .v-label { position: absolute; left: 0; top: 0; border-radius: 0 0 14px 0 !important; padding: 12px 18px !important; background: #040706 !important; font-family: "JB Mono", monospace; font-size: 17px; letter-spacing: 0.16em;
+      color: #5aa8ff; background: rgba(4, 7, 6, 0.82); padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(90,168,255,.4); }
+    .v-count { position: absolute; right: 16px; top: 14px; font-family: "JB Mono", monospace; font-size: 17px; letter-spacing: 0.1em;
+      color: #e6efe9; background: rgba(4, 7, 6, 0.82); padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(62,224,143,.4); }
+    .v-count b { color: #3ee08f; font-weight: 500; }
+    #v-switch { position: absolute; left: 50%; top: 512px; transform: translate(-50%, -50%); font-family: "JB Mono", monospace; font-size: 22px;
+      letter-spacing: 0.2em; color: #04110a; background: #3ee08f; padding: 14px 26px; border-radius: 999px; box-shadow: 0 0 40px rgba(62,224,143,.5); white-space: nowrap; }
+    #v-caption { position: absolute; left: 191px; top: 990px; font-family: "Archivo X", sans-serif; font-stretch: 112%; font-weight: 600;
+      font-size: 34px; letter-spacing: -0.01em; }
+    #v-caption em { font-style: normal; color: #ffb547; }
+    #v-sum { position: absolute; right: 191px; top: 988px; font-family: "JB Mono", monospace; font-size: 22px; letter-spacing: 0.1em;
+      color: #ffb547; border: 1px solid rgba(255,181,71,.45); padding: 10px 18px; border-radius: 999px; background: rgba(4,7,6,.85); }
+  </style>
+  <div id="root" data-composition-id="views" data-width="1920" data-height="1080">
+    <!-- Raw feeds first, then the same cameras with our detector's boxes and track IDs:
+         one grid video made with ffmpeg (tools/README: views_grid.mp4) to keep the render light. -->
+    <video id="v-grid" class="clip" src="assets/views_grid.mp4" muted playsinline data-start="0" data-duration="9" data-track-index="1"></video>
+    <div id="v-t9" class="v-tile" style="left: 191px; top: 100px">
+      <div class="v-label">Cam 09</div><div class="v-count"><b id="v-n9">0</b> boxes</div>
+    </div>
+    <div id="v-t10" class="v-tile" style="left: 969px; top: 100px">
+      <div class="v-label">Cam 10</div><div class="v-count"><b id="v-n10">0</b> boxes</div>
+    </div>
+    <div id="v-t11" class="v-tile" style="left: 191px; top: 546px">
+      <div class="v-label">Cam 11</div><div class="v-count"><b id="v-n11">0</b> boxes</div>
+    </div>
+    <div id="v-t12" class="v-tile" style="left: 969px; top: 546px">
+      <div class="v-label">Cam 12</div><div class="v-count"><b id="v-n12">0</b> boxes</div>
+    </div>
+    <div id="v-switch">Detection on · YOLO11n</div>
+    <div id="v-caption">Each camera sees part of the flock, <em>and many birds twice.</em></div>
+    <div id="v-sum">197 boxes · ≈ 93 duplicates</div>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      const tiles = ["#v-t9", "#v-t10", "#v-t11", "#v-t12"];
+      tl.fromTo("#v-grid", { opacity: 0 }, { opacity: 1, duration: 0.7, ease: "power2.out" }, 0);
+      tl.fromTo(tiles, { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.8, ease: "expo.out", stagger: 0.1 }, 0);
+      // The raw -> detections cross-fade is baked into the grid at 2.65 s (frame 0 of the fusion run,
+      // so the counts below match it).
+      tl.fromTo("#v-switch", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(2)" }, 2.3);
+      tl.to("#v-switch", { opacity: 0, scale: 0.9, duration: 0.35, ease: "power2.in" }, 3.6);
+      const N = { "v-n9": 52, "v-n10": 54, "v-n11": 51, "v-n12": 40 };
+      Object.entries(N).forEach(([id, to], k) => {
+        const o = { v: 0 }, el = document.getElementById(id);
+        tl.fromTo(o, { v: 0 }, { v: to, duration: 1.2, ease: "power3.out", onUpdate: () => (el.textContent = Math.round(o.v)) }, 3.0 + k * 0.12);
+      });
+      tl.fromTo("#v-caption", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7, ease: "expo.out" }, 0.6);
+      tl.fromTo("#v-sum", { opacity: 0, x: 30 }, { opacity: 1, x: 0, duration: 0.6, ease: "expo.out" }, 5.2);
+      tl.to([...tiles, "#v-grid"], { opacity: 0, duration: 0.5, ease: "power2.in" }, 8.35);
+      tl.to(["#v-caption", "#v-sum"], { opacity: 0, duration: 0.4 }, 8.4);
+      window.__timelines["views"] = tl;
+    })();
+  </script>
+</template>

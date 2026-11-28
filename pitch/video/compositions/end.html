@@ -1,0 +1,32 @@
+<template>
+  <style>
+    @font-face { font-family: "Archivo X"; src: url("assets/fonts/archivo.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; }
+    @font-face { font-family: "JB Mono"; src: url("assets/fonts/jbmono-500.woff2") format("woff2"); font-weight: 500; }
+    #root { position: absolute; inset: 0; color: #e6efe9; }
+    #e-wrap { position: absolute; left: 0; right: 0; top: 330px; display: flex; flex-direction: column; align-items: center; }
+    #e-mark { width: 150px; height: 150px; }
+    #e-name { font-family: "Archivo X", sans-serif; font-stretch: 125%; font-weight: 780; font-size: 120px; letter-spacing: -0.04em; margin-top: 30px; }
+    #e-line { font-family: "JB Mono", monospace; font-size: 24px; letter-spacing: .26em; text-transform: uppercase; color: #a7b7ae; margin-top: 18px; }
+    #e-line b { color: #3ee08f; font-weight: 500; }
+  </style>
+  <div id="root" data-composition-id="end" data-width="1920" data-height="1080">
+    <div id="e-wrap">
+      <svg id="e-mark" viewBox="0 0 48 48">
+        <path id="e-brackets" d="M4 15V4h11M33 4h11v11M44 33v11H33M15 44H4V33" fill="none" stroke="#3ee08f" stroke-width="2.4" />
+        <path d="M9 24c4.6-7.4 9.6-11 15-11s10.4 3.6 15 11c-4.6 7.4-9.6 11-15 11S13.6 31.4 9 24z" fill="none" stroke="#e6efe9" stroke-width="2" />
+        <circle id="e-pupil" cx="24" cy="24" r="5.6" fill="#3ee08f" />
+      </svg>
+      <div id="e-name">Chick-Eye</div>
+      <div id="e-line">Four cameras · one flock · <b>understood</b></div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#e-mark", { opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1, duration: 0.8, ease: "expo.out" }, 0.05);
+      tl.fromTo("#e-name", { opacity: 0, y: 40, filter: "blur(12px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.8, ease: "expo.out" }, 0.35);
+      tl.fromTo("#e-line", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.6, ease: "expo.out" }, 0.75);
+      window.__timelines["end"] = tl;
+    })();
+  </script>
+</template>

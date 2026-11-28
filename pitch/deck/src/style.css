@@ -1,0 +1,318 @@
+/* Chick-Eye pitch deck — "night-vision instrument" theme.
+   One canvas of 1920×1080, scaled by Reveal. Colour has meaning:
+   green = the system / healthy, blue = camera data, red-amber = anomaly. */
+
+:root {
+  --bg: #040706;
+  --bg-2: #08100d;
+  --surface: rgba(14, 24, 20, 0.72);
+  --hair: rgba(150, 255, 200, 0.09);
+  --hair-2: rgba(150, 255, 200, 0.16);
+  --ink: #e6efe9;
+  --ink-2: #a7b7ae;
+  --ink-3: #66776e;
+  --green: #3ee08f;
+  --green-dim: #1f7a4f;
+  --green-glow: rgba(62, 224, 143, 0.35);
+  --blue: #5aa8ff;
+  --blue-dim: rgba(90, 168, 255, 0.18);
+  --red: #ff5b4a;
+  --amber: #ffb547;
+
+  /* Type: GitHub's open-source Hubot Sans (expanded, for display), Mona Sans (body), Martian Mono (HUD). */
+  --f-display: "Hubot Sans Variable", system-ui, sans-serif;
+  --f-body: "Mona Sans Variable", system-ui, sans-serif;
+  --f-mono: "Martian Mono Variable", ui-monospace, monospace;
+
+  /* Strong curves: ease-out for entrances, ease-in-out for on-screen moves. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-io: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+html, body { background: var(--bg); color: var(--ink); }
+body { margin: 0; overflow: hidden; font-family: var(--f-body); -webkit-font-smoothing: antialiased; }
+
+/* ---------- Layers ---------- */
+#bg3d { position: fixed; inset: 0; z-index: 0; pointer-events: none; transition: opacity 1.2s var(--ease-out); }
+#bg3d.dim { opacity: 0.25; }
+.vignette {
+  position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 70% at 50% 45%, transparent 40%, rgba(2, 4, 3, 0.85) 100%),
+    linear-gradient(180deg, rgba(2, 4, 3, 0.6), transparent 18%, transparent 82%, rgba(2, 4, 3, 0.7));
+}
+.grain {
+  position: fixed; inset: -50%; z-index: 40; pointer-events: none; opacity: 0.05;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+.scanline {
+  position: fixed; left: 0; right: 0; height: 18vh; z-index: 2; pointer-events: none; top: -20vh;
+  background: linear-gradient(180deg, transparent, rgba(62, 224, 143, 0.035), transparent);
+  animation: scan 9s linear infinite;
+}
+@keyframes scan { to { transform: translateY(140vh); } }
+
+.reveal-viewport { background: transparent !important; }
+.reveal { z-index: 3; font-family: var(--f-body); color: var(--ink); }
+.reveal .slides { text-align: left; }
+.reveal .slides > section { padding: 0 !important; width: 1920px; height: 1080px; box-sizing: border-box; }
+.reveal .slides section .frame { position: absolute; inset: 0; padding: 150px 140px 140px; box-sizing: border-box; }
+
+/* ---------- HUD (fixed, viewport units so it frames any screen) ---------- */
+.hud { position: fixed; inset: 0; z-index: 30; pointer-events: none; font-family: var(--f-mono); font-stretch: 87.5%; color: var(--ink-3);
+  font-size: clamp(8px, 0.56vw, 12px); letter-spacing: 0.18em; text-transform: uppercase; }
+.hud .corner { position: absolute; width: 2.2vw; height: 2.2vw; border-color: rgba(62, 224, 143, 0.55); border-style: solid; border-width: 0; }
+.hud .tl { top: 2.2vw; left: 2.2vw; border-top-width: 1.5px; border-left-width: 1.5px; }
+.hud .tr { top: 2.2vw; right: 2.2vw; border-top-width: 1.5px; border-right-width: 1.5px; }
+.hud .bl { bottom: 2.2vw; left: 2.2vw; border-bottom-width: 1.5px; border-left-width: 1.5px; }
+.hud .br { bottom: 2.2vw; right: 2.2vw; border-bottom-width: 1.5px; border-right-width: 1.5px; }
+.hud .row { position: absolute; left: 3.6vw; right: 3.6vw; display: flex; justify-content: space-between; align-items: center; }
+.hud .top { top: 2.55vw; }
+.hud .bottom { bottom: 2.45vw; }
+.hud .brand { display: flex; align-items: center; gap: 0.8vw; color: var(--ink-2); }
+.hud .brand svg { width: 1.6vw; height: 1.6vw; }
+.hud .brand b { color: var(--ink); font-weight: 600; letter-spacing: 0.24em; }
+.hud .rec { display: flex; align-items: center; gap: 0.6vw; }
+.hud .rec i { width: 0.5vw; height: 0.5vw; border-radius: 50%; background: var(--red); box-shadow: 0 0 10px var(--red); animation: blink 1.6s steps(2, start) infinite; }
+.hud .section { color: var(--green); }
+.hud .meta span + span::before { content: "·"; margin: 0 0.7vw; color: var(--ink-3); }
+@keyframes blink { to { visibility: hidden; } }
+
+/* ---------- Type ---------- */
+.eyebrow { font-family: var(--f-mono); font-stretch: 87.5%; font-size: 18px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--green);
+  display: inline-flex; align-items: center; gap: 16px; margin: 0 0 36px; }
+.eyebrow::before { content: ""; width: 42px; height: 1.5px; background: currentColor; }
+.eyebrow.blue { color: var(--blue); }
+.eyebrow.red { color: var(--red); }
+
+.display { font-family: var(--f-display); font-stretch: 125%; font-weight: 780; letter-spacing: -0.03em; line-height: 0.98; font-feature-settings: "ss01", "ss02"; margin: 0; color: var(--ink); }
+.d-xl { font-size: 128px; }
+.d-l { font-size: 96px; }
+.d-m { font-size: 72px; line-height: 1.02; }
+.d-s { font-size: 52px; line-height: 1.06; letter-spacing: -0.025em; }
+.display em { font-style: normal; color: var(--green); }
+.display .muted { color: var(--ink-3); }
+.lede { font-size: 31px; line-height: 1.42; color: var(--ink-2); max-width: 32ch; margin: 32px 0 0; font-weight: 360; font-stretch: 100%; }
+.mono { font-family: var(--f-mono); letter-spacing: 0.06em; }
+.small-mono { font-family: var(--f-mono); font-stretch: 87.5%; font-size: 15px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); }
+.green { color: var(--green); } .blue { color: var(--blue); } .red { color: var(--red); } .amber { color: var(--amber); }
+.num { font-family: var(--f-display); font-stretch: 112%; font-weight: 720; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
+
+/* ---------- Fragments: heavy fade-up instead of Reveal's default ---------- */
+.reveal .slides section .fragment { opacity: 0; transform: translate3d(0, 22px, 0); filter: blur(4px);
+  transition: opacity 0.55s var(--ease-out), transform 0.7s var(--ease-out), filter 0.55s var(--ease-out); visibility: inherit; }
+.reveal .slides section .fragment.visible { opacity: 1; transform: none; filter: none; }
+.reveal .slides section .fragment.fx { opacity: 1; transform: none; filter: none; } /* GSAP-driven */
+.reveal .slides section .fragment.dim-out.visible { opacity: 0.22; filter: blur(1px); transform: none; }
+.reveal .slides section .fragment.strike.visible { opacity: 1; }
+[data-in] { opacity: 0; }
+
+/* ---------- Panels: machined double bezel ---------- */
+.shell { padding: 8px; border-radius: 30px; background: rgba(150, 255, 200, 0.03); border: 1px solid var(--hair); }
+.core { border-radius: 23px; background: linear-gradient(180deg, rgba(16, 28, 23, 0.9), rgba(8, 14, 12, 0.92));
+  box-shadow: inset 0 1px 0 rgba(200, 255, 225, 0.08); padding: 36px 40px; height: 100%; box-sizing: border-box; position: relative; overflow: hidden; }
+.chip { display: inline-flex; align-items: center; gap: 10px; font-family: var(--f-mono); font-stretch: 87.5%; font-size: 15px; letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 9px 16px; border-radius: 999px; border: 1px solid var(--hair-2); color: var(--ink-2); background: rgba(8, 14, 12, 0.7); white-space: nowrap; }
+.chip.g { color: var(--green); border-color: rgba(62, 224, 143, 0.35); }
+.chip.b { color: var(--blue); border-color: rgba(90, 168, 255, 0.35); }
+.chip.r { color: var(--red); border-color: rgba(255, 91, 74, 0.4); }
+.chip.a { color: var(--amber); border-color: rgba(255, 181, 71, 0.4); }
+.chip .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 10px currentColor; }
+.ph { font-size: 1.1em; vertical-align: -0.12em; }
+
+/* Viewfinder bracket frame around imagery */
+.vf { position: relative; }
+.vf::before, .vf::after { content: ""; position: absolute; width: 34px; height: 34px; border: 2px solid var(--green); z-index: 3; pointer-events: none; }
+.vf::before { top: -10px; left: -10px; border-right: 0; border-bottom: 0; }
+.vf::after { bottom: -10px; right: -10px; border-left: 0; border-top: 0; }
+
+/* =========================================================
+   Slide 1 — Hook
+   ========================================================= */
+.s-hook .img { position: absolute; right: 0; top: 0; bottom: 0; width: 1180px; overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 38%); mask-image: linear-gradient(90deg, transparent, #000 38%); }
+.s-hook .img img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(0.85) brightness(0.42) contrast(1.15); }
+.s-hook .img::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(4,7,6,.5), transparent 30%, transparent 70%, rgba(4,7,6,.8)); }
+.s-hook .lock { position: absolute; z-index: 2; left: 1010px; top: 520px; width: 210px; height: 200px; }
+.s-hook .lock .br { position: absolute; width: 36px; height: 36px; border: 2.5px solid var(--blue); }
+.s-hook .lock .b1 { top: 0; left: 0; border-right: 0; border-bottom: 0; }
+.s-hook .lock .b2 { top: 0; right: 0; border-left: 0; border-bottom: 0; }
+.s-hook .lock .b3 { bottom: 0; left: 0; border-right: 0; border-top: 0; }
+.s-hook .lock .b4 { bottom: 0; right: 0; border-left: 0; border-top: 0; }
+.s-hook .lock .tag { position: absolute; top: -46px; left: 0; font-family: var(--f-mono); font-size: 17px; letter-spacing: .14em; color: var(--blue); white-space: nowrap; }
+.s-hook .lock.alert .br { border-color: var(--red); }
+.s-hook .lock.alert .tag { color: var(--red); }
+.s-hook .lines { position: absolute; left: 140px; top: 250px; width: 1180px; }
+.s-hook .line em { font-style: normal; color: var(--green); }
+.s-hook .line { font-family: var(--f-display); font-stretch: 112%; font-weight: 600; font-size: 58px; letter-spacing: -0.03em; line-height: 1.12; color: var(--ink); margin: 0 0 14px; }
+.s-hook .line.big { font-size: 98px; font-weight: 780; font-stretch: 125%; line-height: 1; margin-top: 56px; }
+.s-hook .sub { position: absolute; left: 140px; bottom: 150px; }
+
+/* =========================================================
+   Slide 2 — Problem
+   ========================================================= */
+.s-problem .q { width: 1640px; }
+.s-problem .reasons { position: absolute; left: 140px; right: 140px; top: 520px; display: grid; grid-template-columns: 1fr; gap: 0; }
+.s-problem .reason { display: grid; grid-template-columns: 90px 640px 1fr 300px; align-items: center; gap: 30px; padding: 26px 0; border-top: 1px solid var(--hair-2); }
+.s-problem .reason .idx { font-family: var(--f-mono); color: var(--green); font-size: 22px; letter-spacing: .1em; }
+.s-problem .reason h3 { font-family: var(--f-display); font-stretch: 115%; font-weight: 650; font-size: 40px; letter-spacing: -.02em; margin: 0; }
+.s-problem .reason p { font-size: 25px; color: var(--ink-2); margin: 0; line-height: 1.35; }
+.s-problem .reason .stat { text-align: right; }
+.s-problem .reason .stat .num { font-size: 64px; color: var(--ink); display: block; line-height: 1; }
+.s-problem .reason .stat small { font-family: var(--f-mono); font-size: 15px; letter-spacing: .12em; color: var(--ink-3); text-transform: uppercase; }
+.s-problem .crisis { position: absolute; left: 140px; right: 140px; bottom: 120px; display: flex; gap: 22px; align-items: center; }
+.s-problem .crisis .bar { flex: 1; height: 1px; background: linear-gradient(90deg, var(--red), transparent); }
+
+/* =========================================================
+   Slide 3 — Traditional systems
+   ========================================================= */
+.s-trad .cols { position: absolute; left: 140px; right: 140px; top: 470px; bottom: 150px; display: grid; grid-template-columns: 640px 1fr; gap: 70px; }
+.s-trad .list { display: flex; flex-direction: column; gap: 0; }
+.s-trad .item { display: flex; align-items: center; gap: 22px; font-size: 34px; padding: 24px 0; border-bottom: 1px solid var(--hair); color: var(--ink); }
+.s-trad .item i { font-size: 34px; }
+.s-trad .item .k { margin-left: auto; }
+.s-trad .viewer { position: relative; border-radius: 22px; overflow: hidden; }
+.s-trad .viewer img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(0.6) brightness(0.55) contrast(1.1); }
+.s-trad .viewer .blind { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--f-mono); color: var(--ink-3); letter-spacing: .3em; font-size: 18px; }
+.s-trad .tag { position: absolute; display: flex; flex-direction: column; gap: 8px; }
+.s-trad .tag .box { border: 2px dashed var(--red); border-radius: 6px; }
+.s-trad .gap { position: absolute; left: 140px; bottom: 100px; }
+
+/* =========================================================
+   Slide 4 — Introducing
+   ========================================================= */
+.s-intro .title { position: absolute; left: 140px; top: 250px; width: 820px; }
+.s-intro .loop { position: absolute; right: 120px; top: 150px; width: 840px; height: 840px; }
+.s-intro .loop svg { position: absolute; inset: 0; overflow: visible; }
+.s-intro .node { position: absolute; width: 330px; }
+.s-intro .node .ico { width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; font-size: 40px; color: var(--green);
+  background: #07100c; border: 1.5px solid rgba(62, 224, 143, .45); box-shadow: 0 0 0 8px rgba(62,224,143,.05); margin-bottom: 16px; transition: all .6s var(--ease-out); }
+.s-intro .node h4 { font-family: var(--f-mono); font-size: 24px; letter-spacing: .22em; margin: 0 0 6px; color: var(--ink); font-weight: 600; }
+.s-intro .node p { margin: 0; font-size: 23px; color: var(--ink-2); line-height: 1.35; }
+.s-intro .node h4, .s-intro .node p { background: rgba(4, 7, 6, 0.92); padding: 2px 10px; border-radius: 8px; display: inline-block; }
+.s-intro .node.on .ico { background: var(--green); color: #04110a; box-shadow: 0 0 40px var(--green-glow); }
+.s-intro .center-label { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; }
+
+/* =========================================================
+   Slide 5 — How it works
+   ========================================================= */
+.s-how .pipe { position: absolute; left: 140px; right: 140px; top: 470px; height: 300px; }
+.s-how .pipe svg { position: absolute; inset: 0; overflow: visible; }
+.s-how .stage { position: absolute; top: 0; width: 280px; }
+.s-how .stage .card { height: 200px; }
+.s-how .stage .card .core { padding: 26px 26px; }
+.s-how .stage .k { font-family: var(--f-mono); font-size: 15px; letter-spacing: .2em; color: var(--ink-3); }
+.s-how .stage h4 { font-family: var(--f-display); font-stretch: 112%; font-size: 32px; font-weight: 650; margin: 8px 0 8px; letter-spacing: -.01em; }
+.s-how .stage p { font-size: 20px; color: var(--ink-2); margin: 0; line-height: 1.32; }
+.s-how .stage .core > i[class*="ph-"] { position: absolute; right: 22px; top: 22px; font-size: 34px; color: var(--green); }
+.s-how .stage.cam .core > i[class*="ph-"] { color: var(--blue); }
+.s-how .stage .metric { margin-top: 22px; }
+.s-how .why { position: absolute; left: 140px; right: 140px; bottom: 120px; display: flex; align-items: center; gap: 26px; }
+.s-how .why .bubble { font-family: var(--f-mono); font-size: 26px; color: var(--ink); padding: 22px 30px; border-radius: 18px; border: 1px solid rgba(62,224,143,.35);
+  background: rgba(62,224,143,.06); min-height: 34px; }
+.s-how .why .bubble .caret { display: inline-block; width: 12px; height: 28px; background: var(--green); vertical-align: -5px; margin-left: 4px; animation: blink 1s steps(2, start) infinite; }
+
+/* =========================================================
+   Slide 6 — Different
+   ========================================================= */
+.s-diff .bento { position: absolute; left: 140px; right: 140px; top: 360px; bottom: 110px; display: grid; grid-template-columns: 1.25fr 1fr; grid-template-rows: 1fr 1fr; gap: 26px; }
+.s-diff .bento > .shell:first-child { grid-row: span 2; }
+.s-diff h3 { font-family: var(--f-display); font-stretch: 115%; font-size: 44px; font-weight: 700; letter-spacing: -.02em; margin: 14px 0 10px; }
+.s-diff .bento > .shell:not(:first-child) h3 { font-size: 36px; }
+.s-diff .bento > .shell:not(:first-child) p { max-width: none; font-size: 22px; }
+.s-diff p { font-size: 24px; color: var(--ink-2); margin: 0; line-height: 1.4; max-width: 36ch; }
+.s-diff .matrix { margin-top: 34px; display: grid; grid-template-columns: 1.1fr 1fr 1.2fr; border-top: 1px solid var(--hair-2); }
+.s-diff .matrix > div { padding: 18px 10px 18px 0; border-bottom: 1px solid var(--hair); font-size: 22px; display: flex; align-items: center; gap: 10px; }
+.s-diff .matrix .h { font-family: var(--f-mono); font-size: 14px; letter-spacing: .18em; color: var(--ink-3); text-transform: uppercase; }
+.s-diff .layers { margin-top: 22px; display: flex; align-items: center; gap: 10px; }
+.s-diff .layers .arr { border: 0 !important; padding: 0 !important; color: var(--ink-3) !important; background: none !important; }
+.s-diff .layers div { white-space: nowrap; font-family: var(--f-mono); font-size: 14px; letter-spacing: .14em; text-transform: uppercase; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--hair-2); text-align: center; color: var(--ink-2); }
+.s-diff .layers div.last { border-color: var(--green); color: var(--green); background: rgba(62,224,143,.07); }
+.s-diff .whyline { margin-top: 22px; font-family: var(--f-mono); font-size: 19px; color: var(--green); }
+
+/* =========================================================
+   Slide 7 — Live demo
+   ========================================================= */
+.s-live .left { position: absolute; left: 140px; top: 210px; width: 760px; }
+.s-live .live { display: inline-flex; align-items: center; gap: 16px; font-family: var(--f-mono); font-size: 24px; letter-spacing: .3em; color: var(--red); margin-bottom: 30px; }
+.s-live .live i { width: 16px; height: 16px; border-radius: 50%; background: var(--red); box-shadow: 0 0 18px var(--red); animation: blink 1.2s steps(2, start) infinite; }
+.s-live .steps { margin-top: 50px; display: flex; flex-direction: column; gap: 0; }
+.s-live .step { display: grid; grid-template-columns: 70px 1fr; gap: 10px; padding: 22px 0; border-top: 1px solid var(--hair-2); }
+.s-live .step .n { font-family: var(--f-mono); font-size: 20px; color: var(--green); padding-top: 6px; }
+.s-live .step b { font-size: 30px; font-weight: 600; display: block; }
+.s-live .step span { font-size: 22px; color: var(--ink-2); }
+.s-live .stage3d { position: absolute; right: 60px; top: 120px; width: 1040px; height: 840px; }
+
+/* =========================================================
+   Slide 8 — Failure scenarios
+   ========================================================= */
+.s-fail .table { position: absolute; left: 140px; right: 140px; top: 400px; }
+.s-fail .r { display: grid; grid-template-columns: 56px 520px 70px 1fr 240px; align-items: center; gap: 20px; padding: 19px 0; border-top: 1px solid var(--hair); }
+.s-fail .r .led { width: 16px; height: 16px; border-radius: 50%; background: var(--ink-3); }
+.s-fail .r .fault { font-size: 30px; font-weight: 560; }
+.s-fail .r .fault small { display: block; font-family: var(--f-mono); font-size: 15px; letter-spacing: .14em; color: var(--ink-3); text-transform: uppercase; margin-top: 4px; font-weight: 400; }
+.s-fail .r .arrow { color: var(--ink-3); font-size: 30px; }
+.s-fail .r .resp { font-size: 24px; color: var(--ink-2); line-height: 1.35; }
+.s-fail .r .tagc { text-align: right; }
+
+/* =========================================================
+   Slide 9 — Video
+   ========================================================= */
+.s-video .player { position: absolute; left: 293px; width: 1334px; top: 210px; height: 750px; border-radius: 22px; overflow: hidden; background: #000; }
+.s-video video { width: 100%; height: 100%; object-fit: contain; display: block; }
+.s-video .head { position: absolute; left: 293px; right: 293px; top: 130px; display: flex; justify-content: space-between; align-items: baseline; }
+
+/* =========================================================
+   Slide 10 — Cost + BMC
+   ========================================================= */
+.s-cost .grid { position: absolute; left: 140px; right: 140px; top: 400px; bottom: 130px; display: grid; grid-template-columns: 560px 1fr; gap: 60px; }
+.s-cost .donut { position: relative; width: 520px; height: 520px; }
+.s-cost .donut .c { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; pointer-events: none; }
+.s-cost .donut .c .num { font-size: 76px; display: block; }
+.s-cost .legend { display: flex; flex-direction: column; gap: 0; }
+.s-cost .legend .li { display: grid; grid-template-columns: 22px 1fr auto; gap: 16px; align-items: center; font-size: 25px; padding: 14px 0; border-bottom: 1px solid var(--hair); }
+.s-cost .legend .sw { width: 14px; height: 14px; border-radius: 3px; }
+.s-cost .legend .v { font-family: var(--f-mono); color: var(--ink-2); }
+.s-cost .payback { margin-top: 34px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+.s-cost .payback .core { padding: 22px 26px; }
+.s-cost .payback .num { font-size: 50px; display: block; margin-top: 6px; }
+.s-cost .bmc { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: 1fr 1fr 0.8fr; gap: 12px; background: var(--bg); }
+.s-cost .bmc > div { border: 1px solid var(--hair-2); border-radius: 16px; padding: 18px 20px; background: rgba(10, 18, 15, 0.95); }
+.s-cost .bmc h5 { font-family: var(--f-mono); font-size: 14px; letter-spacing: .18em; text-transform: uppercase; color: var(--green); margin: 0 0 10px; font-weight: 500; }
+.s-cost .bmc p { font-size: 19px; line-height: 1.38; margin: 0; color: var(--ink-2); }
+.s-cost .bmc .kp { grid-row: span 2; } .s-cost .bmc .vp { grid-row: span 2; border-color: rgba(62,224,143,.45); }
+.s-cost .bmc .cs { grid-row: span 2; } .s-cost .bmc .cost { grid-column: span 2; } .s-cost .bmc .rev { grid-column: span 3; }
+.s-cost .bmc .vp p { color: var(--ink); font-size: 21px; }
+
+/* =========================================================
+   Slide 11 — Limitations
+   ========================================================= */
+.s-lim .list { position: absolute; left: 140px; right: 140px; top: 400px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 70px; }
+.s-lim .it { display: grid; grid-template-columns: 1fr auto; gap: 10px 20px; padding: 24px 0; border-top: 1px solid var(--hair-2); align-items: start; }
+.s-lim .it b { font-size: 30px; font-weight: 600; }
+.s-lim .it p { grid-column: 1 / -1; margin: 0; font-size: 22px; color: var(--ink-2); line-height: 1.38; }
+.s-lim .it p .next { color: var(--green); }
+
+/* =========================================================
+   Slide 12 — Impact & vision
+   ========================================================= */
+.s-impact .kpis { position: absolute; left: 140px; right: 140px; top: 400px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
+.s-impact .kpi .core { padding: 28px 30px; }
+.s-impact .kpi .num { font-size: 68px; display: block; color: var(--ink); line-height: 1; margin: 14px 0 12px; white-space: nowrap; }
+.s-impact .kpi p { margin: 0; font-size: 21px; color: var(--ink-2); line-height: 1.35; }
+.s-impact .kpi .was { font-family: var(--f-mono); font-size: 15px; letter-spacing: .12em; color: var(--ink-3); text-transform: uppercase; }
+.s-impact .road { position: absolute; left: 140px; right: 140px; bottom: 120px; height: 230px; }
+.s-impact .road .track { position: absolute; left: 0; right: 0; top: 34px; height: 2px; background: var(--hair-2); }
+.s-impact .road .fill { position: absolute; left: 0; top: 34px; height: 2px; width: 100%; background: linear-gradient(90deg, var(--green), var(--blue)); transform-origin: left; transform: scaleX(0); }
+.s-impact .road .ms { position: absolute; top: 0; width: 360px; }
+.s-impact .road .ms .pin { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--green); background: var(--bg); margin: 24px 0 20px; }
+.s-impact .road .ms.now .pin { background: var(--green); box-shadow: 0 0 20px var(--green-glow); }
+.s-impact .road .ms h5 { font-family: var(--f-mono); font-size: 16px; letter-spacing: .2em; color: var(--green); margin: 0 0 8px; font-weight: 500; text-transform: uppercase; }
+.s-impact .road .ms p { margin: 0; font-size: 23px; color: var(--ink); line-height: 1.3; }
+
+/* =========================================================
+   Slide 13 — Close
+   ========================================================= */
+.s-close .quote { position: absolute; left: 140px; top: 300px; width: 1500px; }
+.s-close .sign { position: absolute; left: 140px; bottom: 150px; display: flex; align-items: center; gap: 26px; }
+.s-close .sign svg { width: 76px; height: 76px; }

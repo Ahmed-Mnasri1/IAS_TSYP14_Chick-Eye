@@ -1,0 +1,46 @@
+<template>
+  <style>
+    @font-face { font-family: "JB Mono"; src: url("assets/fonts/jbmono-500.woff2") format("woff2"); font-weight: 500; }
+    #root { position: absolute; inset: 0; pointer-events: none; font-family: "JB Mono", monospace; color: #66776e;
+      font-size: 17px; letter-spacing: 0.18em; text-transform: uppercase; }
+    #root .c { position: absolute; width: 44px; height: 44px; border: 0 solid rgba(62, 224, 143, 0.6); }
+    #hud-tl { top: 40px; left: 40px; border-top-width: 2px !important; border-left-width: 2px !important; }
+    #hud-tr { top: 40px; right: 40px; border-top-width: 2px !important; border-right-width: 2px !important; }
+    #hud-bl { bottom: 40px; left: 40px; border-bottom-width: 2px !important; border-left-width: 2px !important; }
+    #hud-br { bottom: 40px; right: 40px; border-bottom-width: 2px !important; border-right-width: 2px !important; }
+    #hud-brand { position: absolute; top: 50px; left: 104px; color: #a7b7ae; }
+    #hud-brand b { color: #e6efe9; font-weight: 500; }
+    #hud-rec { position: absolute; top: 50px; right: 104px; display: flex; gap: 14px; align-items: center; }
+    #hud-dot { width: 11px; height: 11px; border-radius: 50%; background: #ff5b4a; box-shadow: 0 0 12px #ff5b4a; }
+    #hud-tc { color: #e6efe9; font-variant-numeric: tabular-nums; }
+    #hud-src { position: absolute; top: 50px; left: 760px; color: #4d5c55; }
+  </style>
+  <div id="root" data-composition-id="hud" data-width="1920" data-height="1080">
+    <div id="hud-tl" class="c"></div><div id="hud-tr" class="c"></div><div id="hud-bl" class="c"></div><div id="hud-br" class="c"></div>
+    <div id="hud-brand"><b>Chick-Eye</b> / multi-camera vision</div>
+    <div id="hud-rec"><div id="hud-dot"></div><span>Rec</span><span id="hud-tc">00:00:00</span></div>
+    <div id="hud-src">Real barn footage · MVBroTrack</div>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      const tc = document.getElementById("hud-tc");
+      const clock = { t: 0 };
+      // Timecode and REC blink are pure functions of timeline time.
+      tl.to(clock, {
+        t: 30, duration: 30, ease: "none",
+        onUpdate: () => {
+          const f = Math.floor(clock.t * 30);
+          const s = Math.floor(clock.t);
+          tc.textContent = `00:${String(s).padStart(2, "0")}:${String(f % 30).padStart(2, "0")}`;
+        },
+      }, 0);
+      for (let k = 0; k < 15; k++) {
+        tl.set("#hud-dot", { opacity: 1 }, k * 2).set("#hud-dot", { opacity: 0.15 }, k * 2 + 1);
+      }
+      tl.fromTo(["#hud-tl", "#hud-tr", "#hud-bl", "#hud-br"], { opacity: 0, scale: 1.6 },
+        { opacity: 1, scale: 1, duration: 0.6, ease: "expo.out", stagger: 0.05 }, 0);
+      window.__timelines["hud"] = tl;
+    })();
+  </script>
+</template>

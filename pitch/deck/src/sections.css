@@ -1,0 +1,197 @@
+/* Second-pass slides: cover, part dividers, the technical part, the sick-bird part and the app.
+   Same tokens as style.css. */
+
+@font-face { font-family: "Manrope App"; src: url("/fonts/Manrope-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "Manrope App"; src: url("/fonts/Manrope-SemiBold.ttf"); font-weight: 600; }
+@font-face { font-family: "Manrope App"; src: url("/fonts/Manrope-Bold.ttf"); font-weight: 700; }
+@font-face { font-family: "Manrope App"; src: url("/fonts/Manrope-ExtraBold.ttf"); font-weight: 800; }
+
+/* Masked line reveal (GSAP animates the inner span). */
+.mask { display: block; overflow: hidden; padding-bottom: 0.06em; margin-bottom: -0.06em; }
+.mask > span { display: block; will-change: transform; }
+
+/* ================================================= Cover */
+.s-cover .hero { position: absolute; right: -40px; top: 120px; width: 1180px; }
+.s-cover .hero img { width: 100%; display: block; -webkit-mask-image: radial-gradient(ellipse 62% 66% at 55% 50%, #000 55%, transparent 100%);
+  mask-image: radial-gradient(ellipse 62% 66% at 55% 50%, #000 55%, transparent 100%); }
+.s-cover .left { position: absolute; left: 140px; top: 250px; width: 900px; }
+.s-cover .word { font-family: var(--f-display); font-stretch: 112%; font-weight: 820; font-size: 150px; letter-spacing: -0.045em; line-height: 0.95; white-space: nowrap; }
+.s-cover .word .eye { color: var(--green); }
+.s-cover .tag { margin-top: 30px; font-size: 34px; font-weight: 400; color: var(--ink-2); max-width: 26ch; line-height: 1.32; }
+.s-cover .meta { position: absolute; left: 140px; bottom: 140px; display: flex; gap: 14px; }
+.s-cover .scan { position: absolute; right: 300px; top: 470px; width: 330px; height: 240px; }
+.s-cover .scan .br { position: absolute; width: 34px; height: 34px; border: 2.5px solid var(--green); }
+.s-cover .scan .b1 { top: 0; left: 0; border-right: 0; border-bottom: 0; } .s-cover .scan .b2 { top: 0; right: 0; border-left: 0; border-bottom: 0; }
+.s-cover .scan .b3 { bottom: 0; left: 0; border-right: 0; border-top: 0; } .s-cover .scan .b4 { bottom: 0; right: 0; border-left: 0; border-top: 0; }
+.s-cover .scan .lbl { position: absolute; top: -40px; left: 0; white-space: nowrap; font-family: var(--f-mono); font-stretch: 87.5%; font-size: 15px; letter-spacing: .14em; color: var(--green); }
+
+/* ================================================= Part dividers */
+.s-div .num-o { position: absolute; right: 90px; top: 90px; font-family: var(--f-display); font-stretch: 125%; font-weight: 300;
+  font-size: 620px; line-height: 0.8; letter-spacing: -0.06em; color: transparent; -webkit-text-stroke: 1.5px rgba(62, 224, 143, 0.38); }
+.s-div .inner { position: absolute; left: 140px; bottom: 170px; width: 1100px; }
+.s-div .part { font-family: var(--f-mono); font-stretch: 87.5%; font-size: 18px; letter-spacing: .3em; text-transform: uppercase; color: var(--green); margin-bottom: 26px; }
+.s-div h2 { font-family: var(--f-display); font-stretch: 125%; font-weight: 800; font-size: 132px; letter-spacing: -0.045em; line-height: 0.94; margin: 0; }
+.s-div .toc { margin-top: 46px; display: flex; gap: 0; border-top: 1px solid var(--hair-2); }
+.s-div .toc span { flex: 1; padding: 18px 20px 0 0; font-family: var(--f-mono); font-stretch: 87.5%; font-size: 15px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+.s-div .toc span b { display: block; color: var(--ink-2); font-weight: 500; margin-bottom: 6px; }
+
+/* ================================================= Signals (what birds tell us) */
+.s-signals .row { position: absolute; left: 140px; right: 140px; top: 420px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; }
+.s-signals .sig .core { padding: 26px 24px; height: 440px; display: flex; flex-direction: column; }
+.s-signals .sig svg { width: 100%; height: 150px; margin-bottom: 18px; }
+.s-signals .sig h4 { font-family: var(--f-display); font-stretch: 112%; font-size: 29px; font-weight: 700; margin: 0 0 8px; letter-spacing: -.01em; }
+.s-signals .sig p { margin: 0; font-size: 19px; color: var(--ink-2); line-height: 1.38; flex: 1; }
+.s-signals .sig .means { margin-top: 14px; }
+
+/* ================================================= Camera network (3D) */
+.s-net .stage { position: absolute; inset: 0; z-index: 0; }
+.s-net .frame, .s-net .legend { z-index: 2; }
+.net-labels { position: absolute; inset: 0; pointer-events: none; }
+.net-tag, .net-node { position: absolute; left: 0; top: 0; white-space: nowrap; font-family: var(--f-mono); font-stretch: 87.5%; letter-spacing: .08em; }
+.net-tag { font-size: 12px; opacity: .9; padding: 5px 9px; border-radius: 6px; background: rgba(4, 7, 6, 0.82); border: 1px solid rgba(150, 255, 200, .12); transition: opacity .4s; }
+.net-node { font-size: 14px; color: var(--ink-2); text-transform: uppercase; letter-spacing: .14em; }
+.s-net .legend { position: absolute; right: 140px; top: 150px; display: flex; flex-direction: column; gap: 10px; align-items: flex-end; }
+
+/* ================================================= Pipeline (frame -> floor map) */
+.s-pipe .view { position: absolute; left: 140px; top: 400px; width: 960px; height: 540px; border-radius: 18px; overflow: hidden; background: #000; }
+.s-pipe .view img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .6s var(--ease-out); }
+.s-pipe .view img.on { opacity: 1; }
+.s-pipe .view .cap { position: absolute; left: 16px; bottom: 14px; }
+.s-pipe .steps { position: absolute; left: 1160px; right: 140px; top: 390px; }
+.s-pipe .st { display: grid; grid-template-columns: 56px 1fr; padding: 15px 0; border-top: 1px solid var(--hair); }
+.s-pipe .st .n { font-family: var(--f-mono); font-size: 16px; color: var(--ink-3); padding-top: 4px; }
+.s-pipe .st b { display: block; font-size: 25px; font-weight: 600; }
+.s-pipe .st span { font-family: var(--f-mono); font-stretch: 87.5%; font-size: 14px; letter-spacing: .04em; color: var(--ink-3); line-height: 1.5; }
+.s-pipe .st.visible .n { color: var(--green); }
+
+/* ================================================= Models / edge / fusion: chart + facts */
+.s-chart .grid { position: absolute; left: 140px; right: 140px; top: 390px; bottom: 120px; display: grid; grid-template-columns: 1.25fr 1fr; gap: 50px; }
+.s-chart .chartbox { position: relative; }
+.s-chart .chartbox canvas { width: 100% !important; height: 100% !important; }
+.s-chart .facts { display: flex; flex-direction: column; gap: 14px; }
+.s-chart .fact .core { padding: 22px 26px; }
+.s-chart .fact .num { font-size: 54px; display: block; line-height: 1; margin: 8px 0 6px; }
+.s-chart .fact p { margin: 0; font-size: 19px; color: var(--ink-2); line-height: 1.4; }
+.s-chart .note { font-family: var(--f-mono); font-stretch: 87.5%; font-size: 14px; letter-spacing: .06em; color: var(--amber); line-height: 1.5; }
+.s-chart .img { border-radius: 14px; overflow: hidden; }
+.s-chart .img img { width: 100%; display: block; }
+
+.s-fusion .left { position: absolute; left: 140px; top: 380px; width: 600px; }
+.s-fusion .left img { width: 100%; display: block; border-radius: 16px; }
+.s-fusion .kpis { position: absolute; left: 820px; right: 140px; top: 380px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.s-fusion .kpis .core { padding: 22px 24px; }
+.s-fusion .kpis .num { font-size: 52px; display: block; line-height: 1; margin: 10px 0 8px; }
+.s-fusion .kpis p { margin: 0; font-size: 18px; color: var(--ink-2); line-height: 1.38; }
+
+/* ================================================= Safety layers */
+.s-layers .stack { position: absolute; left: 140px; top: 400px; width: 900px; height: 560px; perspective: 1800px; }
+.s-layers .lay { position: absolute; left: 0; width: 900px; height: 150px; border-radius: 22px; padding: 26px 32px; box-sizing: border-box;
+  border: 1px solid var(--hair-2); background: linear-gradient(180deg, rgba(16,28,23,.95), rgba(8,14,12,.95)); transform-origin: 50% 100%; }
+.s-layers .lay h4 { margin: 0; font-family: var(--f-display); font-stretch: 112%; font-size: 34px; font-weight: 720; display: flex; gap: 16px; align-items: baseline; }
+.s-layers .lay h4 span { font-family: var(--f-mono); font-size: 16px; letter-spacing: .14em; color: var(--ink-3); font-weight: 400; }
+.s-layers .lay p { margin: 8px 0 0; font-size: 21px; color: var(--ink-2); }
+.s-layers .lay.l1 { top: 400px; border-color: rgba(62,224,143,.55); } .s-layers .lay.l1 h4 { color: var(--green); }
+.s-layers .lay.l2 { top: 210px; } .s-layers .lay.l3 { top: 20px; border-style: dashed; }
+.s-layers .rules { position: absolute; left: 1120px; right: 140px; top: 400px; }
+.s-layers .rule { display: grid; grid-template-columns: 34px 1fr; gap: 10px; padding: 14px 0; border-top: 1px solid var(--hair); font-size: 20px; color: var(--ink-2); line-height: 1.35; }
+.s-layers .rule i { color: var(--green); font-size: 24px; }
+.s-layers .rule b { color: var(--ink); font-weight: 600; display: block; }
+
+/* ================================================= Sick bird: twin features + crops */
+.s-sick .feats { position: absolute; left: 140px; top: 400px; width: 860px; }
+.s-sick .feat { display: grid; grid-template-columns: 64px 1fr auto; gap: 14px; align-items: center; padding: 17px 0; border-top: 1px solid var(--hair-2); }
+.s-sick .feat .ic { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; font-size: 28px; background: rgba(255,91,74,.08); color: var(--red); border: 1px solid rgba(255,91,74,.3); }
+.s-sick .feat b { font-size: 26px; font-weight: 620; display: block; }
+.s-sick .feat span { font-size: 18px; color: var(--ink-2); }
+.s-sick .gate { position: absolute; left: 140px; bottom: 110px; width: 860px; display: flex; gap: 12px; flex-wrap: wrap; }
+.s-sick .gallery { position: absolute; left: 1080px; right: 140px; top: 390px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.s-sick .crop { position: relative; height: 228px; border-radius: 14px; overflow: hidden; background: #000; }
+.s-sick .crop img { width: 100%; height: 100%; object-fit: cover; display: block; filter: saturate(.85); }
+.s-sick .crop .k { position: absolute; left: 10px; top: 10px; }
+.s-sick .crop.hit { box-shadow: 0 0 0 2.5px var(--red); }
+.s-sick .gal-note { position: absolute; left: 1080px; right: 140px; bottom: 110px; font-size: 19px; color: var(--ink-2); line-height: 1.4; }
+
+/* Honest results table */
+.s-honest .tbl { position: absolute; left: 140px; top: 400px; width: 1000px; }
+.s-honest .tr { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; padding: 18px 0; border-top: 1px solid var(--hair-2); font-size: 22px; align-items: baseline; }
+.s-honest .tr.h { font-family: var(--f-mono); font-stretch: 87.5%; font-size: 14px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+.s-honest .tr .v { font-family: var(--f-mono); font-size: 22px; text-align: right; }
+.s-honest .tr.best { color: var(--green); }
+.s-honest .side { position: absolute; left: 1220px; right: 140px; top: 390px; display: flex; flex-direction: column; gap: 16px; }
+.s-honest .side .core { padding: 24px 26px; }
+.s-honest .side .num { font-size: 58px; display: block; line-height: 1; margin: 10px 0 8px; }
+.s-honest .side p { margin: 0; font-size: 19px; color: var(--ink-2); line-height: 1.4; }
+.s-honest .verdict { position: absolute; left: 140px; bottom: 110px; width: 1000px; font-size: 24px; line-height: 1.4; color: var(--ink); }
+.s-honest .verdict b { color: var(--amber); font-weight: 600; }
+
+/* ================================================= Alert flow + phones (screens recreated from app/lib) */
+.s-flow .rail { position: absolute; left: 140px; top: 400px; width: 1060px; }
+.s-flow .hop { display: grid; grid-template-columns: 48px 1fr auto; gap: 16px; align-items: center; padding: 13px 0; position: relative; }
+.s-flow .hop .dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--ink-3); background: var(--bg); margin-left: 14px; z-index: 1; }
+.s-flow .hop.visible .dot { border-color: var(--red); background: var(--red); box-shadow: 0 0 14px var(--red); }
+.s-flow .hop b { font-size: 25px; font-weight: 600; display: block; }
+.s-flow .hop span { font-size: 17px; color: var(--ink-3); font-family: var(--f-mono); font-stretch: 87.5%; letter-spacing: .03em; }
+.s-flow .rail::before { content: ""; position: absolute; left: 22px; top: 30px; bottom: 30px; width: 1.5px; background: var(--hair-2); }
+.s-flow .phone-wrap { position: absolute; right: 190px; top: 150px; }
+
+.phone { width: 390px; height: 820px; border-radius: 54px; padding: 12px; background: linear-gradient(160deg, #1d2a25, #0a110e 40%, #141d19);
+  box-shadow: 0 0 0 1.5px rgba(150,255,200,.16), 0 40px 120px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.08); }
+.phone .scr { width: 100%; height: 100%; border-radius: 43px; overflow: hidden; background: #101618; position: relative;
+  font-family: "Manrope App", var(--f-body); color: #e3e8e6; }
+.phone .sb { height: 44px; display: flex; justify-content: space-between; align-items: center; padding: 0 28px; font-size: 14px; font-weight: 700; }
+.phone .island { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); width: 110px; height: 30px; border-radius: 20px; background: #000; }
+.phone .bar { display: flex; align-items: center; gap: 14px; padding: 10px 20px 14px; font-size: 22px; font-weight: 700; }
+.phone .bar i { font-size: 22px; color: #9fb3ad; }
+.phone .body { padding: 0 16px; }
+.phone .chip-app { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 800; letter-spacing: .06em; padding: 5px 9px; border-radius: 8px; }
+.phone .crit { color: #fecaca; background: #4c1616; }
+.phone .warn { color: #fde68a; background: #4a3207; }
+.phone .ok { color: #bbf7d0; background: #0f3d24; }
+.phone h5 { font-size: 21px; font-weight: 800; margin: 12px 0 6px; line-height: 1.2; }
+.phone .muted { font-size: 13.5px; color: #9aa7b2; line-height: 1.45; }
+.phone .media { position: relative; margin: 14px 0 6px; border-radius: 16px; overflow: hidden; aspect-ratio: 16 / 9; background: #000; }
+.phone .media video, .phone .media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.phone .media .play { position: absolute; right: 8px; bottom: 8px; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 8px; background: rgba(0,0,0,.6); }
+.phone .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+.phone .btn { text-align: center; padding: 12px 6px; border-radius: 14px; font-size: 14px; font-weight: 800; background: #1d2628; color: #cfe0db; }
+.phone .btn.primary { background: #86d6c9; color: #00332c; grid-column: 1 / -1; }
+.phone .btn.no { color: #fecaca; }
+.phone .card { background: #192124; border-radius: 18px; padding: 14px; margin-bottom: 10px; display: grid; grid-template-columns: 40px 1fr; gap: 10px; }
+.phone .card .ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 20px; }
+.phone .card b { font-size: 15px; font-weight: 800; display: block; margin-bottom: 2px; }
+.phone .card span { font-size: 12.5px; color: #9aa7b2; }
+.phone .tabs { position: absolute; left: 0; right: 0; bottom: 0; height: 78px; background: #151d20; display: grid; grid-template-columns: repeat(5, 1fr);
+  font-size: 10.5px; font-weight: 700; color: #8a9893; text-align: center; padding-top: 10px; }
+.phone .tabs i { display: block; font-size: 22px; margin-bottom: 4px; }
+.phone .tabs .on { color: #86d6c9; }
+.phone .tabs .on i { background: #1f4a43; border-radius: 14px; width: 54px; margin: 0 auto 4px; padding: 2px 0; }
+.phone .tl { position: relative; padding-left: 22px; margin-top: 8px; }
+.phone .tl::before { content: ""; position: absolute; left: 6px; top: 6px; bottom: 6px; width: 2px; background: #2a3339; }
+.phone .tl div { position: relative; padding: 7px 0; font-size: 13.5px; font-weight: 700; }
+.phone .tl div::before { content: ""; position: absolute; left: -21px; top: 11px; width: 12px; height: 12px; border-radius: 50%; background: #86d6c9; }
+.phone .tl div span { display: block; font-weight: 400; color: #9aa7b2; font-size: 12px; }
+.phone .tl div.r::before { background: #f87171; }
+.phone .snack { position: absolute; left: 14px; right: 14px; bottom: 92px; background: #e3e8e6; color: #101618; border-radius: 12px; padding: 12px 14px; font-size: 13px; font-weight: 700; }
+.phone .redbox { position: absolute; border: 2.5px solid #ff3b30; border-radius: 3px; box-shadow: 0 0 0 1px rgba(0,0,0,.4); }
+
+.s-phones .row { position: absolute; left: 0; right: 0; top: 215px; display: flex; justify-content: center; gap: 70px; }
+.s-phones .phone { zoom: 0.8; }
+.s-phones .cap { text-align: center; margin-top: 18px; }
+.s-phones .foot { position: absolute; left: 140px; right: 140px; bottom: 70px; text-align: center; }
+
+/* ================================================= BMC standalone + roadmap */
+.s-bmc .bmc { position: absolute; left: 140px; right: 140px; top: 330px; bottom: 120px; display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: 1fr 1fr 0.7fr; gap: 14px; }
+.s-bmc .bmc > div { border: 1px solid var(--hair-2); border-radius: 18px; padding: 22px 24px; background: rgba(10, 18, 15, 0.9); }
+.s-bmc .bmc h5 { font-family: var(--f-mono); font-stretch: 87.5%; font-size: 14px; letter-spacing: .16em; text-transform: uppercase; color: var(--green); margin: 0 0 12px; font-weight: 500; display: flex; gap: 10px; align-items: center; }
+.s-bmc .bmc p { font-size: 20px; line-height: 1.42; margin: 0; color: var(--ink-2); }
+.s-bmc .bmc .kp, .s-bmc .bmc .vp, .s-bmc .bmc .cs { grid-row: span 2; }
+.s-bmc .bmc .vp { border-color: rgba(62,224,143,.55); background: linear-gradient(180deg, rgba(62,224,143,.08), rgba(10,18,15,.9)); }
+.s-bmc .bmc .vp p { color: var(--ink); font-size: 24px; }
+.s-bmc .bmc .cost { grid-column: span 2; } .s-bmc .bmc .rev { grid-column: span 3; }
+
+.s-road .lanes { position: absolute; left: 140px; right: 140px; top: 380px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+.s-road .lane .core { padding: 26px 26px; height: 520px; }
+.s-road .lane h5 { font-family: var(--f-mono); font-stretch: 87.5%; font-size: 15px; letter-spacing: .2em; text-transform: uppercase; color: var(--green); margin: 0 0 6px; font-weight: 500; }
+.s-road .lane h4 { font-family: var(--f-display); font-stretch: 112%; font-size: 32px; margin: 0 0 18px; font-weight: 720; }
+.s-road .lane li { list-style: none; font-size: 19px; color: var(--ink-2); padding: 11px 0; border-top: 1px solid var(--hair); line-height: 1.35; }
+.s-road .lane ul { padding: 0; margin: 0; }

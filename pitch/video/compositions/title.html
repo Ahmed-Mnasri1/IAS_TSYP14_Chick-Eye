@@ -1,0 +1,44 @@
+<template>
+  <style>
+    @font-face { font-family: "Archivo X"; src: url("assets/fonts/archivo.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; }
+    @font-face { font-family: "JB Mono"; src: url("assets/fonts/jbmono-500.woff2") format("woff2"); font-weight: 500; }
+    #root { position: absolute; inset: 0; color: #e6efe9; }
+    #title-stack { position: absolute; left: 200px; top: 250px; }
+    .title-line { display: block; font-family: "Archivo X", sans-serif; font-stretch: 125%; font-weight: 780; font-size: 150px;
+      letter-spacing: -0.04em; line-height: 1.02; }
+    .title-line b { font-weight: 780; }
+    #title-l1 b { color: #5aa8ff; }
+    #title-l2 b { color: #3ee08f; }
+    #title-l3 b { color: #ff5b4a; }
+    #title-eyebrow { position: absolute; left: 204px; top: 196px; font-family: "JB Mono", monospace; font-size: 22px;
+      letter-spacing: 0.3em; color: #3ee08f; text-transform: uppercase; }
+    .title-frame { position: absolute; border: 1.5px solid rgba(90, 168, 255, 0.35); border-radius: 6px; }
+  </style>
+  <div id="root" data-composition-id="title" data-width="1920" data-height="1080">
+    <div id="title-f1" class="title-frame" style="left: 1240px; top: 230px; width: 300px; height: 170px"></div>
+    <div id="title-f2" class="title-frame" style="left: 1560px; top: 230px; width: 300px; height: 170px"></div>
+    <div id="title-f3" class="title-frame" style="left: 1240px; top: 420px; width: 300px; height: 170px"></div>
+    <div id="title-f4" class="title-frame" style="left: 1560px; top: 420px; width: 300px; height: 170px"></div>
+    <div id="title-eyebrow">Smart Poultry Guardian · Vision</div>
+    <div id="title-stack">
+      <span id="title-l1" class="title-line"><b>4</b> cameras.</span>
+      <span id="title-l2" class="title-line"><b>1</b> flock.</span>
+      <span id="title-l3" class="title-line"><b>0</b> confusion.</span>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#title-eyebrow", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.6, ease: "expo.out" }, 0.1);
+      ["#title-l1", "#title-l2", "#title-l3"].forEach((id, k) => {
+        tl.fromTo(id, { opacity: 0, y: 70, filter: "blur(14px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.7, ease: "expo.out" }, 0.3 + k * 0.6);
+      });
+      tl.fromTo(["#title-f1", "#title-f2", "#title-f3", "#title-f4"], { opacity: 0, scale: 0.6 },
+        { opacity: 1, scale: 1, duration: 0.6, ease: "back.out(1.6)", stagger: 0.12 }, 0.35);
+      // The four frames collapse into one point: one flock.
+      tl.to(["#title-f1", "#title-f2", "#title-f3", "#title-f4"], { x: (i) => [160, -160, 160, -160][i], y: (i) => [95, 95, -95, -95][i], scale: 0.35, borderColor: "rgba(62,224,143,.9)", duration: 0.7, ease: "power3.inOut" }, 1.6);
+      tl.to(["#title-stack", "#title-eyebrow", "#title-f1", "#title-f2", "#title-f3", "#title-f4"], { opacity: 0, y: -40, duration: 0.4, ease: "power2.in" }, 3.0);
+      window.__timelines["title"] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,80 @@
+<template>
+  <style>
+    @font-face { font-family: "Archivo X"; src: url("assets/fonts/archivo.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; }
+    @font-face { font-family: "JB Mono"; src: url("assets/fonts/jbmono-500.woff2") format("woff2"); font-weight: 500; }
+    @font-face { font-family: "Geist V"; src: url("assets/fonts/geist.woff2") format("woff2"); font-weight: 100 900; }
+    #root { position: absolute; inset: 0; color: #e6efe9; font-family: "Geist V", sans-serif; }
+    #t-stage { position: absolute; inset: 0; }
+    #t-3d { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; }
+    #t-shade { position: absolute; left: 0; right: 0; bottom: 0; height: 240px; background: linear-gradient(180deg, transparent, rgba(4,7,6,.92) 70%); }
+    #t-lead { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #t-flock { position: absolute; left: 110px; top: 120px; font-family: "JB Mono", monospace; font-size: 18px; letter-spacing: .14em;
+      text-transform: uppercase; color: #a7b7ae; line-height: 1.9; }
+    #t-flock b { color: #3ee08f; font-weight: 500; }
+    #t-card { position: absolute; left: 1330px; top: 210px; width: 480px; padding: 8px; border-radius: 26px;
+      background: rgba(150,255,200,.04); border: 1px solid rgba(150,255,200,.14); }
+    #t-core { border-radius: 19px; padding: 26px 28px; background: linear-gradient(180deg, rgba(16,28,23,.96), rgba(8,14,12,.96)); }
+    .t-k { font-family: "JB Mono", monospace; font-size: 15px; letter-spacing: .18em; text-transform: uppercase; color: #66776e; }
+    #t-id { font-family: "Archivo X", sans-serif; font-stretch: 118%; font-weight: 740; font-size: 44px; letter-spacing: -.02em; margin: 6px 0 18px; }
+    #t-id span { color: #ff5b4a; }
+    .t-row { display: grid; grid-template-columns: 1fr auto; align-items: baseline; padding: 12px 0; border-top: 1px solid rgba(150,255,200,.1); font-size: 21px; }
+    .t-row b { font-family: "JB Mono", monospace; font-weight: 500; font-size: 22px; }
+    .t-bar { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: rgba(150,255,200,.1); margin-top: 10px; overflow: hidden; }
+    .t-bar i { display: block; height: 100%; border-radius: 3px; transform-origin: left; }
+    #t-risk-h { margin-top: 18px; }
+    #t-sent { margin-top: 18px; display: inline-flex; gap: 10px; align-items: center; font-family: "JB Mono", monospace; font-size: 17px;
+      letter-spacing: .12em; text-transform: uppercase; color: #04110a; background: #3ee08f; padding: 10px 16px; border-radius: 999px; }
+    #t-tag { position: absolute; left: 1338px; top: 836px; font-family: "JB Mono", monospace; font-size: 14px; letter-spacing: .16em;
+      text-transform: uppercase; color: #ffb547; }
+    #t-caption { position: absolute; left: 110px; top: 990px; font-family: "Archivo X", sans-serif; font-stretch: 112%; font-weight: 600; font-size: 34px; }
+    #t-caption em { font-style: normal; color: #3ee08f; }
+  </style>
+  <div id="root" data-composition-id="twin" data-width="1920" data-height="1080">
+    <div id="t-stage"><video id="t-3d" class="clip" src="assets/twin3d.mp4" muted playsinline data-start="0" data-duration="8" data-track-index="1"></video></div>
+    <div id="t-shade"></div>
+    <svg id="t-lead" viewBox="0 0 1920 1080"><path id="t-line" d="M0 0" fill="none" stroke="#ff5b4a" stroke-width="2" /><circle id="t-dot" r="6" fill="#ff5b4a" cx="-20" cy="-20" /></svg>
+    <div id="t-flock">Flock twin · <b>130</b> birds · tracks ×3<br />Pattern <b>spread</b> · heat-stress risk <b>low</b></div>
+    <div id="t-card"><div id="t-core">
+      <div class="t-k">Digital twin · one bird</div>
+      <div id="t-id">Bird <span>#026</span></div>
+      <div class="t-row" id="t-r1"><span>Activity vs flock</span><b style="color:#ff5b4a">−78 %</b><div class="t-bar"><i id="t-b1" style="width:22%;background:#ff5b4a"></i></div></div>
+      <div class="t-row" id="t-r2"><span>Still while others move</span><b>28 s / 28 s</b></div>
+      <div class="t-k" id="t-risk-h">Risk model · concept</div>
+      <div class="t-row" id="t-r3"><span>Heat stress</span><b style="color:#3ee08f">Low</b><div class="t-bar"><i id="t-b3" style="width:24%;background:#3ee08f"></i></div></div>
+      <div class="t-row" id="t-r4"><span>Health check</span><b style="color:#ff5b4a">Suggested</b><div class="t-bar"><i id="t-b4" style="width:72%;background:#ff5b4a"></i></div></div>
+      <div id="t-sent">Clip sent to the farmer →</div>
+    </div></div>
+    <div id="t-tag">Concept preview · tracks from dataset labels</div>
+    <div id="t-caption">A digital twin of the flock, <em>and of every bird.</em></div>
+  </div>
+  <script>
+    (() => {
+      // The 3D is pre-rendered (twin3d/ -> assets/twin3d.mp4); this scene only computes where the
+      // flagged bird lands on screen, from the same camera path, to draw the leader line.
+      const twin = window.TwinScene({ render: false });
+      const line = document.getElementById("t-line"), dot = document.getElementById("t-dot");
+      function overlay(t) {
+        const p = twin.project(t), ex = 1330, ey = 300;
+        const kx = p.x + 60, ky = p.y - 60;
+        const mx = kx + (ex - kx) * p.lead, my = ky + (ey - ky) * p.lead;
+        line.setAttribute("d", `M${p.x.toFixed(1)} ${p.y.toFixed(1)} L${kx.toFixed(1)} ${ky.toFixed(1)} L${mx.toFixed(1)} ${my.toFixed(1)}`);
+        line.style.opacity = p.lead > 0.01 ? 1 : 0;
+        dot.setAttribute("cx", p.x.toFixed(1)); dot.setAttribute("cy", p.y.toFixed(1)); dot.style.opacity = p.ring;
+      }
+      const tl = gsap.timeline({ paused: true });
+      const clock = { t: 0 };
+      tl.to(clock, { t: 8, duration: 8, ease: "none", onUpdate: () => overlay(clock.t) }, 0);
+      tl.fromTo("#t-3d", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" }, 0);
+      tl.fromTo("#t-flock", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.6, ease: "expo.out" }, 0.5);
+      tl.fromTo("#t-caption", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7, ease: "expo.out" }, 0.8);
+      tl.fromTo("#t-card", { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.7, ease: "expo.out" }, 4.4);
+      tl.fromTo(["#t-r1", "#t-r2", "#t-risk-h", "#t-r3", "#t-r4"], { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out", stagger: 0.28 }, 4.7);
+      tl.fromTo(["#t-b1", "#t-b3", "#t-b4"], { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: "power3.out", stagger: 0.45 }, 4.9);
+      tl.fromTo("#t-sent", { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(2)" }, 6.6);
+      tl.fromTo("#t-tag", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 4.8);
+      tl.to(["#t-3d", "#t-card", "#t-flock", "#t-caption", "#t-tag", "#t-lead", "#t-shade"], { opacity: 0, duration: 0.4, ease: "power2.in" }, 7.55);
+      overlay(0);
+      window.__timelines["twin"] = tl;
+    })();
+  </script>
+</template>

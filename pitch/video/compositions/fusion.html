@@ -1,0 +1,75 @@
+<template>
+  <style>
+    @font-face { font-family: "Archivo X"; src: url("assets/fonts/archivo.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; }
+    @font-face { font-family: "JB Mono"; src: url("assets/fonts/jbmono-500.woff2") format("woff2"); font-weight: 500; }
+    #root { position: absolute; inset: 0; color: #e6efe9; }
+    .f-mini { position: absolute; left: 120px; width: 300px; height: 169px; box-shadow: 0 0 0 1.5px rgba(90, 168, 255, 0.4); }
+    #f-strip { position: absolute; left: 120px; top: 150px; width: 300px; height: 724px; }
+    .f-mini span { position: absolute; left: 0; top: 0; padding: 7px 12px !important; border-radius: 0 0 10px 0 !important; background: #040706 !important; font-family: "JB Mono", monospace; font-size: 13px; letter-spacing: .14em;
+      color: #5aa8ff; background: rgba(4,7,6,.8); padding: 3px 8px; border-radius: 999px; }
+    #f-lines { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #f-map { position: absolute; left: 540px; top: 300px; width: 1260px; height: 525px; border-radius: 16px; overflow: hidden;
+      background: #000; box-shadow: 0 0 0 1.5px rgba(62, 224, 143, 0.5), 0 0 80px rgba(62, 224, 143, 0.08); }
+    #f-mapv { position: absolute; left: 0; top: 0; width: 1260px; height: 525px; object-fit: cover; }
+    #f-maplabel { position: absolute; left: 18px; top: 14px; font-family: "JB Mono", monospace; font-size: 16px; letter-spacing: .18em; color: #3ee08f; }
+    #f-head { position: absolute; left: 540px; top: 140px; display: flex; align-items: baseline; gap: 28px; }
+    .f-big { font-family: "Archivo X", sans-serif; font-stretch: 120%; font-weight: 760; font-size: 104px; letter-spacing: -0.04em; line-height: 1; }
+    #f-boxes { color: #ffb547; }
+    #f-birds { color: #3ee08f; }
+    .f-unit { font-family: "JB Mono", monospace; font-size: 22px; letter-spacing: .16em; color: #a7b7ae; text-transform: uppercase; }
+    #f-arrow { font-family: "Archivo X", sans-serif; font-size: 70px; color: #66776e; }
+    #f-chips { position: absolute; left: 540px; top: 856px; display: flex; gap: 16px; }
+    .f-chip { font-family: "JB Mono", monospace; font-size: 20px; letter-spacing: .1em; padding: 11px 18px; border-radius: 999px;
+      border: 1px solid rgba(150,255,200,.22); background: rgba(4,7,6,.85); color: #e6efe9; white-space: nowrap; }
+    .f-chip b { color: #3ee08f; font-weight: 500; }
+    #f-caption { position: absolute; left: 120px; top: 990px; font-family: "Archivo X", sans-serif; font-stretch: 112%; font-weight: 600; font-size: 34px; }
+    #f-caption em { font-style: normal; color: #3ee08f; }
+  </style>
+  <div id="root" data-composition-id="fusion" data-width="1920" data-height="1080">
+    <video id="f-strip" class="clip" src="assets/fusion_minis.mp4" muted playsinline data-start="0" data-duration="6.5" data-track-index="1"></video>
+    <div id="f-m9" class="f-mini" style="top: 150px"><span>Cam 09</span></div>
+    <div id="f-m10" class="f-mini" style="top: 335px"><span>Cam 10</span></div>
+    <div id="f-m11" class="f-mini" style="top: 520px"><span>Cam 11</span></div>
+    <div id="f-m12" class="f-mini" style="top: 705px"><span>Cam 12</span></div>
+    <svg id="f-lines" viewBox="0 0 1920 1080">
+      <path id="f-p1" d="M420 234 C 480 234, 480 470, 540 520" fill="none" stroke="#5aa8ff" stroke-width="2" />
+      <path id="f-p2" d="M420 419 C 480 419, 480 520, 540 545" fill="none" stroke="#5aa8ff" stroke-width="2" />
+      <path id="f-p3" d="M420 604 C 480 604, 480 580, 540 570" fill="none" stroke="#5aa8ff" stroke-width="2" />
+      <path id="f-p4" d="M420 789 C 480 789, 480 640, 540 595" fill="none" stroke="#5aa8ff" stroke-width="2" />
+    </svg>
+    <div id="f-head">
+      <span class="f-big" id="f-boxes">197</span><span class="f-unit">boxes</span>
+      <span id="f-arrow">→</span>
+      <span class="f-big" id="f-birds">104</span><span class="f-unit">unique birds</span>
+    </div>
+    <div id="f-map"><video id="f-mapv" class="clip" src="assets/fused_map.mp4" muted playsinline data-start="0" data-duration="6.5" data-media-start="0" data-track-index="5"></video>
+      <div id="f-maplabel">Fused floor map · one dot = one bird</div></div>
+    <div id="f-chips">
+      <span class="f-chip" id="f-c1"><b>93</b> duplicates removed</span>
+      <span class="f-chip" id="f-c2"><b>±7 cm</b> on the floor</span>
+      <span class="f-chip" id="f-c3">precision <b>0.94</b></span>
+    </div>
+    <div id="f-caption">Fused on one floor map, <em>every bird counts once.</em></div>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      const minis = ["#f-m9", "#f-m10", "#f-m11", "#f-m12"];
+      tl.fromTo(["#f-strip", ...minis], { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.6, ease: "expo.out", stagger: 0.07 }, 0);
+      ["#f-p1", "#f-p2", "#f-p3", "#f-p4"].forEach((id, k) => {
+        const len = document.querySelector(id).getTotalLength();
+        tl.fromTo(id, { strokeDasharray: len, strokeDashoffset: len }, { strokeDashoffset: 0, duration: 0.7, ease: "power2.inOut" }, 0.5 + k * 0.08);
+      });
+      tl.fromTo("#f-map", { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.8, ease: "expo.out" }, 0.7);
+      tl.fromTo(["#f-boxes", "#f-head .f-unit"], { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, ease: "expo.out" }, 0.2);
+      tl.fromTo("#f-arrow", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.5, ease: "expo.out" }, 1.4);
+      const b = { v: 197 }, birds = document.getElementById("f-birds");
+      tl.fromTo("#f-birds", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 1.5);
+      tl.fromTo(b, { v: 197 }, { v: 104, duration: 1.4, ease: "power3.out", onUpdate: () => (birds.textContent = Math.round(b.v)) }, 1.5);
+      tl.fromTo(["#f-c1", "#f-c2", "#f-c3"], { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out", stagger: 0.25 }, 2.6);
+      tl.fromTo("#f-caption", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7, ease: "expo.out" }, 0.9);
+      tl.to(["#f-head", "#f-chips", "#f-caption", "#f-lines", ...minis, "#f-strip", "#f-map"], { opacity: 0, duration: 0.45, ease: "power2.in" }, 6.0);
+      window.__timelines["fusion"] = tl;
+    })();
+  </script>
+</template>

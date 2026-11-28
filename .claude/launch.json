@@ -1,0 +1,30 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "pitch-deck",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "pitch/deck",
+        "run",
+        "dev",
+        "--",
+        "--bypass-lock"
+      ],
+      "port": 5181
+    },
+    {
+      "name": "app-web",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "5190",
+        "--directory",
+        "app/build/web"
+      ],
+      "port": 5190
+    }
+  ]
+}

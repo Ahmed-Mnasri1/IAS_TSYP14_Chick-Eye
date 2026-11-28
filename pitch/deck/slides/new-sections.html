@@ -1,0 +1,378 @@
+<!-- Source for the second-pass slides. tools/assemble.py merges these into index.html by name. -->
+
+<!--@cover-->
+<section class="s-cover" data-section="Chick-Eye" data-cam="cover">
+  <div class="hero" data-in><img src="/media/hero_box.png" alt="The Chick-Eye demo box, rendered in Blender" /></div>
+  <div class="scan" id="cover-scan" style="left:1060px;top:462px;right:auto"><div class="br b1"></div><div class="br b2"></div><div class="br b3"></div><div class="br b4"></div>
+    <div class="lbl" data-scramble>Flock · 24 birds · calm</div></div>
+  <div class="left">
+    <div class="eyebrow" data-in data-scramble>TSYP14 · IAS Challenge</div>
+    <div class="word"><span class="mask"><span>Chick<span class="eye">-</span>Eye</span></span></div>
+    <p class="tag" data-in>Smart Poultry Guardian: computer vision that puts the flock inside the climate loop.</p>
+  </div>
+  <div class="meta" data-in><span class="chip g"><span class="dot"></span>Vision</span><span class="chip b"><span class="dot"></span>IoT &amp; edge</span><span class="chip a"><span class="dot"></span>Safe control</span><span class="chip"><span class="dot"></span>Farmer app</span></div>
+  <aside class="notes">Cover. Let it sit for two seconds, then introduce the team: "We are Chick-Eye. We built Smart Poultry Guardian."</aside>
+</section>
+
+<!--@div1-->
+<section class="s-div" data-section="Part I — The problem" data-cam="div1">
+  <div class="num-o" data-in>01</div>
+  <div class="inner"><div class="part" data-scramble>Part I</div>
+    <h2><span class="mask"><span>The problem</span></span></h2>
+    <div class="toc" data-in><span><b>Why it matters</b>Losses, checks</span><span><b>Today's systems</b>Air, not birds</span><span><b>What birds tell us</b>Five signals</span></div></div>
+  <aside class="notes">Part I: the problem.</aside>
+</section>
+
+<!--@signals-->
+<section class="s-signals" data-section="Part I — What birds tell us" data-cam="signals">
+  <div class="frame">
+    <div class="eyebrow" data-in data-scramble>Part I · What birds tell us</div>
+    <h2 class="display d-m"><span class="mask"><span>Birds tell us before</span></span><span class="mask"><span><em>the thermometer does.</em></span></span></h2>
+  </div>
+  <div class="row">
+    <div class="shell sig fragment"><div class="core"><svg class="pen" data-pattern="huddle" viewBox="0 0 300 150"></svg><h4>Huddling</h4><p>Birds pack together under the light.</p><div class="means"><span class="chip b">Too cold → heat</span></div></div></div>
+    <div class="shell sig fragment"><div class="core"><svg class="pen" data-pattern="spread" viewBox="0 0 300 150"></svg><h4>Spreading, panting</h4><p>Birds spread out, wings open, beaks open.</p><div class="means"><span class="chip r">Too hot → ventilate</span></div></div></div>
+    <div class="shell sig fragment"><div class="core"><svg class="pen" data-pattern="wall" viewBox="0 0 300 150"></svg><h4>Away from one wall</h4><p>The flock leaves the side where air comes in.</p><div class="means"><span class="chip a">Draught → check inlets</span></div></div></div>
+    <div class="shell sig fragment"><div class="core"><svg class="pen" data-pattern="feeder" viewBox="0 0 300 150"></svg><h4>Around the feeder</h4><p>Gathering at food or water is normal.</p><div class="means"><span class="chip g">Normal → don't act</span></div></div></div>
+    <div class="shell sig fragment"><div class="core"><svg class="pen" data-pattern="odd" viewBox="0 0 300 150"></svg><h4>One bird still</h4><p>It stays put while the others move.</p><div class="means"><span class="chip r">May be ill → farmer</span></div></div></div>
+  </div>
+  <aside class="notes">"Birds show discomfort long before a thermometer does. Huddling means cold. Spreading and panting mean heat. Leaving one wall means a draught. Gathering at the feeder is normal, and we must not react to it. And one bird staying still while the others move may be ill: that one goes to the farmer, never to an automatic action." Source: Aviagen, Broiler Management in Hot Weather.</aside>
+</section>
+
+<!--@div2-->
+<section class="s-div" data-section="Part II — The solution" data-cam="div2">
+  <div class="num-o" data-in>02</div>
+  <div class="inner"><div class="part" data-scramble>Part II</div>
+    <h2><span class="mask"><span>The solution</span></span></h2>
+    <div class="toc" data-in><span><b>Smart Poultry Guardian</b>The loop</span><span><b>How it works</b>Five stages</span><span><b>What's different</b>Understand, explain, stay safe</span></div></div>
+  <aside class="notes">Part II: the solution.</aside>
+</section>
+
+<!--@div3-->
+<section class="s-div" data-section="Part III — Under the hood" data-cam="div3">
+  <div class="num-o" data-in>03</div>
+  <div class="inner"><div class="part" data-scramble>Part III</div>
+    <h2><span class="mask"><span>Under the hood</span></span></h2>
+    <div class="toc" data-in><span><b>Camera network</b>Who talks to whom</span><span><b>Vision pipeline</b>Frame to floor map</span><span><b>Detector</b>Accuracy</span><span><b>Fusion</b>One count</span><span><b>Edge</b>Pi speed</span><span><b>Safety</b>Three layers</span></div></div>
+  <aside class="notes">Part III: the technical part. Slow down here, this is what the IAS jury scores.</aside>
+</section>
+
+<!--@net-->
+<section class="s-net" data-section="Part III — Camera network" data-cam="net" data-dim>
+  <div class="frame">
+    <div class="eyebrow" data-in data-scramble>Part III · Camera network</div>
+    <h2 class="display d-m"><span class="mask"><span>Cameras that <em>talk to each other.</em></span></span></h2>
+  </div>
+  <div class="legend" data-in><span class="chip b"><span class="dot"></span>Camera data</span><span class="chip a"><span class="dot"></span>Sensors</span><span class="chip g"><span class="dot"></span>Control</span><span class="chip r"><span class="dot"></span>Farmer alerts</span></div>
+  <div class="stage" id="net3d"></div>
+  <span class="fragment fx" data-fx="net" data-stage="1"></span>
+  <span class="fragment fx" data-fx="net" data-stage="2"></span>
+  <span class="fragment fx" data-fx="net" data-stage="3"></span>
+  <span class="fragment fx" data-fx="net" data-stage="4"></span>
+  <aside class="notes">Four clicks, one layer of traffic each.
+    1: "Neighbouring cameras overlap. They exchange which bird is which, so a bird seen twice is counted once."
+    2: "Each camera feeds its own detector, YOLO11n plus ByteTrack, five times a second. Boxes and track IDs go to the Raspberry Pi on one MQTT topic per camera."
+    3: "The Pi fuses them into one floor map and computes the indices. The agent adds temperature and humidity from two SHT31 sensors, picks a fan target with a reason, and the ESP32 drives the fan through PWM while watching its tachometer."
+    4: "And when one bird looks wrong, the Pi publishes a health event with a ten-second clip. Firebase pushes it to the farmer's phone. If nobody answers, SMS go to three numbers."</aside>
+</section>
+
+<!--@pipe-->
+<section class="s-pipe" data-section="Part III — Vision pipeline" data-cam="pipe">
+  <div class="frame">
+    <div class="eyebrow" data-in data-scramble>Part III · Vision pipeline</div>
+    <h2 class="display d-m"><span class="mask"><span>From a frame to a <em>floor map.</em></span></span></h2>
+  </div>
+  <div class="view vf" data-in>
+    <img src="/media/step_raw.jpg" class="on" alt="Raw fisheye frame" /><img src="/media/step_detect.jpg" alt="Detections with track IDs" /><img src="/media/step_map.jpg" alt="Fused floor map" />
+    <div class="cap"><span class="chip b" id="pipe-cap">Cam 10 · raw fisheye frame</span></div>
+  </div>
+  <div class="steps">
+    <div class="st fragment" data-fx="pipe" data-img="0" data-cap="Cam 10 · raw fisheye frame"><span class="n">01</span><div><b>Capture</b><span>4 × 1080p fisheye cameras · sampled at 5 Hz</span></div></div>
+    <div class="st fragment" data-fx="pipe" data-img="1" data-cap="Cam 10 · YOLO11n boxes + ByteTrack IDs"><span class="n">02</span><div><b>Detect</b><span>YOLO11n multi-source · 960 px · 69 ms per camera · conf ≥ 0.35</span></div></div>
+    <div class="st fragment" data-fx="pipe" data-img="1" data-cap="Cam 10 · YOLO11n boxes + ByteTrack IDs"><span class="n">03</span><div><b>Track</b><span>ByteTrack keeps one ID per bird per camera</span></div></div>
+    <div class="st fragment" data-fx="pipe" data-img="2" data-cap="Fused floor map · one dot = one bird"><span class="n">04</span><div><b>Undistort &amp; project</b><span>calibrated lens model → floor coordinates in metres</span></div></div>
+    <div class="st fragment" data-fx="pipe" data-img="2" data-cap="Fused floor map · one dot = one bird"><span class="n">05</span><div><b>Fuse</b><span>match gate 0.25 m · merge 0.15 m · duplicates removed</span></div></div>
+    <div class="st fragment" data-fx="pipe" data-img="2" data-cap="Fused floor map · one dot = one bird"><span class="n">06</span><div><b>Behaviour indices</b><span>huddling = 1 − median neighbour distance / comfort · at walls · activity · every 10 s</span></div></div>
+  </div>
+  <aside class="notes">One click per step; the picture follows. Key line: "The camera never sends video to the control loop, only measurements: boxes, IDs, and per-zone indices every ten seconds. That keeps the controller independent of the model." (docs/vision-contract.md)</aside>
+</section>
+
+<!--@models-->
+<section class="s-chart s-models" data-section="Part III — Detector" data-cam="models">
+  <div class="frame">
+    <div class="eyebrow" data-in data-scramble>Part III · Detector</div>
+    <h2 class="display d-m"><span class="mask"><span>One small model, <em>three barns.</em></span></span></h2>
+  </div>
+  <div class="grid">
+    <div class="chartbox" data-in><canvas id="models-chart"></canvas></div>
+    <div class="facts">
+      <div class="shell fact fragment"><div class="core"><span class="small-mono">Unseen barn · ChickenDet F4</span><span class="num green">0.97</span><p>mAP50 on a house the model never saw in training.</p></div></div>
+      <div class="shell fact fragment"><div class="core"><span class="small-mono">Training</span><span class="num">3 datasets</span><p>PIO + ChickenDet + Big Broiler, YOLO11n, 25 epochs, confidence 0.35.</p></div></div>
+      <div class="fact fragment"><p class="note">Honest caveat: the angled-view jump (0.38 → 0.97) is on camera setups that were also in training. Next test: leave one setup out.</p></div>
+    </div>
+  </div>
+  <aside class="notes">"We retrained a small YOLO11n on three public broiler datasets. On a barn it never saw, it reaches 0.97 mAP50. The big jump on angled views is real but on setups seen in training, so our next test leaves one setup out." Source: cv-feasibility/multisource-retraining-report.md.</aside>
+</section>
+
+<!--@fusion-->
+<section class="s-fusion" data-section="Part III — Multi-camera fusion" data-cam="fusion">
+  <div class="frame">
+    <div class="eyebrow" data-in data-scramble>Part III · Multi-camera fusion</div>
+    <h2 class="display d-m"><span class="mask"><span>Four views, <em>one count.</em></span></span></h2>
+  </div>
+  <div class="left vf" data-in><img src="/media/fusion_frame.jpg" alt="Four camera views and the fused floor map" /></div>
+  <div class="kpis">
+    <div class="shell fragment"><div class="core"><span class="small-mono">Boxes → birds</span><span class="num">203 → <span class="green">108</span></span><p>Average per frame: duplicates removed.</p></div></div>
+    <div class="shell fragment"><div class="core"><span class="small-mono">Position error</span><span class="num">±<span class="count" data-to="7">0</span> cm</span><p>Fused dot vs the true bird on the floor.</p></div></div>
+    <div class="shell fragment"><div class="core"><span class="small-mono">Precision</span><span class="num green">0.94</span><p>A dot is almost always a real bird.</p></div></div>
+    <div class="shell fragment"><div class="core"><span class="small-mono">Recall</span><span class="num">0.79</span><p>Some birds hidden under feeders or each other.</p></div></div>
+    <div class="shell fragment"><div class="core"><span class="small-mono">Floor coverage</span><span class="num">100 %</span><p>No blind spot with four cameras.</p></div></div>
+    <div class="shell fragment"><div class="core"><span class="small-mono">To improve</span><span class="num amber">1.9</span><p>ID switches per bird over 28 s: tracking across views.</p></div></div>
+  </div>
+  <aside class="notes">"On real four-camera footage of 130 broilers, two hundred boxes become about a hundred unique birds, placed within seven centimetres, with 0.94 precision. What we still improve: a bird changes ID about twice in 28 seconds when it crosses between views." Source: results/multicam_fusion_sample1_4cams/summary.json (MVBroTrack).</aside>
+</section>
+
+<!--@edge-->
+<section class="s-chart s-edge" data-section="Part III — Edge computing" data-cam="edge">
+  <div class="frame">
+    <div class="eyebrow" data-in data-scramble>Part III · Edge computing</div>
+    <h2 class="display d-m"><span class="mask"><span>It runs on a <em>Raspberry Pi.</em></span></span></h2>
+  </div>
+  <div class="grid">
+    <div class="chartbox" data-in><canvas id="edge-chart"></canvas></div>
+    <div class="facts">
+      <div class="shell fact fragment"><div class="core"><span class="small-mono">Dense barn · ≈225 birds</span><span class="num">1.1 – 2.0 fps</span><p>Detection + tracking, NCNN, at 640 → 320 px. Enough for flock indices every 10 s.</p></div></div>
+      <div class="shell fact fragment"><div class="core"><span class="small-mono">Where the time goes</span><span class="num"><span class="count" data-to="84">0</span> %</span><p>of each frame is the network: exactly what a Hailo accelerator offloads.</p></div></div>
+      <div class="shell fact fragment"><div class="core"><span class="small-mono">Footprint</span><span class="num">768 MB</span><p>RAM on an 8 GB Pi 4. Hit 75 °C fanless, so the box gets a cooled case.</p></div></div>
+    </div>
+  </div>
+  <aside class="notes">"Everything runs on the farm, on a Raspberry Pi 4: one to two frames per second on a dense barn, which is plenty for flock behaviour. Per-bird tracking needs about five, and 84 % of the time is the neural network, so a Pi 5 with a Hailo accelerator is the next step." Source: results/pi4_benchmark/benchmark.json.</aside>
+</section>
+
+<!--@layers-->
+<section class="s-layers" data-section="Part III — Control & safety" data-cam="layers">
+  <div class="frame">
+    <div class="eyebrow" data-in data-scramble>Part III · Control &amp; safety</div>
+    <h2 class="display d-m"><span class="mask"><span>Three layers.</span></span><span class="mask"><span><em>The bottom one never sleeps.</em></span></span></h2>
+  </div>
+  <div class="stack">
+    <div class="lay l1 fragment" data-fx="lay"><h4>L1 · ESP32 <span>Always on</span></h4><p>Hard limits in firmware. If everything above goes silent, it runs a plain thermostat.</p></div>
+    <div class="lay l2 fragment" data-fx="lay"><h4>L2 · Agent <span>Raspberry Pi</span></h4><p>Temperature + humidity band for the chicks' age. Every decision carries a "Why?".</p></div>
+    <div class="lay l3 fragment" data-fx="lay"><h4>L3 · Behaviour <span>Shadow mode</span></h4><p>Vision is logged and compared. It never moves the fan on its own.</p></div>
+  </div>
+  <div class="rules" data-in>
+    <div class="small-mono" style="margin-bottom:8px">Rules the firmware enforces</div>
+    <div class="rule"><i class="ph-light ph-wind"></i><div><b>Minimum ventilation</b>Chicks always need fresh air, by age.</div></div>
+    <div class="rule"><i class="ph-light ph-arrows-in-line-horizontal"></i><div><b>Draught limit</b>Young chicks never get full speed.</div></div>
+    <div class="rule"><i class="ph-light ph-stairs"></i><div><b>Step by step</b>Fan speed changes gradually.</div></div>
+    <div class="rule"><i class="ph-light ph-snowflake"></i><div><b>Cold lockout</b>Too cold: fan held at minimum.</div></div>
+    <div class="rule"><i class="ph-light ph-fire"></i><div><b>Heat emergency</b>Dangerously hot: full speed, alarm.</div></div>
+    <div class="rule"><i class="ph-light ph-thermometer-simple"></i><div><b>No trusted probe</b>Keep the last speed, alert.</div></div>
+  </div>
+  <aside class="notes">Build bottom-up. "The ESP32 is layer one: it owns the hard limits and keeps a thermostat even if the Pi, the network and the AI are all gone. Layer two is the agent: the comfort band for the chicks' age, with a reason for each change. Layer three is behaviour from the cameras, and today it runs in shadow mode: it is logged and compared, it never moves the fan alone." Rules are the app's own safety texts (app/lib/l10n).</aside>
+</section>
+
+<!--@div4-->
+<section class="s-div" data-section="Part IV — One sick chicken" data-cam="div4">
+  <div class="num-o" data-in>04</div>
+  <div class="inner"><div class="part" data-scramble>Part IV</div>
+    <h2><span class="mask"><span>One sick chicken</span></span></h2>
+    <div class="toc" data-in><span><b>Per-bird twin</b>Four signals</span><span><b>What tests say</b>Honest numbers</span><span><b>Camera to phone</b>Seven hops</span><span><b>In the app</b>Screens</span></div></div>
+  <aside class="notes">Part IV: from the flock to one bird.</aside>
+</section>
+
+<!--@sick-->
+<section class="s-sick" data-section="Part IV — Per-bird twin" data-cam="sick">
+  <div class="frame">
+    <div class="eyebrow red" data-in data-scramble>Part IV · Per-bird digital twin</div>
+    <h2 class="display d-m"><span class="mask"><span>How we spot <em>one bird</em></span></span><span class="mask"><span>that is unwell.</span></span></h2>
+  </div>
+  <div class="feats">
+    <div class="feat fragment"><div class="ic"><i class="ph-light ph-pause"></i></div><div><b>Still while the flock moves</b><span>Movement compared with its own zone, so a resting zone is not flagged.</span></div><span class="chip">Track</span></div>
+    <div class="feat fragment"><div class="ic"><i class="ph-light ph-arrows-out"></i></div><div><b>Alone</b><span>Distance to its nearest neighbours on the floor map.</span></div><span class="chip">Map</span></div>
+    <div class="feat fragment"><div class="ic"><i class="ph-light ph-person-simple-walk"></i></div><div><b>Unusual shape or gait</b><span>Body-shape score from the box; limping from the track.</span></div><span class="chip">Box</span></div>
+    <div class="feat fragment"><div class="ic"><i class="ph-light ph-waveform"></i></div><div><b>Panting</b><span>Classifier on 3 crops of the same bird; 3 positive seconds in a row.</span></div><span class="chip">Crops</span></div>
+  </div>
+  <div class="gate fragment"><span class="chip r">Score ≥ 0.7</span><span class="chip a">≤ 1 alert per bird per hour</span><span class="chip">Never names a disease</span></div>
+  <div class="gallery" data-in>
+    <div class="crop hit"><img src="/media/crop_panting.jpg" alt="Panting" /><span class="k chip r">Panting</span></div>
+    <div class="crop"><img src="/media/crop_inactive.jpg" alt="Inactive" /><span class="k chip a">Inactive</span></div>
+    <div class="crop"><img src="/media/crop_sleeping.jpg" alt="Sleeping" /><span class="k chip">Sleeping</span></div>
+    <div class="crop"><img src="/media/crop_drinking.jpg" alt="Drinking" /><span class="k chip">Drinking</span></div>
+  </div>
+  <p class="gal-note fragment">The hard part: a sleeping or drinking bird can look like a sick one. That is why the farmer confirms every alert.</p>
+  <aside class="notes">"Each tracked bird has a small digital twin: how much it moves compared with its own zone, how far it is from the others, its shape and gait, and a panting classifier that needs three positive seconds in a row. Only a score of 0.7 or more raises an alert, at most once per bird per hour, and we never name a disease." Crops are labelled training data (results/panting_v2). Rules: cv-feasibility/individual-anomaly-assessment.md, docs/vision-contract.md §7.</aside>
+</section>
+
+<!--@honest-->
+<section class="s-honest" data-section="Part IV — What our tests say" data-cam="honest">
+  <div class="frame">
+    <div class="eyebrow red" data-in data-scramble>Part IV · What our tests say</div>
+    <h2 class="display d-m"><span class="mask"><span>We measured it. <em>Honestly.</em></span></span></h2>
+  </div>
+  <div class="tbl" data-in>
+    <div class="tr h"><span>Panting classifier</span><span class="v">Episodes found</span><span class="v">Extra reviews · 10 min</span><span class="v">Sleeping flagged</span></div>
+    <div class="tr"><span>Original</span><span class="v">2 / 3</span><span class="v">136</span><span class="v">1,035</span></div>
+    <div class="tr best"><span>Threshold 0.336 → 0.553</span><span class="v">2 / 3</span><span class="v">90</span><span class="v">722</span></div>
+    <div class="tr"><span>Retrained on hard cases</span><span class="v">2 / 3</span><span class="v">300</span><span class="v">2,139</span></div>
+  </div>
+  <div class="side">
+    <div class="shell fragment"><div class="core"><span class="small-mono">Red box still on the right bird</span><span class="num green">50 / 52</span><p>checks after 30 s on the Raspberry Pi tracker.</p></div></div>
+    <div class="shell fragment"><div class="core"><span class="small-mono">After 60 s</span><span class="num">36 / 48</span><p>so the app shows the clip and last known spot, not a guess.</p></div></div>
+  </div>
+  <p class="verdict fragment">Good enough to <b>suggest a check</b>, not to diagnose. Every alert goes to the farmer, and the answer becomes a new label.</p>
+  <aside class="notes">"We tested it on annotated barn video. Raising the threshold kept two of three panting episodes and cut extra reviews from 136 to 90 in ten minutes; retraining made it worse. The red box stays on the right bird 50 times out of 52 after thirty seconds. So this is a suggestion to check a bird, never a diagnosis." Source: cv-feasibility/individual-anomaly-assessment.md.</aside>
+</section>
+
+<!--@flow-->
+<section class="s-flow" data-section="Part IV — Camera to phone" data-cam="flow">
+  <div class="frame">
+    <div class="eyebrow red" data-in data-scramble>Part IV · Camera to phone</div>
+    <h2 class="display d-m"><span class="mask"><span>From the camera</span></span><span class="mask"><span>to the <em>farmer's hand.</em></span></span></h2>
+  </div>
+  <div class="rail">
+    <div class="hop fragment"><span class="dot"></span><div><b>Bird #10 flagged</b><span>track score ≥ 0.7 · Raspberry Pi</span></div><span class="chip">0 s</span></div>
+    <div class="hop fragment"><span class="dot"></span><div><b>Clip cut on the farm</b><span>≤ 10 s before the alert · stays on the edge until asked</span></div><span class="chip">+0.5 s</span></div>
+    <div class="hop fragment"><span class="dot"></span><div><b>Health event published</b><span>MQTT → event manager · medium priority</span></div><span class="chip">+1 s</span></div>
+    <div class="hop fragment"><span class="dot"></span><div><b>Synced to the cloud</b><span>Firebase · farm members only</span></div><span class="chip">+2 s</span></div>
+    <div class="hop fragment"><span class="dot"></span><div><b>Push on the phone</b><span>frame with the red box + the clip</span></div><span class="chip">+3 s</span></div>
+    <div class="hop fragment"><span class="dot"></span><div><b>Farmer decides</b><span>Confirm · False alarm</span></div><span class="chip g">Human</span></div>
+    <div class="hop fragment"><span class="dot"></span><div><b>Answer becomes a label</b><span>local training data for the next model</span></div><span class="chip b">Learns</span></div>
+  </div>
+  <div class="phone-wrap fragment" data-fx="phone-in">
+    <div class="phone"><div class="scr"><div class="island"></div>
+      <div class="sb"><span>15:10</span><span><i class="ph-light ph-cell-signal-full"></i> <i class="ph-light ph-battery-high"></i></span></div>
+      <div class="bar"><i class="ph-light ph-arrow-left"></i>Alert</div>
+      <div class="body">
+        <span class="chip-app warn"><i class="ph-light ph-video-camera"></i>CAMERA · HEALTH</span>
+        <h5>A chick is not moving</h5>
+        <div class="muted">Bird #10, highlighted in red · Pen 1 · 15:10</div>
+        <div class="media"><video src="/media/alert_clip.mp4" muted playsinline loop preload="auto"></video><span class="play">Clip, 8 s before the alert</span></div>
+        <div class="muted">It has barely moved while the others move. Check it: it may be ill.</div>
+        <div class="btns"><div class="btn primary">Acknowledge</div><div class="btn">Confirm</div><div class="btn no">False alarm</div></div>
+        <div class="muted" style="margin-top:10px;text-align:center">Feedback improves the detection</div>
+      </div>
+      <div class="tabs"><span><i class="ph-light ph-pulse"></i>Live</span><span><i class="ph-light ph-sliders-horizontal"></i>Control</span><span><i class="ph-light ph-video-camera"></i>Camera</span><span class="on"><i class="ph-light ph-bell"></i>Alerts</span><span><i class="ph-light ph-chat-circle"></i>Assistant</span></div>
+    </div></div>
+  </div>
+  <aside class="notes">Seven clicks, one hop each; the phone appears with the last hops. "The Pi flags bird 10, cuts a clip of the seconds before, and publishes a health event. It syncs through Firebase to the farm's phones only, and the farmer sees the frame with the red box and the clip. They confirm or mark a false alarm, and that answer becomes training data." The clip is our detector's real output on barn footage (red boxes = immobile birds). Phone screen recreated from app/lib (event_detail_screen.dart, l10n texts).</aside>
+</section>
+
+<!--@phones-->
+<section class="s-phones" data-section="Part IV — In the app" data-cam="phones">
+  <div class="frame" style="padding-top:130px">
+    <div class="eyebrow red" data-in data-scramble>Part IV · In the farmer's app</div>
+  </div>
+  <div class="row">
+    <div class="fragment"><div class="phone"><div class="scr"><div class="island"></div>
+      <div class="sb"><span>15:11</span><span><i class="ph-light ph-cell-signal-full"></i> <i class="ph-light ph-battery-high"></i></span></div>
+      <div class="bar">Alerts</div>
+      <div class="body">
+        <div style="display:flex;gap:6px;margin-bottom:12px"><span class="chip-app" style="background:#1d2628">All</span><span class="chip-app" style="background:#1d2628">Climate</span><span class="chip-app" style="background:#1f4a43;color:#86d6c9">Camera</span></div>
+        <div class="card"><div class="ic" style="background:#4a3207;color:#fde68a"><i class="ph-light ph-video-camera"></i></div><div><b>A chick is not moving</b><span>Camera · 15:10 · clip attached</span></div></div>
+        <div class="card"><div class="ic" style="background:#4c1616;color:#fecaca"><i class="ph-light ph-fan"></i></div><div><b>Fan stopped</b><span>Critical · acknowledged 13:02 · SMS sent to 3 numbers</span></div></div>
+        <div class="card"><div class="ic" style="background:#2a3339;color:#d5dde3"><i class="ph-light ph-users-three"></i></div><div><b>A chick is alone</b><span>Camera · yesterday · marked as false alarm</span></div></div>
+        <div class="card"><div class="ic" style="background:#0f3d24;color:#bbf7d0"><i class="ph-light ph-thermometer-simple"></i></div><div><b>Back to normal</b><span>Felt temperature in band · 13:31</span></div></div>
+      </div>
+      <div class="tabs"><span><i class="ph-light ph-pulse"></i>Live</span><span><i class="ph-light ph-sliders-horizontal"></i>Control</span><span><i class="ph-light ph-video-camera"></i>Camera</span><span class="on"><i class="ph-light ph-bell"></i>Alerts</span><span><i class="ph-light ph-chat-circle"></i>Assistant</span></div>
+    </div></div><div class="cap small-mono">1 · The alert arrives</div></div>
+
+    <div class="fragment"><div class="phone"><div class="scr"><div class="island"></div>
+      <div class="sb"><span>15:12</span><span><i class="ph-light ph-cell-signal-full"></i> <i class="ph-light ph-battery-high"></i></span></div>
+      <div class="bar"><i class="ph-light ph-arrow-left"></i>Alert</div>
+      <div class="body">
+        <span class="chip-app warn">CAMERA · HEALTH</span>
+        <h5>A chick is not moving</h5>
+        <div class="media"><img src="/media/redbox_frame.jpg" alt="Frame with the bird in a red box" /><span class="play">Bird #10, highlighted in red</span></div>
+        <div style="font-weight:800;margin:12px 0 2px">What happened</div>
+        <div class="tl">
+          <div class="r">Problem began<span>First sign in the readings · 15:02</span></div>
+          <div class="r">Detected<span>15:10</span></div>
+          <div>Alert sent<span>Push notification to the farm team · 15:10</span></div>
+          <div>Reached the phone<span>+3 s</span></div>
+          <div>Confirmed<span>by the farmer · 15:14</span></div>
+        </div>
+      </div>
+      <div class="tabs"><span><i class="ph-light ph-pulse"></i>Live</span><span><i class="ph-light ph-sliders-horizontal"></i>Control</span><span><i class="ph-light ph-video-camera"></i>Camera</span><span class="on"><i class="ph-light ph-bell"></i>Alerts</span><span><i class="ph-light ph-chat-circle"></i>Assistant</span></div>
+    </div></div><div class="cap small-mono">2 · Red box + timeline</div></div>
+
+    <div class="fragment"><div class="phone"><div class="scr"><div class="island"></div>
+      <div class="sb"><span>15:14</span><span><i class="ph-light ph-cell-signal-full"></i> <i class="ph-light ph-battery-high"></i></span></div>
+      <div class="bar">Camera</div>
+      <div class="body">
+        <div class="media" style="margin-top:0"><img src="/media/pen_overhead_2.jpg" alt="Live camera image of the pen" /><span class="play" style="left:8px;right:auto;background:#0f3d24;color:#bbf7d0">● Live</span></div>
+        <div style="font-weight:800;margin:14px 0 8px">Flock, from the camera</div>
+        <div class="card"><div class="ic" style="background:#16305c;color:#bfdbfe"><i class="ph-light ph-bird"></i></div><div><b>24 birds</b><span>by the camera</span></div></div>
+        <div class="card"><div class="ic" style="background:#0f3d24;color:#bbf7d0"><i class="ph-light ph-activity"></i></div><div><b>Activity 0.31</b><span>how much they move</span></div></div>
+        <div style="font-weight:800;margin:12px 0 8px">Health alerts from the camera</div>
+        <div class="card"><div class="ic" style="background:#0f3d24;color:#bbf7d0"><i class="ph-light ph-check"></i></div><div><b>Bird #10 · confirmed</b><span>Thank you. Your answer trains the model.</span></div></div>
+      </div>
+      <div class="snack">Feedback improves the detection</div>
+      <div class="tabs"><span><i class="ph-light ph-pulse"></i>Live</span><span><i class="ph-light ph-sliders-horizontal"></i>Control</span><span class="on"><i class="ph-light ph-video-camera"></i>Camera</span><span><i class="ph-light ph-bell"></i>Alerts</span><span><i class="ph-light ph-chat-circle"></i>Assistant</span></div>
+    </div></div><div class="cap small-mono">3 · Confirmed, it learns</div></div>
+  </div>
+  <p class="foot small-mono">Screens recreated from our Flutter app's code (app/lib): same texts, colours and Manrope font</p>
+  <aside class="notes">"These are our app's screens. The alert arrives in the Camera filter. Opening it shows the frame with the bird in a red box and the full timeline, from the first sign to the farmer's confirmation. On the Camera tab, the live image, the flock figures, and the confirmed alert, which becomes a label." Be ready to show the real app on the phone.</aside>
+</section>
+
+<!--@div5-->
+<section class="s-div" data-section="Part V — Proof" data-cam="div5">
+  <div class="num-o" data-in>05</div>
+  <div class="inner"><div class="part" data-scramble>Part V</div>
+    <h2><span class="mask"><span>Proof</span></span></h2>
+    <div class="toc" data-in><span><b>Live demo</b>The box</span><span><b>Failure scenarios</b>Designed for it</span><span><b>Video</b>Real barn, four cameras</span></div></div>
+  <aside class="notes">Part V: proof. Hand over to the demo.</aside>
+</section>
+
+<!--@div6-->
+<section class="s-div" data-section="Part VI — Business" data-cam="div6">
+  <div class="num-o" data-in>06</div>
+  <div class="inner"><div class="part" data-scramble>Part VI</div>
+    <h2><span class="mask"><span>Business</span></span></h2>
+    <div class="toc" data-in><span><b>Cost</b>Kit and payback</span><span><b>Business model</b>Canvas</span></div></div>
+  <aside class="notes">Part VI: business.</aside>
+</section>
+
+<!--@bmc-->
+<section class="s-bmc" data-section="Part VI — Business model" data-cam="bmc">
+  <div class="frame">
+    <div class="eyebrow" data-in data-scramble>Part VI · Business model canvas</div>
+    <h2 class="display d-s"><span class="mask"><span>Kit + subscription, <em>per poultry house.</em></span></span></h2>
+  </div>
+  <div class="bmc">
+    <div class="kp fragment"><h5><i class="ph-light ph-handshake"></i>Key partners</h5><p>Partner farm in Zaghouan · poultry vets · electronics distributors · farm-equipment installers</p></div>
+    <div class="ka fragment"><h5><i class="ph-light ph-gear-six"></i>Key activities</h5><p>Vision models · edge software · installation &amp; calibration · farm data</p></div>
+    <div class="vp fragment"><h5><i class="ph-light ph-eye"></i>Value proposition</h5><p>See stress hours earlier, act on climate automatically and safely, and know why, on the farmer's phone.</p></div>
+    <div class="cr fragment"><h5><i class="ph-light ph-chats-circle"></i>Relationships</h5><p>On-site setup · alert support · monthly flock report</p></div>
+    <div class="cs fragment"><h5><i class="ph-light ph-users-three"></i>Customer segments</h5><p>Medium broiler farms (5k–30k birds) · integrators · breeders</p></div>
+    <div class="kr fragment"><h5><i class="ph-light ph-cube"></i>Key resources</h5><p>Trained detector · fusion &amp; safety code · labelled farm footage</p></div>
+    <div class="ch fragment"><h5><i class="ph-light ph-truck"></i>Channels</h5><p>Direct field sales · installers · farmer associations</p></div>
+    <div class="cost fragment"><h5><i class="ph-light ph-coins"></i>Cost structure</h5><p>Hardware kit · installation · cloud &amp; SMS · model upkeep</p></div>
+    <div class="rev fragment"><h5><i class="ph-light ph-chart-line-up"></i>Revenue streams</h5><p>Kit sale or lease · monthly subscription per house (app, alerts, reports) · retrofit to existing climate controllers</p></div>
+  </div>
+  <aside class="notes">One sentence: "We sell or lease the kit, then a monthly subscription per house for the app, alerts and reports, and we can retrofit the controllers farms already have." (Team doc: BMC optional.)</aside>
+</section>
+
+<!--@div7-->
+<section class="s-div" data-section="Part VII — What's next" data-cam="div7">
+  <div class="num-o" data-in>07</div>
+  <div class="inner"><div class="part" data-scramble>Part VII</div>
+    <h2><span class="mask"><span>What's next</span></span></h2>
+    <div class="toc" data-in><span><b>Limitations</b>Said plainly</span><span><b>Impact</b>Detection to prediction</span><span><b>Roadmap</b>Pilot to product</span></div></div>
+  <aside class="notes">Part VII: limits and future.</aside>
+</section>
+
+<!--@road-->
+<section class="s-road" data-section="Part VII — Roadmap" data-cam="road">
+  <div class="frame">
+    <div class="eyebrow" data-in data-scramble>Part VII · Roadmap</div>
+    <h2 class="display d-m"><span class="mask"><span>From a box to <em>a barn.</em></span></span></h2>
+  </div>
+  <div class="lanes">
+    <div class="shell lane fragment"><div class="core"><h5>Next</h5><h4>Pilot</h4><ul><li>Zaghouan pen: 5 chicks, 2 weeks, with vs without the camera</li><li>Infrared cameras for nights</li><li>Labelled footage from the farm</li></ul></div></div>
+    <div class="shell lane fragment"><div class="core"><h5>Then</h5><h4>Scale the edge</h4><ul><li>Pi 5 + Hailo: per-bird tracking at 5 fps</li><li>Panting validated on farm video</li><li>Bounded auto mode on one zone</li></ul></div></div>
+    <div class="shell lane fragment"><div class="core"><h5>Later</h5><h4>Predict</h4><ul><li>Digital twin of every bird</li><li>Stress and health risk forecasts</li><li>Weather-aware pre-cooling</li></ul></div></div>
+    <div class="shell lane fragment"><div class="core"><h5>Vision</h5><h4>Intelligent houses</h4><ul><li>Retrofit to existing climate controllers</li><li>Multi-house dashboard for integrators</li><li>Arabic-first farmer assistant</li></ul></div></div>
+  </div>
+  <aside class="notes">"Next, the pilot pen at the partner farm in Zaghouan, with infrared cameras for the night. Then a Pi 5 with a Hailo accelerator for per-bird tracking, and a bounded automatic mode on one zone. Later, the digital twin predicts stress and health risk. The vision: plug into the climate controllers farms already own."</aside>
+</section>

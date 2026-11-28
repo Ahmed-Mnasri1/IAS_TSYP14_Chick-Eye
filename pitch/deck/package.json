@@ -1,0 +1,26 @@
+{
+  "name": "chickeye-pitch-deck",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5181",
+    "build": "vite build",
+    "present": "vite build && vite preview --port 5182 --open"
+  },
+  "devDependencies": {
+    "vite": "^8.4.0"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^5.3.0",
+    "@fontsource-variable/geist": "^5.3.0",
+    "@fontsource-variable/hubot-sans": "^5.3.0",
+    "@fontsource-variable/martian-mono": "^5.3.0",
+    "@fontsource-variable/mona-sans": "^5.3.0",
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@phosphor-icons/web": "^2.1.2",
+    "chart.js": "^4.6.2",
+    "gsap": "^3.15.1",
+    "reveal.js": "^6.0.2",
+    "three": "^0.187.0"
+  }
+}

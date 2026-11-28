@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <!--
+      3D-only pass of the digital-twin scene, rendered on its own because WebGL capture is lost when
+      it shares the page with the eight camera videos. Output: ../assets/twin3d.mp4, played by
+      compositions/twin.html under its HTML overlays. Assets are copied in by tools/build_twin3d.sh.
+    -->
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/three.iife.js"></script>
+    <script src="assets/twin_data.js"></script>
+    <script src="assets/chicken_geo.js"></script>
+    <script src="assets/twin_scene.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: #040706; }
+      #root { position: relative; width: 100%; height: 100%; }
+      #stage { position: absolute; inset: 0; }
+      #stage canvas { width: 1920px; height: 1080px; display: block; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="8" data-width="1920" data-height="1080">
+      <div id="stage"></div>
+    </div>
+    <script>
+      const twin = window.TwinScene({ stage: document.getElementById("stage"), render: true });
+      const tl = gsap.timeline({ paused: true });
+      const clock = { t: 0 };
+      tl.to(clock, { t: 8, duration: 8, ease: "none", onUpdate: () => twin.draw(clock.t) }, 0);
+      twin.draw(0);
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
