@@ -52,26 +52,43 @@ class VisionIngest:
             return self._blank("stale", **info)
         if not m["image_quality"]["ok"]:
             return self._blank("bad_quality", reason=m["image_quality"].get("reason"), **info)
-        if self.expected is not None and abs(m["bird_count"] - self.expected) > self.c["count_tolerance"]:
+        if self.expected is not None and not self._count_ok(m):
             return self._blank("count_mismatch", **info)
         huddling, at_walls = self._spatial(m)
         activity = m.get("activity")
-        return {"status": "ok", **info, "huddling_index": huddling, "at_walls_ratio": at_walls,
-                "panting_score": m.get("panting_fraction"),
-                "activity_index": None if activity is None else round(_clip01(activity / self.c["activity_full_scale"]), 3)}
+        out = {"status": "ok", **info, "huddling_index": huddling, "at_walls_ratio": at_walls,
+               "panting_score": m.get("panting_fraction"),
+               "activity_index": None if activity is None else round(_clip01(activity / self.c["activity_full_scale"]), 3)}
+        fusion = m.get("fusion")
+        if fusion:       # multi-camera: where the flock gathers, on the whole floor (docs/multi-camera.md)
+            out["gathering"] = {k: fusion.get(k) for k in ("pattern", "likely_cause", "gathering_share",
+                                                            "coverage_frac", "hidden_estimate", "cameras_online")}
+        return out
+
+    def _count_ok(self, m: dict) -> bool:
+        """Too many birds always means a wrong picture. With several cameras, too few is expected
+        when part of the floor is blind: the fusion's hidden estimate and blind share allow for it."""
+        tol = self.c["count_tolerance"]
+        n, fusion = m["bird_count"], m.get("fusion")
+        if not fusion:
+            return abs(n - self.expected) <= tol
+        n += int(fusion.get("hidden_estimate") or 0)
+        shortfall = math.ceil(self.expected * float(fusion.get("blind_area_frac") or 0.0))
+        return self.expected - tol - shortfall <= n <= self.expected + tol
 
     def _spatial(self, m: dict) -> tuple[float | None, float | None]:
         det, frame = m.get("detections"), m.get("frame_wh")
         if not det or not frame:
             return None, None
+        geo = {**self.c, **{k: v for k, v in (m.get("geometry") or {}).items() if v is not None}}
         w, h = frame
 
         def pixel_rect(rect):
             left, top, right, bottom = rect
             return left * w, top * h, right * w, bottom * h
 
-        x0, y0, x1, y1 = pixel_rect(self.c["pen_roi_frac"])
-        exclusions = [pixel_rect(rect) for rect in self.c.get("equipment_rois_frac", [])]
+        x0, y0, x1, y1 = pixel_rect(geo["pen_roi_frac"])
+        exclusions = [pixel_rect(rect) for rect in geo.get("equipment_rois_frac", [])]
         points = []
         for detection in det:
             left, top, width, height = detection["box"]
@@ -83,12 +100,12 @@ class VisionIngest:
             points.append((x, y))
         if not points:
             return None, None
-        margin = self.c["wall_margin_frac"] * w
+        margin = geo["wall_margin_frac"] * w
         near = sum(1 for x, y in points if min(x - x0, x1 - x, y - y0, y1 - y) <= margin)
         at_walls = round(near / len(points), 3)
         if len(points) < 2:
             return None, at_walls
         nearest = [min(math.hypot(p[0] - q[0], p[1] - q[1]) for j, q in enumerate(points) if j != i)
                    for i, p in enumerate(points)]
-        comfort = self.c["comfort_nn_frac"] * math.hypot(w, h)
+        comfort = geo["comfort_nn_frac"] * math.hypot(w, h)
         return round(_clip01(1.0 - statistics.median(nearest) / comfort), 3), at_walls

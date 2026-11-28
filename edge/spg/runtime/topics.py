@@ -39,6 +39,14 @@ class Topics:
     def vision(self, z: int) -> str:
         return self.zone(z, "vision")
 
+    def vision_cam(self, z: int, camera: str = "+") -> str:
+        """Multi-camera: one camera's own contract v1 message (camera -> fusion, docs/multi-camera.md)."""
+        return self.zone(z, f"vision/cam/{camera}")
+
+    def vision_map(self, z: int) -> str:
+        """Multi-camera: the fused floor map, birds with global ids, groups, coverage (fusion -> app, log)."""
+        return self.zone(z, "vision/map")
+
     @property
     def heartbeat(self) -> str:
         return f"{self.root}/edge/heartbeat"

@@ -36,6 +36,9 @@ and `kpi.json`.
 | `spg/runtime/esp32_sim_main.py` | simulated world on the bus: house + ESP32 controller + camera + farmer |
 | `spg/runtime/serial_link.py` | UART framing (`<json>*CRC16`) + serial ↔ MQTT bridge for the ESP32 (D5) |
 | `spg/runtime/replay.py` | replay a scenario over the in-memory bus or Mosquitto, with KPIs |
+| `spg/multicam/` | multi-camera fusion: floor map, one id per bird, crowds across blind spots (`docs/multi-camera.md`) |
+| `spg/runtime/fusion_main.py` | fusion service on the bus: `vision/cam/+` in, zone `vision` and `vision/map` out |
+| `spg/sim/multicam.py` | simulated cameras with blind spots; `python -m spg.sim.multicam` runs the demo |
 
 Scenarios (`scenarios/*.yaml`): winter brooding, warm-day regulation, heat wave (stress test),
 fan failure, power cut with internet down, sensor faults, agent/edge crash, manual override,

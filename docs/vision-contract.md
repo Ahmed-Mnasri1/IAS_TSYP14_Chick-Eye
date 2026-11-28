@@ -27,6 +27,13 @@ from the edge's clock is ignored.
 }
 ```
 
+## Several cameras
+
+With more than one camera per zone, each camera publishes contract v1 with a `camera` id on
+`farm/{farm_id}/zone/{zone}/vision/cam/{camera}`, and the fusion service on the Pi publishes the zone's
+message on the topic above, in a floor frame (`geometry`, `fusion` blocks). See
+[`multi-camera.md`](multi-camera.md).
+
 ## Fields
 
 | Field | Required | Used for | If missing or null |

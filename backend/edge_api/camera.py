@@ -352,7 +352,10 @@ class CameraHub:
         if f.detections is not None:
             return f.detections[:MAX_DETECTIONS], "source"
         v = self.vision.msg
-        if v and v.get("detections") and v.get("frame_wh") and not self._vision_stale():
+        # A multi-camera fused message is a top-down map of the floor (docs/multi-camera.md):
+        # its boxes do not belong on this camera's picture.
+        on_floor = (v or {}).get("geometry", {}) and v["geometry"].get("frame") == "floor_cm"
+        if v and v.get("detections") and v.get("frame_wh") and not on_floor and not self._vision_stale():
             return scale_detections(v["detections"][:MAX_DETECTIONS], v["frame_wh"], f.wh), "vision"
         return [], None
 

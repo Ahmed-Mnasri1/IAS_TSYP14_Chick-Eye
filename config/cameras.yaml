@@ -1,0 +1,84 @@
+# Multi-camera fusion (docs/multi-camera.md). Several cameras, one logical map per zone.
+#
+# Floor frame: metres, origin at the NORTH-WEST corner of the zone, x towards the east wall, y towards
+# the south wall. Each camera is calibrated once with >= 4 floor markers: tape a marker on the floor,
+# measure it from the NW corner (floor_m), click it in that camera's image (px). Check with
+#     edge/.venv/Scripts/python edge/tools/calibrate_cameras.py   (reprojection error, coverage, overlaps, blind areas)
+#
+# PLACEHOLDER: the pilot's cameras are not mounted yet (D4). The calibration below draws three
+# overhead views of the 0.8 x 0.6 m pilot pen; redo it with real markers before enabling.
+multicam:
+  enabled: false            # true: cameras publish on zone/{z}/vision/cam/{id}, the fusion publishes zone/{z}/vision
+
+  fusion:
+    camera_stale_s: 30        # a camera silent this long is offline: its area becomes blind, never empty
+    min_cameras_online: 1
+    floor_margin_m: 0.05      # detections projected further off the floor than this are dropped
+    match_gate_m: 0.06        # same bird in two cameras: their floor points are within this distance
+    bird_speed_m_s: 0.15      # widens the gate with the time between two cameras' frames
+    reid_gate_max_m: 0.25     # a bird reappearing from a blind spot is matched up to this far from where it vanished
+    link_break_m: 0.15        # two cameras' linked ids this far apart: a local tracker switched identity
+    merge_m: 0.04             # two global tracks this close, each seen by other cameras, are one bird ...
+    merge_frames: 3           # ... after this many fusion steps in a row
+    missed_forget_s: 30       # a track unseen inside a camera's view is dropped after this
+    hidden_forget_s: 1800     # a track that went into a blind area is kept (hidden) this long
+    count_tolerance: 1        # never hold more than flock + this many tracks
+
+  crowding:
+    cluster_eps_m: 0.08       # two birds closer than this are in the same group (chicks; ~0.3 for broilers)
+    min_cluster_birds: 3
+    density_ratio_on: 3.0     # a group is a crowd when its density is this many times the flock's mean
+    gathering_share_on: 0.4   # the flock is gathering when this share of it is in crowds
+    blind_bridge_m: 0.12      # groups facing each other across a blind gap up to this wide are one group
+    blind_fill_frac: 0.8      # the blind part of a group's disc holds this fraction of its visible density
+    min_coverage_frac: 0.5    # below this, the fusion says "unknown" rather than guess
+    causes:                   # region kind -> what a crowd there most often means (shown to the farmer, advisory)
+      corner: cold_or_draught
+      wall: draught_or_disturbance
+      center: cold
+      heat_source: cold
+      equipment: feeding_or_drinking
+      floor: cold
+
+  fused_indices:              # the fused message's huddling / at-walls indices, in metres
+    wall_margin_m: 0.05
+    comfort_nn_m: 0.15
+
+  zones:
+    1:
+      floor: {width_m: 0.8, length_m: 0.6}
+      grid_cell_m: 0.02
+      auto_regions: {corner_size_m: 0.15, wall_band_m: 0.06, center_frac: 0.4}
+      regions:                # named areas; checked before the automatic corners / walls / centre
+        - {name: feeder, kind: equipment, rect_m: [0.55, 0.45, 0.70, 0.55]}
+        - {name: drinker, kind: equipment, rect_m: [0.10, 0.45, 0.20, 0.55]}
+      cameras:
+        - id: A
+          frame_wh: [1296, 972]
+          anchor: center      # overhead: the box centre is on the floor. Angled cameras: bottom
+          pos_sigma_m: 0.015
+          calibration:
+            - {px: [0, 0], floor_m: [0.00, 0.00]}
+            - {px: [1296, 0], floor_m: [0.45, 0.00]}
+            - {px: [1296, 972], floor_m: [0.45, 0.35]}
+            - {px: [0, 972], floor_m: [0.00, 0.35]}
+        - id: B
+          frame_wh: [1296, 972]
+          anchor: center
+          pos_sigma_m: 0.015
+          calibration:
+            - {px: [0, 0], floor_m: [0.35, 0.00]}
+            - {px: [1296, 0], floor_m: [0.80, 0.00]}
+            - {px: [1296, 972], floor_m: [0.80, 0.35]}
+            - {px: [0, 972], floor_m: [0.35, 0.35]}
+          occlusions_m:       # floor B cannot see although it is in its frame (e.g. behind the lamp's cable)
+            - [[0.70, 0.00], [0.80, 0.00], [0.80, 0.08], [0.70, 0.08]]
+        - id: C
+          frame_wh: [1296, 972]
+          anchor: center
+          pos_sigma_m: 0.015
+          calibration:
+            - {px: [0, 0], floor_m: [0.00, 0.42]}
+            - {px: [1296, 0], floor_m: [0.80, 0.42]}
+            - {px: [1296, 972], floor_m: [0.80, 0.60]}
+            - {px: [0, 972], floor_m: [0.00, 0.60]}

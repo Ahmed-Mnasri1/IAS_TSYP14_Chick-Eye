@@ -9,6 +9,8 @@
     "contract": {"const": "v1"},
     "ts": {"$ref": "common.schema.json#/$defs/ts"},
     "zone": {"$ref": "common.schema.json#/$defs/zone"},
+    "camera": {"type": "string", "minLength": 1,
+               "description": "multi-camera only (docs/multi-camera.md): the camera's id in config/cameras.yaml, on farm/{farm}/zone/{zone}/vision/cam/{camera}. Absent on the zone-level message"},
     "model": {"type": "string", "description": "e.g. yolo11n-pio-v1"},
     "bird_count": {"type": "integer", "minimum": 0},
     "tracked": {"type": ["integer", "null"], "minimum": 0},
@@ -49,6 +51,31 @@
         "type": {"type": "string", "description": "inactive | lame | isolated | ..."},
         "confidence": {"type": "number", "minimum": 0, "maximum": 1},
         "clip_url": {"type": ["string", "null"]},
-        "snapshot_url": {"type": ["string", "null"]}}}}
+        "snapshot_url": {"type": ["string", "null"]},
+        "camera": {"type": ["string", "null"], "description": "fused message: the camera whose frame bird_box refers to"},
+        "camera_track_id": {"type": ["integer", "null"], "description": "fused message: that camera's own track id; track_id is the global one"},
+        "frame_wh": {"type": ["array", "null"], "items": {"type": "number", "exclusiveMinimum": 0}, "minItems": 2, "maxItems": 2,
+                     "description": "fused message: the frame of bird_box (the message's frame_wh is the floor)"}}}},
+    "geometry": {"type": ["object", "null"],
+                 "description": "fused message only: the frame is a top-down view of the floor, 1 px = 1 cm. Replaces the camera geometry of config/agent.yaml vision",
+                 "properties": {
+                   "frame": {"const": "floor_cm"},
+                   "pen_roi_frac": {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4},
+                   "equipment_rois_frac": {"type": "array", "items": {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4}},
+                   "wall_margin_frac": {"type": "number", "exclusiveMinimum": 0},
+                   "comfort_nn_frac": {"type": "number", "exclusiveMinimum": 0}}},
+    "fusion": {"type": ["object", "null"],
+               "description": "fused message only: cameras online, coverage, duplicates removed, hidden birds, crowd analysis (spg/multicam/fusion.py)",
+               "properties": {
+                 "cameras_online": {"type": "array", "items": {"type": "string"}},
+                 "coverage_frac": {"type": "number", "minimum": 0, "maximum": 1},
+                 "blind_area_frac": {"type": "number", "minimum": 0, "maximum": 1},
+                 "hidden_tracks": {"type": "integer", "minimum": 0},
+                 "hidden_estimate": {"type": "integer", "minimum": 0},
+                 "pattern": {"type": "string", "description": "spread | unknown | gathering_<region kind>"},
+                 "likely_cause": {"type": ["string", "null"]},
+                 "gathering_share": {"type": "number", "minimum": 0},
+                 "clusters": {"type": "array"},
+                 "single_camera_views": {"type": "object"}}}
   }
 }

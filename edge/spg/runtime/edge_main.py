@@ -109,7 +109,9 @@ class EdgeRuntime:
             self.em.activate(self.zone, "health_alert", now, source="vision",
                              observed={"bird_box": ha["bird_box"], "confidence": ha["confidence"],
                                        "track_id": ha.get("track_id"), "alert_type": ha["type"],
-                                       "frame_wh": msg.get("frame_wh"),
+                                       # fused message: the box is in its camera's frame, not the floor's
+                                       "frame_wh": ha.get("frame_wh") or msg.get("frame_wh"),
+                                       "camera": ha.get("camera"),
                                        "t_air_c": tel.get("t_air_c"), "rh_pct": tel.get("rh_pct")},
                              cause=ha["type"],
                              text=f"Bird {ha['type']} (confidence {ha['confidence']:.2f}); check the clip.",

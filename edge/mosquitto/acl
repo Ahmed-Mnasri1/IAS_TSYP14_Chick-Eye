@@ -41,8 +41,17 @@ topic read farm/+/sim/clock
 topic write farm/+/sim/clock_ack
 
 # Camera / vision model (Ahmed): vision messages only.
+# With several cameras (config/cameras.yaml multicam.enabled), each camera publishes on vision/cam/{id}
+# and only the fusion publishes the zone's vision message (docs/multi-camera.md).
 user vision
 topic write farm/+/zone/+/vision
+topic write farm/+/zone/+/vision/cam/+
+
+# Multi-camera fusion on the Pi: every camera of a zone in, one zone-level picture and the floor map out.
+user fusion
+topic read farm/+/zone/+/vision/cam/+
+topic write farm/+/zone/+/vision
+topic write farm/+/zone/+/vision/map
 
 # Cloud bridge (Step 7): the only publisher of manual commands and farmer feedback.
 user bridge
@@ -66,6 +75,7 @@ user sim
 topic write farm/+/zone/+/cmd/manual
 topic write farm/+/events/+/feedback
 topic write farm/+/zone/+/vision
+topic write farm/+/zone/+/vision/cam/+
 topic write farm/+/sim/clock
 topic read farm/+/notify
 topic read farm/+/events

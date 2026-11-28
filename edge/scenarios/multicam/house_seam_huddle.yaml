@@ -1,0 +1,74 @@
+# SIMULATION ONLY: a 12 x 8 m house section, 60 broilers, three cameras (docs/multi-camera.md).
+#
+#   A and B: overhead, the north half, overlapping on x = 5.4 .. 6.6 m (birds there are seen twice).
+#   C: angled from the south wall, the south part; it does not see the two south corners.
+#   Nobody sees the strip y = 4.0 .. 4.8 m, nor the NE corner behind the heater hood (B's occlusion).
+#
+# Cold: 36 birds huddle on the A | B seam, mostly in the blind strip. Each camera sees only a few of
+# them at the edge of its frame; the fusion puts them back together.
+flock:
+  bird_size_m: 0.2
+  spacing_m: 0.18
+  huddles:
+    - {centre_m: [6.0, 4.3], radius_m: 0.75, birds: 36}
+
+multicam:
+  fusion:
+    camera_stale_s: 30
+    match_gate_m: 0.25
+    bird_speed_m_s: 0.3
+    reid_gate_max_m: 1.0
+    link_break_m: 0.6
+    merge_m: 0.15
+    merge_frames: 3
+    missed_forget_s: 30
+    hidden_forget_s: 1800
+  crowding:
+    cluster_eps_m: 0.3
+    min_cluster_birds: 5
+    density_ratio_on: 3.0
+    gathering_share_on: 0.4
+    blind_bridge_m: 1.0
+    blind_fill_frac: 0.8
+    min_coverage_frac: 0.5
+  fused_indices: {wall_margin_m: 0.5, comfort_nn_m: 1.0}
+  zones:
+    1:
+      expected_birds: 60
+      floor: {width_m: 12.0, length_m: 8.0}
+      grid_cell_m: 0.1
+      auto_regions: {corner_size_m: 1.5, wall_band_m: 0.8, center_frac: 0.4}
+      regions:
+        - {name: heater, kind: heat_source, rect_m: [10.8, 0.0, 12.0, 1.0]}
+        - {name: drinker_line, kind: equipment, rect_m: [2.0, 2.0, 10.0, 2.15]}
+        - {name: feeder_line, kind: equipment, rect_m: [2.0, 6.3, 10.0, 6.5]}
+      cameras:
+        - id: A
+          frame_wh: [1280, 960]
+          anchor: center
+          pos_sigma_m: 0.05
+          calibration:
+            - {px: [0, 0], floor_m: [0.0, 0.0]}
+            - {px: [1280, 0], floor_m: [6.6, 0.0]}
+            - {px: [1280, 960], floor_m: [6.6, 4.0]}
+            - {px: [0, 960], floor_m: [0.0, 4.0]}
+        - id: B
+          frame_wh: [1280, 960]
+          anchor: center
+          pos_sigma_m: 0.05
+          calibration:
+            - {px: [0, 0], floor_m: [5.4, 0.0]}
+            - {px: [1280, 0], floor_m: [12.0, 0.0]}
+            - {px: [1280, 960], floor_m: [12.0, 4.0]}
+            - {px: [0, 960], floor_m: [5.4, 4.0]}
+          occlusions_m:
+            - [[10.8, 0.0], [12.0, 0.0], [12.0, 1.0], [10.8, 1.0]]
+        - id: C
+          frame_wh: [1280, 960]
+          anchor: bottom
+          pos_sigma_m: 0.08
+          calibration:          # angled: the far (north) edge of its view is wider than the near one
+            - {px: [0, 0], floor_m: [0.0, 4.8]}
+            - {px: [1280, 0], floor_m: [12.0, 4.8]}
+            - {px: [1280, 960], floor_m: [9.0, 8.0]}
+            - {px: [0, 960], floor_m: [3.0, 8.0]}
