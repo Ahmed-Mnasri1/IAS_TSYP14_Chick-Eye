@@ -201,6 +201,58 @@ def test_a_recording_is_played_in_a_loop(tmp_path, clock):
     assert all(f is not None and f.wh == (320, 240) and f.detections is None for f in frames)
 
 
+class _FakeCv2:
+    CAP_PROP_FRAME_WIDTH, CAP_PROP_FRAME_HEIGHT, CAP_PROP_ZOOM = 3, 4, 27
+    CAP_DSHOW, CAP_ANY = 700, 0
+
+
+class _FakeCap:
+    """A webcam with a fixed list of modes; any other size leaves the current one."""
+
+    def __init__(self, modes, zoom=-1.0):
+        self.modes, self.wh, self.zoom, self.asked = modes, (640, 480), zoom, [0, 0]
+
+    def set(self, prop, value):
+        if prop == _FakeCv2.CAP_PROP_ZOOM:
+            self.zoom = max(100.0, value)           # a driver clamps to its minimum
+            return True
+        self.asked[0 if prop == _FakeCv2.CAP_PROP_FRAME_WIDTH else 1] = int(value)
+        if tuple(self.asked) in self.modes:
+            self.wh = tuple(self.asked)
+        return True
+
+    def get(self, prop):
+        return {_FakeCv2.CAP_PROP_FRAME_WIDTH: self.wh[0], _FakeCv2.CAP_PROP_FRAME_HEIGHT: self.wh[1],
+                _FakeCv2.CAP_PROP_ZOOM: self.zoom}[prop]
+
+
+def test_a_usb_camera_opens_at_its_largest_mode_not_a_crop():
+    from edge_api.camera import open_widest
+
+    hd = _FakeCap({(1280, 720), (640, 480), (640, 360)})              # the laptop's HD UVC WebCam
+    assert open_widest(hd, _FakeCv2) == (1280, 720)
+    pc = _FakeCap({(640, 480), (352, 288), (320, 240)})               # the USB2.0 PC CAMERA: 4:3 only
+    assert open_widest(pc, _FakeCv2) == (640, 480)
+
+
+def test_the_zoom_goes_to_its_minimum_only_when_the_camera_has_one():
+    from edge_api.camera import open_widest
+
+    zoomed = _FakeCap({(640, 480)}, zoom=300.0)
+    open_widest(zoomed, _FakeCv2)
+    assert zoomed.zoom == 100.0
+    none = _FakeCap({(640, 480)})
+    open_widest(none, _FakeCv2)
+    assert none.zoom == -1.0                                           # never touched
+
+
+def test_usb_cameras_use_directshow_on_windows_only():
+    from edge_api.camera import device_backend
+
+    assert device_backend(_FakeCv2, "win32") == _FakeCv2.CAP_DSHOW
+    assert device_backend(_FakeCv2, "linux") == _FakeCv2.CAP_ANY
+
+
 # ------------------------------------------------------------------ HTTP (the phone on the farm network)
 def test_camera_routes_need_a_token_and_the_camera_token_opens_only_them(hub):
     http = api(hub)

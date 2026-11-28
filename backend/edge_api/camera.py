@@ -135,10 +135,38 @@ class SyntheticPen:
         return round(sum(math.hypot(b.vx, b.vy) for b in self.birds) / max(1, len(self.birds)), 2)
 
 
+# USB camera modes to ask for, largest area first; at equal size the 16:9 one comes first. Many webcams
+# give their small modes as a crop of the sensor (the "too zoomed in" look), so the largest mode the
+# camera accepts is the full field of view. Frames are scaled down to `width` afterwards, never cropped.
+DEVICE_MODES = [(1920, 1080), (1280, 960), (1280, 720), (1024, 768), (960, 540), (800, 600),
+                (640, 480), (640, 360)]
+
+
+def device_backend(cv2, platform: str) -> int:
+    """DirectShow on Windows: it lists the same cameras as ffmpeg -f dshow, in the same order, and
+    it honours the resolution asked for. Elsewhere, OpenCV's default (V4L2 on the Pi)."""
+    return cv2.CAP_DSHOW if platform == "win32" else cv2.CAP_ANY
+
+
+def open_widest(cap, cv2, modes=DEVICE_MODES) -> tuple[int, int]:
+    """Ask for each mode, largest first, keep the first the camera really gives, and set the zoom to
+    its minimum when the camera has a zoom control. Returns the frame size in use."""
+    for w, h in modes:
+        cap.set(cv2.CAP_PROP_FRAME_WIDTH, w)
+        cap.set(cv2.CAP_PROP_FRAME_HEIGHT, h)
+        if (int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))) == (w, h):
+            break
+    if cap.get(cv2.CAP_PROP_ZOOM) >= 0:     # -1: the camera has no zoom control
+        cap.set(cv2.CAP_PROP_ZOOM, 0)       # the driver clamps to its minimum (widest)
+    return int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+
+
 class OpenCvSource:
     """A recording in a loop (fake live, at its own frame rate), a USB camera or a network stream."""
 
     def __init__(self, spec: str, width: int = 640):
+        import sys
+
         import cv2  # optional dependency: opencv-python-headless
 
         self._cv2, self.width = cv2, width
@@ -150,9 +178,13 @@ class OpenCvSource:
             self.kind, target = "url", spec[4:]
         else:
             raise ValueError(f"unknown camera source {spec!r}")
-        self.cap = cv2.VideoCapture(target)
+        if self.kind == "device":
+            self.cap = cv2.VideoCapture(target, device_backend(cv2, sys.platform))
+        else:
+            self.cap = cv2.VideoCapture(target)
         if not self.cap.isOpened():
             raise OSError(f"cannot open camera source {spec!r}")
+        self.native_wh = open_widest(self.cap, cv2) if self.kind == "device" else None
         fps = self.cap.get(cv2.CAP_PROP_FPS) or 0.0
         self.period = 1.0 / fps if 1.0 <= fps <= 120.0 else 0.0
         self._next = 0.0
