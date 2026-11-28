@@ -10,10 +10,11 @@ every controller tick of every scenario and require the two to agree. Real drive
 | `lib/spg_safety/src/hal.h` | HAL interfaces (T/RH, fan actuators, tachometer, optional mains sense, optional battery voltage, SMS, optional DS18B20 probes) |
 | `lib/spg_safety/src/dht22.h` | DHT22 frame decoding and the battery divider, tested natively |
 | `include/spg_hardware.h` | What is fitted (sensors, relay, mains sense, DS18B20, battery, PWM stage, link). Defaults = the pilot parts |
+| `lib/spg_safety/src/status_screen.{h,cpp}` | the status LCD's text: four pages in turn, one page per active alarm instead, tested natively (`test_status_screen`) |
 | `lib/spg_safety/src/link.{h,cpp}` | Serial framing (D5 = wired, over USB): `<json>*<CRC16>\n`, line reader, loop watchdog |
 | `lib/spg_safety/src/node.{h,cpp}` | everything the ESP32 does except hardware: dispatch, ticking, telemetry, clock sync from the heartbeat, alarm outbox |
 | `src/main.cpp` | ESP32 entry point: link to the edge on `Serial` (USB port, 115200), hardware task watchdog (10 s), real drivers. Pins from `tests_bench/include/bench_pins.h` |
-| `src/drivers.{h,cpp}` | SHT31, DHT22, battery ADC, DS18B20 (non-blocking), PWM fan with optional relay, tachometer, mains module, taken from the bench sketches. None has run on hardware yet |
+| `src/drivers.{h,cpp}` | SHT31, DHT22, status LCD (hd44780), battery ADC, DS18B20 (non-blocking), PWM fan with optional relay, tachometer, mains module, taken from the bench sketches. None has run on hardware yet |
 | `src/sms_drivers.{h,cpp}` | SMS in a background task: Android phone as gateway over its Wi-Fi hotspot (prototype), (the default, D10), or a SIM800L as a later option. Chosen by `sms.backend` |
 | `lib/spg_safety/src/sms_transport.{h,cpp}` | the transports' hardware-free parts (gateway JSON and replies, SIM800L replies), tested natively |
 | `tests_bench/` | One small sketch per subsystem, for wiring step by step. See [`docs/wiring/guide.md`](../docs/wiring/guide.md) |
@@ -56,14 +57,18 @@ PATH="/c/msys64/ucrt64/bin:$PATH" ../edge/.venv/Scripts/pio test -e native   # 5
 [`docs/bench_gate1.md`](../docs/bench_gate1.md).
 
 The pilot runs on a battery (the parts bought on 2026-11-20, `materiels/`): no mains, no relay, no DS18B20,
-no GSM module (SMS through the phone gateway, D10). What is fitted is chosen at build time in
+no SHT31 since 2026-11-28 (the DHT22 is the only probe), a 20×2 status LCD, no GSM module (SMS through the phone gateway, D10). What is fitted is chosen at build time in
 `include/spg_hardware.h`:
 
 | Build env | Parts | Use |
 |---|---|---|
-| `esp32dev` | SHT31 + DHT22, fan PWM through an NPN stage, no relay, battery voltage, no mains sense, no DS18B20, USB link | **The pilot** |
+| `esp32dev` | DHT22 alone (s1), 20×2 I²C status LCD, fan PWM through an NPN stage, no relay, battery voltage, no mains sense, no DS18B20, USB link | **The pilot** |
 | `esp32dev_uart2` | Same, link on UART2 (GPIO16/17 to the Pi's GPIO14/15) | Board without the USB VBUS diode |
-| `esp32dev_minimal` | One SHT31 only, no battery measurement | A missing DHT22 or divider |
+| `esp32dev_minimal` | DHT22 only, no battery measurement, no LCD | Divider or screen not fitted yet |
+| `esp32dev_sht31` | SHT31 as s1 and the DHT22 as s2, fused, LCD | If an SHT31 is fitted again |
+| `esp32dev_2wire` | Pilot parts with a 2-wire fan switched on its ground: PWM not inverted, no tachometer (no `fan_stopped`) | A fan with only + and − |
+| `esp32dev_lilygo_2wire` | LilyGO board, DHT22 on GPIO27, 2-wire fan | The bench prototype |
+| `esp32dev_lilygo` | Pilot parts, DHT22 on GPIO27 | A LilyGO ESP32 board, where GPIO4 may drive the board's screen |
 | `esp32dev_full` | Two SHT31, relay, PC817 mains sense, DS18B20, battery, PWM wired straight | The earlier mains design, a bigger farm |
 | `esp32dev_sim800l` | Pilot parts, SMS through a SIM800L | Later option only: not bought, not wired |
 
@@ -76,8 +81,8 @@ flowchart LR
   FUSE --> DIV["47 k / 10 k + 100 nF"]
   PB["Power bank 5 V / 3 A"] --> PI["Raspberry Pi 4"]
 
-  SHT["SHT31 0x44<br/>VIN on 3V3"] <-- "I2C: GPIO21, GPIO22" --> ESP
-  DHT["DHT22<br/>VCC on 3V3, 10 k to 3V3"] -- "GPIO4" --> ESP
+  ESP -- "I2C: GPIO21, GPIO22" --> LCD["LCD 20x2, PCF8574<br/>VCC on 3V3"]
+  DHT["DHT22, the only probe<br/>VCC on 3V3, 10 k to 3V3"] -- "GPIO4" --> ESP
   ESP -- "GPIO25 → 1 k → NPN" --> NPN["NPN BC547 / 2N2222<br/>open collector"] -- "PWM" --> FAN
   FAN -- "tach: GPIO34, 10 k to 3V3" --> ESP
   DIV -- "GPIO39 (ADC1)" --> ESP
@@ -92,8 +97,8 @@ diode D3 keeps the USB VBUS apart from the 5V pin (check it on a clone, guide st
 
 | HAL interface (`lib/spg_safety/src/hal.h`) | Part | ESP32 pin | Notes |
 |---|---|---|---|
-| `THSensor` "s1" | SHT31, ADR to GND (0x44) | SDA GPIO21, SCL GPIO22, 3V3 | I²C 100 kHz, cable ≤ 1 m. Powered from 3V3, never 5 V |
-| `THSensor` "s2" | DHT22 / AM2302 | GPIO4, 10 kΩ to 3V3 | Powered from 3V3. Read at most every 2 s; the last good frame is kept 10 s. Fused with s1 as two probes |
+| `THSensor` "s1" | DHT22 / AM2302, the only probe | GPIO4 (`SPG_DHT_PIN`; GPIO27 on `esp32dev_lilygo`), 10 kΩ to 3V3 | Powered from 3V3. Read at most every 2 s; the last good frame is kept 10 s. Alone, its failure is `sensor_failure`: the fan holds its last % (never under minimum ventilation) |
+| none (display only) | Status LCD 20×2, PCF8574 backpack (0x27 or 0x3F) | SDA GPIO21, SCL GPIO22, 3V3 | I²C 100 kHz, library hd44780. Never feeds the safety loop; without it the controller runs the same (`SPG_HW_LCD=0` drops it). An SHT31 as s1 (`esp32dev_sht31`) shares this bus at 0x44 |
 | `Actuator` fan | Fan PWM (pin 4) | GPIO25 → 1 kΩ → NPN base (10 kΩ base to 3V3), collector to the fan's PWM | 25 kHz (LEDC), inverted (`SPG_HW_FAN_PWM_INVERTED`). No relay: the safety layer never asks for less than minimum ventilation |
 | `Tachometer` | Fan tachometer (pin 3) | GPIO34, 10 kΩ to 3V3 | Open collector, 2 pulses per turn: never pull it to 5 V or 12 V |
 | `BatteryMonitor` | Pack voltage | GPIO39 (ADC1), 47 kΩ from P+ / 10 kΩ + 100 nF to GND | 12.6 V gives 2.21 V. `battery_low` 11.1 V, `battery_critical` 10.5 V (SMS), `power_loss` under 6 V |

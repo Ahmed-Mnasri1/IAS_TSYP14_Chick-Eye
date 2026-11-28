@@ -85,7 +85,6 @@ Everything else follows [docs/wiring/guide.md](docs/wiring/guide.md): SHT31 on G
 | Power-cut sense on the 12 V line | 12 V → **33 kΩ** → **GPIO33** → **10 kΩ** → GND | About 2.8 V when the 12 V is present, 0 V when it is cut. Replaces the 230 V module. Build with `-DSPG_MAINS_PRESENT_LEVEL=HIGH` (the default in `firmware/platformio.ini` is `LOW`, for the PC817 module). Measure the pin voltage before connecting: **never above 3.3 V** |
 | No GSM | GPIO16/17/18 and GPIO39 stay free | |
 
-**Virtual try (13 Nov 2026, not yet simulated):** [docs/wiring/wokwi-box/](docs/wiring/wokwi-box/) has the same pins in [Wokwi](https://wokwi.com). Create an ESP32 project there, paste `diagram.json` and `sketch.ino`, and add `libraries.txt`. Click the DS18B20 to change the temperature: below 24 °C the heater LED lights, above 28 °C the fan goes to 100 %. The slide switch cuts the "12 V". The sketch is a small demo thermostat, not the real firmware.
 
 **Interactive 3D model:** **[open the demo box in 3D](https://claude.ai/artifact/Xx9aZABzKzrVvBdL5ae2n3)**. Drag to look around, tap a part to see what it does, and play the demo script of section 5 scene by scene. The page's source is in [docs/prototype/web/](docs/prototype/web/).
 

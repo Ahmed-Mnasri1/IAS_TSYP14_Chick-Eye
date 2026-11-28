@@ -6,6 +6,11 @@
 #include "bench_pins.h"
 #include "dht22.h"
 
+#if SPG_HW_LCD
+#include <hd44780.h>
+#include <hd44780ioClass/hd44780_I2Cexp.h>
+#endif
+
 #ifndef SPG_BATT_CAL
 #define SPG_BATT_CAL 1.0   // multimeter / reading, from the `battery` bench sketch
 #endif
@@ -219,6 +224,37 @@ bool MainsInput::mains_ok() {
     if (esp_timer_get_time() - g_mains_edge_us < 100000) return true;   // 50 Hz edges: every 10 ms
     return digitalRead(PIN_MAINS) == SPG_MAINS_PRESENT_LEVEL;
 }
+
+// ---- status LCD ----------------------------------------------------------------------------
+#if SPG_HW_LCD
+static hd44780_I2Cexp lcd;   // auto-locates the PCF8574 (0x20-0x27, 0x38-0x3F) and its pin wiring
+
+bool LcdScreen::begin() {
+    int status = lcd.begin(20, 2);   // Wire is already started on GPIO21/22
+    ok_ = status == 0;
+    if (!ok_) {
+        Serial.printf("LCD: none found (hd44780 status %d): the controller runs without it\n", status);
+        return false;
+    }
+    lcd.backlight();
+    lcd.clear();
+    return true;
+}
+
+void LcdScreen::show(const std::string& l1, const std::string& l2) {
+    if (!ok_) return;
+    const std::string* lines[2] = {&l1, &l2};
+    for (int row = 0; row < 2; ++row) {
+        if (*lines[row] == shown_[row]) continue;
+        lcd.setCursor(0, row);
+        lcd.write(reinterpret_cast<const uint8_t*>(lines[row]->data()), lines[row]->size());
+        shown_[row] = *lines[row];
+    }
+}
+#else
+bool LcdScreen::begin() { return false; }
+void LcdScreen::show(const std::string&, const std::string&) {}
+#endif
 
 }  // namespace spg
 #endif

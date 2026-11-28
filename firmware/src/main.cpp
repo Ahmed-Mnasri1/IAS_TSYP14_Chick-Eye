@@ -3,7 +3,7 @@
 //
 // Link to the edge (D5): Serial over the board's USB port (CP2102N), 115200 8N1, or UART2 on
 // GPIO16/17 with SPG_LINK_UART2. What is fitted: include/spg_hardware.h (defaults = the pilot parts of
-// materiels/: SHT31 + DHT22, fan without relay, battery voltage, no mains sense, no DS18B20). Pins:
+// materiels/: one DHT22, status LCD, fan without relay, battery voltage, no mains sense, no DS18B20). Pins:
 // the map in firmware/README.md, as constants in tests_bench/include/bench_pins.h (shared with the
 // bench sketches). Drivers: src/drivers.cpp and src/sms_drivers.cpp.
 // The SMS transport and the real numbers come from the git-ignored spg_secrets_local.h
@@ -19,6 +19,7 @@
 #include "sms_drivers.h"
 #include "spg_config_json.h"
 #include "spg_hardware.h"
+#include "status_screen.h"
 #if __has_include("spg_secrets_local.h")
 #include "spg_secrets_local.h"   // git-ignored: real SMS numbers and transport, from config/secrets.local.yaml
 #define SPG_HAS_SMS_SECRETS 1
@@ -28,17 +29,26 @@ namespace {
 
 constexpr uint32_t kWdtTimeoutS = 10;
 
+#if SPG_HW_SENSOR1 == SPG_SENSOR1_DHT22
+spg::Dht22 s1("s1", SPG_DHT_PIN);
+#else
 spg::Sht31 s1("s1", SHT31_ADDR_1);
+#endif
 #if SPG_HW_SENSOR2 == SPG_SENSOR2_SHT31
 spg::Sht31 s2("s2", SHT31_ADDR_2);
 #elif SPG_HW_SENSOR2 == SPG_SENSOR2_DHT22
-spg::Dht22 s2("s2", PIN_DHT);
+spg::Dht22 s2("s2", SPG_DHT_PIN);
 #endif
+spg::LcdScreen lcd;
+spg::StatusScreen screen;
+std::optional<double> screen_tick, screen_drawn;
 #if SPG_HW_DS18B20
 spg::Ds18b20Probe ref_probe(PIN_ONEWIRE);
 #endif
 spg::PwmFan fan(SPG_HW_RELAY != 0);
+#if SPG_HW_TACH
 spg::TachInput tach;
+#endif
 #if SPG_HW_MAINS_SENSE
 spg::MainsInput power;
 #endif
@@ -105,15 +115,27 @@ void setup() {
     Serial.println("SMS DISABLED: no spg_secrets_local.h (run edge/tools/export_firmware_config.py)");
 #endif
     Serial.printf("SMS: %s, %u recipient(s)\n", kSmsBackend, static_cast<unsigned>(cfg.sms_recipients.size()));
-    Serial.printf("HW: sensor2=%d relay=%d mains=%d ds18b20=%d battery=%d pwm_inverted=%d link=%s\n", SPG_HW_SENSOR2,
-                  SPG_HW_RELAY, SPG_HW_MAINS_SENSE, SPG_HW_DS18B20, SPG_HW_BATTERY, SPG_HW_FAN_PWM_INVERTED,
+    Serial.printf("HW: sensor1=%d sensor2=%d dht_pin=%d lcd=%d tach=%d relay=%d mains=%d ds18b20=%d battery=%d "
+                  "pwm_inverted=%d link=%s\n", SPG_HW_SENSOR1, SPG_HW_SENSOR2, SPG_DHT_PIN, SPG_HW_LCD, SPG_HW_TACH, SPG_HW_RELAY,
+                  SPG_HW_MAINS_SENSE, SPG_HW_DS18B20, SPG_HW_BATTERY, SPG_HW_FAN_PWM_INVERTED,
                   SPG_LINK_UART2 ? "uart2" : "usb");
 
     Wire.begin(PIN_SDA, PIN_SCL, 100000);
     Wire.setTimeOut(50);
+#if SPG_HW_TACH
     tach.begin();
+#endif
+#if SPG_HW_SENSOR1 == SPG_SENSOR1_DHT22
+    s1.begin();
+#endif
 #if SPG_HW_SENSOR2 == SPG_SENSOR2_DHT22
     s2.begin();
+#endif
+#if SPG_HW_LCD
+    if (lcd.begin()) {
+        spg::ScreenLines l = screen.render(nullptr, {}, 0);
+        lcd.show(l.l1, l.l2);
+    }
 #endif
 #if SPG_HW_DS18B20
     ref_probe.begin();
@@ -134,7 +156,9 @@ void setup() {
     hal.sensors = {&s1, &s2};
 #endif
     hal.fans = {&fan};
-    hal.tach = &tach;
+#if SPG_HW_TACH
+    hal.tach = &tach;   // otherwise nullptr: a 2-wire fan, its speed is not checked
+#endif
     hal.sms = &sms;
 #if SPG_HW_MAINS_SENSE
     hal.power = &power;   // otherwise nullptr: mains_ok is null, no power_loss from the mains
@@ -160,6 +184,22 @@ void loop() {
         if (reader.push(static_cast<char>(edge_link.read()), line)) node->on_line(line, mono());
     }
     node->loop(mono());
+#if SPG_HW_LCD
+    // The screen: once per tick for the SMS memory, redrawn every second (only changed lines are sent).
+    double now = mono();
+    if (node->last && node->last_tick() != screen_tick) {
+        screen_tick = node->last_tick();
+        screen.on_tick(*node->last, now);
+    }
+    if (lcd.ok() && (!screen_drawn || now - *screen_drawn >= 1.0)) {
+        screen_drawn = now;
+        spg::ScreenExtras x;
+        x.time_synced = node->wall(now).has_value();
+        x.sms_enabled = !cfg.sms_recipients.empty();
+        spg::ScreenLines l = screen.render(node->last ? &*node->last : nullptr, x, now);
+        lcd.show(l.l1, l.l2);
+    }
+#endif
     loop_wdt.feed(mono());
     esp_task_wdt_reset();
     delay(20);

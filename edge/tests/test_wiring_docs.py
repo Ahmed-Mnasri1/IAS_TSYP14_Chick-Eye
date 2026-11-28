@@ -66,8 +66,13 @@ def test_wokwi_sensors_are_powered_from_3v3():
 
 
 def test_firmware_defaults_are_the_pilot_parts():
-    """esp32dev = what we buy: SHT31 + DHT22, no relay, no mains sense, no DS18B20, battery, NPN stage, USB."""
-    assert hw_default("SPG_HW_SENSOR2") == "SPG_SENSOR2_DHT22"
+    """esp32dev = the pilot: the DHT22 alone, status LCD, no relay, no mains sense, no DS18B20, battery, NPN
+    stage, USB."""
+    assert hw_default("SPG_HW_SENSOR1") == "SPG_SENSOR1_DHT22"
+    assert hw_default("SPG_HW_SENSOR2") == "SPG_SENSOR2_NONE"
+    assert hw_default("SPG_HW_LCD") == "1"
+    assert hw_default("SPG_HW_TACH") == "1"
+    assert hw_default("SPG_DHT_PIN") == "PIN_DHT"
     assert hw_default("SPG_HW_RELAY") == "0"
     assert hw_default("SPG_HW_MAINS_SENSE") == "0"
     assert hw_default("SPG_HW_DS18B20") == "0"
@@ -84,17 +89,16 @@ def test_the_battery_divider_keeps_the_pin_under_the_adc_limit():
 
 
 @pytest.mark.parametrize("env", ["esp32dev", "esp32dev_full", "esp32dev_minimal", "esp32dev_uart2",
-                                 "esp32dev_sim800l"])
+                                 "esp32dev_sim800l", "esp32dev_sht31", "esp32dev_lilygo",
+                                 "esp32dev_2wire", "esp32dev_lilygo_2wire"])
 def test_every_hardware_configuration_has_a_build(env):
     assert f"[env:{env}]" in PIO
 
 
-def test_every_image_in_the_guide_exists_as_png_and_svg():
-    images = re.findall(r"!\[[^\]]*\]\(([^)]+\.png)\)", GUIDE)
-    assert len(images) == 8
-    for img in images:
-        assert (ROOT / "docs/wiring" / img).is_file()
-        assert (ROOT / "docs/wiring" / img).with_suffix(".svg").is_file()
+def test_the_guide_points_to_the_wiring_page():
+    """The pictures live in pilot_wiring.html (the old 01-08 diagrams were removed on 2026-11-28)."""
+    assert "pilot_wiring.html" in GUIDE and (ROOT / "docs/wiring/pilot_wiring.html").is_file()
+    assert not re.findall(r"!\[[^\]]*\]\(([^)]+\.png)\)", GUIDE)
 
 
 def test_the_corrected_wiring_map_is_in_materiels():
@@ -125,3 +129,8 @@ def test_the_electrical_warnings_are_in_the_guide():
     section0 = GUIDE[GUIDE.index("## 0."):GUIDE.index("## 1.")]
     for must in ("3V3", "NPN", "10 kΩ vers 3V3", "2,5-3,0 V", "12,6 V CC/CV", "3 A", "diode D3"):
         assert must in section0, must
+
+
+def test_the_status_screen_library_is_pinned():
+    """The LCD driver needs hd44780; an unpinned library would change under a rebuild."""
+    assert "duinowitchery/hd44780@1.3.2" in PIO

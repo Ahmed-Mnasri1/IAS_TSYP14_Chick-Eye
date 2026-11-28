@@ -1,19 +1,46 @@
-// What is physically fitted on the controller. The defaults are the parts we buy for the pilot
-// (materiels/, 2026-11-20): 3S Li-ion 12 V pack + BMS, one SHT31 + one DHT22, a 4-pin PWM fan with
-// no relay, no mains sense, no DS18B20, battery voltage measured. Other builds override these with
+// What is physically fitted on the controller. The defaults are the pilot (materiels/, 2026-11-20,
+// updated 2026-11-28): 3S Li-ion 12 V pack + BMS, one DHT22 as the only probe, a 20x2 I2C status
+// LCD, a 4-pin PWM fan with no relay, no mains sense, no DS18B20, battery voltage measured. Other builds override these with
 // -D flags in firmware/platformio.ini (env esp32dev_full = the earlier mains-powered design).
 //
 // Pins: tests_bench/include/bench_pins.h (the map of firmware/README.md).
 #pragma once
 
+#define SPG_SENSOR1_SHT31 1   // an SHT31 at 0x44
+#define SPG_SENSOR1_DHT22 2   // a DHT22 / AM2302 on SPG_DHT_PIN
+
 #define SPG_SENSOR2_NONE 0
 #define SPG_SENSOR2_SHT31 1   // a second SHT31 at 0x45
-#define SPG_SENSOR2_DHT22 2   // a DHT22 / AM2302 on PIN_DHT
+#define SPG_SENSOR2_DHT22 2   // a DHT22 / AM2302 on SPG_DHT_PIN
 
-// Second T/RH probe, fused with the SHT31 like two probes (mean of the valid ones, "degraded" if
-// they disagree by more than sensors.max_disagreement_c). With none, a single failure = no sensor.
+// Control probe s1. The pilot runs on the DHT22 alone (2026-11-28: the SHT31 is left out, see
+// docs/wiring/pilot_wiring.html). Env esp32dev_sht31 puts an SHT31 back as s1 with the DHT22 as s2.
+#ifndef SPG_HW_SENSOR1
+#define SPG_HW_SENSOR1 SPG_SENSOR1_DHT22
+#endif
+
+// Second T/RH probe, fused with s1 (mean of the valid ones, "degraded" if they disagree by more than
+// sensors.max_disagreement_c). With none, as on the pilot, a single failure = no sensor: the
+// controller holds the last fan % (never under minimum ventilation) and raises sensor_failure.
 #ifndef SPG_HW_SENSOR2
-#define SPG_HW_SENSOR2 SPG_SENSOR2_DHT22
+#define SPG_HW_SENSOR2 SPG_SENSOR2_NONE
+#endif
+
+#if SPG_HW_SENSOR1 == SPG_SENSOR1_DHT22 && SPG_HW_SENSOR2 == SPG_SENSOR2_DHT22
+#error "two DHT22 need two pins: only SPG_DHT_PIN exists"
+#endif
+
+// DHT22 data pin. GPIO4 on the DevKitC (PIN_DHT in bench_pins.h). On LilyGO boards GPIO4 may drive
+// their own screen: env esp32dev_lilygo moves the DHT22 to GPIO27.
+#ifndef SPG_DHT_PIN
+#define SPG_DHT_PIN PIN_DHT
+#endif
+
+// 20x2 status LCD with a PCF8574 I2C backpack on the I2C pins (GPIO21/22), library hd44780
+// (hd44780_I2Cexp: finds the address and the backpack wiring itself). Display only: if it is
+// missing or fails, the controller runs exactly the same. Text: lib/spg_safety/src/status_screen.h.
+#ifndef SPG_HW_LCD
+#define SPG_HW_LCD 1
 #endif
 
 // Relay on the fan's 12 V (GPIO26). Without it the fan cannot be stopped, only slowed down: the
@@ -21,6 +48,13 @@
 // use, but fan_stuck_on can never be raised and a fan stuck at full speed cannot be cut.
 #ifndef SPG_HW_RELAY
 #define SPG_HW_RELAY 0
+#endif
+
+// Fan tachometer on GPIO34. 0 = a 2-wire fan (no TACH wire): the controller cannot check the fan's
+// speed, so fan_stopped and fan_stuck_on are never raised and the fan counts as running while it is
+// commanded on. With a 2-wire fan, also build with SPG_HW_FAN_PWM_INVERTED=0 (env esp32dev_2wire).
+#ifndef SPG_HW_TACH
+#define SPG_HW_TACH 1
 #endif
 
 // PC817 mains sense (GPIO33). Without it mains_ok is null and there is no power_loss from the

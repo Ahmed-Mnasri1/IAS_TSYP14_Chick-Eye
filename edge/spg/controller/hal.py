@@ -78,7 +78,7 @@ class SmsModem(Protocol):
 class ControllerHal:
     sensors: list[THSensor]
     fan: FanDriver
-    tach: Tachometer
+    tach: Tachometer | None     # None: a 2-wire fan, no tachometer (no fan_stopped / fan_stuck_on)
     power: PowerMonitor | None   # None: no mains sense fitted (no power_loss from the mains)
     sms: SmsModem
     # further actuators as (kind, driver), e.g. a second fan: [("fan", fan2)]

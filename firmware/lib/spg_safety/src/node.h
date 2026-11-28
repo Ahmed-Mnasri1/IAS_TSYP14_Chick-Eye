@@ -44,6 +44,7 @@ public:
     size_t frames_bad() const { return bad_; }
     size_t frames_ok() const { return ok_; }
     bool link_up() const { return link_up_; }
+    std::optional<double> last_tick() const { return last_tick_; }   // mono time of the last controller tick
     const SafetyController& controller() const { return ctl_; }
     std::optional<Outputs> last;                   // outputs of the last tick
 

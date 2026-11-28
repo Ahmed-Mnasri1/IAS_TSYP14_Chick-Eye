@@ -37,7 +37,10 @@ inline void relay_begin() {
 }
 
 constexpr int FAN_PWM_CHANNEL = 0;
-constexpr int FAN_PWM_HZ = 25000;
+#ifndef SPG_FAN_PWM_HZ
+#define SPG_FAN_PWM_HZ 25000   // 4-pin fans want 25 kHz; a 2-wire fan switched on its ground may prefer ~100 Hz
+#endif
+constexpr int FAN_PWM_HZ = SPG_FAN_PWM_HZ;
 constexpr int FAN_PWM_BITS = 8;
 
 #ifndef SPG_HW_FAN_PWM_INVERTED

@@ -115,6 +115,17 @@ def test_no_tachometer_signal_counts_as_stopped(rig, cfg):
     assert r.active("fan_stopped") and r.last["fan_rpm"] is None
 
 
+def test_two_wire_fan_without_tachometer_raises_no_fan_alarm(rig, cfg):
+    """A 2-wire fan (no tachometer fitted, hal.tach None): its speed cannot be checked, so no fan_stopped
+    or fan_stuck_on, and it counts as running while commanded on. Power loss still counts."""
+    r = rig()
+    r.hal.tach = None
+    r.run(cfg.safety["fan_monitor"]["fault_delay_s"] * 3, agent_pct=60)
+    assert not r.active("fan_stopped") and not r.active("fan_stuck_on")
+    assert r.last["fan_rpm"] is None and r.last["fan_running"] is True
+    assert not any(s["alarm"] == "fan_stopped" for s in r.sms_out)
+
+
 def test_healthy_fan_reports_rpm(rig):
     r = rig()
     r.run(120, agent_pct=60)

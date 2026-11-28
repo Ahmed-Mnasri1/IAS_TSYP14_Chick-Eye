@@ -54,8 +54,6 @@ Remplace `i2c_scan` par le nom du test indiqué à chaque étape. Quitte le moni
 
 ## 2. Vue d'ensemble
 
-![Vue d'ensemble du système](01_vue_ensemble.png)
-
 Le circuit complet et chaque branche (alimentation et masse, sondes, ventilateur, mesure du pack, Pi) sur une seule page, avec la table des broches et l'ordre de montage : [`pilot_wiring.html`](pilot_wiring.html), à ouvrir dans un navigateur.
 
 ## 3. Table des broches
@@ -92,7 +90,7 @@ Branche l'ESP32 au PC avec le câble USB, sans rien d'autre. Envoie le test `i2c
 
 Débranche l'USB. Câble les deux sondes **sur le 3V3**. L'ESP32 reste alimenté par l'USB du PC.
 
-![Câblage des capteurs](03_capteurs.png)
+Image : [`pilot_wiring.html`](pilot_wiring.html), département 2 (sonde et écran).
 
 **Test 1 : `i2c_scan`.** Attendu : `0x44 : OK` et `RESULTAT : OK`.
 
@@ -104,7 +102,7 @@ Débranche l'USB. Câble les deux sondes **sur le 3V3**. L'ESP32 reste alimenté
 
 Débranche l'ESP32. Il ne doit pas être relié pendant cette étape.
 
-![Alimentation](02_alimentation.png)
+Image : [`pilot_wiring.html`](pilot_wiring.html), département 1 (alimentation et masse commune).
 
 1. Pack monté et équilibré (cellules de même modèle et même charge), BMS câblé B−, B1, B2, B+. Mesure P+ / P− : entre 11 et 12,6 V.
 2. Fusible de **3 A** sur P+, au plus près du pack.
@@ -117,7 +115,7 @@ Débranche l'ESP32. Il ne doit pas être relié pendant cette étape.
 
 ### Étape 4 : la mesure du pack
 
-![Mesure du pack](05_batterie.png)
+Image : [`pilot_wiring.html`](pilot_wiring.html), département 4 (mesure du pack).
 
 Câble 47 kΩ de P+ (après le fusible) à GPIO39, 10 kΩ de GPIO39 à GND, et 100 nF en parallèle sur le 10 kΩ. **Avant de relier GPIO39**, mesure le point milieu : environ 2,2 V pack plein, jamais plus de 2,6 V.
 
@@ -125,7 +123,7 @@ Câble 47 kΩ de P+ (après le fusible) à GPIO39, 10 kΩ de GPIO39 à GND, et 1
 
 ### Étape 5 : le ventilateur et son PWM
 
-![Câblage du ventilateur](04_ventilateur.png)
+Image : [`pilot_wiring.html`](pilot_wiring.html), département 3 (ventilateur). Ventilateur à 2 fils : transistor sur son fil −, diode 1N4007, build `esp32dev_2wire`.
 
 > **⚠ Identifie les fils par leur place dans le connecteur** : broche 1 GND, 2 +12 V, 3 TACH, 4 PWM. Les couleurs varient selon les marques.
 
@@ -142,7 +140,7 @@ Coupe. Câble le fil TACH sur GPIO34 et la résistance de 10 kΩ entre GPIO34 et
 
 ### Étape 7 : la liaison avec le Raspberry Pi
 
-![Liaison avec le Pi](06_liaison_pi.png)
+Image : [`pilot_wiring.html`](pilot_wiring.html), département 5 (Raspberry Pi).
 
 Envoie le firmware principal à l'ESP32 (`pio run -d firmware -e esp32dev -t upload`), puis branche un câble USB normal entre l'ESP32 et le Pi, le Pi sur son power bank. **Ne coupe pas le fil 5 V du câble :** le pont USB s'en sert pour détecter la connexion.
 
@@ -152,7 +150,7 @@ Envoie le firmware principal à l'ESP32 (`pio run -d firmware -e esp32dev -t upl
 cd edge && .venv/bin/python ../firmware/tests_bench/pi_usb_check.py --port /dev/ttyUSB0
 ```
 
-Attendu : des trames valides, `redemarrages vus : 0` et `RESULTAT : OK`. L'ouverture du port ne doit pas redémarrer l'ESP32. Au démarrage, l'ESP32 écrit `HW: sensor2=2 relay=0 mains=0 ds18b20=0 battery=1 ...` : c'est la configuration du pilote.
+Attendu : des trames valides, `redemarrages vus : 0` et `RESULTAT : OK`. L'ouverture du port ne doit pas redémarrer l'ESP32. Au démarrage, l'ESP32 écrit `HW: sensor1=2 sensor2=0 dht_pin=4 lcd=1 relay=0 mains=0 ds18b20=0 battery=1 ...` : c'est la configuration du pilote (DHT22 seul, écran LCD).
 
 **Option UART2** (carte sans diode D3) : firmware `esp32dev_uart2`, puis trois fils : GPIO14 (TXD) du Pi vers GPIO16 de l'ESP32, GPIO15 (RXD) du Pi vers GPIO17, GND vers GND. Sur le Pi, active l'UART (`enable_uart=1`, sans console série) et lance `serial_link --port /dev/serial0`. L'USB reste libre pour flasher.
 
@@ -208,17 +206,13 @@ Wokwi n'a pas toutes nos pièces. Ces substituts gardent les mêmes broches :
 
 Le pack, le buck et le Raspberry Pi ne sont pas simulés.
 
-## 7. Refaire les images et le PDF
+## 7. Refaire la page de câblage
 
 ```
-edge/.venv/Scripts/python -m pip install matplotlib markdown
-edge/.venv/Scripts/python docs/wiring/make_diagrams.py
-edge/.venv/Scripts/python docs/wiring/make_pdf.py
+edge/.venv/Scripts/python docs/wiring/make_wiring_page.py
 ```
 
-`make_diagrams.py` écrit aussi la carte de câblage corrigée dans `materiels/wiring_map.png`.
-
-La page `pilot_wiring.html` se refait avec `edge/.venv/Scripts/python docs/wiring/make_wiring_page.py` (texte de la page dans `wiring_page_template.html`).
+Texte de la page : `wiring_page_template.html`. Images : `wiring_scenes.py`.
 
 ## Annexe : pièces facultatives
 
@@ -230,7 +224,3 @@ Pas dans le pilote. Chacune a un interrupteur dans `firmware/include/spg_hardwar
 | Relais sur le 12 V du ventilateur | GPIO26, actif à l'état bas | Le ventilateur ne peut pas être arrêté, seulement ralenti. Sans effet en usage normal (jamais sous 20 %), mais `fan_stuck_on` ne peut pas se déclencher et un ventilateur bloqué à fond ne peut pas être coupé | Arrêt complet possible |
 | Détection secteur PC817 | GPIO33 | `mains_ok` vide, pas de `power_loss` venant du secteur. Sur batterie, la tension du pack donne `power_loss` (12 V perdu), `battery_low` et `battery_critical` | Coupure secteur détectée en 2 s (utile seulement si le pack reste sur un chargeur secteur) |
 | Second SHT31 (0x45) | même bus, ADR à 3V3 | Le DHT22 sert de seconde sonde | Deux sondes plus précises (± 0,3 °C au lieu de ± 0,5 °C) |
-
-![Option DS18B20](07_ds18b20_option.png)
-
-![Option détection du secteur](08_secteur_option.png)

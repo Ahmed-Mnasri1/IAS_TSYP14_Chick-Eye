@@ -320,6 +320,15 @@ bool SafetyController::supervise_fan(double pct, std::optional<double> rpm, std:
     std::string what = mains_lost ? "mains lost" : "12 V supply lost (battery, BMS or fuse)";
     set_alarm("power_loss", power_loss, now, power_loss ? what + ": fans cannot run" : "power back");
 
+    if (!hal_.tach) {
+        // 2-wire fan, no tachometer: its speed cannot be checked. It counts as running when commanded
+        // on, and fan_stopped / fan_stuck_on can never be raised. (Same rule as safety.py.)
+        fan_low_since_.reset();
+        fan_on_since_.reset();
+        set_alarm("fan_stopped", false, now, "no tachometer fitted");
+        set_alarm("fan_stuck_on", false, now, "no tachometer fitted");
+        return pct >= c_.running_min_pct && !power_loss;
+    }
     double expected = c_.rpm_per_pct * pct;
     bool running = rpm && *rpm >= c_.min_rpm_ratio * expected && *rpm >= c_.min_rpm;
     if (pct >= c_.running_min_pct && !running && !power_loss) {

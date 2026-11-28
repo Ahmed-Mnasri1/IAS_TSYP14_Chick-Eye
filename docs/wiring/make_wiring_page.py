@@ -81,8 +81,8 @@ class S:
 
 # ---------------------------------------------------------------- overview
 o = S(1340, 705, "Complete pilot circuit: battery pack and BMS through a 3 A fuse to a 12 V bus feeding the fan, "
-      "the battery divider and the buck converter; the buck's 5 V feeds the ESP32; the ESP32 reads the SHT31 and DHT22 "
-      "on 3V3, drives the fan through an NPN, reads the tachometer and pack voltage, and talks to the Raspberry Pi over USB.")
+      "the battery divider and the buck converter; the buck's 5 V feeds the ESP32; the ESP32 reads the DHT22 "
+      "and drives the LCD on 3V3, switches the 2-wire fan through an NPN, reads the pack voltage, and talks to the Raspberry Pi over USB.")
 # pack + charger
 o.box(40, 40, 190, 100, "Li-ion pack 3S + BMS", "3 × 18650, 12.6 V full|BMS with balancing, 10 A")
 o.pin(230, 70, "P+", "r"); o.pin(230, 115, "P−", "r")
@@ -110,22 +110,19 @@ o.pin(610, 250, "", "r"); o.pin(545, 285, "", "t")
 o.wire([(610, 250), (760, 250)], "wb"); o.txt(620, 243, "≈ 2.2 V max", "wl sm")
 o.gnd(545, 285, 14)
 # fan
-o.box(250, 410, 150, 130, "Fan 12 V PWM", "4-pin, 80/92 mm", tx=260, ty=500)
-o.pin(400, 440, "2 · +12V", "r"); o.pin(400, 470, "3 · TACH", "r"); o.pin(400, 515, "4 · PWM", "r")
-o.pin(325, 540, "1 · GND", "b"); o.gnd(325, 540, 14)
+o.box(250, 410, 150, 130, "Fan 12 V", "2 wires", tx=260, ty=480)
+o.pin(400, 440, "red +", "r"); o.pin(400, 515, "black −", "r")
+o.txt(250, 566, "1N4007 across the fan, stripe on +", "wl sm")
 # NPN
-o.box(500, 495, 110, 60, "NPN", "BC547 / 2N2222", tx=555, ty=518, anchor="middle")
-o.wire([(400, 515), (500, 515)], "wp"); o.txt(410, 507, "collector", "wl sm")
+o.box(500, 495, 110, 60, "NPN", "2N2222", tx=555, ty=518, anchor="middle")
+o.wire([(400, 515), (500, 515)], "wg"); o.txt(410, 507, "collector", "wl sm")
 o.wire([(760, 380), (700, 380), (700, 515), (610, 515)], "wp")
 o.txt(616, 507, "base", "wl sm")
 o.gnd(555, 555, 12)
-o.txt(708, 455, "1 kΩ in series", "wl sm"); o.txt(708, 470, "10 kΩ base → 3V3", "wl sm")
-# tach
-o.wire([(400, 470), (660, 470), (660, 330), (760, 330)], "wy")
-o.txt(470, 462, "10 kΩ pull-up to 3V3", "wl sm")
+o.txt(708, 455, "330 Ω in series", "wl sm")
 # ESP32
 o.box(760, 170, 200, 280, "ESP32-DevKitC V4", "safety controller", tx=860, ty=290, anchor="middle", kind="box mcu")
-for y, l in [(200, "5V"), (250, "GPIO39"), (330, "GPIO34"), (380, "GPIO25"), (420, "GND")]:
+for y, l in [(200, "5V"), (250, "GPIO39"), (380, "GPIO25"), (420, "GND")]:
     o.pin(760, y, l, "l")
 for y, l in [(195, "3V3"), (225, "GPIO21"), (250, "GPIO22"), (370, "GPIO4")]:
     o.pin(960, y, l, "r")
@@ -135,10 +132,10 @@ o.wire([(760, 420), (735, 420)], "wg"); o.gnd(735, 420, 14)
 o.box(790, 40, 160, 58, "Android phone", "SMS gateway (SMSGate)", kind="box opt")
 o.wire([(860, 170), (860, 98)], "wu", dash=True); o.txt(868, 140, "Wi-Fi hotspot", "wl sm")
 # sensors
-o.box(1040, 170, 150, 125, "SHT31 · s1", "I²C 0x44|ADR → GND", tx=1110, ty=200)
-for y, l in [(195, "VIN"), (225, "SDA"), (250, "SCL"), (275, "GND")]:
+o.box(1040, 170, 150, 125, "LCD 20×2", "I²C · 0x27", tx=1100, ty=200)
+for y, l in [(195, "VCC"), (225, "SDA"), (250, "SCL"), (275, "GND")]:
     o.pin(1040, y, l, "l")
-o.box(1040, 320, 150, 95, "DHT22 · s2", "AM2302", tx=1110, ty=350)
+o.box(1040, 320, 150, 95, "DHT22 · s1", "AM2302, the probe", tx=1110, ty=350)
 for y, l in [(345, "VCC"), (370, "DATA"), (395, "GND")]:
     o.pin(1040, y, l, "l")
 o.wire([(960, 195), (1040, 195)], "wk")
@@ -162,144 +159,58 @@ o.wire([(1225, 530), (1190, 530)], "wu thick")
 o.gnd(60, 625, 0); o.txt(80, 638, "every ground symbol is one wire to the common GND block (Wago 221), taken from the BMS P−, never B−", "wl")
 overview = o.render()
 
-# ---------------------------------------------------------------- power
-p = S(1000, 400, "Power branch: three cells in series into the BMS balance pads; P+ through the 3 A fuse to the 12 V bus "
-      "and the buck; P− to the common ground block that every ground wire returns to; the charger on P+ and P−.")
-for i, (y, n) in enumerate([(40, 3), (120, 2), (200, 1)]):
-    p.add(f'<rect class="cell" x="60" y="{y}" width="100" height="50" rx="8"/>')
-    p.txt(110, y + 30, f"18650 #{n}", "t", "middle")
-    p.txt(150, y + 14, "+", "pl strong", "middle"); p.txt(150, y + 45, "−", "pl strong", "middle")
-p.wire([(110, 90), (110, 120)], "wt"); p.dot(110, 105, "wt")
-p.wire([(110, 170), (110, 200)], "wt"); p.dot(110, 185, "wt")
-p.wire([(110, 105), (300, 105)], "wt"); p.wire([(110, 185), (300, 185)], "wt")
-p.wire([(110, 40), (110, 22), (240, 22), (240, 50), (300, 50)], "wr")
-p.wire([(110, 250), (110, 268), (240, 268), (240, 255), (300, 255)], "wg")
-p.txt(60, 300, "same model, same batch,", "wl sm"); p.txt(60, 314, "same charge before assembly", "wl sm")
-p.box(300, 30, 150, 245, "BMS 3S", "with balancing|10 A or more", tx=375, ty=140, anchor="middle")
-for y, l in [(50, "B+"), (105, "B2"), (185, "B1"), (255, "B−")]:
-    p.pin(300, y, l, "l")
-p.pin(450, 80, "P+", "r"); p.pin(450, 225, "P−", "r")
-p.box(500, 64, 90, 32, "Fuse 3 A", tx=545, ty=85, anchor="middle")
-p.wire([(450, 80), (500, 80)], "wr"); p.wire([(590, 80), (700, 80)], "wr")
-p.dot(480, 80, "wr"); p.dot(640, 80, "wr")
-p.wire([(640, 80), (640, 150)], "wr"); p.txt(648, 146, "12 V bus → fan pin 2,", "wl red"); p.txt(648, 160, "pack sense 47 kΩ", "wl red")
-p.box(700, 50, 170, 90, "Buck 12 → 5 V", "turn the screw to 5.0 V|with nothing connected")
-p.pin(700, 80, "IN+", "l"); p.pin(870, 80, "OUT+", "r"); p.pin(870, 115, "OUT−", "r")
-p.wire([(870, 80), (905, 80)], "wo"); p.txt(910, 84, "→ ESP32 5V", "wl org")
-p.wire([(870, 115), (905, 115)], "wg"); p.txt(910, 119, "→ GND block", "wl")
-p.box(540, 200, 150, 50, "Common GND", "Wago 221, 5-way", tx=555, ty=220)
-p.wire([(450, 225), (540, 225)], "wg", hops=[(480, 225)]); p.dot(515, 225, "wg")
-p.wire([(690, 225), (712, 225)], "wg")
-p.wire([(712, 190), (712, 320)], "wg")
-for i, l in enumerate(["buck IN− and OUT−", "fan pin 1", "ESP32 GND (sensors return here)",
-                       "pack sense 10 kΩ + 100 nF", "NPN emitter", "Pi ground: not needed (USB carries it)"]):
-    y = 190 + i * 26
-    p.wire([(712, y), (740, y)], "wg"); p.dot(712, y, "wg")
-    p.txt(746, y + 4, l, "wl")
-p.box(430, 320, 200, 55, "Charger 3S 12.6 V CC/CV", "1–2 A · never a lead-acid charger", tx=440, ty=340, kind="box opt")
-p.wire([(480, 80), (480, 320)], "wr", dash=True); p.wire([(515, 225), (515, 320)], "wg", dash=True)
-p.txt(305, 296, "never take ground from B−", "wl red")
-power = p.render()
+# ---------------------------------------------------------------- bench scenes
+import sys
+sys.path.insert(0, str(HERE))
+import wiring_scenes as ws
 
-# ---------------------------------------------------------------- sensors
-s = S(820, 380, "Sensor branch: SHT31 on I2C (SDA GPIO21, SCL GPIO22) and DHT22 data on GPIO4 with a 10 kilo-ohm pull-up, "
-      "both powered from the ESP32 3V3 pin, never 5 V.")
-s.box(40, 40, 180, 300, "ESP32", "DevKitC V4", tx=60, ty=200, kind="box mcu")
-for y, l in [(70, "3V3"), (100, "GPIO21"), (130, "GPIO22"), (280, "GPIO4"), (320, "GND")]:
-    s.pin(220, y, l, "r")
-s.box(560, 40, 220, 170, "SHT31 module (GY-SHT31-D)", "s1, control probe at chick level|address 0x44", tx=640, ty=70)
-for y, l in [(70, "VIN"), (100, "SDA"), (130, "SCL"), (160, "GND"), (190, "ADR")]:
-    s.pin(560, y, l, "l")
-s.box(560, 230, 220, 100, "DHT22 / AM2302", "s2, second probe|fused with s1", tx=640, ty=260)
-for y, l in [(250, "VCC"), (280, "DATA"), (310, "GND")]:
-    s.pin(560, y, l, "l")
-s.wire([(220, 70), (560, 70)], "wk")
-s.wire([(440, 70), (440, 250), (560, 250)], "wk"); s.dot(440, 70, "wk")
-s.wire([(220, 100), (560, 100)], "wsd", hops=[(440, 100)])
-s.wire([(220, 130), (560, 130)], "wy", hops=[(440, 130)])
-s.wire([(220, 280), (560, 280)], "wgr")
-s.wire([(500, 250), (500, 280)], "wk"); s.dot(500, 250, "wk"); s.dot(500, 280, "wgr")
-s.res(500, 265, True, "10 kΩ", lx=470, ly=244, anchor="end")
-s.txt(470, 230, "often already on the module", "wl sm", "end")
-s.wire([(560, 160), (530, 160), (530, 205)], "wg"); s.wire([(560, 190), (530, 190)], "wg"); s.dot(530, 190, "wg")
-s.gnd(530, 205, 6)
-s.wire([(560, 310), (530, 310)], "wg"); s.gnd(530, 310, 10)
-s.wire([(220, 320), (250, 320)], "wg"); s.gnd(250, 320, 10)
-s.txt(232, 62, "3V3 rail (pink): never the 5 V pin", "wl pink")
-s.txt(232, 94, "SDA", "wl blue"); s.txt(232, 124, "SCL", "wl amber"); s.txt(232, 274, "DATA", "wl green")
-s.txt(232, 168, "I²C 100 kHz · cable 1 m at most", "wl sm")
-sensors = s.render()
+scenes = {
+    "{{POWER}}": ws.power_scene(),
+    "{{SIGNAL}}": ws.signal_scene(None, "Complete signal board: ESP32-DevKitC, the mini breadboard with every resistor, "
+                                  "the transistor and the capacitor in its exact holes, the DHT22, the LCD, the fan and "
+                                  "the two Wago blocks."),
+    "{{SENSORS}}": ws.signal_scene({"sensors"}, "Probe and screen: DHT22 and LCD take 3V3 from breadboard row 2 "
+                                   "(C2 and D2), their grounds from the two GND pins on the ESP32's right header; DHT22 out "
+                                   "to GPIO4, LCD SDA to GPIO21, SCL to GPIO22."),
+    "{{FAN}}": ws.signal_scene({"fan"}, "Fan stage on the breadboard: R1 1 kilo-ohm B12 to B14, R2 10 kilo-ohm D10 to D14, "
+                               "the NPN in C13, C14, C15, R3 10 kilo-ohm B2 to B6; fan pin 3 to D6, pin 4 to E13."),
+    "{{BATT}}": ws.signal_scene({"divider"}, "Pack voltage divider on the left half: R4 47 kilo-ohm G4 to G8, R5 10 "
+                                "kilo-ohm H4 to H6, C1 100 nF I4 to I6; 12 V into J8, ground into J6, GPIO39 from F4."),
+    "{{PI}}": ws.pi_scene(),
+}
 
-# ---------------------------------------------------------------- fan
-f = S(880, 360, "Fan branch: GPIO25 drives an NPN transistor through 1 kilo-ohm, with 10 kilo-ohm from base to 3V3; "
-      "the collector pulls the fan PWM pin to ground. The fan takes 12 V after the fuse. The tachometer goes to GPIO34 with "
-      "a 10 kilo-ohm pull-up to 3V3.")
-f.box(40, 60, 170, 260, "ESP32", "DevKitC V4", tx=60, ty=230, kind="box mcu")
-for y, l in [(90, "3V3"), (180, "GPIO25"), (270, "GPIO34"), (300, "GND")]:
-    f.pin(210, y, l, "r")
-f.wire([(210, 90), (540, 90)], "wk"); f.txt(222, 82, "3V3", "wl pink")
-f.wire([(210, 180), (380, 180)], "wp"); f.res(285, 180, False, "1 kΩ")
-f.wire([(345, 90), (345, 180)], "wk"); f.dot(345, 90, "wk"); f.dot(345, 180, "wp")
-f.res(345, 128, True, "10 kΩ", lx=330, ly=124, anchor="end")
-f.box(380, 150, 100, 60, "NPN", "BC547 / 2N2222", tx=440, ty=172, anchor="middle")
-f.pin(380, 180, "B", "l"); f.pin(430, 150, "C", "t"); f.pin(430, 210, "E", "b")
-f.gnd(430, 210, 12)
-f.wire([(430, 150), (430, 130), (680, 130)], "wp", hops=[(520, 130), (620, 130)])
-f.txt(440, 122, "pulls PWM to GND", "wl sm")
-f.wire([(540, 90), (520, 90), (520, 270)], "wk")
-f.res(520, 205, True, "10 kΩ", lx=532, ly=209)
-f.wire([(680, 240), (560, 240), (560, 270), (210, 270)], "wy"); f.dot(520, 270, "wy")
-f.txt(222, 264, "TACH", "wl amber")
-f.wire([(620, 25), (620, 170), (680, 170)], "wr"); f.txt(628, 30, "+12 V after the 3 A fuse", "wl red")
-f.box(680, 70, 160, 230, "Fan 12 V PWM", "identify wires by|connector position,|not colour", tx=700, ty=210, kind="box")
-for y, l in [(130, "4 · PWM"), (170, "2 · +12V"), (240, "3 · TACH"), (280, "1 · GND")]:
-    f.pin(680, y, l, "l")
-f.wire([(680, 280), (650, 280)], "wg"); f.gnd(650, 280, 10)
-f.wire([(210, 300), (240, 300)], "wg"); f.gnd(240, 300, 10)
-f.txt(40, 345, "25 kHz PWM, inverted logic: the firmware writes 100 − duty (SPG_HW_FAN_PWM_INVERTED=1)", "wl sm")
-fan = f.render()
+# ---------------------------------------------------------------- the status screen, 20 x 2 characters
+LCD_PAGES = [
+    ("1 · climate", "T 31.2C  RH 62%  D07", "Set 32.0C  AUTO", False),
+    ("2 · fan", "Fan 45%   no tach", "Min 20%", False),
+    ("3 · battery and SMS", "Batt 11.8V   ok", "SMS ok  sent 3m", False),
+    ("4 · link", "Pi link ok", "Alarms: none", False),
+    ("alarm · heat_emergency", "!! heat_emergency", "T 37.4C   Fan 100%", True),
+    ("alarm · battery_low", "!! battery_low", "Batt 11.0V  SMS on", True),
+]
 
-# ---------------------------------------------------------------- battery sense
-b = S(760, 330, "Pack voltage branch: 47 kilo-ohm from P+ after the fuse to GPIO39, 10 kilo-ohm and 100 nF from GPIO39 to ground. "
-      "12.6 V full gives 2.21 V at the pin.")
-b.wire([(60, 50), (300, 50), (300, 95)], "wr"); b.txt(60, 40, "P+ after the 3 A fuse (12 V bus)", "wl red")
-b.res(300, 110, True, "47 kΩ", lx=315, ly=114)
-b.wire([(300, 125), (300, 195)], "wb"); b.dot(300, 160, "wb")
-b.res(300, 210, True, "10 kΩ", lx=262, ly=214, anchor="end")
-b.wire([(300, 225), (300, 260)], "wg"); b.gnd(300, 260, 8)
-b.wire([(300, 160), (380, 160), (380, 200)], "wb"); b.dot(380, 160, "wb")
-b.add('<path class="w wb" d="M 366 200 L 394 200 M 366 210 L 394 210"/>')
-b.txt(400, 209, "100 nF", "pl strong")
-b.wire([(380, 210), (380, 260), (300, 260)], "wg"); b.dot(300, 260, "wg")
-b.wire([(380, 160), (540, 160)], "wb")
-b.box(540, 120, 170, 80, "ESP32", "ADC1 input", tx=600, ty=150, kind="box mcu")
-b.pin(540, 160, "GPIO39", "l")
-b.txt(408, 150, "midpoint", "wl sm")
-b.txt(60, 300, "Before connecting GPIO39, measure the midpoint: ≈ 2.2 V with a full pack, never above 2.6 V.", "wl")
-b.box(470, 230, 250, 72, "What the firmware does", "11.1 V → battery_low|10.5 V → battery_critical + SMS|under 6 V → power_loss", tx=482, ty=250, kind="box opt")
-batt = b.render()
 
-# ---------------------------------------------------------------- Pi
-q = S(900, 330, "Raspberry Pi branch: its own USB-C power bank, a 5 V case fan on header pins 4 and 6, the camera, "
-      "and a USB data cable to the ESP32 micro-USB port.")
-q.box(40, 40, 180, 70, "Power bank", "USB-C PD 5 V / 3 A|20,000 mAh, recharge daily")
-q.box(320, 40, 260, 200, "Raspberry Pi 4B 8 GB", "Mosquitto, edge agent, API,|Firebase bridge, vision (D4)", tx=340, ty=150, kind="box mcu")
-q.pin(320, 75, "USB-C", "l"); q.pin(580, 75, "pin 4 · 5V", "r"); q.pin(580, 105, "pin 6 · GND", "r")
-q.pin(450, 240, "USB-A", "b"); q.pin(320, 205, "USB / CSI", "l")
-q.wire([(220, 75), (320, 75)], "wu thick"); q.txt(228, 67, "USB-C", "wl sm")
-q.box(680, 50, 160, 70, "Case fan 5 V", "on the Pi, keep it outside|the heated box", tx=690, ty=70, kind="box")
-q.wire([(580, 75), (680, 75)], "wr"); q.wire([(580, 105), (680, 105)], "wg")
-q.txt(600, 140, "pin 1 (3.3 V) instead of pin 4 = quieter", "wl sm")
-q.box(40, 170, 180, 70, "Camera", "USB UVC or CSI ribbon|≈ 50 cm", kind="box opt")
-q.wire([(220, 205), (320, 205)], "wu thick")
-q.box(620, 220, 220, 80, "ESP32-DevKitC V4", "micro-USB · /dev/ttyUSB0|115200 8N1", tx=640, ty=245, kind="box mcu")
-q.wire([(450, 240), (450, 270), (620, 270)], "wu thick"); q.txt(460, 262, "USB data cable", "wl sm")
-q.txt(40, 300, "The Pi keeps its own supply. Check vcgencmd get_throttled = 0x0 and vcgencmd measure_temp under 70 °C.", "wl")
-pi = q.render()
+def lcd_card(cap, l1, l2, alarm):
+    rows = []
+    for line in (l1, l2):
+        assert len(line) <= 20, line
+        cells = "".join(f"<span>{'&nbsp;' if ch == ' ' else ch}</span>" for ch in line.ljust(20))
+        rows.append(f'<div class="lcd-row">{cells}</div>')
+    glass = "lcd-glass alarm" if alarm else "lcd-glass"
+    return (f'<div class="lcd-card"><div class="lcd"><div class="{glass}" role="img" '
+            f'aria-label="{l1.strip()} / {l2.strip()}">{"".join(rows)}</div></div>'
+            f'<span class="cap">{cap}</span></div>')
+
+
+scenes["{{LCD_PAGES}}"] = "".join(lcd_card(*p) for p in LCD_PAGES)
 
 tpl = (HERE / "wiring_page_template.html").read_text(encoding="utf-8")
-html = (tpl.replace("{{OVERVIEW}}", overview).replace("{{POWER}}", power).replace("{{SENSORS}}", sensors)
-        .replace("{{FAN}}", fan).replace("{{BATT}}", batt).replace("{{PI}}", pi))
+html = tpl.replace("{{OVERVIEW}}", overview)
+for key, svg in scenes.items():
+    html = html.replace(key, svg)
+assert "{{" not in html, "a placeholder was left in the template"
+if len(sys.argv) > 1:   # the page alone, without <html>/<head>, for publishing as an artifact
+    Path(sys.argv[1]).write_text(html, encoding="utf-8")
 HEAD = """<!doctype html>
 <html lang="en">
 <head>

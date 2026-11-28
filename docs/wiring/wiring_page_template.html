@@ -3,83 +3,66 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
-/* Layout: a bench wiring sheet. One wide schematic, then one figure per branch, then the pin table and the build order. */
+/* Layout: a white bench sheet. Pictures first, a few short steps under each. Single light theme on purpose. */
 :root {
-  --bg: #f3f6f7; --panel: #ffffff; --panel-mcu: #e6f1f3; --fg: #14202a; --muted: #566572; --line: #c9d3da;
+  --bg: #ffffff; --panel: #ffffff; --panel-mcu: #eef5f6; --fg: #14202a; --muted: #5a6875; --line: #dde3e8;
   --accent: #00708a;
   --w-red: #cf2f2a; --w-org: #dd7400; --w-pink: #d1408a; --w-gnd: #1b232b; --w-blue: #1f63cc; --w-pwm: #4b4fd6;
   --w-yel: #b98d00; --w-grn: #1a8a4b; --w-brn: #8a5726; --w-usb: #7a8794; --w-thin: #8d99a4;
   --display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
   --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  color-scheme: light;
 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #0f161b; --panel: #172128; --panel-mcu: #13303a; --fg: #e3eaee; --muted: #93a3ae; --line: #2c3a44;
-  --accent: #3cc3dc;
-  --w-red: #ff5d55; --w-org: #ff9d2b; --w-pink: #ff7ab8; --w-gnd: #c4ced6; --w-blue: #5b9bff; --w-pwm: #8d8fff;
-  --w-yel: #f0c22e; --w-grn: #3fcf7f; --w-brn: #c98d53; --w-usb: #8a97a3; --w-thin: #6e7c87;
-  color-scheme: dark } }
-:root[data-theme="dark"] {
-  --bg: #0f161b; --panel: #172128; --panel-mcu: #13303a; --fg: #e3eaee; --muted: #93a3ae; --line: #2c3a44;
-  --accent: #3cc3dc;
-  --w-red: #ff5d55; --w-org: #ff9d2b; --w-pink: #ff7ab8; --w-gnd: #c4ced6; --w-blue: #5b9bff; --w-pwm: #8d8fff;
-  --w-yel: #f0c22e; --w-grn: #3fcf7f; --w-brn: #c98d53; --w-usb: #8a97a3; --w-thin: #6e7c87;
-  color-scheme: dark }
-
-body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.55; }
-.wrap { max-width: 1180px; margin: 0 auto; padding-block: 40px 64px;
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 32px 56px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-  display: grid; gap: 48px; }
+  display: grid; gap: 40px; }
 h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; line-height: 1.15; }
-h1 { font-size: clamp(30px, 4.4vw, 44px); font-weight: 700; }
-h2 { font-size: 26px; font-weight: 600; }
+h1 { font-size: clamp(28px, 4vw, 40px); font-weight: 700; }
+h2 { font-size: 24px; font-weight: 600; }
 h3 { font-size: 19px; font-weight: 600; }
-p { margin: 0; max-width: 68ch; }
-code, .mono { font-family: var(--mono); font-size: 0.9em; }
-.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
-header { display: grid; gap: 12px; }
-.status { display: inline-flex; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); border: 1px solid var(--line);
-  border-radius: 999px; padding: 4px 12px; width: fit-content; background: var(--panel); }
-.status i { width: 8px; height: 8px; border-radius: 50%; background: var(--w-org); display: inline-block; }
-
-.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: var(--muted); }
+p { margin: 0; max-width: 70ch; }
+code { font-family: var(--mono); font-size: 0.9em; }
+header { display: grid; gap: 10px; }
+.status { font-size: 13px; color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); }
 .legend span { display: inline-flex; align-items: center; gap: 8px; }
 .legend b { width: 26px; height: 4px; border-radius: 2px; display: inline-block; }
-
-section { display: grid; gap: 18px; }
-figure { margin: 0; display: grid; gap: 10px; }
-.sheet { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; padding: 12px; }
+section { display: grid; gap: 14px; }
+figure { margin: 0; }
+.sheet { background: #ffffff; border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; padding: 8px; }
 .sheet svg { width: 100%; height: auto; display: block; }
-figcaption { font-size: 13.5px; color: var(--muted); max-width: 80ch; }
-
-.branches { display: grid; gap: 40px; }
-.branch { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
-.branch-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
-.test { font-family: var(--mono); font-size: 12.5px; color: var(--accent); border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; background: var(--panel); }
-.notes { margin: 0; padding-left: 18px; display: grid; gap: 4px; max-width: 80ch; }
-.notes li::marker { color: var(--accent); }
-
-.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
-table { border-collapse: collapse; width: 100%; min-width: 760px; font-size: 14px; }
-th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.dept { display: grid; gap: 12px; }
+.dept-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+.tag { font-family: var(--mono); font-size: 12px; color: var(--accent); border: 1px solid var(--line); border-radius: 6px; padding: 1px 8px; }
+.steps { margin: 0; padding-left: 22px; display: grid; gap: 4px; }
+.steps li::marker { color: var(--accent); font-weight: 700; font-family: var(--mono); }
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 14px; }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
 tr:last-child td { border-bottom: 0; }
-td.pin { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.pin { font-family: var(--mono); white-space: nowrap; }
 .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; }
+.rules { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.rules li::marker { color: var(--w-red); }
+footer { font-size: 13px; color: var(--muted); }
 
-.steps { counter-reset: s; list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.steps li { counter-increment: s; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; align-items: start;
-  padding: 12px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
-.steps li::before { content: counter(s); font-family: var(--display); font-weight: 700; font-size: 20px; color: var(--accent); line-height: 1.2; }
-.steps strong { font-weight: 600; }
+/* the status screen mock-ups */
+.lcd-pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+.lcd-card { display: grid; gap: 4px; min-width: 0; }
+.lcd-card .cap { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.lcd { background: #2e8b3a; border-radius: 8px; padding: 10px; }
+.lcd-glass { background: #3b5bd0; border: 6px solid #141518; border-radius: 6px; padding: 8px 6px; display: grid; gap: 4px; }
+.lcd-glass.alarm { animation: lcdblink 1.2s steps(2) infinite; }
+.lcd-row { display: grid; grid-template-columns: repeat(20, 1fr); gap: 2px; }
+.lcd-row span { background: rgba(255,255,255,0.07); color: #eef2ff; font-family: var(--mono); font-size: clamp(10px, 2.2vw, 14px);
+  line-height: 1.5; text-align: center; border-radius: 1px; }
+@keyframes lcdblink { 50% { background: #2a3f94; } }
+@media (prefers-reduced-motion: reduce) { .lcd-glass.alarm { animation: none; } }
 
-.rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
-.rule { padding: 14px 16px; border-radius: 8px; background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--w-red); display: grid; gap: 4px; }
-.rule h3 { font-size: 16px; }
-.rule p { font-size: 14px; color: var(--muted); }
-footer { font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
-
-/* SVG parts */
+/* schematic parts (the complete circuit) */
 svg text { font-family: var(--body); }
 .box { fill: var(--panel); stroke: var(--fg); stroke-width: 1.4; }
 .box.mcu { fill: var(--panel-mcu); }
@@ -109,155 +92,141 @@ svg text { font-family: var(--body); }
 
 <div class="wrap">
   <header>
-    <div class="eyebrow">Smart Poultry Guardian · pilot pen · battery build</div>
     <h1>Guardian pilot wiring</h1>
-    <p>The whole circuit of the pilot controller: the 12 V Li-ion pack with its BMS and fuse, the 5 V buck, the ESP32 safety controller, the two T/RH probes, the PWM fan, the pack voltage sense, and the Raspberry Pi 4B on its own power bank. Pins follow the firmware's default <code>esp32dev</code> build.</p>
-    <span class="status"><i></i>Drawn from the wiring guide. Nothing here has been wired on real hardware yet.</span>
+    <p>ESP32, DHT22, 20×2 screen, 2-wire 12 V fan, battery pack and Raspberry Pi. Every wire, pin and breadboard hole.</p>
+    <span class="status">Not yet wired on the real prototype. Test each department alone, in order.</span>
   </header>
 
-  <section aria-label="Wire colours">
-    <div class="legend">
-      <span><b style="background:var(--w-red)"></b>+12 V</span>
-      <span><b style="background:var(--w-org)"></b>+5 V from the buck</span>
-      <span><b style="background:var(--w-pink)"></b>3V3</span>
-      <span><b style="background:var(--w-gnd)"></b>GND</span>
-      <span><b style="background:var(--w-blue)"></b>SDA</span>
-      <span><b style="background:var(--w-yel)"></b>SCL · TACH</span>
-      <span><b style="background:var(--w-grn)"></b>DHT22 DATA</span>
-      <span><b style="background:var(--w-pwm)"></b>Fan PWM</span>
-      <span><b style="background:var(--w-brn)"></b>Pack sense</span>
-      <span><b style="background:var(--w-usb)"></b>USB cable</span>
-    </div>
-  </section>
+  <div class="legend" aria-label="Wire colours">
+    <span><b style="background:var(--w-red)"></b>+12 V</span>
+    <span><b style="background:var(--w-org)"></b>5 V</span>
+    <span><b style="background:var(--w-pink)"></b>3V3</span>
+    <span><b style="background:var(--w-gnd)"></b>GND · fan −</span>
+    <span><b style="background:var(--w-blue)"></b>SDA</span>
+    <span><b style="background:var(--w-yel)"></b>SCL</span>
+    <span><b style="background:var(--w-grn)"></b>DHT22 out</span>
+    <span><b style="background:var(--w-pwm)"></b>GPIO25 (fan)</span>
+    <span><b style="background:var(--w-brn)"></b>Pack sense</span>
+    <span><b style="background:var(--w-usb)"></b>USB</span>
+  </div>
 
   <section>
     <h2>The complete circuit</h2>
-    <figure>
-      <div class="sheet">{{OVERVIEW}}</div>
-      <figcaption>Power flows left to right: pack, fuse, 12 V bus, then the buck down to 5 V for the ESP32. Signals stay at 3.3 V: the probes are fed from 3V3, the fan's PWM pin is only pulled to ground by the NPN, and the tachometer and pack sense never see more than 3.3 V. The Pi keeps its own 5 V and only shares the USB data cable with the ESP32. A small arc where two wires cross means they are not connected; a dot means they are.</figcaption>
-    </figure>
+    <figure><div class="sheet">{{OVERVIEW}}</div></figure>
   </section>
 
   <section>
-    <h2>Branch by branch</h2>
-    <div class="branches">
+    <h2>The status screen</h2>
+    <div class="lcd-pages">{{LCD_PAGES}}</div>
+    <p class="status">Pages rotate every 4 s. An active alarm replaces them. Turn the blue 103 knob for contrast.</p>
+  </section>
 
-      <div class="branch">
-        <div class="branch-head"><h3>Power and common ground</h3><span class="test">step 3 · multimeter</span></div>
-        <figure><div class="sheet">{{POWER}}</div>
-          <figcaption>The BMS sits between the cells and everything else. Ground for the whole build is taken from P−, and each ground wire goes to one Wago block.</figcaption></figure>
-        <ul class="notes">
-          <li>Measure P+ / P− first: 11 to 12.6 V.</li>
-          <li>Fuse holder on P+, as close to the pack as you can. 3 A, not 10 A.</li>
-          <li>Set the buck to 5.0 V with nothing on its output, then check there is no short between OUT+ and OUT−, or between P+ and P−.</li>
-          <li>The charger goes on P+ / P− and should stop at 12.6 V.</li>
-        </ul>
-      </div>
+  <section>
+    <h2>Department by department</h2>
 
-      <div class="branch">
-        <div class="branch-head"><h3>Temperature and humidity probes</h3><span class="test">i2c_scan · sht31 · dht22</span></div>
-        <figure><div class="sheet">{{SENSORS}}</div>
-          <figcaption>Both probes run from 3V3. Their modules pull SDA, SCL and DATA up to their own supply, so feeding them 5 V would put 5 V on pins rated 3.6 V.</figcaption></figure>
-        <ul class="notes">
-          <li>Wire these with the ESP32 on the PC's USB only, before the battery is connected.</li>
-          <li>SHT31 ADR to GND gives address 0x44. <code>i2c_scan</code> should report <code>0x44 : OK</code>.</li>
-          <li>Before connecting DATA, measure it with the DHT22 powered: 3.3 V at most.</li>
-          <li>SDA and SCL swapped is the most common fault.</li>
-        </ul>
-      </div>
+    <div class="dept">
+      <div class="dept-head"><h3>1 · Power</h3><span class="tag">multimeter · ESP32 unplugged</span></div>
+      <figure><div class="sheet">{{POWER}}</div></figure>
+      <ol class="steps">
+        <li>BMS balance wires: B− cell 1 −, B1, B2, B+ cell 3 +.</li>
+        <li>P+ → 3 A fuse → +12 V Wago. P− → GND Wago.</li>
+        <li>Buck: turn its screw to <strong>5.0 V</strong> first, then OUT+ → ESP32 5V.</li>
+      </ol>
+    </div>
 
-      <div class="branch">
-        <div class="branch-head"><h3>Fan, PWM stage and tachometer</h3><span class="test">fan_pwm · tach</span></div>
-        <figure><div class="sheet">{{FAN}}</div>
-          <figcaption>The fan's PWM input is pulled up inside the fan to 3.3–5 V, so the ESP32 never drives it directly. The NPN only pulls it to ground. The fan's 12 V comes from the bus after the fuse, never from the ESP32.</figcaption></figure>
-        <ul class="notes">
-          <li>Check E, B and C on your transistor's datasheet. BC547 and 2N2222 have different pinouts.</li>
-          <li>Wire the PWM stage and test it before adding the TACH wire.</li>
-          <li>If the fan is fast at 20 % and slow at 100 %, build with <code>-DSPG_HW_FAN_PWM_INVERTED=0</code>.</li>
-          <li>GPIO34 has no internal pull-up: the 10 kΩ to 3V3 is required, and it must never go to 5 V or 12 V.</li>
-        </ul>
-      </div>
+    <div class="dept">
+      <div class="dept-head"><h3>2 · DHT22 and screen</h3><span class="tag">ESP32 on PC USB</span></div>
+      <figure><div class="sheet">{{SENSORS}}</div></figure>
+      <ol class="steps">
+        <li>ESP32 3V3 → A2. C2 → DHT22 +. D2 → LCD VCC.</li>
+        <li>DHT22 − and LCD GND → the two GND pins of the ESP32.</li>
+        <li>DHT22 out → GPIO4 (GPIO27 on a LilyGO). LCD SDA → GPIO21, SCL → GPIO22.</li>
+      </ol>
+    </div>
 
-      <div class="branch">
-        <div class="branch-head"><h3>Pack voltage sense</h3><span class="test">battery</span></div>
-        <figure><div class="sheet">{{BATT}}</div>
-          <figcaption>The BMS cuts off at about 7.5–9 V without warning. This divider lets the ESP32 warn much earlier.</figcaption></figure>
-        <ul class="notes">
-          <li>Ratio 57 / 10 = 5.7: 12.6 V gives 2.21 V at GPIO39.</li>
-          <li>More than 2.6 V at the midpoint means the resistors are swapped. Disconnect at once.</li>
-          <li>If the reading is off by a constant ratio from the multimeter, build with <code>-DSPG_BATT_CAL=&lt;ratio&gt;</code>.</li>
-        </ul>
-      </div>
+    <div class="dept">
+      <div class="dept-head"><h3>3 · Fan (2 wires)</h3><span class="tag">flash esp32dev_2wire</span></div>
+      <figure><div class="sheet">{{FAN}}</div></figure>
+      <ol class="steps">
+        <li>GPIO25 → A12. R1 330 Ω from B12 to B14.</li>
+        <li>2N2222: collector C13, base C14, emitter C15.</li>
+        <li>ESP32 GND → A15. E15 → GND Wago.</li>
+        <li>Fan black → E13. Fan red → +12 V Wago. 1N4007 across the fan, stripe on red.</li>
+        <li>Flash <code>esp32dev_2wire</code> (<code>esp32dev_lilygo_2wire</code> on a LilyGO). No speed sensor, so no <code>fan_stopped</code> alarm.</li>
+      </ol>
+    </div>
 
-      <div class="branch">
-        <div class="branch-head"><h3>Raspberry Pi and the link</h3><span class="test">esp32dev firmware · pi_usb_check.py</span></div>
-        <figure><div class="sheet">{{PI}}</div>
-          <figcaption>The Pi has its own power bank. The only connection to the controller is the USB data cable, which also lets the Pi flash the ESP32.</figcaption></figure>
-        <ul class="notes">
-          <li>Use a normal USB cable and do not cut its 5 V wire: the USB bridge uses it to detect the connection.</li>
-          <li>A DevKitC V4 has diode D3 between USB and the 5V pin, so the USB cable and the buck can both be connected safely.</li>
-          <li>On a clone, run the diode test from the guide first. With no diode, use the <code>esp32dev_uart2</code> build and three wires: Pi GPIO14 to ESP32 GPIO16, Pi GPIO15 to GPIO17, GND to GND.</li>
-          <li>Opening the serial port must not reboot the ESP32.</li>
-        </ul>
-      </div>
+    <div class="dept">
+      <div class="dept-head"><h3>4 · Battery voltage</h3><span class="tag">≤ 2.6 V on row 4</span></div>
+      <figure><div class="sheet">{{BATT}}</div></figure>
+      <ol class="steps">
+        <li>R4 47 kΩ G4–G8. R5 10 kΩ H4–H6. C1 100 nF I4–I6.</li>
+        <li>J8 ← +12 V Wago. J6 ← GND Wago.</li>
+        <li>Measure row 4 to row 6: under 2.6 V. Then GPIO39 (VN) → F4.</li>
+      </ol>
+    </div>
+
+    <div class="dept">
+      <div class="dept-head"><h3>5 · Raspberry Pi</h3><span class="tag">own power bank</span></div>
+      <figure><div class="sheet">{{PI}}</div></figure>
+      <ol class="steps">
+        <li>Power bank → Pi USB-C. Never joined to the buck's 5 V.</li>
+        <li>Case fan: red → pin 4, black → pin 6.</li>
+        <li>USB data cable: Pi → ESP32.</li>
+      </ol>
+    </div>
+
+    <div class="dept">
+      <div class="dept-head"><h3>All together</h3><span class="tag">one mini breadboard</span></div>
+      <figure><div class="sheet">{{SIGNAL}}</div></figure>
     </div>
   </section>
 
   <section>
-    <h2>Pin table</h2>
+    <h2>Breadboard rows</h2>
     <div class="tablewrap">
       <table>
-        <thead><tr><th>Part</th><th>Part pin</th><th>Goes to</th><th>Wire</th><th>Note</th></tr></thead>
+        <thead><tr><th>Row</th><th>Net</th><th>Holes</th></tr></thead>
         <tbody>
-          <tr><td>SHT31 (s1)</td><td class="pin">VIN</td><td class="pin">3V3</td><td><span class="sw" style="background:var(--w-pink)"></span>pink</td><td>Never 5 V</td></tr>
-          <tr><td>SHT31 (s1)</td><td class="pin">GND · ADR</td><td class="pin">GND</td><td><span class="sw" style="background:var(--w-gnd)"></span>black</td><td>ADR to GND gives 0x44</td></tr>
-          <tr><td>SHT31 (s1)</td><td class="pin">SDA</td><td class="pin">GPIO21</td><td><span class="sw" style="background:var(--w-blue)"></span>blue</td><td>I²C 100 kHz, 1 m cable at most</td></tr>
-          <tr><td>SHT31 (s1)</td><td class="pin">SCL</td><td class="pin">GPIO22</td><td><span class="sw" style="background:var(--w-yel)"></span>yellow</td><td></td></tr>
-          <tr><td>DHT22 (s2)</td><td class="pin">VCC</td><td class="pin">3V3</td><td><span class="sw" style="background:var(--w-pink)"></span>pink</td><td>Never 5 V</td></tr>
-          <tr><td>DHT22 (s2)</td><td class="pin">DATA</td><td class="pin">GPIO4</td><td><span class="sw" style="background:var(--w-grn)"></span>green</td><td>10 kΩ DATA to 3V3, often on the module</td></tr>
-          <tr><td>DHT22 (s2)</td><td class="pin">GND</td><td class="pin">GND</td><td><span class="sw" style="background:var(--w-gnd)"></span>black</td><td></td></tr>
-          <tr><td>Fan</td><td class="pin">2 · +12V</td><td class="pin">12 V bus</td><td><span class="sw" style="background:var(--w-red)"></span>red</td><td>After the fuse. No relay on the pilot</td></tr>
-          <tr><td>Fan</td><td class="pin">1 · GND</td><td class="pin">GND block</td><td><span class="sw" style="background:var(--w-gnd)"></span>black</td><td></td></tr>
-          <tr><td>Fan</td><td class="pin">4 · PWM</td><td class="pin">NPN collector</td><td><span class="sw" style="background:var(--w-pwm)"></span>blue</td><td>Base: 1 kΩ to GPIO25, 10 kΩ to 3V3. Emitter to GND. 25 kHz, inverted</td></tr>
-          <tr><td>Fan</td><td class="pin">3 · TACH</td><td class="pin">GPIO34</td><td><span class="sw" style="background:var(--w-yel)"></span>yellow</td><td>10 kΩ GPIO34 to 3V3</td></tr>
-          <tr><td>Pack sense</td><td class="pin">P+ after fuse</td><td class="pin">GPIO39</td><td><span class="sw" style="background:var(--w-brn)"></span>brown</td><td>47 kΩ P+ to GPIO39; 10 kΩ and 100 nF GPIO39 to GND</td></tr>
-          <tr><td>Buck</td><td class="pin">OUT+</td><td class="pin">5V</td><td><span class="sw" style="background:var(--w-org)"></span>orange</td><td>Set to 5.0 V before connecting</td></tr>
-          <tr><td>Raspberry Pi</td><td class="pin">USB-A</td><td class="pin">micro-USB</td><td><span class="sw" style="background:var(--w-usb)"></span>USB cable</td><td>115200 baud. Option: UART2 on GPIO16/17</td></tr>
-          <tr><td>Pi case fan</td><td class="pin">red · black</td><td class="pin">Pi pin 4 · pin 6</td><td><span class="sw" style="background:var(--w-red)"></span>red / black</td><td>Pin 1 (3.3 V) for a quieter fan</td></tr>
+          <tr><td class="pin">right 2</td><td><span class="sw" style="background:var(--w-pink)"></span>3V3</td><td>A2 ESP32 3V3 · C2 DHT22 + · D2 LCD VCC</td></tr>
+          <tr><td class="pin">right 12</td><td><span class="sw" style="background:var(--w-pwm)"></span>GPIO25</td><td>A12 ESP32 GPIO25 · B12 R1</td></tr>
+          <tr><td class="pin">right 13</td><td><span class="sw" style="background:var(--w-gnd)"></span>collector</td><td>C13 NPN C · E13 fan black</td></tr>
+          <tr><td class="pin">right 14</td><td><span class="sw" style="background:var(--w-pwm)"></span>base</td><td>C14 NPN B · B14 R1</td></tr>
+          <tr><td class="pin">right 15</td><td><span class="sw" style="background:var(--w-gnd)"></span>GND</td><td>A15 ESP32 GND · C15 NPN E · E15 GND Wago</td></tr>
+          <tr><td class="pin">left 4</td><td><span class="sw" style="background:var(--w-brn)"></span>midpoint</td><td>F4 GPIO39 · G4 R4 · H4 R5 · I4 C1</td></tr>
+          <tr><td class="pin">left 6</td><td><span class="sw" style="background:var(--w-gnd)"></span>GND</td><td>H6 R5 · I6 C1 · J6 GND Wago</td></tr>
+          <tr><td class="pin">left 8</td><td><span class="sw" style="background:var(--w-red)"></span>+12 V</td><td>G8 R4 · J8 +12 V Wago</td></tr>
         </tbody>
       </table>
     </div>
-    <p style="font-size:14px;color:var(--muted)">Leave the boot pins (GPIO 0, 2, 5, 12, 15) free. Reserved for optional parts: DS18B20 GPIO13, relay GPIO26, mains sense GPIO33, second fan PWM GPIO32 and TACH GPIO35.</p>
   </section>
 
   <section>
-    <h2>Build order</h2>
-    <p>Wire one subsystem at a time and run its bench sketch before moving on. If a test fails, fix it before going further. Flash a test with <code>edge/.venv/Scripts/pio run -d firmware/tests_bench -e &lt;test&gt; -t upload</code> and read it with <code>pio device monitor -b 115200</code>.</p>
-    <ol class="steps">
-      <li><div><strong>ESP32 alone on the PC's USB.</strong> Test <code>i2c_scan</code>: <code>0 appareil(s)</code> means the board is seen and flashing works.</div></li>
-      <li><div><strong>SHT31 and DHT22 on 3V3.</strong> Tests <code>i2c_scan</code>, <code>sht31</code>, <code>dht22</code>. The two probes should agree within 2 °C, with under 5 % failed reads after 5 minutes.</div></li>
-      <li><div><strong>Pack, fuse, buck and common ground, ESP32 disconnected.</strong> Buck at 5.0 V, no shorts, charger stops at 12.6 V. Then run the USB diode test.</div></li>
-      <li><div><strong>Pack voltage sense.</strong> Midpoint ≈ 2.2 V before connecting GPIO39. Test <code>battery</code>: within 0.1 V of the multimeter.</div></li>
-      <li><div><strong>Fan and NPN stage, no TACH yet.</strong> Test <code>fan_pwm</code>: starts at 20 % and clearly speeds up and slows down at each step.</div></li>
-      <li><div><strong>Tachometer.</strong> Test <code>tach</code>: speed rises from 20 % to 100 %, around 3000 rpm at 100 %. Note the values for <code>rpm_per_pct</code>.</div></li>
-      <li><div><strong>USB link to the Pi.</strong> Flash the main firmware (<code>pio run -d firmware -e esp32dev -t upload</code>), then on the Pi run <code>pi_usb_check.py --port /dev/ttyUSB0</code>: valid frames, <code>redemarrages vus : 0</code>, and the boot line <code>HW: sensor2=2 relay=0 mains=0 ds18b20=0 battery=1</code>.</div></li>
-    </ol>
+    <h2>Pins</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Part</th><th>Pin</th><th>To</th></tr></thead>
+        <tbody>
+          <tr><td>DHT22</td><td class="pin">+ · out · −</td><td>3V3 (C2) · GPIO4 · GND</td></tr>
+          <tr><td>LCD 20×2</td><td class="pin">VCC · GND · SDA · SCL</td><td>3V3 (D2) · GND · GPIO21 · GPIO22</td></tr>
+          <tr><td>Fan</td><td class="pin">red · black</td><td>+12 V Wago · NPN collector (E13)</td></tr>
+          <tr><td>Pack sense</td><td class="pin">midpoint</td><td>GPIO39 (F4)</td></tr>
+          <tr><td>Buck</td><td class="pin">OUT+</td><td>ESP32 5V</td></tr>
+          <tr><td>Pi</td><td class="pin">USB-A</td><td>ESP32 micro-USB</td></tr>
+        </tbody>
+      </table>
+    </div>
   </section>
 
   <section>
     <h2>Before every power-up</h2>
-    <div class="rules">
-      <div class="rule"><h3>3.3 V on every GPIO</h3><p>Never 5 V or 12 V on an ESP32 pin. Probes, pull-ups and the divider stay on 3V3.</p></div>
-      <div class="rule"><h3>One common ground, from P−</h3><p>BMS P−, buck, fan and ESP32 on the same block. Without it PWM and TACH fail. Never take ground from B−.</p></div>
-      <div class="rule"><h3>Two separate 5 V supplies</h3><p>Never join the buck's 5 V to the power bank's 5 V. The Pi keeps its own supply.</p></div>
-      <div class="rule"><h3>Fan power from the bus</h3><p>The fan takes 12 V after the fuse, never from the ESP32.</p></div>
-      <div class="rule"><h3>Check polarity first</h3><p>Use the multimeter before each power-up, and cut power before changing any wire.</p></div>
-      <div class="rule"><h3>Li-ion care</h3><p>Matched cells, no shorts, charge under supervision on a non-flammable surface with the 3S charger only.</p></div>
-    </div>
+    <ul class="rules">
+      <li>Never 5 V or 12 V on an ESP32 pin.</li>
+      <li>All grounds on the GND Wago, from P− (never B−).</li>
+      <li>The buck's 5 V never joins the power bank's 5 V.</li>
+      <li>Check polarity with the multimeter, and unplug before changing a wire.</li>
+    </ul>
   </section>
 
-  <footer>
-    <span>Sources: <code>docs/wiring/guide.md</code>, <code>firmware/include/spg_hardware.h</code>, <code>firmware/README.md</code>, <code>docs/shopping_list.md</code>.</span>
-    <span>Full bench validation after wiring: <code>docs/bench_gate1.md</code>.</span>
-  </footer>
+  <footer>Rebuilt by <code>docs/wiring/make_wiring_page.py</code>. Step-by-step tests: <code>docs/wiring/guide.md</code>.</footer>
 </div>

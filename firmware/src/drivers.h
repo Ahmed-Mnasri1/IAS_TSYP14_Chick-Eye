@@ -8,6 +8,8 @@
 #include <DallasTemperature.h>
 #include <OneWire.h>
 
+#include <string>
+
 #include "hal.h"
 #include "spg_hardware.h"
 
@@ -93,6 +95,19 @@ public:
 private:
     uint32_t last_ms_ = 0;
     double last_rpm_ = 0;
+};
+
+// 20x2 status LCD on a PCF8574 I2C backpack (SPG_HW_LCD). Display only: show() rewrites only a line
+// that changed (~20 ms per line at 100 kHz), and does nothing if begin() found no screen.
+class LcdScreen {
+public:
+    bool begin();
+    void show(const std::string& l1, const std::string& l2);
+    bool ok() const { return ok_; }
+
+private:
+    bool ok_ = false;
+    std::string shown_[2];
 };
 
 // Mains detection (PC817 module). Some modules give a 50 Hz square wave while mains is present,

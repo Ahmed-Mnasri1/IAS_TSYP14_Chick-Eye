@@ -289,7 +289,7 @@ class SafetyController:
         # No mains sense fitted: mains_ok is None (unknown), never a power_loss from the mains.
         mains_ok = None if self.hal.power is None else self.hal.power.mains_ok()
         battery_v = self._battery_v()
-        rpm = self.hal.tach.read_rpm()
+        rpm = None if self.hal.tach is None else self.hal.tach.read_rpm()
         fan_running = self._supervise_fan(pct, rpm, mains_ok, battery_v, now)
         self._supervise_battery(battery_v, now)
         self._supervise_edge(mains_ok is not False, now)
@@ -379,6 +379,13 @@ class SafetyController:
         what = "mains lost" if mains_ok is False else "12 V supply lost (battery, BMS or fuse)"
         self._set_alarm("power_loss", power_loss, now, f"{what}: fans cannot run" if power_loss else "power back")
 
+        if self.hal.tach is None:
+            # 2-wire fan, no tachometer: its speed cannot be checked. It counts as running when commanded
+            # on, and fan_stopped / fan_stuck_on can never be raised.
+            self.fan_low_since = self.fan_on_since = None
+            self._set_alarm("fan_stopped", False, now, "no tachometer fitted")
+            self._set_alarm("fan_stuck_on", False, now, "no tachometer fitted")
+            return pct >= fm["running_min_pct"] and not power_loss
         expected = fm["rpm_per_pct"] * pct
         running = rpm is not None and rpm >= fm["min_rpm_ratio"] * expected and rpm >= fm["min_rpm"]
         # fan commanded on but not turning (suppressed during power loss: one cause, one alarm)
