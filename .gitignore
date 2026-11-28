@@ -37,3 +37,6 @@ materiels/_original/
 /video/*.mp4
 # Phase 2 deliverables: the video copies stay out of git
 /livrable 2/*.mp4
+
+# Downloaded datasets (MVBroTrack etc.): too big for git, fetched with cv-feasibility/scripts/fetch_mvbrotrack.py
+cv-feasibility/heldout/

@@ -1,0 +1,27 @@
+{
+ "cameras": [
+  10,
+  11
+ ],
+ "steps": 143,
+ "fps": 5.0,
+ "flock": 130,
+ "model": "yolo11n_multisource.pt",
+ "imgsz": 960,
+ "inference_s_per_camera": 0.072,
+ "naive_sum_of_camera_counts": 105.769,
+ "fused_unique_birds": 75.301,
+ "truth_birds_in_view": 129.266,
+ "duplicates_removed": 30.469,
+ "precision": 0.971,
+ "recall": 0.566,
+ "position_error_m": 0.082,
+ "birds_in_overlaps": 40.846,
+ "overlap_birds_linked_across_cameras": 0.648,
+ "id_switches_per_bird": 1.851,
+ "global_ids_per_true_bird": 1.457,
+ "patterns": {
+  "spread": 143
+ },
+ "coverage_frac": 0.87
+}

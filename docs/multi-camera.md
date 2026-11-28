@@ -1,6 +1,6 @@
 # Multi-camera fusion: several cameras, one logical map of the house
 
-**Status: implemented and tested in simulation (2026-11-28). Off by default** (`config/cameras.yaml`,
+**Status: implemented, tested in simulation and on real 4-camera footage (2026-11-28). Off by default** (`config/cameras.yaml`,
 `multicam.enabled: false`) until the cameras are mounted and calibrated with real floor markers.
 
 ## The problem
@@ -142,5 +142,8 @@ Other details:
   of a blind area far from where it went in gets a new id. The count cap prevents double counting.
 * Identity across cameras relies on position only (no appearance features). Good enough for counting and
   crowding; for following one sick bird across a whole house, add re-identification features later.
-* Tested in simulation only (`edge/tests/test_multicam.py`), not yet on real multi-view footage. The
-  MVBroTrack two-camera recordings (`cv-feasibility/results/mvbrotrack_*`) are the next test.
+* Tested in simulation (`edge/tests/test_multicam.py`) and on real footage: 4 synchronised cameras on
+  a 130-bird pen (MVBroTrack sample 1). Duplicates are removed (~203 camera boxes become ~108 unique
+  birds, 94 % precision, 7 cm mean error), but identity over time is weaker (1.5 global ids per bird
+  over 30 s), and that clip has no huddle and no bird entering a blind area. See
+  [`cv-feasibility/results/multicam-fusion-mvbrotrack.md`](../cv-feasibility/results/multicam-fusion-mvbrotrack.md).
