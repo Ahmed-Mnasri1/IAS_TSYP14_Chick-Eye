@@ -4,3 +4,4 @@ video/**/.hyperframes/
 video/renders/
 video/assets/raw_cam*.mp4
 video/assets/det_cam*.mp4
+share/

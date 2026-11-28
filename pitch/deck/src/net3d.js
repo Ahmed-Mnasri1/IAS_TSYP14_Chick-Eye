@@ -9,6 +9,9 @@ import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import camUrl from "./assets/models/security_cam.glb?url";
+import hubUrl from "./assets/models/edge_hub.glb?url";
+import espUrl from "./assets/models/esp32_node.glb?url";
 
 const GREEN = 0x3ee08f, BLUE = 0x5aa8ff, AMBER = 0xffb547, RED = 0xff5b4a, INK = 0xcfe9dc;
 
@@ -129,7 +132,7 @@ export function initNet(el) {
     });
     return root;
   };
-  loader.load("/models/security_cam.glb", (g) => {
+  loader.load(camUrl, (g) => {
     ["cam9", "cam10", "cam11", "cam12"].forEach((k) => {
       const c = dress(g.scene.clone(true), 1.5);
       c.rotation.y = 0; // lens looks down +X: straight into the network
@@ -137,8 +140,8 @@ export function initNet(el) {
       nodes[k].add(c);
     });
   });
-  loader.load("/models/edge_hub.glb", (g) => { const h = dress(g.scene, 1.6); h.rotation.set(0.35, -0.5, 0); nodes.hub.add(h); });
-  loader.load("/models/esp32_node.glb", (g) => { const e = dress(g.scene, 1.4); e.rotation.set(0.5, -0.4, 0); nodes.esp.add(e); });
+  loader.load(hubUrl, (g) => { const h = dress(g.scene, 1.6); h.rotation.set(0.35, -0.5, 0); nodes.hub.add(h); });
+  loader.load(espUrl, (g) => { const e = dress(g.scene, 1.4); e.rotation.set(0.5, -0.4, 0); nodes.esp.add(e); });
 
   // Faint dense mesh between cameras and detectors: the "fully connected" look of a network.
   {

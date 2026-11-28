@@ -2,7 +2,7 @@
 
 <!--@cover-->
 <section class="s-cover" data-section="Chick-Eye" data-cam="cover">
-  <div class="hero" data-in><img src="/media/hero_box.png" alt="The Chick-Eye demo box, rendered in Blender" /></div>
+  <div class="hero" data-in><img src="media/hero_box.png" alt="The Chick-Eye demo box, rendered in Blender" /></div>
   <div class="scan" id="cover-scan" style="left:1060px;top:462px;right:auto"><div class="br b1"></div><div class="br b2"></div><div class="br b3"></div><div class="br b4"></div>
     <div class="lbl" data-scramble>Flock · 24 birds · calm</div></div>
   <div class="left">
@@ -83,7 +83,7 @@
     <h2 class="display d-m"><span class="mask"><span>From a frame to a <em>floor map.</em></span></span></h2>
   </div>
   <div class="view vf" data-in>
-    <img src="/media/step_raw.jpg" class="on" alt="Raw fisheye frame" /><img src="/media/step_detect.jpg" alt="Detections with track IDs" /><img src="/media/step_map.jpg" alt="Fused floor map" />
+    <img src="media/step_raw.jpg" class="on" alt="Raw fisheye frame" /><img src="media/step_detect.jpg" alt="Detections with track IDs" /><img src="media/step_map.jpg" alt="Fused floor map" />
     <div class="cap"><span class="chip b" id="pipe-cap">Cam 10 · raw fisheye frame</span></div>
   </div>
   <div class="steps">
@@ -120,7 +120,7 @@
     <div class="eyebrow" data-in data-scramble>Part III · Multi-camera fusion</div>
     <h2 class="display d-m"><span class="mask"><span>Four views, <em>one count.</em></span></span></h2>
   </div>
-  <div class="left vf" data-in><img src="/media/fusion_frame.jpg" alt="Four camera views and the fused floor map" /></div>
+  <div class="left vf" data-in><img src="media/fusion_frame.jpg" alt="Four camera views and the fused floor map" /></div>
   <div class="kpis">
     <div class="shell fragment"><div class="core"><span class="small-mono">Boxes → birds</span><span class="num">203 → <span class="green">108</span></span><p>Average per frame: duplicates removed.</p></div></div>
     <div class="shell fragment"><div class="core"><span class="small-mono">Position error</span><span class="num">±<span class="count" data-to="7">0</span> cm</span><p>Fused dot vs the true bird on the floor.</p></div></div>
@@ -195,10 +195,10 @@
   </div>
   <div class="gate fragment"><span class="chip r">Score ≥ 0.7</span><span class="chip a">≤ 1 alert per bird per hour</span><span class="chip">Never names a disease</span></div>
   <div class="gallery" data-in>
-    <div class="crop hit"><img src="/media/crop_panting.jpg" alt="Panting" /><span class="k chip r">Panting</span></div>
-    <div class="crop"><img src="/media/crop_inactive.jpg" alt="Inactive" /><span class="k chip a">Inactive</span></div>
-    <div class="crop"><img src="/media/crop_sleeping.jpg" alt="Sleeping" /><span class="k chip">Sleeping</span></div>
-    <div class="crop"><img src="/media/crop_drinking.jpg" alt="Drinking" /><span class="k chip">Drinking</span></div>
+    <div class="crop hit"><img src="media/crop_panting.jpg" alt="Panting" /><span class="k chip r">Panting</span></div>
+    <div class="crop"><img src="media/crop_inactive.jpg" alt="Inactive" /><span class="k chip a">Inactive</span></div>
+    <div class="crop"><img src="media/crop_sleeping.jpg" alt="Sleeping" /><span class="k chip">Sleeping</span></div>
+    <div class="crop"><img src="media/crop_drinking.jpg" alt="Drinking" /><span class="k chip">Drinking</span></div>
   </div>
   <p class="gal-note fragment">The hard part: a sleeping or drinking bird can look like a sick one. That is why the farmer confirms every alert.</p>
   <aside class="notes">"Each tracked bird has a small digital twin: how much it moves compared with its own zone, how far it is from the others, its shape and gait, and a panting classifier that needs three positive seconds in a row. Only a score of 0.7 or more raises an alert, at most once per bird per hour, and we never name a disease." Crops are labelled training data (results/panting_v2). Rules: cv-feasibility/individual-anomaly-assessment.md, docs/vision-contract.md §7.</aside>
@@ -247,7 +247,7 @@
         <span class="chip-app warn"><i class="ph-light ph-video-camera"></i>CAMERA · HEALTH</span>
         <h5>A chick is not moving</h5>
         <div class="muted">Bird #10, highlighted in red · Pen 1 · 15:10</div>
-        <div class="media"><video src="/media/alert_clip.mp4" muted playsinline loop preload="auto"></video><span class="play">Clip, 8 s before the alert</span></div>
+        <div class="media"><video src="media/alert_clip.mp4" muted playsinline loop preload="auto"></video><span class="play">Clip, 8 s before the alert</span></div>
         <div class="muted">It has barely moved while the others move. Check it: it may be ill.</div>
         <div class="btns"><div class="btn primary">Acknowledge</div><div class="btn">Confirm</div><div class="btn no">False alarm</div></div>
         <div class="muted" style="margin-top:10px;text-align:center">Feedback improves the detection</div>
@@ -283,7 +283,7 @@
       <div class="body">
         <span class="chip-app warn">CAMERA · HEALTH</span>
         <h5>A chick is not moving</h5>
-        <div class="media"><img src="/media/redbox_frame.jpg" alt="Frame with the bird in a red box" /><span class="play">Bird #10, highlighted in red</span></div>
+        <div class="media"><img src="media/redbox_frame.jpg" alt="Frame with the bird in a red box" /><span class="play">Bird #10, highlighted in red</span></div>
         <div style="font-weight:800;margin:12px 0 2px">What happened</div>
         <div class="tl">
           <div class="r">Problem began<span>First sign in the readings · 15:02</span></div>
@@ -300,7 +300,7 @@
       <div class="sb"><span>15:14</span><span><i class="ph-light ph-cell-signal-full"></i> <i class="ph-light ph-battery-high"></i></span></div>
       <div class="bar">Camera</div>
       <div class="body">
-        <div class="media" style="margin-top:0"><img src="/media/pen_overhead_2.jpg" alt="Live camera image of the pen" /><span class="play" style="left:8px;right:auto;background:#0f3d24;color:#bbf7d0">● Live</span></div>
+        <div class="media" style="margin-top:0"><img src="media/pen_overhead_2.jpg" alt="Live camera image of the pen" /><span class="play" style="left:8px;right:auto;background:#0f3d24;color:#bbf7d0">● Live</span></div>
         <div style="font-weight:800;margin:14px 0 8px">Flock, from the camera</div>
         <div class="card"><div class="ic" style="background:#16305c;color:#bfdbfe"><i class="ph-light ph-bird"></i></div><div><b>24 birds</b><span>by the camera</span></div></div>
         <div class="card"><div class="ic" style="background:#0f3d24;color:#bbf7d0"><i class="ph-light ph-activity"></i></div><div><b>Activity 0.31</b><span>how much they move</span></div></div>

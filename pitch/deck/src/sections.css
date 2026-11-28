@@ -1,10 +1,10 @@
 /* Second-pass slides: cover, part dividers, the technical part, the sick-bird part and the app.
    Same tokens as style.css. */
 
-@font-face { font-family: "Manrope App"; src: url("/fonts/Manrope-Regular.ttf"); font-weight: 400; }
-@font-face { font-family: "Manrope App"; src: url("/fonts/Manrope-SemiBold.ttf"); font-weight: 600; }
-@font-face { font-family: "Manrope App"; src: url("/fonts/Manrope-Bold.ttf"); font-weight: 700; }
-@font-face { font-family: "Manrope App"; src: url("/fonts/Manrope-ExtraBold.ttf"); font-weight: 800; }
+@font-face { font-family: "Manrope App"; src: url("./assets/fonts/Manrope-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "Manrope App"; src: url("./assets/fonts/Manrope-SemiBold.ttf"); font-weight: 600; }
+@font-face { font-family: "Manrope App"; src: url("./assets/fonts/Manrope-Bold.ttf"); font-weight: 700; }
+@font-face { font-family: "Manrope App"; src: url("./assets/fonts/Manrope-ExtraBold.ttf"); font-weight: 800; }
 
 /* Masked line reveal (GSAP animates the inner span). */
 .mask { display: block; overflow: hidden; padding-bottom: 0.06em; margin-bottom: -0.06em; }

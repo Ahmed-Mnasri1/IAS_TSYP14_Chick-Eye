@@ -14,7 +14,7 @@ import sys
 import bpy
 
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-OUT = os.path.abspath(argv[0] if argv else "pitch/deck/public/models")
+OUT = os.path.abspath(argv[0] if argv else "pitch/deck/src/assets/models")
 STL = os.path.abspath(argv[1] if len(argv) > 1 else "docs/prototype/chickeye_chicken_simple.stl")
 os.makedirs(OUT, exist_ok=True)
 

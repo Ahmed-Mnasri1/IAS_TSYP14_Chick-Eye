@@ -2,6 +2,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import boxUrl from "./assets/models/chickeye_box.glb?url";
 
 export function initBox(el) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -34,7 +35,7 @@ export function initBox(el) {
   scene.add(ring);
 
   let mixer = null;
-  new GLTFLoader().load("/models/chickeye_box.glb", (gltf) => {
+  new GLTFLoader().load(boxUrl, (gltf) => {
     const model = gltf.scene;
     model.getObjectByName("table")?.removeFromParent(); // the Blender scene's table: frame the box, not the table
     const box = new THREE.Box3().setFromObject(model);

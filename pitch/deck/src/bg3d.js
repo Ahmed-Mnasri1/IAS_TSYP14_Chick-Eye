@@ -3,6 +3,9 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { gsap } from "gsap";
+// ?url: Vite inlines these as data URIs in the build, so the deck also opens from a local file.
+import chickenUrl from "./assets/models/chicken.glb?url";
+import camUrl from "./assets/models/security_cam.glb?url";
 
 const GREEN = 0x3ee08f;
 const BLUE = 0x5aa8ff;
@@ -84,7 +87,7 @@ export function initBackground(canvas) {
   const loader = new GLTFLoader();
 
   // The flock below: instanced chickens from the demo-box model.
-  loader.load("/models/chicken.glb", (gltf) => {
+  loader.load(chickenUrl, (gltf) => {
     let geo = null;
     gltf.scene.traverse((o) => { if (o.isMesh && !geo) geo = o.geometry; });
     if (!geo) return;
@@ -103,7 +106,7 @@ export function initBackground(canvas) {
     scene.add(inst);
   });
 
-  loader.load("/models/security_cam.glb", (gltf) => {
+  loader.load(camUrl, (gltf) => {
     const src = gltf.scene;
     const bodyMat = new THREE.MeshStandardMaterial({ color: 0x0c1411, metalness: 0.75, roughness: 0.32 });
     const glassMat = new THREE.MeshBasicMaterial({ color: GREEN });

@@ -9,6 +9,10 @@ npm --prefix pitch/deck install
 npm --prefix pitch/deck run present
 ```
 
+To share it: `npm --prefix pitch/deck run build` writes `pitch/deck/dist/`, a version that opens by double-clicking
+`index.html` (JS, fonts and 3D models inlined; videos and images in `dist/media/`). The zipped copy for sharing is
+`pitch/share/Chick-Eye-Pitch.zip` (not committed: rebuild it from `dist/`).
+
 Opens a local page (works offline: fonts, icons, models and libraries are local). Keys: → / space next build,
 **S** speaker notes (script and sources for every slide), **F** full screen. Clicks reveal content inside a
 slide before moving on. No timers: the length is open, filter slides later.
