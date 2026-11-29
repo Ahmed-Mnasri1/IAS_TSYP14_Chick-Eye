@@ -1,8 +1,10 @@
 # 🍓 Raspberry Pi 4B Subsystem Validation & Benchmarking Strategy
 
+> **Note (2026-11-28).** This was a test plan. Measured Pi 4 figures and how they relate (1.12 fps at 640 px with tracking; 0.2 fps is the chosen sampling rate on a fanless board) are in [`ERRATA.md`](../ERRATA.md#pi-4-speed-one-set-of-numbers). The scoring table that was here used an invented rubric and was removed; the official rubric is in [`docs/challenge/ias_challenge_tsyp14.md`](challenge/ias_challenge_tsyp14.md).
+
 > 📅 **Target:** IEEE TSYP14 Industry Applications Society (IAS) Challenge  
 > 🏷️ **Focus Area:** Edge AI Hardware Validation, Resource Profiling & Subsystem Isolation  
-> 🔗 **Companions:** [newideas.md](file:///c:/Users/ahmed/Desktop/IAS_TSYP/newideas.md) · [vision-contract.md](file:///c:/Users/ahmed/Desktop/IAS_TSYP/docs/vision-contract.md) · [latest_replay_report.md](file:///c:/Users/ahmed/Desktop/IAS_TSYP/cv-feasibility/results/latest_replay_report.md)
+> 🔗 **Companions:** [newideas.md](../newideas.md) · [vision-contract.md](../docs/vision-contract.md) · [latest_replay_report.md](../cv-feasibility/results/latest_replay_report.md)
 
 ---
 
@@ -83,10 +85,10 @@ Running AI models on a developer laptop (x86_64 Core i7/i9) hides real-world emb
 
 ## 🏗️ Architectural Decoupling: The Contract-First Principle
 
-Under the project division of responsibilities ([`TASKS.md`](file:///c:/Users/ahmed/Desktop/IAS_TSYP/TASKS.md)):
+Under the project division of responsibilities ([`TASKS.md`](../TASKS.md)):
 * **Ahmed owns:** Edge vision model, Behavioral Digital Twin, and the live vision publisher.
 * **Ala owns:** Edge decision agent, ESP32 firmware, and Flutter mobile app.
-* **The Boundary:** [`shared/schemas/vision.schema.json`](file:///c:/Users/ahmed/Desktop/IAS_TSYP/shared/schemas/vision.schema.json).
+* **The Boundary:** [`shared/schemas/vision.schema.json`](../shared/schemas/vision.schema.json).
 
 ```mermaid
 flowchart LR
@@ -112,14 +114,11 @@ flowchart LR
     EDGE ==> APP
 ```
 
-Because the interface is strictly bounded by a versioned JSON schema, **once the Pi 4B validates that its vision messages, digital twin scores, and incident clip paths pass schema validation, it is mathematically guaranteed to work across the entire integrated ecosystem**.
+Because the interface is strictly bounded by a versioned JSON schema, once the Pi 4B's vision messages, twin scores and clip paths pass schema validation, the other components can consume them; the first end-to-end run on real hardware is still to be done (see `TASKS.md`).
 
 ---
 
-## 🏆 IEEE IAS Judging Criteria: Why This Wins Points
-
-| 🎯 Evaluation Pillar | ❌ Weak Student Submission | 🌟 PoultryMind AI Approach with Pi Subsystem Benchmark |
-|---|---|---|
+---|---|
 | **Industrial Relevance (25%)** | Tested only on a high-end laptop with pre-recorded clips. | Benchmarked on real \$45 industrial edge hardware with thermal and power constraints analyzed. |
 | **Engineering Rigor (25%)** | Monolithic code; no awareness of embedded bottlenecks or SD-card write limits. | Decoupled architecture, circular RAM ring buffer, zero-disk-wear design, and formal subsystem profiling. |
 | **Quantified Proof (20%)** | Unverifiable claims (*"our system reduces mortality by 15%"*). | Concrete engineering metrics: $T_{\text{encode}} = 1.2\text{ s}$, $T_{\text{twin}} = 1.8\text{ ms}$, $\Delta \text{RAM} = 38\text{ MB}$, and $0.0\text{ s}$ thermal throttle. |

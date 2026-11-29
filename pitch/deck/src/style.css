@@ -273,7 +273,7 @@ body { margin: 0; overflow: hidden; font-family: var(--f-body); -webkit-font-smo
 .s-cost .legend .li { display: grid; grid-template-columns: 22px 1fr auto; gap: 16px; align-items: center; font-size: 25px; padding: 14px 0; border-bottom: 1px solid var(--hair); }
 .s-cost .legend .sw { width: 14px; height: 14px; border-radius: 3px; }
 .s-cost .legend .v { font-family: var(--f-mono); color: var(--ink-2); }
-.s-cost .payback { margin-top: 34px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+.s-cost .payback { margin-top: 34px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 .s-cost .payback .core { padding: 22px 26px; }
 .s-cost .payback .num { font-size: 50px; display: block; margin-top: 6px; }
 .s-cost .bmc { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: 1fr 1fr 0.8fr; gap: 12px; background: var(--bg); }

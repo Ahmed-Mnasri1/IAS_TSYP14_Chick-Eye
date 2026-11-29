@@ -22,7 +22,7 @@ report also says which `newideas.md` numbers the data does **not** support.
 | E5 | ESP32 safety layer survives a Pi crash | 20 crash runs: ESP32 thermostat in charge after 101-129 s, **fan never below minimum ventilation (20/20)**, farmer told in 91-124 s (SMS when the edge is down), back to AUTO in 40 s | SIM of the firmware's reference code | supported |
 | E6 | 5-second evidence clip instead of streaming | On real farm video: **2 MB RAM**, 1 ms/frame, 89 ms export at 640 px (JPEG in RAM); 0.9 MB per alert, **3 000x less data** than streaming for 5 alerts/day | REAL video | supported |
 | - | Climate Recovery Time < 8 min | Not measurable honestly before real birds: the simulator's behaviour curves are invented | - | NOT MEASURED |
-| - | Patent defence vs US 11,744,223 B2 | We could not find this patent number in a search; do not cite it until it is checked on Google Patents / USPTO | - | **unverified** |
+| - | Patent defence vs US 11,744,223 B2 | Checked on Google Patents (2026-11-28): Zhejiang University, *Self-adaptive precise ventilation system for livestock and poultry house*, granted 2023-09-05. A camera detects whether animals are present and standing or lying in each pen area and sets air-outlet valves; SPG differs by fusing T and RH into felt temperature, verifying the result, and the ESP32 safety layer | [patents.google.com](https://patents.google.com/patent/US11744223B2/en) | verified |
 
 **Labels.** SIM = the project's real control code (`edge/spg`: ESP32 safety controller reference, edge agent,
 event manager) running against `edge/spg/sim`, a lumped thermal model **not calibrated on the Zaghouan farm**.
@@ -212,7 +212,7 @@ below one frame period.
 | "If the Pi dies, the ESP32 takes over in 2 min and texts the farmer" | "SIL-1 certified" (no certification was done) |
 | CRT and mortality: "measured at the pilot" | any CRT or mortality number today |
 
-Before quoting the patent, check US 11,744,223 B2 on patents.google.com: a search did not find it.
+US 11,744,223 B2 is real and correctly described on the poster (checked on [Google Patents](https://patents.google.com/patent/US11744223B2/en), 2026-11-28). Show its link if asked; an earlier note in this report that it could not be found was wrong.
 
 ## 6. Impact assessment (Phase 3 inputs)
 
