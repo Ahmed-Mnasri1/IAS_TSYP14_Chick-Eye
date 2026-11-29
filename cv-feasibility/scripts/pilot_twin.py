@@ -307,6 +307,57 @@ def panting_crop(frame, box, out: int = 96) -> np.ndarray:
     return c.transpose(2, 0, 1)
 
 
+def window_crop128(frame, box) -> np.ndarray:
+    """The 128-px square crop stored for training and labelling (panting_data.square_crop, 1.15x)."""
+    import cv2
+
+    h, w = frame.shape[:2]
+    x, y, bw, bh = box
+    cx, cy, side = x + bw / 2, y + bh / 2, max(bw, bh) * 1.15
+    a0, b0 = int(round(cx - side / 2)), int(round(cy - side / 2))
+    a1, b1 = int(round(cx + side / 2)), int(round(cy + side / 2))
+    pad = max(0, -a0, -b0, a1 - w, b1 - h)
+    if pad:
+        frame = cv2.copyMakeBorder(frame, pad, pad, pad, pad, cv2.BORDER_REPLICATE)
+        a0, b0, a1, b1 = a0 + pad, b0 + pad, a1 + pad, b1 + pad
+    return cv2.resize(frame[b0:b1, a0:a1], (128, 128), interpolation=cv2.INTER_AREA)
+
+
+class WindowWriter:
+    """Saves each bird's 8-crop window every sample (same format as panting_data.py windows), for
+    labelling (label_windows.py) and fine-tuning (panting_train.py --finetune)."""
+
+    def __init__(self, stem: str):
+        self.stem = stem
+        self.jpgs, self.birds, self.times, self.scores = [], [], [], []
+
+    def add(self, frames, assigned: dict, now: float, panting: dict | None):
+        import cv2
+        for name, d in assigned.items():
+            row = [cv2.imencode(".jpg", window_crop128(f, d["box"]), [cv2.IMWRITE_JPEG_QUALITY, 90])[1].tobytes()
+                   for f in frames]
+            self.jpgs.append(row)
+            self.birds.append(name)
+            self.times.append(now)
+            self.scores.append(np.nan if not panting or name not in panting else panting[name])
+
+    def save(self, path: Path) -> int:
+        n = len(self.jpgs)
+        if not n:
+            return 0
+        jp = np.empty((n, 8), dtype=object)
+        for i, r in enumerate(self.jpgs):
+            jp[i] = r
+        birds = np.array(self.birds)
+        names = sorted(set(self.birds))
+        np.savez(path, jpgs=jp, labels=np.full(n, 255, np.uint8),            # 255 = not labelled yet
+                 actions=np.array(["unlabelled"] * n), tracks=np.array([names.index(b) for b in birds], np.int32),
+                 frames=np.round(np.array(self.times) * 25).astype(np.int64),     # 25 per second, as Big Broiler
+                 birds=birds, t=np.array(self.times), score=np.array(self.scores, np.float32),
+                 video=np.array([self.stem] * n), offsets=np.arange(-21, 1, 3))
+        return n
+
+
 class PantingScorer:
     """Runs the distilled panting student (ONNX) on 8 crops of each bird over the last 0.84 s.
     The bird's current box is used for all 8 frames: a panting bird barely moves."""
@@ -405,6 +456,7 @@ def run(a) -> dict:
     infer_ms = []
     t_wall0 = time.time()
     scorer = PantingScorer(a.panting_model) if a.panting_model else None
+    saver = WindowWriter(Path(a.out).name) if a.save_windows else None
     buffer: deque = deque(maxlen=max(8, int(fps_in * 0.9) + 2))   # last ~0.9 s of frames, for panting
     last_proc = -1e18
     try:
@@ -414,7 +466,7 @@ def run(a) -> dict:
                 break
             n_frames += 1
             t_frame = time.time() if live else start + (n_frames - 1) / fps_in
-            if scorer is not None:
+            if scorer is not None or saver is not None:
                 buffer.append((t_frame, frame))
             if live:
                 if t_frame - last_proc < 1.0 / a.sample_fps:
@@ -449,9 +501,11 @@ def run(a) -> dict:
             activity = flock_activity(prev_gray, gray)
             prev_gray = gray
             pant = None
-            if scorer is not None:
-                frames8 = scorer.pick_frames(list(buffer), now)
-                pant = scorer.score(frames8, {n: d["box"] for n, d in assigned.items()}) if frames8 else None
+            frames8 = PantingScorer.pick_frames(list(buffer), now) if buffer else None
+            if scorer is not None and frames8:
+                pant = scorer.score(frames8, {n: d["box"] for n, d in assigned.items()})
+            if saver is not None and frames8:
+                saver.add(frames8, assigned, now, pant)
             rows, alerts = twin.step(now, assigned, activity, climate_at(climate, now), pant)
             if cw is None:
                 cw = csv.DictWriter(tl, fieldnames=list(rows[0]))
@@ -467,6 +521,8 @@ def run(a) -> dict:
             n_samples += 1
     finally:
         cap.release()
+        if saver is not None:
+            print(f"saved {saver.save(out / 'windows.npz')} bird windows to {out / 'windows.npz'}")
         tl.close()
         al.close()
         if writer is not None:
@@ -499,6 +555,8 @@ def parse(argv=None):
     ap.add_argument("--max-seconds", type=float)
     ap.add_argument("--video-out", action="store_true")
     ap.add_argument("--panting-model", help="ONNX student from panting_train.py (fills the panting column)")
+    ap.add_argument("--save-windows", action="store_true",
+                    help="save each bird's 8-crop window every sample to windows.npz (for labelling and fine-tuning)")
     ap.add_argument("--calibrate", action="store_true", help="print each box's colour scores")
     # Both tested on real footage (pilot_twin_markcheck.py --robust) and both made identity WORSE
     # (30 % correct vs 85 %): kept as options only. Use white light in the pen instead.

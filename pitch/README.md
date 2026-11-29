@@ -17,6 +17,13 @@ Opens a local page (works offline: fonts, icons, models and libraries are local)
 **S** speaker notes (script and sources for every slide), **F** full screen. Clicks reveal content inside a
 slide before moving on. No timers: the length is open, filter slides later.
 
+**Timed cuts for the final** (the full deck stays the default, for Q&A):
+
+| URL | Slides | Script |
+|---|---:|---|
+| `http://localhost:5181/?cut=5` | 13 | [`SCRIPT_5MIN.md`](SCRIPT_5MIN.md): the format in the challenge rules (5 min + 5 min Q&A), with Q&A answers |
+| `http://localhost:5181/?cut=8` | 19 | [`SCRIPT_8MIN.md`](SCRIPT_8MIN.md): only if the organisers confirm a longer slot |
+
 34 slides in seven parts:
 
 | Part | Slides |

@@ -188,10 +188,10 @@
     <h2 class="display d-m"><span class="mask"><span>How we spot <em>one bird</em></span></span><span class="mask"><span>that is unwell.</span></span></h2>
   </div>
   <div class="feats">
-    <div class="feat fragment"><div class="ic"><i class="ph-light ph-pause"></i></div><div><b>Still while the flock moves</b><span>Movement compared with its own zone, so a resting zone is not flagged.</span></div><span class="chip">Track</span></div>
+    <div class="feat fragment"><div class="ic"><i class="ph-light ph-pause"></i></div><div><b>Still while the flock moves</b><span>Movement compared with the other birds, so a resting flock is not flagged.</span></div><span class="chip">Track</span></div>
     <div class="feat fragment"><div class="ic"><i class="ph-light ph-arrows-out"></i></div><div><b>Alone</b><span>Distance to its nearest neighbours on the floor map.</span></div><span class="chip">Map</span></div>
     <div class="feat fragment"><div class="ic"><i class="ph-light ph-person-simple-walk"></i></div><div><b>Unusual shape or gait</b><span>Body-shape score from the box; limping from the track.</span></div><span class="chip">Box</span></div>
-    <div class="feat fragment"><div class="ic"><i class="ph-light ph-waveform"></i></div><div><b>Panting</b><span>Classifier on 3 crops of the same bird; 3 positive seconds in a row.</span></div><span class="chip">Crops</span></div>
+    <div class="feat fragment"><div class="ic"><i class="ph-light ph-waveform"></i></div><div><b>Panting</b><span>Small model on 8 crops of the bird over 0.84 s; 3 positive seconds in a row.</span></div><span class="chip">Crops</span></div>
   </div>
   <div class="gate fragment"><span class="chip r">Score ≥ 0.7</span><span class="chip a">≤ 1 alert per bird per hour</span><span class="chip">Never names a disease</span></div>
   <div class="gallery" data-in>
@@ -201,7 +201,7 @@
     <div class="crop"><img src="media/crop_drinking.jpg" alt="Drinking" /><span class="k chip">Drinking</span></div>
   </div>
   <p class="gal-note fragment">The hard part: a sleeping or drinking bird can look like a sick one. That is why the farmer confirms every alert.</p>
-  <aside class="notes">"Each tracked bird has a small digital twin: how much it moves compared with its own zone, how far it is from the others, its shape and gait, and a panting classifier that needs three positive seconds in a row. Only a score of 0.7 or more raises an alert, at most once per bird per hour, and we never name a disease." Crops are labelled training data (results/panting_v2). Rules: cv-feasibility/individual-anomaly-assessment.md, docs/vision-contract.md §7.</aside>
+  <aside class="notes">"Each bird has a small digital twin: how much it moves compared with the others, how far it is from them, its shape, and a panting model that looks at 0.84 seconds of the bird and needs three positive seconds in a row. In the pilot pen each chick carries a colour mark, so its twin keeps its own history. Only a score of 0.7 or more raises an alert, at most once per bird per hour, and we never name a disease." Sources: results/pilot_twin, results/panting_v3. Rules: cv-feasibility/individual-anomaly-assessment.md, docs/vision-contract.md §7.</aside>
 </section>
 
 <!--@honest-->
@@ -211,17 +211,17 @@
     <h2 class="display d-m"><span class="mask"><span>We measured it. <em>Honestly.</em></span></span></h2>
   </div>
   <div class="tbl" data-in>
-    <div class="tr h"><span>Panting classifier</span><span class="v">Episodes found</span><span class="v">Extra reviews · 10 min</span><span class="v">Sleeping flagged</span></div>
-    <div class="tr"><span>Original</span><span class="v">2 / 3</span><span class="v">136</span><span class="v">1,035</span></div>
-    <div class="tr best"><span>Threshold 0.336 → 0.553</span><span class="v">2 / 3</span><span class="v">90</span><span class="v">722</span></div>
-    <div class="tr"><span>Retrained on hard cases</span><span class="v">2 / 3</span><span class="v">300</span><span class="v">2,139</span></div>
+    <div class="tr h"><span>Panting · AP, unseen videos</span><span class="v">Same camera setup</span><span class="v">New camera setup</span><span class="v">Training videos</span></div>
+    <div class="tr"><span>Chance</span><span class="v">0.13</span><span class="v">0.02</span><span class="v">–</span></div>
+    <div class="tr"><span>v2 · frozen features</span><span class="v">0.13</span><span class="v">–</span><span class="v">4</span></div>
+    <div class="tr best"><span>v3 · distilled, 8 frames</span><span class="v">0.24–0.29</span><span class="v">0.02</span><span class="v">10</span></div>
   </div>
   <div class="side">
     <div class="shell fragment"><div class="core"><span class="small-mono">Red box still on the right bird</span><span class="num green">50 / 52</span><p>checks after 30 s on the Raspberry Pi tracker.</p></div></div>
     <div class="shell fragment"><div class="core"><span class="small-mono">After 60 s</span><span class="num">36 / 48</span><p>so the app shows the clip and last known spot, not a guess.</p></div></div>
   </div>
-  <p class="verdict fragment">Good enough to <b>suggest a check</b>, not to diagnose. Every alert goes to the farmer, and the answer becomes a new label.</p>
-  <aside class="notes">"We tested it on annotated barn video. Raising the threshold kept two of three panting episodes and cut extra reviews from 136 to 90 in ten minutes; retraining made it worse. The red box stays on the right bird 50 times out of 52 after thirty seconds. So this is a suggestion to check a bird, never a diagnosis." Source: cv-feasibility/individual-anomaly-assessment.md.</aside>
+  <p class="verdict fragment">Twice as good on a familiar camera, <b>blind on a new one</b>: the pilot labels its own birds before any panting alert. Until then, a suggestion to check, never a diagnosis.</p>
+  <aside class="notes">"We trained panting detection on ten farm videos and tested it on five others. On cameras like the ones it learned from, it ranks panting twice as well as our first model. On a camera setup it had never seen, it is no better than chance. That is why the pilot labels its own birds before any panting alert reaches a farmer. The red box stays on the right bird 50 times out of 52 after thirty seconds." * v2 was trained on one of the new-setup videos, so it has no fair score there. Sources: cv-feasibility/results/panting_v3/README.md, individual-anomaly-assessment.md.</aside>
 </section>
 
 <!--@flow-->

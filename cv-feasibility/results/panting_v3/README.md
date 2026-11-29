@@ -24,7 +24,7 @@ Average precision (AP) is threshold-free: 1.0 is perfect, "chance" is the share 
 
 | Test videos | Chance | v2 | v3 teacher (EfficientNet-B0) | **v3 student (MobileNetV3-small)** |
 |---|---:|---:|---:|---:|
-| Same camera setup as training (080, 081, 101) | 0.13 | 0.13 | 0.23 | **0.29** |
+| Same camera setup as training (080, 081, 101) | 0.13 | 0.13 | 0.23 | **0.29** (0.24 on a rerun) |
 | New camera setup 3 (087, 091) | 0.02 | 0.25 * | 0.05 | 0.02 |
 | Videos v2 never saw (081, 091, 101) | 0.04 | 0.08 | 0.17 | 0.15 |
 | Precision at 50 % recall, same setup | | 0.14 | 0.27 | **0.29** |
@@ -36,7 +36,7 @@ Average precision (AP) is threshold-free: 1.0 is perfect, "chance" is the share 
 **What this shows.**
 
 1. **On the camera setup it was trained on, v3 ranks panting about twice as well as v2.** v2 was no
-   better than chance on these videos (AP 0.13 = chance 0.13). The student reaches 0.29.
+   better than chance on these videos (AP 0.13 = chance 0.13). The student reaches 0.24 to 0.29 (two runs).
 2. **On a new camera setup, v3 is at chance.** A change of camera height, angle and lighting is
    enough to break it. This is the most important result for the pilot: **a model trained on public
    farms will not detect panting in our pen until it is fine-tuned on labelled footage of our pen.**
@@ -54,6 +54,28 @@ Average precision (AP) is threshold-free: 1.0 is perfect, "chance" is the share 
 
 False alarms per behaviour at the validation threshold stayed at or below 1.6 % (inactive, drinking,
 short leg moves), but only because that threshold lets almost nothing through.
+
+## Run-to-run variation, and the augmentation experiment
+
+Two extra student runs with the same teacher and split (results in
+[`../panting_v3s/`](../panting_v3s/results.json) and [`../panting_v3b_strongaug/`](../panting_v3b_strongaug/results.json)):
+
+| Test videos | Chance | v3 student | v3s: same recipe, rerun | Strong augmentation |
+|---|---:|---:|---:|---:|
+| Same camera setup (080, 081, 101) | 0.13 | 0.29 | 0.24 | 0.21 |
+| New camera setup 3 (087, 091) | 0.024 | 0.024 | 0.015 | 0.024 |
+
+* **Identical runs differ by about 0.05 AP** on the familiar setup (0.29 vs 0.24): quote v3 as
+  **0.24 to 0.29**, still about twice v2 (0.13).
+* **Camera-change augmentation** (colour cast, exposure, blur, lower resolution, noise, grey;
+  `--aug strong`) gives 0.21, close to that spread: no evidence it helps, weak evidence it hurts.
+* **Every run is at chance on the new camera setup.** What changes between setups is the view itself
+  (height, angle, bird size and orientation), which augmentation does not reproduce. Only labelled footage
+  from the pilot camera will fix it: that is what `pilot_twin.py --save-windows`, `label_windows.py` and
+  `panting_train.py --finetune` are for.
+* Fine-tuning starts from `model/panting_student_mnv3s_96_v3s.pt` (the v3 recipe with saved PyTorch weights;
+  the first v3 run was only exported to ONNX). `model/panting_student_mnv3s_96.onnx` (v3) stays the model for
+  `pilot_twin.py --panting-model`.
 
 ## Files
 

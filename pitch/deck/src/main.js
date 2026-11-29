@@ -32,6 +32,21 @@ Chart.defaults.color = "#7f9088";
 // Entrances use strong ease-out curves; big headline moves use expo.
 const EASE = "expo.out";
 
+// Timed cuts of the deck: ?cut=5 (13 slides, pitch/SCRIPT_5MIN.md) or ?cut=8 (19 slides,
+// pitch/SCRIPT_8MIN.md). The full 34-slide deck stays the default, for Q&A.
+const CUTS = {
+  5: ["s-cover", "s-problem", "s-signals", "s-intro", "s-how", "s-layers", "s-sick", "s-honest",
+    "s-live", "s-video", "s-cost", "s-impact", "s-close"],
+  8: ["s-cover", "s-problem", "s-trad", "s-signals", "s-intro", "s-how", "s-diff", "s-fusion", "s-layers",
+    "s-sick", "s-honest", "s-phones", "s-live", "s-fail", "s-video", "s-cost", "s-impact", "s-lim", "s-close"],
+};
+const keep = CUTS[new URLSearchParams(location.search).get("cut")];
+if (keep) {
+  document.querySelectorAll(".slides > section").forEach((s) => {
+    if (!keep.some((c) => s.classList.contains(c))) s.remove();
+  });
+}
+
 const deck = new Reveal({
   width: 1920,
   height: 1080,

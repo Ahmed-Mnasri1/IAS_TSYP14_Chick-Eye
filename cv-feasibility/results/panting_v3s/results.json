@@ -1,0 +1,233 @@
+{
+ "label": "Big Broiler, split by video (panting_data.SPLITS)",
+ "device": "cuda",
+ "tag": "v3s",
+ "augmentation": "basic",
+ "teacher_reused": "cv-feasibility/model/panting_teacher_effnet_b0.pt",
+ "train": {
+  "windows": 16885,
+  "positives": 3384
+ },
+ "val": {
+  "windows": 1100,
+  "positives": 54
+ },
+ "teacher": {
+  "arch": "EfficientNet-B0 x 8 frames, 112 px",
+  "history": [
+   {
+    "reused": "cv-feasibility/model/panting_teacher_effnet_b0.pt"
+   }
+  ],
+  "val_threshold": 0.9945307374000549,
+  "test": {
+   "model": "teacher",
+   "windows": 5056,
+   "positives": 341,
+   "average_precision": 0.1987,
+   "roc_auc": 0.7737,
+   "threshold": 0.9945,
+   "precision": 0.1429,
+   "recall": 0.0117,
+   "false_alarm_rate_by_behaviour": {
+    "drink": 0.0,
+    "dust_bathing": 0.0,
+    "eat": 0.0,
+    "explor_forag": 0.0099,
+    "feather_pecking": 0.0,
+    "inactive": 0.0084,
+    "locomotion": 0.0,
+    "preening": 0.0,
+    "resting": 0.0,
+    "short_leg_move": 0.0,
+    "sleeping": 0.0,
+    "stretching": 0.0
+   },
+   "per_video": {
+    "080_2_40_2688_024_0_10": {
+     "positives": 202,
+     "negatives": 752,
+     "ap": 0.3388,
+     "recall": 0.0,
+     "false_alarm_rate": 0.0
+    },
+    "081_2_29_1920_027_0_10": {
+     "positives": 25,
+     "negatives": 510,
+     "ap": 0.1394,
+     "recall": 0.16,
+     "false_alarm_rate": 0.0471
+    },
+    "087_3_32_1920_010_0_10": {
+     "positives": 45,
+     "negatives": 1500,
+     "ap": 0.0483,
+     "recall": 0.0,
+     "false_alarm_rate": 0.0
+    },
+    "091_3_32_1920_008_0_10": {
+     "positives": 25,
+     "negatives": 1395,
+     "ap": 0.1668,
+     "recall": 0.0,
+     "false_alarm_rate": 0.0
+    },
+    "101_2_40_2688_011_1_01": {
+     "positives": 44,
+     "negatives": 558,
+     "ap": 0.5606,
+     "recall": 0.0,
+     "false_alarm_rate": 0.0
+    }
+   },
+   "events": {
+    "labelled_bouts": 31,
+    "bouts_detected": 1,
+    "bout_recall": 0.032,
+    "events": 6,
+    "unmatched_events": 5
+   }
+  }
+ },
+ "student": {
+  "arch": "MobileNetV3-small x 8 frames, 96 px, distilled",
+  "history": [
+   {
+    "epoch": 1,
+    "loss": 0.5418,
+    "val_ap": 0.2561,
+    "s": 180
+   },
+   {
+    "epoch": 2,
+    "loss": 0.3294,
+    "val_ap": 0.2401,
+    "s": 127
+   },
+   {
+    "epoch": 3,
+    "loss": 0.289,
+    "val_ap": 0.178,
+    "s": 126
+   },
+   {
+    "epoch": 4,
+    "loss": 0.2437,
+    "val_ap": 0.2629,
+    "s": 128
+   },
+   {
+    "epoch": 5,
+    "loss": 0.2096,
+    "val_ap": 0.1682,
+    "s": 103
+   },
+   {
+    "epoch": 6,
+    "loss": 0.1827,
+    "val_ap": 0.1876,
+    "s": 130
+   },
+   {
+    "epoch": 7,
+    "loss": 0.152,
+    "val_ap": 0.2118,
+    "s": 136
+   },
+   {
+    "epoch": 8,
+    "loss": 0.1501,
+    "val_ap": 0.2531,
+    "s": 133
+   },
+   {
+    "epoch": 9,
+    "loss": 0.1367,
+    "val_ap": 0.2424,
+    "s": 127
+   },
+   {
+    "epoch": 10,
+    "loss": 0.1256,
+    "val_ap": 0.2333,
+    "s": 127
+   }
+  ],
+  "val_threshold": 0.982624351978302,
+  "test": {
+   "model": "student",
+   "windows": 5056,
+   "positives": 341,
+   "average_precision": 0.1934,
+   "roc_auc": 0.6639,
+   "threshold": 0.9826,
+   "precision": 0.38,
+   "recall": 0.0557,
+   "false_alarm_rate_by_behaviour": {
+    "drink": 0.0,
+    "dust_bathing": 0.0,
+    "eat": 0.0,
+    "explor_forag": 0.004,
+    "feather_pecking": 0.0,
+    "inactive": 0.0102,
+    "locomotion": 0.0,
+    "preening": 0.0,
+    "resting": 0.0,
+    "short_leg_move": 0.0476,
+    "sleeping": 0.0625,
+    "stretching": 0.0
+   },
+   "per_video": {
+    "080_2_40_2688_024_0_10": {
+     "positives": 202,
+     "negatives": 752,
+     "ap": 0.3118,
+     "recall": 0.0594,
+     "false_alarm_rate": 0.0093
+    },
+    "081_2_29_1920_027_0_10": {
+     "positives": 25,
+     "negatives": 510,
+     "ap": 0.0951,
+     "recall": 0.16,
+     "false_alarm_rate": 0.0431
+    },
+    "087_3_32_1920_010_0_10": {
+     "positives": 45,
+     "negatives": 1500,
+     "ap": 0.0174,
+     "recall": 0.0,
+     "false_alarm_rate": 0.0
+    },
+    "091_3_32_1920_008_0_10": {
+     "positives": 25,
+     "negatives": 1395,
+     "ap": 0.0159,
+     "recall": 0.0,
+     "false_alarm_rate": 0.0
+    },
+    "101_2_40_2688_011_1_01": {
+     "positives": 44,
+     "negatives": 558,
+     "ap": 0.5533,
+     "recall": 0.0682,
+     "false_alarm_rate": 0.0036
+    }
+   },
+   "events": {
+    "labelled_bouts": 31,
+    "bouts_detected": 1,
+    "bout_recall": 0.032,
+    "events": 5,
+    "unmatched_events": 4
+   }
+  },
+  "onnx": {
+   "path": "cv-feasibility\\model\\panting_student_mnv3s_96_v3s.onnx",
+   "max_abs_diff_vs_torch": 1.1324882507324219e-06,
+   "cpu_ms_per_bird_window_laptop": 3.5
+  }
+ },
+ "train_minutes": 28.5,
+ "quick": false
+}

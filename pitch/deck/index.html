@@ -396,10 +396,10 @@
     <h2 class="display d-m"><span class="mask"><span>How we spot <em>one bird</em></span></span><span class="mask"><span>that is unwell.</span></span></h2>
   </div>
   <div class="feats">
-    <div class="feat fragment"><div class="ic"><i class="ph-light ph-pause"></i></div><div><b>Still while the flock moves</b><span>Movement compared with its own zone, so a resting zone is not flagged.</span></div><span class="chip">Track</span></div>
+    <div class="feat fragment"><div class="ic"><i class="ph-light ph-pause"></i></div><div><b>Still while the flock moves</b><span>Movement compared with the other birds, so a resting flock is not flagged.</span></div><span class="chip">Track</span></div>
     <div class="feat fragment"><div class="ic"><i class="ph-light ph-arrows-out"></i></div><div><b>Alone</b><span>Distance to its nearest neighbours on the floor map.</span></div><span class="chip">Map</span></div>
     <div class="feat fragment"><div class="ic"><i class="ph-light ph-person-simple-walk"></i></div><div><b>Unusual shape or gait</b><span>Body-shape score from the box; limping from the track.</span></div><span class="chip">Box</span></div>
-    <div class="feat fragment"><div class="ic"><i class="ph-light ph-waveform"></i></div><div><b>Panting</b><span>Classifier on 3 crops of the same bird; 3 positive seconds in a row.</span></div><span class="chip">Crops</span></div>
+    <div class="feat fragment"><div class="ic"><i class="ph-light ph-waveform"></i></div><div><b>Panting</b><span>Small model on 8 crops of the bird over 0.84 s; 3 positive seconds in a row.</span></div><span class="chip">Crops</span></div>
   </div>
   <div class="gate fragment"><span class="chip r">Score ≥ 0.7</span><span class="chip a">≤ 1 alert per bird per hour</span><span class="chip">Never names a disease</span></div>
   <div class="gallery" data-in>
@@ -409,7 +409,7 @@
     <div class="crop"><img src="media/crop_drinking.jpg" alt="Drinking" /><span class="k chip">Drinking</span></div>
   </div>
   <p class="gal-note fragment">The hard part: a sleeping or drinking bird can look like a sick one. That is why the farmer confirms every alert.</p>
-  <aside class="notes">"Each tracked bird has a small digital twin: how much it moves compared with its own zone, how far it is from the others, its shape and gait, and a panting classifier that needs three positive seconds in a row. Only a score of 0.7 or more raises an alert, at most once per bird per hour, and we never name a disease." Crops are labelled training data (results/panting_v2). Rules: cv-feasibility/individual-anomaly-assessment.md, docs/vision-contract.md §7.</aside>
+  <aside class="notes">"Each bird has a small digital twin: how much it moves compared with the others, how far it is from them, its shape, and a panting model that looks at 0.84 seconds of the bird and needs three positive seconds in a row. In the pilot pen each chick carries a colour mark, so its twin keeps its own history. Only a score of 0.7 or more raises an alert, at most once per bird per hour, and we never name a disease." Sources: results/pilot_twin, results/panting_v3. Rules: cv-feasibility/individual-anomaly-assessment.md, docs/vision-contract.md §7.</aside>
 </section>
 
       <section class="s-honest" data-section="Part IV — What our tests say" data-cam="honest">
@@ -418,17 +418,17 @@
     <h2 class="display d-m"><span class="mask"><span>We measured it. <em>Honestly.</em></span></span></h2>
   </div>
   <div class="tbl" data-in>
-    <div class="tr h"><span>Panting classifier</span><span class="v">Episodes found</span><span class="v">Extra reviews · 10 min</span><span class="v">Sleeping flagged</span></div>
-    <div class="tr"><span>Original</span><span class="v">2 / 3</span><span class="v">136</span><span class="v">1,035</span></div>
-    <div class="tr best"><span>Threshold 0.336 → 0.553</span><span class="v">2 / 3</span><span class="v">90</span><span class="v">722</span></div>
-    <div class="tr"><span>Retrained on hard cases</span><span class="v">2 / 3</span><span class="v">300</span><span class="v">2,139</span></div>
+    <div class="tr h"><span>Panting · AP, unseen videos</span><span class="v">Same camera setup</span><span class="v">New camera setup</span><span class="v">Training videos</span></div>
+    <div class="tr"><span>Chance</span><span class="v">0.13</span><span class="v">0.02</span><span class="v">–</span></div>
+    <div class="tr"><span>v2 · frozen features</span><span class="v">0.13</span><span class="v">–</span><span class="v">4</span></div>
+    <div class="tr best"><span>v3 · distilled, 8 frames</span><span class="v">0.24–0.29</span><span class="v">0.02</span><span class="v">10</span></div>
   </div>
   <div class="side">
     <div class="shell fragment"><div class="core"><span class="small-mono">Red box still on the right bird</span><span class="num green">50 / 52</span><p>checks after 30 s on the Raspberry Pi tracker.</p></div></div>
     <div class="shell fragment"><div class="core"><span class="small-mono">After 60 s</span><span class="num">36 / 48</span><p>so the app shows the clip and last known spot, not a guess.</p></div></div>
   </div>
-  <p class="verdict fragment">Good enough to <b>suggest a check</b>, not to diagnose. Every alert goes to the farmer, and the answer becomes a new label.</p>
-  <aside class="notes">"We tested it on annotated barn video. Raising the threshold kept two of three panting episodes and cut extra reviews from 136 to 90 in ten minutes; retraining made it worse. The red box stays on the right bird 50 times out of 52 after thirty seconds. So this is a suggestion to check a bird, never a diagnosis." Source: cv-feasibility/individual-anomaly-assessment.md.</aside>
+  <p class="verdict fragment">Twice as good on a familiar camera, <b>blind on a new one</b>: the pilot labels its own birds before any panting alert. Until then, a suggestion to check, never a diagnosis.</p>
+  <aside class="notes">"We trained panting detection on ten farm videos and tested it on five others. On cameras like the ones it learned from, it ranks panting twice as well as our first model. On a camera setup it had never seen, it is no better than chance. That is why the pilot labels its own birds before any panting alert reaches a farmer. The red box stays on the right bird 50 times out of 52 after thirty seconds." * v2 was trained on one of the new-setup videos, so it has no fair score there. Sources: cv-feasibility/results/panting_v3/README.md, individual-anomaly-assessment.md.</aside>
 </section>
 
       <section class="s-flow" data-section="Part IV — Camera to phone" data-cam="flow">
@@ -650,7 +650,7 @@
         </div>
         <div class="list">
           <div class="it fragment"><b>Night vision</b><span class="chip a">Not tested</span><p>Our cameras are daylight webcams. <span class="next">Next: infrared cameras in the barn.</span></p></div>
-          <div class="it fragment"><b>Panting detection</b><span class="chip a">Not in the loop</span><p>A first model exists but is not used for control. <span class="next">Next: validate on farm footage.</span></p></div>
+          <div class="it fragment"><b>Panting detection</b><span class="chip a">Not in the loop</span><p>Twice as good as our first model on familiar cameras, at chance on a new one. <span class="next">Next: label our pilot birds and fine-tune.</span></p></div>
           <div class="it fragment"><b>Behaviour intelligence</b><span class="chip b">Shadow mode</span><p>It suggests and logs, it does not drive the fan yet. <span class="next">Next: bounded auto mode on one zone.</span></p></div>
           <div class="it fragment"><b>Per-bird tracking on the edge</b><span class="chip a">1.1 fps on Pi 4</span><p>Enough for the flock, not for each bird. <span class="next">Next: Pi 5 + Hailo accelerator.</span></p></div>
           <div class="it fragment"><b>Real-farm validation</b><span class="chip a">Pending</span><p>Tested on public barn datasets and our box. <span class="next">Next: Zaghouan pilot pen.</span></p></div>
@@ -658,7 +658,7 @@
         </div>
         <aside class="notes">
           Fast, confident: naming limits is a strength.
-          "Night: not tested yet, we need infrared cameras. Panting: a first model, not in the control loop. Behaviour intelligence runs in shadow mode. The Pi 4 does 1.1 frames per second, fine for the flock, not for each bird. And we still need a real farm and a security review of the app."
+          "Night: not tested yet, we need infrared cameras. Panting: our model works on familiar cameras but not on a new one, so it stays out of the loop until we fine-tune it on our own birds. Behaviour intelligence runs in shadow mode. The Pi 4 does 1.1 frames per second, fine for the flock, not for each bird. And we still need a real farm and a security review of the app."
           (Team doc questions: night camera, panting, shadow mode, "securing the app?" — all listed.)
         </aside>
       </section>
@@ -669,10 +669,10 @@
           <h2 class="display d-m" data-in>From detection <em>to prediction.</em></h2>
         </div>
         <div class="kpis">
-          <div class="shell kpi fragment"><div class="core"><span class="was">Today 2–6 h</span><span class="num green">&lt; <span class="count" data-to="2">0</span> min</span><p>to detect a problem</p></div></div>
+          <div class="shell kpi fragment"><div class="core"><span class="was">Today 2–6 h</span><span class="num green">&lt; <span class="count" data-to="2">0</span> min</span><p>to raise a fan or power alarm · sim</p></div></div>
           <div class="shell kpi fragment"><div class="core"><span class="was">Today 2–4 checks / day</span><span class="num">24/7</span><p>watch, nights included</p></div></div>
-          <div class="shell kpi fragment"><div class="core"><span class="was">Economic · estimate</span><span class="num">≈ <span class="count" data-to="4400" data-sep="1">0</span></span><p>TND / yr of losses avoided, 10k-bird farm</p></div></div>
-          <div class="shell kpi fragment"><div class="core"><span class="was">Environmental</span><span class="num">≈ <span class="count" data-to="1100" data-sep="1">0</span> kg</span><p>feed / yr not wasted; fans run on real comfort</p></div></div>
+          <div class="shell kpi fragment"><div class="core"><span class="was">Economic · literature</span><span class="num">≈ <span class="count" data-to="4400" data-sep="1">0</span></span><p>TND / yr if deaths fall 16.5 %, 10k-bird farm</p></div></div>
+          <div class="shell kpi fragment"><div class="core"><span class="was">Energy · sim, 10k birds</span><span class="num">−<span class="count" data-to="36">0</span> %</span><p>fan electricity, ≈ 4 t CO₂ / yr, same comfort</p></div></div>
         </div>
         <div class="road fragment fx" data-fx="road">
           <div class="track"></div><div class="fill"></div>
@@ -683,7 +683,7 @@
         </div>
         <aside class="notes">
           "We don't want to build a camera that simply watches chickens. We want a system that understands their behaviour, anticipates risks, and helps farmers decide.
-          Detection in under two minutes instead of hours. A watch that never sleeps. About 4,400 dinars a year saved on a 10,000-bird farm, and over a tonne of feed not wasted.
+          A fan or power failure raises an alarm in under two minutes, instead of waiting hours for the next round. A watch that never sleeps. If deaths fall as much as in the published study, about 4,400 dinars a year on a 10,000-bird farm. And variable-speed fans use about a third less electricity in our simulation, about four tonnes of CO2 a year, at the same comfort. (Sources: experiments/SCORECARD.md, docs/economics.md.)
           Next: the Zaghouan pilot. Then the digital twin: from detection to prediction."
           (Team doc: "need real farm validation?" → on the roadmap.)
         </aside>

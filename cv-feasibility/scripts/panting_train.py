@@ -67,11 +67,15 @@ def load_split(split: str):
             "video": np.concatenate(V), "track": np.concatenate(TR), "frame": np.concatenate(FR)}
 
 
+AUG = "basic"      # "strong" (--aug strong): the camera-shift experiment, see main()
+
+
 def decode(row, size: int, train: bool, rng: random.Random) -> np.ndarray:
     imgs = [cv2.imdecode(np.frombuffer(b, np.uint8), cv2.IMREAD_COLOR) for b in row]
     h = imgs[0].shape[0]
+    strong = train and AUG == "strong"
     if train:
-        c = rng.randint(int(h * 0.80), h)
+        c = rng.randint(int(h * (0.60 if strong else 0.80)), h)
         x0, y0 = rng.randint(0, h - c), rng.randint(0, h - c)
         flip, rot = rng.random() < 0.5, rng.choice([0, 1, 2, 3])
         gain, bias = rng.uniform(0.8, 1.2), rng.uniform(-20, 20)
@@ -79,6 +83,14 @@ def decode(row, size: int, train: bool, rng: random.Random) -> np.ndarray:
         c = int(h * 0.9)
         x0 = y0 = (h - c) // 2
         flip, rot, gain, bias = False, 0, 1.0, 0.0
+    # strong: what changes between camera setups. A colour cast (lamps), gamma (exposure), blur and
+    # lower resolution (height, focus), sensor noise, sometimes grey. The same draw for all 8 frames.
+    cast = np.array([rng.uniform(0.7, 1.3) for _ in range(3)], np.float32) if strong else None
+    gamma = rng.uniform(0.6, 1.6) if strong else 1.0
+    blur = strong and rng.random() < 0.3
+    lowres = rng.uniform(0.35, 1.0) if strong and rng.random() < 0.4 else 1.0
+    grey = strong and rng.random() < 0.15
+    noise = rng.uniform(0, 12) if strong else 0.0
     out = []
     for im in imgs:
         im = im[y0:y0 + c, x0:x0 + c]
@@ -86,10 +98,22 @@ def decode(row, size: int, train: bool, rng: random.Random) -> np.ndarray:
             im = im[:, ::-1]
         if rot:
             im = np.rot90(im, rot)                 # overhead camera: any orientation is valid
-        im = cv2.resize(np.ascontiguousarray(im), (size, size), interpolation=cv2.INTER_AREA)
+        im = np.ascontiguousarray(im)
+        if lowres < 1.0:
+            small = max(8, int(im.shape[0] * lowres))
+            im = cv2.resize(cv2.resize(im, (small, small), interpolation=cv2.INTER_AREA), im.shape[:2][::-1])
+        if blur:
+            im = cv2.GaussianBlur(im, (5, 5), 0)
+        im = cv2.resize(im, (size, size), interpolation=cv2.INTER_AREA)
         im = np.clip(im.astype(np.float32) * gain + bias, 0, 255)
+        if strong:
+            im = np.clip(255.0 * (im * cast / 255.0) ** gamma, 0, 255)
+            if grey:
+                im = np.repeat(im.mean(2, keepdims=True), 3, 2)
+            if noise:
+                im = np.clip(im + np.random.default_rng(rng.randrange(1 << 30)).normal(0, noise, im.shape), 0, 255)
         out.append(((im[:, :, ::-1] / 255.0 - MEAN) / STD).transpose(2, 0, 1))
-    return np.stack(out)                           # T, 3, H, W
+    return np.stack(out).astype(np.float32)        # T, 3, H, W
 
 
 def batches(data, idx, bs, size, train, rng, soft=None):
@@ -138,8 +162,10 @@ def predict(model, data, size, bs, device):
     return np.concatenate(out)
 
 
-def train(arch, size, train_d, val_d, device, epochs, bs, lr, soft=None, alpha=0.5, tag=""):
+def train(arch, size, train_d, val_d, device, epochs, bs, lr, soft=None, alpha=0.5, tag="", init_state=None):
     model = TemporalNet(arch).to(device)
+    if init_state is not None:
+        model.load_state_dict(init_state)
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-4)
     y = train_d["y"]
     pos, neg = np.where(y == 1)[0], np.where(y == 0)[0]
@@ -265,18 +291,96 @@ def export_onnx(model, size, path):
             "cpu_ms_per_bird_window_laptop": round(1000 * (time.perf_counter() - t0) / 20, 1)}
 
 
+def load_pilot(paths: list[str]) -> dict:
+    """Labelled pilot windows (label_windows.py import): labels 0/1 only, unlabelled/unclear dropped."""
+    parts = []
+    for p in paths:
+        d = np.load(p, allow_pickle=True)
+        keep = d["labels"] <= 1
+        t = d["t"] if "t" in d.files else d["frames"] / 25.0
+        parts.append({"jpgs": d["jpgs"][keep], "y": d["labels"][keep].astype(np.float32),
+                      "act": d["actions"][keep], "video": d["video"][keep], "track": d["tracks"][keep],
+                      "frame": d["frames"][keep], "t": t[keep]})
+    return {k: np.concatenate([q[k] for q in parts]) for k in parts[0]}
+
+
+def split_pilot(d: dict):
+    """By day when there are 3+ days (last = test, previous = validation). With fewer days, by time
+    blocks: first 60 % train, next 20 % validation, last 20 % test, with a gap of 5 minutes (2 % of the recording if shorter) between blocks
+    so one panting bout cannot sit on both sides. Weaker than a day split; reported as such."""
+    days = np.floor(d["t"] / 86400).astype(int)
+    u = sorted(set(days))
+    if len(u) >= 3:
+        masks = (days < u[-2], days == u[-2], days == u[-1])
+        how = f"by day: train {len(u) - 2} days, validation 1, test 1"
+    else:
+        lo, hi = d["t"].min(), d["t"].max()
+        c1, c2 = lo + 0.6 * (hi - lo), lo + 0.8 * (hi - lo)
+        gap = min(300.0, 0.02 * (hi - lo))
+        masks = (d["t"] < c1 - gap, (d["t"] >= c1) & (d["t"] < c2 - gap), d["t"] >= c2)
+        how = f"by time blocks 60/20/20 with {gap:.0f} s gaps (fewer than 3 days: weaker than a day split)"
+    return [{k: v[m] for k, v in d.items()} for m in masks], how
+
+
+def finetune(a, device) -> int:
+    d = load_pilot(a.finetune)
+    (tr, va, te), how = split_pilot(d)
+    for n, x in (("train", tr), ("val", va), ("test", te)):
+        print(f"{n}: {len(x['y'])} windows, {int(x['y'].sum())} panting")
+        if x["y"].sum() < 2 or (x["y"] == 0).sum() < 2:
+            raise SystemExit(f"{n}: need at least 2 panting and 2 non-panting labelled windows")
+    student = TemporalNet("mnv3_small").to(device)
+    student.load_state_dict(torch.load(a.init, map_location=device))
+    p_before = predict(student, te, 96, 64, device)
+    model, hist = train("mnv3_small", 96, tr, va, device, a.student_epochs, a.bs * 2, a.lr, tag="finetune",
+                        init_state=student.state_dict())
+    thr = threshold_on_val(va["y"], predict(model, va, 96, 64, device))
+    p_after = predict(model, te, 96, 64, device)
+    sfx = f"_{a.tag}"
+    torch.save(model.state_dict(), MODELS / f"panting_student_mnv3s_96{sfx}.pt")
+    onnx_path = MODELS / f"panting_student_mnv3s_96{sfx}.onnx"
+    info = export_onnx(model, 96, onnx_path)
+    res = {"label": "pilot fine-tune", "split": how, "init": a.init, "history": hist, "val_threshold": thr,
+           "test_before_finetune_ap": round(float(average_precision_score(te["y"], p_before)), 4),
+           "test_after": report("finetuned", te, p_after, thr),
+           "onnx": {"path": str(onnx_path.relative_to(ROOT.parent)), **info}}
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "finetune_results.json").write_text(json.dumps(res, indent=1, default=float), encoding="utf-8")
+    print("test AP before", res["test_before_finetune_ap"], "after", res["test_after"]["average_precision"],
+          "->", OUT / "finetune_results.json")
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--epochs", type=int, default=8)
     ap.add_argument("--student-epochs", type=int, default=10)
     ap.add_argument("--bs", type=int, default=16, help="16 fits the 6 GB RTX 3050; 32 spills into shared memory and runs 20x slower")
     ap.add_argument("--quick", action="store_true", help="tiny run for a smoke test")
+    ap.add_argument("--aug", choices=["basic", "strong"], default="basic")
+    ap.add_argument("--teacher-weights", help="reuse a trained teacher (.pt) instead of training one")
+    ap.add_argument("--tag", default="v3", help="results/panting_<tag>, model files suffixed unless v3")
+    ap.add_argument("--finetune", nargs="+", help="labelled pilot windows (windows_labelled.npz); fine-tune only")
+    ap.add_argument("--init", default=str(MODELS / "panting_student_mnv3s_96_v3s.pt"),
+                    help="student weights to start from (v3s = the v3 student retrained with saved weights)")
+    ap.add_argument("--lr", type=float, default=3e-4, help="fine-tune learning rate")
     a = ap.parse_args(argv)
+    global AUG, OUT
+    AUG = a.aug
+    OUT = ROOT / "results" / f"panting_{a.tag}"
+    sfx = "" if a.tag == "v3" else f"_{a.tag}"
     torch.manual_seed(0)
     np.random.seed(0)
     random.seed(0)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print("device", device, torch.cuda.get_device_name(0) if device.type == "cuda" else "")
+    if a.finetune:
+        if a.tag == "v3":
+            a.tag = "pilot"
+            OUT = ROOT / "results" / "panting_pilot"
+        if a.student_epochs == 10:
+            a.student_epochs = 6
+        return finetune(a, device)
     OUT.mkdir(parents=True, exist_ok=True)
     tr, va, te = load_split("train"), load_split("val"), load_split("test")
     if a.quick:
@@ -290,20 +394,27 @@ def main(argv=None) -> int:
     for n, d in (("train", tr), ("val", va), ("test", te)):
         print(f"{n}: {len(d['y'])} windows, {int(d['y'].sum())} panting, videos {sorted(set(d['video']))}")
     t0 = time.time()
-    teacher, h_t = train("effnet_b0", 112, tr, va, device, a.epochs, a.bs, 3e-4, tag="teacher")
+    if a.teacher_weights:
+        teacher, h_t = TemporalNet("effnet_b0").to(device), [{"reused": a.teacher_weights}]
+        teacher.load_state_dict(torch.load(a.teacher_weights, map_location=device))
+    else:
+        teacher, h_t = train("effnet_b0", 112, tr, va, device, a.epochs, a.bs, 3e-4, tag="teacher")
     pv_t = predict(teacher, va, 112, 64, device)
     thr_t = threshold_on_val(va["y"], pv_t)
     pt_t = predict(teacher, te, 112, 64, device)
     soft = predict(teacher, tr, 112, 64, device).astype(np.float32)     # distillation targets
-    torch.save(teacher.state_dict(), MODELS / "panting_teacher_effnet_b0.pt")
+    MODELS.mkdir(exist_ok=True)
+    if not a.teacher_weights:
+        torch.save(teacher.state_dict(), MODELS / f"panting_teacher_effnet_b0{sfx}.pt")
     student, h_s = train("mnv3_small", 96, tr, va, device, a.student_epochs, a.bs * 2, 1e-3, soft=soft, tag="student")
     pv_s = predict(student, va, 96, 128, device)
     thr_s = threshold_on_val(va["y"], pv_s)
     pt_s = predict(student, te, 96, 128, device)
-    MODELS.mkdir(exist_ok=True)
-    onnx_path = MODELS / "panting_student_mnv3s_96.onnx"
+    torch.save(student.state_dict(), MODELS / f"panting_student_mnv3s_96{sfx}.pt")   # for fine-tuning
+    onnx_path = MODELS / f"panting_student_mnv3s_96{sfx}.onnx"
     onnx_info = export_onnx(student, 96, onnx_path)
     res = {"label": "Big Broiler, split by video (panting_data.SPLITS)", "device": str(device),
+           "tag": a.tag, "augmentation": a.aug, "teacher_reused": a.teacher_weights,
            "train": {"windows": int(len(tr["y"])), "positives": int(tr["y"].sum())},
            "val": {"windows": int(len(va["y"])), "positives": int(va["y"].sum())},
            "teacher": {"arch": "EfficientNet-B0 x 8 frames, 112 px", "history": h_t,
