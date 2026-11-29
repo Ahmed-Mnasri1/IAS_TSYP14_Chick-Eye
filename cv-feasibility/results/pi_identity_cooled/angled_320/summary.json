@@ -1,0 +1,17 @@
+{
+ "video": "heldout/055_angled_10min.mp4",
+ "model": "model/yolo11n_multisource_320_ncnn_model",
+ "imgsz": 320,
+ "tracker": "bytetrack.yaml",
+ "conf": 0.35,
+ "video_frames": 15219,
+ "video_s": 608.76,
+ "wall_s": 609.3,
+ "updates": 632,
+ "achieved_tracking_fps": 1.04,
+ "update_ms_median": 955.7,
+ "update_ms_p90": 1080.8,
+ "distinct_track_ids": 29,
+ "peak_temp_c": 66.705,
+ "throttled": "throttled=0x0"
+}

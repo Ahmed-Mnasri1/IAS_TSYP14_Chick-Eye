@@ -1,0 +1,24 @@
+{
+  "tracks": 25,
+  "updates": 300,
+  "median_ms": 0.9762109993971535,
+  "p95_ms": 1.0468880009284476,
+  "max_ms": 1.341448998573469,
+  "alerts": [
+    {
+      "track_id": 25,
+      "bird_box": [
+        740.0,
+        380.0,
+        75.0,
+        24.0
+      ],
+      "type": "isolated",
+      "confidence": 0.825,
+      "clip_url": null,
+      "snapshot_url": null,
+      "_score": 0.825,
+      "_still_s": 25.0
+    }
+  ]
+}

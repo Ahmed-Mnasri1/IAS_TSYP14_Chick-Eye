@@ -437,7 +437,7 @@ def run(a) -> dict:
     if not cap.isOpened():
         raise SystemExit(f"cannot open {a.source}")
     fps_in = cap.get(cv2.CAP_PROP_FPS) or 25.0
-    live = isinstance(src, int)
+    live = isinstance(src, int) or str(src).startswith(("http://", "https://", "rtsp://"))   # camera or network stream
     start = (datetime.fromisoformat(a.start.replace("Z", "+00:00")).timestamp() if a.start
              else time.time())
     model = YOLO(a.model)
@@ -551,7 +551,7 @@ def run(a) -> dict:
 
 def parse(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--source", required=True, help="video file, or camera index (0)")
+    ap.add_argument("--source", required=True, help="video file, camera index (0), or stream URL (http://..., rtsp://...)")
     ap.add_argument("--out", default=str(ROOT / "results" / "pilot_twin" / "run"))
     ap.add_argument("--model", default=str(ROOT / "model" / "yolo11n_multisource.pt"))
     ap.add_argument("--imgsz", type=int, default=320)

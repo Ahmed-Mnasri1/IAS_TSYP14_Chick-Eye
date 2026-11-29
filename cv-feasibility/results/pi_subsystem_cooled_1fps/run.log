@@ -1,0 +1,331 @@
+Live ingest (paced video replay): 25.000 source FPS, 1.000 inference FPS, imgsz=480, duration=600.0s.
+Loading model: model/yolo11n_multisource_480_ncnn_model
+Loading model/yolo11n_multisource_480_ncnn_model for NCNN inference...
+t=   0.96s frame=    24 detections=   7 inference= 8855.1ms age=0.06s temp=56.478
+t=   9.96s frame=   249 detections=   7 inference= 1317.6ms age=0.03s temp=57.939
+t=  11.96s frame=   299 detections=   7 inference= 1187.6ms age=0.05s temp=57.452
+t=  13.96s frame=   349 detections=   7 inference= 1260.8ms age=0.04s temp=57.452
+t=  15.96s frame=   399 detections=   7 inference= 1307.0ms age=0.05s temp=58.426
+t=  17.96s frame=   449 detections=   8 inference= 1103.8ms age=0.04s temp=58.426
+t=  19.96s frame=   499 detections=   8 inference= 1272.2ms age=0.05s temp=57.939
+t=  21.96s frame=   549 detections=   7 inference= 1325.9ms age=0.04s temp=57.939
+t=  23.96s frame=   599 detections=   7 inference= 1357.2ms age=0.05s temp=58.913
+t=  25.96s frame=   649 detections=   7 inference= 1159.3ms age=0.04s temp=57.939
+t=  27.96s frame=   699 detections=   7 inference= 1032.7ms age=0.04s temp=57.452
+t=  29.96s frame=   749 detections=   9 inference= 1378.0ms age=0.04s temp=59.4
+t=  31.96s frame=   799 detections=   9 inference= 1506.6ms age=0.04s temp=58.913
+t=  33.96s frame=   849 detections=   8 inference= 1234.9ms age=0.05s temp=59.4
+t=  35.96s frame=   899 detections=   8 inference= 1102.5ms age=0.04s temp=58.426
+t=  38.00s frame=   950 detections=   8 inference= 1172.2ms age=0.02s temp=59.4
+t=  39.96s frame=   999 detections=   8 inference= 1190.5ms age=0.05s temp=59.4
+t=  41.96s frame=  1049 detections=   8 inference= 1401.4ms age=0.05s temp=59.4
+t=  43.96s frame=  1099 detections=   8 inference= 1282.4ms age=0.05s temp=58.913
+t=  45.96s frame=  1149 detections=   8 inference= 1127.1ms age=0.05s temp=60.861
+t=  47.96s frame=  1199 detections=   8 inference= 1087.5ms age=0.05s temp=57.939
+t=  49.96s frame=  1249 detections=   8 inference= 1232.3ms age=0.04s temp=60.374
+t=  51.96s frame=  1299 detections=   8 inference= 1289.5ms age=0.05s temp=59.887
+t=  53.96s frame=  1349 detections=   6 inference= 1029.2ms age=0.05s temp=59.4
+t=  55.96s frame=  1399 detections=   7 inference= 1003.8ms age=0.04s temp=59.887
+t=  57.96s frame=  1449 detections=   7 inference= 1257.9ms age=0.05s temp=59.4
+EXPORT {"forced": true, "wall_s": 61.10563115700097, "seconds": 0.1726570909995644, "frames_arrived_during_export": 5, "playable": true, "bytes": 137177, "clip_seconds": 5.0, "path": "results/pi_subsystem_cooled_1fps/clips/incident_track_42_isolated_bird_1795980417.mp4"}
+t=  59.96s frame=  1499 detections=   7 inference= 1099.5ms age=0.05s temp=59.887
+t=  61.96s frame=  1549 detections=   7 inference= 1440.2ms age=0.06s temp=60.374
+t=  63.96s frame=  1599 detections=   9 inference= 1263.6ms age=0.05s temp=58.913
+t=  65.96s frame=  1649 detections=   8 inference= 1059.5ms age=0.05s temp=60.374
+t=  67.96s frame=  1699 detections=   8 inference= 1271.6ms age=0.04s temp=59.4
+t=  69.96s frame=  1749 detections=   8 inference= 1149.4ms age=0.05s temp=60.374
+t=  71.96s frame=  1799 detections=   8 inference= 1081.0ms age=0.05s temp=58.913
+t=  73.96s frame=  1849 detections=   8 inference= 1062.6ms age=0.05s temp=60.374
+t=  75.96s frame=  1899 detections=   8 inference= 1323.7ms age=0.04s temp=60.374
+t=  77.96s frame=  1949 detections=   8 inference= 1335.6ms age=0.05s temp=60.374
+t=  79.96s frame=  1999 detections=   9 inference= 1120.9ms age=0.04s temp=60.374
+t=  81.96s frame=  2049 detections=   9 inference= 1106.0ms age=0.04s temp=59.887
+t=  83.96s frame=  2099 detections=   9 inference= 1031.4ms age=0.05s temp=60.374
+t=  85.96s frame=  2149 detections=   8 inference= 1310.2ms age=0.05s temp=58.913
+t=  87.96s frame=  2199 detections=   8 inference= 1107.8ms age=0.05s temp=59.4
+t=  90.00s frame=  2250 detections=   9 inference= 1233.1ms age=0.03s temp=60.374
+t=  91.96s frame=  2299 detections=   8 inference= 1071.2ms age=0.04s temp=60.374
+t=  93.96s frame=  2349 detections=   9 inference= 1222.7ms age=0.05s temp=60.861
+t=  95.96s frame=  2399 detections=   8 inference= 1044.6ms age=0.04s temp=59.887
+t=  97.96s frame=  2449 detections=   8 inference= 1103.3ms age=0.04s temp=59.4
+t=  99.96s frame=  2499 detections=   8 inference= 1284.6ms age=0.04s temp=60.374
+t= 101.96s frame=  2549 detections=   7 inference= 1096.6ms age=0.04s temp=59.887
+t= 103.96s frame=  2599 detections=   8 inference= 1034.6ms age=0.04s temp=60.861
+t= 105.96s frame=  2649 detections=   8 inference= 1179.5ms age=0.05s temp=59.887
+t= 107.96s frame=  2699 detections=   9 inference= 1222.2ms age=0.05s temp=60.861
+t= 109.96s frame=  2749 detections=   9 inference= 1530.8ms age=0.05s temp=59.887
+t= 111.96s frame=  2799 detections=   7 inference= 1101.2ms age=0.04s temp=61.348
+t= 113.96s frame=  2849 detections=   7 inference= 1065.3ms age=0.04s temp=60.861
+t= 115.96s frame=  2899 detections=   7 inference= 1478.3ms age=0.05s temp=61.348
+t= 117.96s frame=  2949 detections=   7 inference= 1072.7ms age=0.04s temp=60.861
+t= 119.96s frame=  2999 detections=   7 inference= 1434.7ms age=0.05s temp=60.374
+t= 121.96s frame=  3049 detections=   7 inference= 1312.6ms age=0.05s temp=61.348
+t= 123.96s frame=  3099 detections=   7 inference= 1225.7ms age=0.05s temp=61.348
+t= 125.96s frame=  3149 detections=   7 inference= 1263.2ms age=0.04s temp=60.861
+t= 127.96s frame=  3199 detections=   7 inference= 1055.4ms age=0.05s temp=59.887
+t= 129.96s frame=  3249 detections=   7 inference= 1303.4ms age=0.04s temp=59.887
+t= 131.96s frame=  3299 detections=   7 inference= 1296.2ms age=0.05s temp=60.861
+t= 133.96s frame=  3349 detections=   7 inference= 1000.0ms age=0.04s temp=60.861
+t= 135.96s frame=  3399 detections=   8 inference= 1133.0ms age=0.05s temp=60.374
+t= 137.96s frame=  3449 detections=   8 inference= 1155.5ms age=0.04s temp=60.374
+t= 139.96s frame=  3499 detections=  10 inference= 1280.0ms age=0.04s temp=60.374
+t= 141.96s frame=  3549 detections=   8 inference= 1357.3ms age=0.05s temp=61.348
+t= 143.96s frame=  3599 detections=   9 inference= 1081.2ms age=0.04s temp=61.835
+t= 145.96s frame=  3649 detections=  10 inference= 1300.0ms age=0.04s temp=61.348
+t= 147.96s frame=  3699 detections=  10 inference= 1251.4ms age=0.06s temp=62.322
+t= 149.96s frame=  3749 detections=  10 inference= 1279.4ms age=0.04s temp=61.348
+t= 151.96s frame=  3799 detections=  10 inference= 1414.9ms age=0.05s temp=61.348
+t= 153.96s frame=  3849 detections=  10 inference= 1265.2ms age=0.04s temp=61.348
+t= 155.96s frame=  3899 detections=  10 inference= 1105.0ms age=0.05s temp=60.374
+t= 157.96s frame=  3949 detections=  10 inference= 1339.0ms age=0.04s temp=60.861
+t= 159.96s frame=  3999 detections=  10 inference=  998.0ms age=0.04s temp=61.835
+t= 161.96s frame=  4049 detections=  10 inference= 1341.8ms age=0.05s temp=61.835
+t= 163.96s frame=  4099 detections=   9 inference= 1266.7ms age=0.05s temp=60.861
+t= 165.96s frame=  4149 detections=  10 inference= 1028.5ms age=0.04s temp=60.861
+t= 167.96s frame=  4199 detections=  10 inference= 1266.4ms age=0.05s temp=61.835
+t= 169.96s frame=  4249 detections=   8 inference= 1191.3ms age=0.04s temp=61.348
+t= 171.96s frame=  4299 detections=   8 inference= 1152.1ms age=0.04s temp=60.861
+t= 173.96s frame=  4349 detections=   9 inference= 1260.4ms age=0.04s temp=61.348
+t= 175.96s frame=  4399 detections=  10 inference= 1308.1ms age=0.05s temp=61.348
+t= 177.96s frame=  4449 detections=  10 inference= 1186.5ms age=0.04s temp=61.835
+t= 180.00s frame=  4500 detections=   9 inference= 1217.1ms age=0.02s temp=59.887
+t= 181.96s frame=  4549 detections=  10 inference= 1012.7ms age=0.05s temp=62.322
+t= 183.96s frame=  4599 detections=  10 inference= 1029.7ms age=0.05s temp=60.861
+t= 185.96s frame=  4649 detections=  10 inference= 1188.6ms age=0.04s temp=61.348
+t= 187.96s frame=  4699 detections=  10 inference= 1063.8ms age=0.04s temp=60.861
+t= 189.96s frame=  4749 detections=   9 inference= 1121.1ms age=0.05s temp=61.348
+t= 191.96s frame=  4799 detections=  10 inference= 1113.0ms age=0.06s temp=61.348
+t= 193.96s frame=  4849 detections=  10 inference= 1319.4ms age=0.05s temp=60.374
+t= 195.96s frame=  4899 detections=  10 inference= 1309.5ms age=0.06s temp=61.348
+t= 197.96s frame=  4949 detections=  10 inference= 1200.0ms age=0.05s temp=61.835
+t= 199.96s frame=  4999 detections=  10 inference= 1271.8ms age=0.05s temp=61.835
+t= 201.96s frame=  5049 detections=  10 inference= 1094.5ms age=0.04s temp=61.835
+t= 203.96s frame=  5099 detections=   9 inference= 1091.5ms age=0.04s temp=62.322
+t= 205.96s frame=  5149 detections=   9 inference= 1280.2ms age=0.05s temp=62.809
+t= 207.96s frame=  5199 detections=   9 inference= 1306.9ms age=0.05s temp=61.835
+t= 209.96s frame=  5249 detections=  10 inference= 1277.5ms age=0.05s temp=62.322
+t= 211.96s frame=  5299 detections=  10 inference= 1251.2ms age=0.04s temp=61.835
+t= 213.96s frame=  5349 detections=   9 inference= 1301.1ms age=0.05s temp=60.861
+t= 215.96s frame=  5399 detections=   8 inference= 1305.6ms age=0.05s temp=60.861
+t= 217.96s frame=  5449 detections=   8 inference= 1296.5ms age=0.05s temp=61.835
+t= 219.96s frame=  5499 detections=   8 inference= 1335.9ms age=0.05s temp=61.348
+t= 221.96s frame=  5549 detections=   8 inference= 1116.9ms age=0.05s temp=60.861
+t= 223.96s frame=  5599 detections=   8 inference= 1021.0ms age=0.05s temp=61.835
+t= 225.96s frame=  5649 detections=   7 inference=  987.8ms age=0.05s temp=61.835
+t= 227.00s frame=  5675 detections=   8 inference= 1267.9ms age=0.04s temp=61.348
+t= 229.00s frame=  5725 detections=   8 inference= 1014.1ms age=0.02s temp=62.322
+t= 230.96s frame=  5774 detections=   8 inference= 1178.2ms age=0.05s temp=62.322
+t= 233.00s frame=  5825 detections=   9 inference= 1060.8ms age=0.01s temp=62.322
+t= 234.96s frame=  5874 detections=   8 inference= 1083.5ms age=0.05s temp=62.322
+t= 236.96s frame=  5924 detections=   8 inference= 1295.0ms age=0.05s temp=61.348
+t= 238.96s frame=  5974 detections=   8 inference= 1406.2ms age=0.05s temp=62.322
+t= 240.96s frame=  6024 detections=   8 inference= 1073.9ms age=0.05s temp=60.861
+t= 242.96s frame=  6074 detections=   8 inference= 1053.0ms age=0.06s temp=62.322
+t= 244.96s frame=  6124 detections=   9 inference= 1296.9ms age=0.05s temp=61.835
+t= 246.96s frame=  6174 detections=   9 inference= 1038.3ms age=0.05s temp=61.835
+t= 248.96s frame=  6224 detections=  10 inference= 1188.2ms age=0.05s temp=62.809
+t= 250.96s frame=  6274 detections=   8 inference= 1222.7ms age=0.06s temp=61.835
+t= 252.96s frame=  6324 detections=   9 inference= 1106.1ms age=0.05s temp=61.835
+t= 254.96s frame=  6374 detections=  10 inference= 1212.6ms age=0.05s temp=62.322
+EXPORT {"forced": false, "wall_s": 258.0733197690006, "seconds": 0.11518435700054397, "frames_arrived_during_export": 2, "playable": true, "bytes": 121230, "clip_seconds": 5.0, "path": "results/pi_subsystem_cooled_1fps/clips/incident_track_3_inactive_1795980614.mp4"}
+t= 256.96s frame=  6424 detections=  10 inference= 1067.2ms age=0.05s temp=61.835
+t= 258.96s frame=  6474 detections=  10 inference= 1116.5ms age=0.05s temp=60.861
+t= 260.96s frame=  6524 detections=  10 inference= 1250.5ms age=0.05s temp=61.348
+t= 262.96s frame=  6574 detections=  10 inference= 1320.9ms age=0.05s temp=62.322
+t= 264.96s frame=  6624 detections=  10 inference= 1322.1ms age=0.05s temp=61.835
+t= 266.96s frame=  6674 detections=  10 inference= 1066.0ms age=0.05s temp=61.835
+t= 268.96s frame=  6724 detections=  10 inference= 1159.6ms age=0.05s temp=61.348
+t= 270.96s frame=  6774 detections=  10 inference= 1148.9ms age=0.05s temp=61.835
+t= 272.96s frame=  6824 detections=  10 inference= 1330.2ms age=0.06s temp=61.835
+t= 274.96s frame=  6874 detections=   9 inference= 1217.6ms age=0.05s temp=61.348
+t= 276.96s frame=  6924 detections=   9 inference= 1384.9ms age=0.05s temp=62.322
+t= 278.96s frame=  6974 detections=   9 inference= 1177.2ms age=0.06s temp=60.861
+t= 280.96s frame=  7024 detections=   9 inference= 1209.4ms age=0.05s temp=62.322
+t= 282.96s frame=  7074 detections=  10 inference= 1066.5ms age=0.04s temp=61.835
+t= 284.96s frame=  7124 detections=   8 inference= 1265.6ms age=0.05s temp=62.322
+t= 286.96s frame=  7174 detections=   9 inference= 1350.4ms age=0.05s temp=61.835
+t= 288.96s frame=  7224 detections=   9 inference= 1204.6ms age=0.05s temp=61.835
+t= 290.96s frame=  7274 detections=   8 inference= 1276.8ms age=0.06s temp=61.348
+t= 293.00s frame=  7325 detections=   9 inference= 1095.7ms age=0.02s temp=61.835
+t= 294.96s frame=  7374 detections=   9 inference= 1119.9ms age=0.04s temp=62.322
+t= 296.96s frame=  7424 detections=   9 inference= 1295.9ms age=0.05s temp=61.835
+t= 298.96s frame=  7474 detections=   7 inference= 1090.7ms age=0.05s temp=61.835
+t= 300.96s frame=  7524 detections=   7 inference= 1327.9ms age=0.05s temp=61.348
+t= 302.96s frame=  7574 detections=   7 inference= 1098.5ms age=0.05s temp=61.835
+t= 304.96s frame=  7624 detections=   9 inference= 1117.7ms age=0.05s temp=61.835
+t= 306.96s frame=  7674 detections=   9 inference= 1313.8ms age=0.05s temp=61.835
+t= 308.96s frame=  7724 detections=   9 inference= 1317.9ms age=0.05s temp=62.322
+t= 310.96s frame=  7774 detections=  10 inference= 1183.6ms age=0.06s temp=62.322
+t= 312.96s frame=  7824 detections=  10 inference= 1140.4ms age=0.05s temp=62.322
+t= 314.96s frame=  7874 detections=  10 inference= 1088.9ms age=0.05s temp=61.835
+t= 316.96s frame=  7924 detections=  10 inference= 1326.0ms age=0.05s temp=61.348
+t= 318.96s frame=  7974 detections=   9 inference= 1346.6ms age=0.05s temp=62.322
+t= 320.96s frame=  8024 detections=  11 inference= 1368.2ms age=0.05s temp=61.835
+t= 322.96s frame=  8074 detections=  11 inference= 1270.1ms age=0.05s temp=62.322
+t= 324.96s frame=  8124 detections=  10 inference= 1295.9ms age=0.05s temp=61.835
+t= 326.96s frame=  8174 detections=   9 inference= 1258.8ms age=0.05s temp=62.322
+t= 328.96s frame=  8224 detections=  10 inference= 1053.6ms age=0.05s temp=62.322
+t= 330.96s frame=  8274 detections=  10 inference= 1210.8ms age=0.05s temp=63.296
+t= 332.96s frame=  8324 detections=  11 inference= 1276.9ms age=0.05s temp=62.322
+t= 334.96s frame=  8374 detections=  10 inference= 1190.9ms age=0.05s temp=61.835
+t= 336.96s frame=  8424 detections=  11 inference= 1234.0ms age=0.05s temp=61.835
+t= 338.96s frame=  8474 detections=  11 inference= 1239.5ms age=0.05s temp=62.322
+t= 340.96s frame=  8524 detections=  10 inference= 1268.2ms age=0.05s temp=61.835
+t= 342.96s frame=  8574 detections=  10 inference= 1428.2ms age=0.04s temp=62.322
+t= 344.96s frame=  8624 detections=  10 inference= 1170.1ms age=0.05s temp=62.322
+t= 346.96s frame=  8674 detections=  11 inference= 1465.9ms age=0.05s temp=62.809
+t= 348.96s frame=  8724 detections=  11 inference= 1531.2ms age=0.05s temp=61.835
+t= 351.00s frame=  8775 detections=  11 inference= 1369.8ms age=0.02s temp=61.835
+t= 352.96s frame=  8824 detections=  11 inference= 1159.5ms age=0.05s temp=61.348
+t= 354.96s frame=  8874 detections=  11 inference= 1138.7ms age=0.06s temp=62.322
+t= 356.96s frame=  8924 detections=  11 inference= 1094.0ms age=0.05s temp=61.835
+t= 358.96s frame=  8974 detections=  11 inference= 1096.3ms age=0.05s temp=62.809
+t= 360.96s frame=  9024 detections=  11 inference= 1332.1ms age=0.05s temp=62.809
+t= 362.96s frame=  9074 detections=  10 inference= 1284.4ms age=0.05s temp=61.835
+t= 364.96s frame=  9124 detections=  11 inference= 1275.5ms age=0.05s temp=62.322
+t= 366.96s frame=  9174 detections=  11 inference= 1105.7ms age=0.05s temp=61.835
+t= 368.96s frame=  9224 detections=  10 inference= 1416.2ms age=0.05s temp=62.809
+t= 370.96s frame=  9274 detections=  11 inference= 1352.7ms age=0.05s temp=62.809
+t= 372.96s frame=  9324 detections=  11 inference= 1277.1ms age=0.05s temp=62.322
+t= 374.96s frame=  9374 detections=  10 inference= 1310.0ms age=0.05s temp=61.835
+t= 376.96s frame=  9424 detections=  10 inference= 1142.3ms age=0.05s temp=62.322
+t= 378.96s frame=  9474 detections=  10 inference= 1241.3ms age=0.05s temp=62.809
+t= 380.96s frame=  9524 detections=  10 inference= 1295.1ms age=0.05s temp=63.296
+t= 382.96s frame=  9574 detections=  10 inference= 1112.8ms age=0.05s temp=62.809
+t= 384.96s frame=  9624 detections=   9 inference= 1348.5ms age=0.05s temp=62.322
+t= 386.96s frame=  9674 detections=  10 inference= 1305.9ms age=0.05s temp=61.348
+t= 388.96s frame=  9724 detections=  10 inference= 1314.3ms age=0.04s temp=62.809
+t= 390.96s frame=  9774 detections=  10 inference= 1196.4ms age=0.05s temp=61.348
+t= 392.96s frame=  9824 detections=  10 inference= 1089.4ms age=0.05s temp=63.296
+t= 394.96s frame=  9874 detections=  10 inference= 1352.2ms age=0.05s temp=62.322
+t= 396.96s frame=  9924 detections=   9 inference= 1308.3ms age=0.05s temp=62.322
+t= 398.96s frame=  9974 detections=  10 inference= 1143.2ms age=0.05s temp=62.322
+t= 400.96s frame= 10024 detections=  10 inference= 1325.1ms age=0.05s temp=62.322
+t= 402.96s frame= 10074 detections=  10 inference= 1206.9ms age=0.05s temp=61.835
+t= 404.96s frame= 10124 detections=  10 inference= 1110.3ms age=0.05s temp=62.809
+t= 406.96s frame= 10174 detections=  10 inference= 1082.5ms age=0.05s temp=62.322
+t= 408.96s frame= 10224 detections=  10 inference= 1268.0ms age=0.05s temp=62.322
+t= 410.96s frame= 10274 detections=  10 inference= 1351.5ms age=0.04s temp=61.835
+t= 413.00s frame= 10325 detections=  10 inference= 1381.0ms age=0.01s temp=62.322
+t= 414.96s frame= 10374 detections=  10 inference= 1477.7ms age=0.05s temp=62.322
+t= 416.96s frame= 10424 detections=  10 inference= 1329.8ms age=0.05s temp=63.296
+t= 418.96s frame= 10474 detections=  11 inference= 1019.9ms age=0.05s temp=62.809
+t= 420.96s frame= 10524 detections=  11 inference= 1354.4ms age=0.05s temp=62.322
+t= 422.96s frame= 10574 detections=  11 inference= 1364.0ms age=0.04s temp=62.322
+t= 425.00s frame= 10625 detections=  11 inference= 1098.0ms age=0.01s temp=62.322
+t= 426.96s frame= 10674 detections=  11 inference= 1179.7ms age=0.05s temp=62.322
+t= 428.96s frame= 10724 detections=  11 inference= 1029.4ms age=0.05s temp=61.835
+t= 430.96s frame= 10774 detections=  10 inference= 1066.0ms age=0.05s temp=61.835
+t= 432.96s frame= 10824 detections=  10 inference= 1214.6ms age=0.05s temp=61.348
+t= 434.96s frame= 10874 detections=  10 inference= 1348.6ms age=0.04s temp=62.809
+t= 436.96s frame= 10924 detections=  10 inference= 1309.8ms age=0.05s temp=62.809
+t= 438.96s frame= 10974 detections=  10 inference= 1370.3ms age=0.05s temp=61.835
+t= 440.96s frame= 11024 detections=  10 inference= 1361.1ms age=0.04s temp=62.322
+t= 442.96s frame= 11074 detections=  11 inference= 1111.9ms age=0.04s temp=61.835
+t= 444.96s frame= 11124 detections=  10 inference= 1130.8ms age=0.04s temp=62.322
+t= 446.96s frame= 11174 detections=  10 inference= 1063.0ms age=0.05s temp=60.861
+t= 448.96s frame= 11224 detections=  10 inference= 1239.4ms age=0.05s temp=62.809
+t= 450.96s frame= 11274 detections=  11 inference= 1413.9ms age=0.05s temp=62.322
+t= 452.96s frame= 11324 detections=  11 inference= 1396.4ms age=0.05s temp=62.322
+t= 454.96s frame= 11374 detections=  11 inference= 1376.1ms age=0.05s temp=62.322
+t= 456.96s frame= 11424 detections=  11 inference= 1308.7ms age=0.05s temp=62.322
+t= 459.00s frame= 11475 detections=  11 inference= 1365.4ms age=0.01s temp=61.835
+t= 460.96s frame= 11524 detections=  10 inference= 1103.0ms age=0.05s temp=63.296
+t= 462.96s frame= 11574 detections=  11 inference= 1147.8ms age=0.05s temp=61.835
+t= 464.96s frame= 11624 detections=  11 inference= 1349.8ms age=0.04s temp=63.783
+t= 466.96s frame= 11674 detections=  10 inference= 1112.0ms age=0.05s temp=62.322
+t= 468.96s frame= 11724 detections=  11 inference= 1263.8ms age=0.05s temp=62.322
+t= 470.96s frame= 11774 detections=  11 inference= 1548.3ms age=0.05s temp=62.809
+t= 472.96s frame= 11824 detections=  11 inference= 1297.4ms age=0.05s temp=62.809
+t= 474.96s frame= 11874 detections=  10 inference= 1124.7ms age=0.05s temp=61.835
+t= 476.96s frame= 11924 detections=  11 inference= 1130.9ms age=0.05s temp=62.322
+t= 478.96s frame= 11974 detections=  10 inference= 1092.9ms age=0.05s temp=63.296
+t= 480.96s frame= 12024 detections=  11 inference= 1285.1ms age=0.05s temp=62.322
+t= 482.96s frame= 12074 detections=  11 inference= 1240.1ms age=0.05s temp=62.809
+t= 484.96s frame= 12124 detections=  11 inference= 1313.9ms age=0.05s temp=62.809
+t= 486.96s frame= 12174 detections=  11 inference= 1518.2ms age=0.05s temp=61.835
+t= 488.96s frame= 12224 detections=  11 inference= 1252.2ms age=0.05s temp=62.322
+t= 490.96s frame= 12274 detections=  10 inference= 1296.5ms age=0.05s temp=61.835
+t= 492.96s frame= 12324 detections=  11 inference= 1063.3ms age=0.04s temp=62.322
+t= 494.96s frame= 12374 detections=  10 inference= 1328.6ms age=0.05s temp=63.296
+t= 496.96s frame= 12424 detections=  10 inference= 1174.8ms age=0.05s temp=62.322
+t= 498.96s frame= 12474 detections=  11 inference= 1107.8ms age=0.05s temp=62.809
+t= 500.96s frame= 12524 detections=  11 inference= 1267.0ms age=0.05s temp=63.296
+t= 503.00s frame= 12575 detections=   9 inference= 1302.7ms age=0.01s temp=62.809
+t= 504.96s frame= 12624 detections=   9 inference= 1500.1ms age=0.05s temp=63.296
+t= 506.96s frame= 12674 detections=  10 inference= 1300.2ms age=0.05s temp=62.322
+t= 508.96s frame= 12724 detections=   9 inference= 1114.0ms age=0.05s temp=62.322
+t= 510.96s frame= 12774 detections=  10 inference= 1275.5ms age=0.05s temp=62.809
+t= 512.96s frame= 12824 detections=  10 inference= 1327.6ms age=0.06s temp=61.348
+t= 514.96s frame= 12874 detections=  10 inference= 1262.4ms age=0.05s temp=62.809
+t= 516.96s frame= 12924 detections=  10 inference= 1367.6ms age=0.05s temp=61.835
+t= 518.96s frame= 12974 detections=  11 inference= 1244.4ms age=0.05s temp=61.835
+t= 520.96s frame= 13024 detections=  10 inference= 1146.2ms age=0.04s temp=62.322
+t= 522.96s frame= 13074 detections=  11 inference= 1288.5ms age=0.05s temp=62.322
+t= 524.96s frame= 13124 detections=  11 inference= 1388.7ms age=0.05s temp=62.809
+t= 526.96s frame= 13174 detections=  11 inference= 1088.4ms age=0.05s temp=63.296
+t= 529.00s frame= 13225 detections=  11 inference= 1141.5ms age=0.01s temp=62.322
+t= 530.96s frame= 13274 detections=  10 inference= 1308.1ms age=0.05s temp=62.322
+t= 532.96s frame= 13324 detections=  11 inference= 1319.8ms age=0.05s temp=63.296
+t= 534.96s frame= 13374 detections=  10 inference= 1447.9ms age=0.05s temp=62.809
+t= 536.96s frame= 13424 detections=  10 inference= 1231.2ms age=0.05s temp=61.348
+t= 538.96s frame= 13474 detections=  11 inference= 1223.9ms age=0.05s temp=62.322
+t= 540.96s frame= 13524 detections=  11 inference= 1250.9ms age=0.05s temp=63.296
+t= 542.96s frame= 13574 detections=  10 inference= 1511.4ms age=0.05s temp=62.322
+t= 544.96s frame= 13624 detections=  11 inference= 1277.2ms age=0.05s temp=61.835
+t= 547.00s frame= 13675 detections=  10 inference= 1153.8ms age=0.01s temp=62.322
+t= 549.00s frame= 13725 detections=  11 inference= 1194.6ms age=0.01s temp=62.809
+t= 550.96s frame= 13774 detections=  11 inference= 1522.6ms age=0.05s temp=62.809
+t= 552.96s frame= 13824 detections=  10 inference= 1335.2ms age=0.05s temp=61.835
+t= 555.00s frame= 13875 detections=   9 inference= 1189.0ms age=0.01s temp=61.835
+t= 556.96s frame= 13924 detections=   9 inference= 1375.6ms age=0.04s temp=62.809
+t= 558.96s frame= 13974 detections=  10 inference= 1590.3ms age=0.05s temp=62.809
+t= 560.96s frame= 14024 detections=  10 inference= 1141.4ms age=0.05s temp=61.348
+t= 562.96s frame= 14074 detections=  10 inference= 1334.9ms age=0.05s temp=62.809
+t= 564.96s frame= 14124 detections=  10 inference= 1344.8ms age=0.05s temp=61.835
+t= 566.96s frame= 14174 detections=   9 inference= 1304.3ms age=0.05s temp=63.296
+t= 568.96s frame= 14224 detections=  10 inference= 1352.7ms age=0.05s temp=62.322
+t= 570.96s frame= 14274 detections=  10 inference= 1084.4ms age=0.05s temp=62.809
+t= 572.96s frame= 14324 detections=  10 inference= 1065.1ms age=0.05s temp=62.809
+t= 574.96s frame= 14374 detections=  11 inference= 1346.9ms age=0.05s temp=62.809
+t= 576.96s frame= 14424 detections=  10 inference= 1349.0ms age=0.05s temp=62.322
+t= 578.96s frame= 14474 detections=  11 inference= 1347.4ms age=0.05s temp=62.322
+t= 581.00s frame= 14525 detections=  10 inference= 1193.4ms age=0.01s temp=61.835
+t= 582.96s frame= 14574 detections=  10 inference= 1082.4ms age=0.05s temp=61.835
+t= 584.96s frame= 14624 detections=  11 inference= 1271.6ms age=0.05s temp=61.835
+t= 586.96s frame= 14674 detections=  11 inference= 1212.9ms age=0.05s temp=61.835
+t= 588.96s frame= 14724 detections=  11 inference= 1311.6ms age=0.05s temp=62.322
+t= 591.00s frame= 14775 detections=  10 inference= 1252.7ms age=0.02s temp=61.348
+t= 592.96s frame= 14824 detections=  10 inference= 1112.7ms age=0.04s temp=63.296
+t= 594.96s frame= 14874 detections=  10 inference= 1619.2ms age=0.05s temp=62.809
+t= 596.96s frame= 14924 detections=  10 inference= 1110.6ms age=0.05s temp=63.296
+t= 598.96s frame= 14974 detections=   9 inference= 1084.5ms age=0.05s temp=63.296
+t= 600.00s frame= 15000 detections=  10 inference=  382.7ms age=0.95s temp=62.322
+{
+  "mode": "paced_video_latest_frame",
+  "source_video": "heldout/055_angled_10min.mp4",
+  "is_live_stream": false,
+  "loop_enabled": false,
+  "model": "model/yolo11n_multisource_480_ncnn_model",
+  "source_fps": 25.0,
+  "requested_sample_fps": 1.0,
+  "imgsz": 480,
+  "confidence": 0.35,
+  "tracking_enabled": true,
+  "source_video_seconds_reached": 600.0,
+  "wall_seconds": 602.004,
+  "real_time_factor": 1.003,
+  "capture_frames_read": 15001,
+  "inference_frames_processed": 298,
+  "sample_slots_missed": 303,
+  "source_frames_not_inferred_between_samples": 14679,
+  "detections_median_per_frame": 10.0,
+  "inference_ms_median": 1250.7,
+  "inference_ms_p90": 1375.6,
+  "capture_age_s_p90": 0.05,
+  "thermal_pause_s": 0.0,
+  "throttled_flags": "throttled=0x0",
+  "capture_error": null,
+  "interrupted": false,
+  "accuracy_note": "Detection counts are not accuracy metrics; this replay has no ground-truth labels."
+}

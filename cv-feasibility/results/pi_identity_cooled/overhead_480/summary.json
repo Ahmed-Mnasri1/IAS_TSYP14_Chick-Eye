@@ -1,0 +1,17 @@
+{
+ "video": "heldout/091_3_32_1920_008_0_10.mp4",
+ "model": "model/yolo11n_multisource_480_ncnn_model",
+ "imgsz": 480,
+ "tracker": "bytetrack.yaml",
+ "conf": 0.35,
+ "video_frames": 15000,
+ "video_s": 600.0,
+ "wall_s": 600.6,
+ "updates": 515,
+ "achieved_tracking_fps": 0.86,
+ "update_ms_median": 1170.8,
+ "update_ms_p90": 1286.5,
+ "distinct_track_ids": 35,
+ "peak_temp_c": 66.218,
+ "throttled": "throttled=0x0"
+}
