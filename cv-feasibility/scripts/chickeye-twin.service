@@ -1,0 +1,19 @@
+# Per-bird pipeline at boot, as a user service (no root needed; lingering keeps it running without a login).
+# Install on the Pi:
+#   loginctl enable-linger $USER
+#   mkdir -p ~/.config/systemd/user && cp scripts/chickeye-twin.service ~/.config/systemd/user/
+#   systemctl --user daemon-reload && systemctl --user enable --now chickeye-twin
+# Logs: journalctl --user -u chickeye-twin; results in ~/chickeye/results/service/<start time>/
+[Unit]
+Description=Chick-Eye per-bird twin (pilot_twin.py on the pen camera)
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/chickeye
+ExecStart=/bin/sh %h/chickeye/scripts/chickeye_twin_service.sh
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=default.target

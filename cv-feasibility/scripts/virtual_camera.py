@@ -1,7 +1,9 @@
 """Serve a video file as a live MJPEG network camera, like a cheap IP camera (for tests without a camera).
 
 Frames are sent at the video's own frame rate and the file loops, so a client that falls behind loses
-frames exactly as with a real camera. Any OpenCV client reads it: cv2.VideoCapture("http://HOST:PORT/stream.mjpg").
+frames exactly as with a real camera. Faults can be injected, to test a client's recovery:
+    GET /control?drop=30     the camera "reboots": open streams are closed and new ones refused for 30 s
+    GET /control?freeze=30   the camera hangs: connections stay open but no frame is sent for 30 s Any OpenCV client reads it: cv2.VideoCapture("http://HOST:PORT/stream.mjpg").
 
     python cv-feasibility/scripts/virtual_camera.py VIDEO --port 8090 [--width 1280] [--quality 80] [--fps 12.5]
 """
@@ -15,6 +17,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import cv2
 
 latest = {"jpg": None, "n": 0}
+fault = {"down_until": 0.0, "freeze_until": 0.0}
 cond = threading.Condition()
 
 
@@ -47,6 +50,20 @@ def producer(path: str, width: int | None, quality: int, loop: bool, out_fps: fl
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
+        if self.path.startswith("/control"):
+            from urllib.parse import parse_qs, urlparse
+            q = parse_qs(urlparse(self.path).query)
+            for k in ("drop", "freeze"):
+                if k in q:
+                    fault[("down" if k == "drop" else "freeze") + "_until"] = time.time() + float(q[k][0])
+                    print(f"{time.strftime('%H:%M:%S')} fault {k} {q[k][0]} s", flush=True)
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b"ok\n")
+            return
+        if time.time() < fault["down_until"]:
+            self.close_connection = True                  # camera down: refuse
+            return
         if not self.path.startswith("/stream"):
             self.send_error(404)
             return
@@ -56,12 +73,17 @@ class Handler(BaseHTTPRequestHandler):
         seen = 0
         try:
             while True:
+                if time.time() < fault["down_until"]:
+                    break                                 # camera reboots: drop the connection
+                if time.time() < fault["freeze_until"]:
+                    time.sleep(0.05)                      # camera hangs: connection open, nothing sent
+                    continue
                 with cond:
                     cond.wait_for(lambda: latest["n"] != seen, timeout=5)
                     jpg, seen = latest["jpg"], latest["n"]
                 self.wfile.write(b"--frame\r\nContent-Type: image/jpeg\r\nContent-Length: "
                                  + str(len(jpg)).encode() + b"\r\n\r\n" + jpg + b"\r\n")
-        except (BrokenPipeError, ConnectionResetError):
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
             pass
 
     def log_message(self, *args):

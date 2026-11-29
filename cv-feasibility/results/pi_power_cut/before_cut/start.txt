@@ -1,0 +1,2 @@
+2026-11-30T00:15:14+01:00 boot, uptime 6511.29 s
+2026-11-30T00:15:17+01:00 camera reachable after 0 s

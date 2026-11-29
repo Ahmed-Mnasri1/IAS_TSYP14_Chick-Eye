@@ -1,0 +1,31 @@
+Loading model/yolo11n_multisource_480_ncnn_model for NCNN inference...
+[http @ 0x19c36060] Stream ends prematurely at 205368700, should be 18446744073709551615
+{
+ "source": "http://192.168.137.1:8091/stream.mjpg",
+ "birds": [
+  "red",
+  "yellow",
+  "green",
+  "blue",
+  "purple"
+ ],
+ "samples": 50,
+ "sample_fps": 1.0,
+ "imgsz": 480,
+ "model": "model/yolo11n_multisource_480_ncnn_model",
+ "inference_ms_median": 263.4,
+ "stage_ms_median": {
+  "decode": 15.06,
+  "panting": 58.93,
+  "sample_total": 537.42
+ },
+ "note": "decode is per video frame (every frame is read for the panting buffer); panting is per bird; sample_total is detection + identity + twin + panting + saving, once per sample",
+ "frames_read": 636,
+ "outages": [],
+ "wall_s": 55.4
+}
+red {'seconds_seen': 54.4, 'share_by_state_pct': {'warming_up': 100.0}, 'distance_px': 1219.2, 'distance_m': None, 'median_id_score': 0.281, 'fed_seen': False, 'drank_seen': False}
+yellow {'seconds_seen': 0.0, 'share_by_state_pct': {}, 'distance_px': 0.0, 'distance_m': None, 'median_id_score': None, 'fed_seen': False, 'drank_seen': False}
+green {'seconds_seen': 40.9, 'share_by_state_pct': {'warming_up': 100.0}, 'distance_px': 719.1, 'distance_m': None, 'median_id_score': 0.039, 'fed_seen': False, 'drank_seen': False}
+blue {'seconds_seen': 54.4, 'share_by_state_pct': {'warming_up': 100.0}, 'distance_px': 1494.5, 'distance_m': None, 'median_id_score': 0.209, 'fed_seen': False, 'drank_seen': False}
+purple {'seconds_seen': 54.4, 'share_by_state_pct': {'warming_up': 100.0}, 'distance_px': 1946.1, 'distance_m': None, 'median_id_score': 0.869, 'fed_seen': False, 'drank_seen': False}

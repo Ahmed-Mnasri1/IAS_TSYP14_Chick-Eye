@@ -433,13 +433,28 @@ def run(a) -> dict:
     palette = DEFAULT_PALETTE if not a.palette else json.loads(Path(a.palette).read_text(encoding="utf-8"))
     birds = [b for b in a.birds.split(",") if b in palette]
     src = int(a.source) if str(a.source).isdigit() else a.source
-    cap = cv2.VideoCapture(src)
+    live = isinstance(src, int) or str(src).startswith(("http://", "https://", "rtsp://"))   # camera or network stream
+    net = live and not isinstance(src, int)
+
+    def open_source():
+        if net:   # time out instead of blocking forever when the camera hangs
+            return cv2.VideoCapture(src, cv2.CAP_FFMPEG, [cv2.CAP_PROP_OPEN_TIMEOUT_MSEC, 5000,
+                                                         cv2.CAP_PROP_READ_TIMEOUT_MSEC, 5000])
+        return cv2.VideoCapture(src)
+
+    cap = open_source()
     if not cap.isOpened():
         raise SystemExit(f"cannot open {a.source}")
     fps_in = cap.get(cv2.CAP_PROP_FPS) or 25.0
-    live = isinstance(src, int) or str(src).startswith(("http://", "https://", "rtsp://"))   # camera or network stream
+    outages = []                                   # (lost_at, back_at) wall-clock s, live sources only
     start = (datetime.fromisoformat(a.start.replace("Z", "+00:00")).timestamp() if a.start
              else time.time())
+    # timestamps run on the monotonic clock from the start time: after a cold boot the Pi (no RTC) corrects
+    # its wall clock by minutes once NTP syncs, which must not show up as a jump in durations or speeds
+    mono0 = time.monotonic()
+
+    def clock():
+        return start + time.monotonic() - mono0
     model = YOLO(a.model)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -454,21 +469,56 @@ def run(a) -> dict:
     n_frames = n_samples = 0
     step = max(1, int(round(fps_in / a.sample_fps)))
     infer_ms = []
-    t_wall0 = time.time()
+    t_wall0 = clock()
     scorer = PantingScorer(a.panting_model) if a.panting_model else None
     saver = WindowWriter(Path(a.out).name) if a.save_windows else None
     buffer: deque = deque(maxlen=max(8, int(fps_in * 0.9) + 2))   # last ~0.9 s of frames, for panting
     last_proc = -1e18
     stage_ms = {"decode": [], "panting": [], "save_windows": [], "sample_total": []}
+    status = open(out / "status.csv", "w", encoding="utf-8") if a.status_every else None
+    if status:
+        status.write("wall_s,samples,frames,sample_ms_last_min,temp_c,rss_mib,outages\n")
+    next_status, last_status_n = clock() + (a.status_every or 0), 0
     try:
         while True:
             t_dec = time.perf_counter()
             ok, frame = cap.read()
             stage_ms["decode"].append(1000 * (time.perf_counter() - t_dec))
+            if not ok and live and a.reconnect:
+                lost = clock()
+                print(f"{time.strftime('%H:%M:%S')} source lost, reconnecting", flush=True)
+                cap.release()
+                while True:
+                    if a.max_seconds and clock() - start > a.max_seconds:
+                        break
+                    time.sleep(2)
+                    cap = open_source()
+                    if cap.isOpened():
+                        ok, frame = cap.read()
+                        if ok:
+                            break
+                    cap.release()
+                if ok:
+                    outages.append((round(lost - t_wall0, 1), round(clock() - t_wall0, 1)))
+                    print(f"{time.strftime('%H:%M:%S')} source back after {clock() - lost:.1f} s", flush=True)
+                    buffer.clear()                 # frames from before the gap must not form a panting window
+                    prev_gray = None
             if not ok:
                 break
+            if status and clock() >= next_status:
+                recent = stage_ms["sample_total"][last_status_n:]
+                last_status_n = len(stage_ms["sample_total"])
+                try:
+                    rss = int(next(l for l in open("/proc/self/status") if l.startswith("VmRSS")).split()[1]) / 1024
+                    tc = int(open("/sys/class/thermal/thermal_zone0/temp").read()) / 1000
+                except Exception:
+                    rss = tc = float("nan")
+                status.write(f"{clock() - t_wall0:.0f},{n_samples},{n_frames},"
+                             f"{np.median(recent) if recent else float('nan'):.1f},{tc:.1f},{rss:.0f},{len(outages)}\n")
+                status.flush()
+                next_status = max(next_status + a.status_every, clock())   # no burst of lines after a gap
             n_frames += 1
-            t_frame = time.time() if live else start + (n_frames - 1) / fps_in
+            t_frame = clock() if live else start + (n_frames - 1) / fps_in
             if scorer is not None or saver is not None:
                 buffer.append((t_frame, frame))
             if live:
@@ -530,6 +580,8 @@ def run(a) -> dict:
             n_samples += 1
     finally:
         cap.release()
+        if status:
+            status.close()
         if saver is not None:
             print(f"saved {saver.save(out / 'windows.npz')} bird windows to {out / 'windows.npz'}")
         tl.close()
@@ -542,8 +594,8 @@ def run(a) -> dict:
             "stage_ms_median": {k: round(float(np.median(v)), 2) for k, v in stage_ms.items() if v},
             "note": "decode is per video frame (every frame is read for the panting buffer); panting is per bird; "
                     "sample_total is detection + identity + twin + panting + saving, once per sample",
-            "frames_read": n_frames,
-            "wall_s": round(time.time() - t_wall0, 1),
+            "frames_read": n_frames, "outages": outages,
+            "wall_s": round(clock() - t_wall0, 1),
             "per_bird": twin.summary() if twin else {}}
     (out / "summary.json").write_text(json.dumps(summ, indent=1), encoding="utf-8")
     return summ
@@ -566,6 +618,9 @@ def parse(argv=None):
     ap.add_argument("--start", help="wall-clock time of the video's first frame (ISO-8601); default now")
     ap.add_argument("--px-per-cm", type=float, help="floor scale, for distances in metres")
     ap.add_argument("--max-seconds", type=float)
+    ap.add_argument("--no-reconnect", dest="reconnect", action="store_false",
+                    help="stop when a camera or stream is lost (default: reconnect every 2 s)")
+    ap.add_argument("--status-every", type=float, default=0, help="append a line to status.csv every N s")
     ap.add_argument("--video-out", action="store_true")
     ap.add_argument("--panting-model", help="ONNX student from panting_train.py (fills the panting column)")
     ap.add_argument("--save-windows", action="store_true",

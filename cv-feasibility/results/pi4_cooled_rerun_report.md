@@ -143,3 +143,52 @@ above 0.5, against none at 720p and none at 1080p/320 px: smaller bird crops pus
 * **Recommended pilot camera setting: 1280x720 at 12.5 fps**, top view, 480 px detection. It keeps the
   panting crops large enough and leaves half of each second free.
 * The angled view stays weak (40 % of visible birds matched) even at 3.5 fps.
+
+## Robustness: camera faults, two cameras at 480 px, power cut (2026-11-29/30)
+
+### Camera drop and recovery (`pi_camera_faults/`, `pi_camera_fault_test.sh`)
+
+`pilot_twin.py` at 480 px on the laptop's 720p, 12.5-fps network camera. `virtual_camera.py` now takes
+`/control?drop=N` (the camera reboots: connections closed and refused for N s) and `/control?freeze=N` (the
+connection stays open but no frame comes).
+
+| | Result |
+|---|---|
+| **Before the fix**: 30-s camera reboot | **the pipeline stopped for good** after 55 s, with exit code 0 (so even a "restart on failure" service would not restart it) |
+| After: 30-s reboot | lost at once, back **within 1 s** of the camera returning |
+| After: 30-s freeze | detected after 5.7 s (new 5-s read timeout), back when the camera returned |
+| After: 2-minute outage | back within 1 s |
+| Whole 8-minute run | 286 samples, 534 ms per sample, memory flat (595-604 MiB) |
+
+The fix: network sources open with 5-s open/read timeouts; on a lost source the pipeline retries every 2 s,
+records each outage, and clears the panting buffer so no window mixes frames from both sides of a gap.
+`--status-every N` writes a heartbeat line (samples, time per sample, temperature, memory, outages).
+
+### Two cameras at 480 px (`mvbrotrack_sample1_dual_480_1fps_cooled/`)
+
+MVBroTrack cameras 12 and 9 at 960x540: **601 / 600 pairs at 1 pair per second**, peak 64.3 °C, never
+throttled. (1080p input at 640 px had given 1 pair every 2 s.)
+
+### Boot service and power cut (`pi_power_cut/`, `chickeye-twin.service`, `chickeye_twin_service.sh`)
+
+The pipeline runs as a systemd user service (lingering, so no login and no root needed), restarts on
+failure, waits for the camera, and writes each start to its own folder. The Pi was then unplugged without
+shutting down and plugged back in 10 s later.
+
+| | Result |
+|---|---|
+| SSH reachable after power came back | 51 s |
+| Service started | **by itself, 18.5 s after boot**; camera reached 6 s later |
+| Files of the run that was cut | last ~15 s of the timeline lost; the status and temperature logs ended in a block of zero bytes. The SD card and system were fine |
+| **Found: wrong clock after a cold boot** | the Pi has no battery clock and booted 3.5 min in the past; NTP then corrected it, and the pipeline saw a 3.5-min jump (223 s for 1 sample) |
+
+Fixes: the pipeline now times everything with the monotonic clock from its start time, and the service
+waits up to 2 minutes for the clock to synchronise (it goes on without it offline, and notes it). On the
+pilot, offline, the twin's absolute times would still be off after a power cut: a battery RTC (on the Pi
+5, or a module for the Pi 4) or the ESP32's time would solve it. Data should be flushed more often or sent
+off the Pi, so a power cut loses seconds, not minutes.
+
+### 24-hour soak
+
+Started 2026-11-30 00:19 as the boot service (480 px, 720p 12.5-fps network camera, panting, heartbeat
+every minute, `results/service/20261130_001928/`). Results to follow.

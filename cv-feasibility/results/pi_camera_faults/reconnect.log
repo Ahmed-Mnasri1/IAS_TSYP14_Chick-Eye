@@ -1,0 +1,204 @@
+Loading model/yolo11n_multisource_480_ncnn_model for NCNN inference...
+[http @ 0x111bf410] Stream ends prematurely at 325000455, should be 18446744073709551615
+23:57:04 source lost, reconnecting
+[http @ 0x121acf20] Error reading HTTP response: End of file
+[ WARN:0@91.990] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x121acf20] Error reading HTTP response: End of file
+[ WARN:0@93.993] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x121acf20] Error reading HTTP response: End of file
+[ WARN:0@95.996] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x121acf20] Error reading HTTP response: End of file
+[ WARN:0@98.001] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x121acf20] Error reading HTTP response: End of file
+[ WARN:0@100.008] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x121acf20] Error reading HTTP response: End of file
+[ WARN:0@102.014] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x121acf20] Error reading HTTP response: End of file
+[ WARN:0@104.020] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x121acf20] Error reading HTTP response: End of file
+[ WARN:0@106.026] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x121acf20] Error reading HTTP response: End of file
+[ WARN:0@108.032] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x121acf20] Error reading HTTP response: End of file
+[ WARN:0@110.038] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x121acf20] Error reading HTTP response: End of file
+[ WARN:0@112.044] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x121acf20] Error reading HTTP response: End of file
+[ WARN:0@114.049] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x121acf20] Error reading HTTP response: End of file
+[ WARN:0@116.055] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x121acf20] Error reading HTTP response: End of file
+[ WARN:0@118.059] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+23:57:34 source back after 30.1 s
+[ WARN:0@185.101] global cap_ffmpeg_impl.hpp:453 _opencv_ffmpeg_interrupt_callback Stream timeout triggered after 5007.413963 ms
+23:58:39 source lost, reconnecting
+[ WARN:0@192.115] global cap_ffmpeg_impl.hpp:453 _opencv_ffmpeg_interrupt_callback Stream timeout triggered after 5012.323410 ms
+[ WARN:0@192.115] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[ WARN:0@199.129] global cap_ffmpeg_impl.hpp:453 _opencv_ffmpeg_interrupt_callback Stream timeout triggered after 5013.437043 ms
+[ WARN:0@199.129] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[ WARN:0@206.146] global cap_ffmpeg_impl.hpp:453 _opencv_ffmpeg_interrupt_callback Stream timeout triggered after 5016.545951 ms
+[ WARN:0@206.146] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+23:59:03 source back after 24.6 s
+[http @ 0x16185f00] Stream ends prematurely at 242278969, should be 18446744073709551615
+00:00:03 source lost, reconnecting
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@271.798] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@273.801] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@275.804] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@277.809] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@279.814] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@281.818] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@283.824] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@285.829] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@287.834] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@289.840] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@291.845] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@293.852] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@295.858] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@297.864] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@299.870] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@301.875] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@303.881] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@305.887] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@307.892] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@309.899] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@311.904] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@313.910] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@315.915] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@317.921] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@319.927] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@321.933] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@323.939] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@325.945] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@327.951] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@329.956] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@331.962] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@333.967] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@335.973] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@337.977] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@339.982] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@341.986] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@343.992] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@345.998] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@348.004] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@350.010] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@352.015] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@354.021] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@356.027] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@358.032] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@360.039] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@362.044] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@364.050] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@366.056] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@368.062] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@370.067] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@372.073] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@374.077] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@376.083] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@378.088] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@380.094] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@382.099] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@384.107] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@386.113] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+[http @ 0x15d783a0] Error reading HTTP response: End of file
+[ WARN:0@388.118] global cap.cpp:212 open VIDEOIO(FFMPEG): backend is generally available but can't be used to capture by name
+00:02:04 source back after 120.4 s
+{
+ "source": "http://192.168.137.1:8091/stream.mjpg",
+ "birds": [
+  "red",
+  "yellow",
+  "green",
+  "blue",
+  "purple"
+ ],
+ "samples": 286,
+ "sample_fps": 1.0,
+ "imgsz": 480,
+ "model": "model/yolo11n_multisource_480_ncnn_model",
+ "inference_ms_median": 270.2,
+ "stage_ms_median": {
+  "decode": 15.13,
+  "panting": 58.65,
+  "sample_total": 534.62
+ },
+ "note": "decode is per video frame (every frame is read for the panting buffer); panting is per bird; sample_total is detection + identity + twin + panting + saving, once per sample",
+ "frames_read": 3685,
+ "outages": [
+  [
+   85.6,
+   115.7
+  ],
+  [
+   180.7,
+   205.4
+  ],
+  [
+   265.4,
+   385.8
+  ]
+ ],
+ "wall_s": 480.2
+}
+red {'seconds_seen': 479.0, 'share_by_state_pct': {'moving': 23.7, 'resting': 64.9, 'warming_up': 11.4}, 'distance_px': 15676.5, 'distance_m': None, 'median_id_score': 0.299, 'fed_seen': False, 'drank_seen': False}
+yellow {'seconds_seen': 0.0, 'share_by_state_pct': {}, 'distance_px': 0.0, 'distance_m': None, 'median_id_score': None, 'fed_seen': False, 'drank_seen': False}
+green {'seconds_seen': 337.0, 'share_by_state_pct': {'resting': 86.2, 'warming_up': 13.8}, 'distance_px': 4695.0, 'distance_m': None, 'median_id_score': 0.046, 'fed_seen': False, 'drank_seen': False}
+blue {'seconds_seen': 479.0, 'share_by_state_pct': {'resting': 88.6, 'warming_up': 11.4}, 'distance_px': 7733.5, 'distance_m': None, 'median_id_score': 0.202, 'fed_seen': False, 'drank_seen': False}
+purple {'seconds_seen': 479.0, 'share_by_state_pct': {'resting': 88.6, 'warming_up': 11.4}, 'distance_px': 11550.6, 'distance_m': None, 'median_id_score': 0.884, 'fed_seen': False, 'drank_seen': False}
