@@ -1,0 +1,110 @@
+{
+ "label": "REAL VIDEO (MVBroTrack cam 10) + synthetic paint marks",
+ "scoring": "white balance + back-minus-rim",
+ "marked_gt_ids": {
+  "red": 26,
+  "yellow": 40,
+  "green": 28,
+  "blue": 58,
+  "purple": 110
+ },
+ "sample_fps": 5.0,
+ "imgsz": 960,
+ "tally": {
+  "correct": 86,
+  "wrong_bird": 180,
+  "missed": 21,
+  "not_detected": 428,
+  "ghost": 364,
+  "samples": 143
+ },
+ "per_colour": {
+  "red": {
+   "correct": 1,
+   "wrong_bird": 0,
+   "missed": 0
+  },
+  "yellow": {
+   "correct": 0,
+   "wrong_bird": 0,
+   "missed": 7
+  },
+  "green": {
+   "correct": 85,
+   "wrong_bird": 0,
+   "missed": 13
+  },
+  "blue": {
+   "correct": 0,
+   "wrong_bird": 139,
+   "missed": 1
+  },
+  "purple": {
+   "correct": 0,
+   "wrong_bird": 41,
+   "missed": 0
+  }
+ },
+ "id_accuracy_when_detected": 0.3,
+ "wrong_bird_rate": 0.627,
+ "assignments_per_frame_without_our_paint": 2.545,
+ "detector_miss_rate_on_marked_birds": 0.599,
+ "twin_summary": {
+  "red": {
+   "seconds_seen": 22.2,
+   "share_by_state_pct": {
+    "warming_up": 100.0
+   },
+   "distance_px": 417.5,
+   "distance_m": null,
+   "median_id_score": 0.121,
+   "fed_seen": false,
+   "drank_seen": false
+  },
+  "yellow": {
+   "seconds_seen": 0.2,
+   "share_by_state_pct": {
+    "warming_up": 100.0
+   },
+   "distance_px": 0.0,
+   "distance_m": null,
+   "median_id_score": 0.042,
+   "fed_seen": false,
+   "drank_seen": false
+  },
+  "green": {
+   "seconds_seen": 16.8,
+   "share_by_state_pct": {
+    "warming_up": 100.0
+   },
+   "distance_px": 356.4,
+   "distance_m": null,
+   "median_id_score": 0.646,
+   "fed_seen": false,
+   "drank_seen": false
+  },
+  "blue": {
+   "seconds_seen": 28.2,
+   "share_by_state_pct": {
+    "warming_up": 100.0
+   },
+   "distance_px": 404.1,
+   "distance_m": null,
+   "median_id_score": 0.406,
+   "fed_seen": false,
+   "drank_seen": false
+  },
+  "purple": {
+   "seconds_seen": 28.4,
+   "share_by_state_pct": {
+    "warming_up": 100.0
+   },
+   "distance_px": 83.4,
+   "distance_m": null,
+   "median_id_score": 0.386,
+   "fed_seen": false,
+   "drank_seen": false
+  }
+ },
+ "wall_s": 90.2
+}

@@ -4,3 +4,5 @@ ultralytics==8.3.40
 numpy==2.2.6          # ultralytics 8.3.40 calls np.trapz, which newer NumPy removed
 opencv-python
 paho-mqtt>=2
+lap==0.5.14           # ByteTrack assignment (Ultralytics otherwise installs it at run time)
+pytest                # cv-feasibility/tests
