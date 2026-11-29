@@ -94,3 +94,52 @@ as with a real camera.
 
 Not measured yet: a real camera, night or IR footage, a 24-hour run, and decoding cost with a camera
 substream.
+
+## Rerun with a camera substream (`pi_substream/`, `pi_substream_rerun.sh`)
+
+**22:28-23:39.** The tests above spent most of the CPU decoding 1080p at 25 fps. IP cameras offer a second,
+smaller stream, so the same tests were rerun on 640x360 copies of the same videos (25 fps, same frames;
+`ffmpeg -vf scale=640:360`), and the network camera was served at 12.5 fps (`virtual_camera.py --fps 12.5`),
+at 1280x720 and at 640x360. Boxes are scaled back to 1080p for scoring.
+
+| Test, 480 px detection | 1080p source | 640x360 source |
+|---|---|---|
+| Live replay, 1 sample/s | 342 / 600, detection 1114 ms | **594 / 600**, detection 236 ms |
+| Subsystem harness (tracking, twin, clip buffer, messages) | 298 / 600, 1251 ms | **597 / 600**, 264 ms; RAM drift 5 MiB, 2 playable clips |
+| Peak temperature, whole rerun | 66.7 °C | 69.6 °C, never throttled |
+
+Identity, tracker taking the newest frame from a 25-fps playback:
+
+| | Overhead 091, 480 px | Overhead 091, 320 px | Angled 055, 480 px |
+|---|---:|---:|---:|
+| Tracking rate (1080p source) | 0.86 fps | 1.17 fps | 0.73 fps |
+| **Tracking rate (360p source)** | **3.58 fps** | **6.64 fps** | **3.47 fps** |
+| Visible labelled birds matched | 12868 / 13274 (97 %) | 24314 / 24600 (99 %) | 154 / 381 (40 %) |
+| ID changes between consecutive updates | 2 / 12648 | 2 / 24094 | 0 / 135 |
+| Same ID after 30 s | **43 / 43** | **44 / 44** | no eligible trial |
+| Same ID after 60 s | **36 / 39** | **38 / 41** | no eligible trial |
+
+The fanless run (different script, 1.4 fps) had 50/52 at 30 s and 36/48 at 60 s. With the substream, 60-s
+retention rises from 75 % to 92-93 %.
+
+Network camera (MVBroTrack camera 10, unseen farm), full per-bird pipeline at 480 px:
+
+| Stream at 12.5 fps | Samples | Whole sample | Detection | Panting per bird | Peak | Windows > 0.5 |
+|---|---:|---:|---:|---:|---:|---:|
+| 1280x720 | 574 / 600 | 514 ms | 240 ms | 54 ms | 64.8 °C | 0 |
+| 640x360 | 575 / 600 | 511 ms | 248 ms | 55 ms | 61.8 °C | **22 (all "red")** |
+
+The 25 missing samples are start-up (model loading counts inside the 10 minutes). Neither run raised an
+alert. The footage has no panting labels, but at 360p the panting model gave 22 windows of one bird a score
+above 0.5, against none at 720p and none at 1080p/320 px: smaller bird crops push the scores up. **Use the
+720p stream for panting.** Identity on these unmarked birds is still not meaningful (see above).
+
+### What the substream settles
+
+* **480 px fits at 1 sample/s** once the Pi decodes a small stream: 594-597 of 600 samples, detection about
+  0.25 s instead of 1.1 s.
+* **Overhead per-bird tracking runs at 3.6 fps (480 px) to 6.6 fps (320 px)**, with 43/43 and 44/44 birds
+  keeping their ID after 30 s.
+* **Recommended pilot camera setting: 1280x720 at 12.5 fps**, top view, 480 px detection. It keeps the
+  panting crops large enough and leaves half of each second free.
+* The angled view stays weak (40 % of visible birds matched) even at 3.5 fps.

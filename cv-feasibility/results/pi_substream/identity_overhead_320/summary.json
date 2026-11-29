@@ -1,0 +1,19 @@
+{
+ "video": "heldout/substream/091_3_32_1920_008_0_10_360p.mp4",
+ "model": "model/yolo11n_multisource_320_ncnn_model",
+ "imgsz": 320,
+ "tracker": "bytetrack.yaml",
+ "conf": 0.35,
+ "video_frames": 15000,
+ "frame_w": 640,
+ "frame_h": 360,
+ "video_s": 600.0,
+ "wall_s": 600.1,
+ "updates": 3984,
+ "achieved_tracking_fps": 6.64,
+ "update_ms_median": 135.6,
+ "update_ms_p90": 203.2,
+ "distinct_track_ids": 23,
+ "peak_temp_c": 69.627,
+ "throttled": "throttled=0x0"
+}

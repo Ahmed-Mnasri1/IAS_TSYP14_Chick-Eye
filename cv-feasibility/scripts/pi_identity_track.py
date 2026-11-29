@@ -50,6 +50,7 @@ def main() -> int:
     cap = cv2.VideoCapture(a.video)
     fps = cap.get(cv2.CAP_PROP_FPS) or 25.0
     n_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+    frame_w, frame_h = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
     latest = {"frame": None, "idx": -1, "done": False}
     lock = threading.Lock()
 
@@ -100,7 +101,7 @@ def main() -> int:
             g.write(",".join(map(str, r)) + "\n")
     upd_ms.sort()
     s = {"video": a.video, "model": a.model, "imgsz": a.imgsz, "tracker": a.tracker, "conf": a.conf,
-         "video_frames": n_frames, "video_s": round(n_frames / fps, 2), "wall_s": round(wall, 1),
+         "video_frames": n_frames, "frame_w": frame_w, "frame_h": frame_h, "video_s": round(n_frames / fps, 2), "wall_s": round(wall, 1),
          "updates": len(upd_ms), "achieved_tracking_fps": round(len(upd_ms) / wall, 2),
          "update_ms_median": round(upd_ms[len(upd_ms) // 2], 1), "update_ms_p90": round(upd_ms[int(len(upd_ms) * 0.9)], 1),
          "distinct_track_ids": len({r[2] for r in rows}), "peak_temp_c": max(t for t in temps if t) if temps else None,

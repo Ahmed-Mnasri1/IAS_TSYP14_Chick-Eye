@@ -1,0 +1,86 @@
+{
+ "source": "http://192.168.137.1:8092/stream.mjpg",
+ "birds": [
+  "red",
+  "yellow",
+  "green",
+  "blue",
+  "purple"
+ ],
+ "samples": 575,
+ "sample_fps": 1.0,
+ "imgsz": 480,
+ "model": "model/yolo11n_multisource_480_ncnn_model",
+ "inference_ms_median": 247.5,
+ "stage_ms_median": {
+  "decode": 15.22,
+  "panting": 54.56,
+  "save_windows": 13.49,
+  "sample_total": 511.45
+ },
+ "note": "decode is per video frame (every frame is read for the panting buffer); panting is per bird; sample_total is detection + identity + twin + panting + saving, once per sample",
+ "frames_read": 7453,
+ "wall_s": 601.0,
+ "per_bird": {
+  "red": {
+   "seconds_seen": 599.4,
+   "share_by_state_pct": {
+    "moving": 0.2,
+    "resting": 90.8,
+    "warming_up": 9.0
+   },
+   "distance_px": 17655.2,
+   "distance_m": null,
+   "median_id_score": 0.761,
+   "fed_seen": false,
+   "drank_seen": false
+  },
+  "yellow": {
+   "seconds_seen": 0.0,
+   "share_by_state_pct": {},
+   "distance_px": 0.0,
+   "distance_m": null,
+   "median_id_score": null,
+   "fed_seen": false,
+   "drank_seen": false
+  },
+  "green": {
+   "seconds_seen": 460.0,
+   "share_by_state_pct": {
+    "moving": 4.3,
+    "resting": 87.1,
+    "warming_up": 8.6
+   },
+   "distance_px": 9519.7,
+   "distance_m": null,
+   "median_id_score": 0.047,
+   "fed_seen": false,
+   "drank_seen": false
+  },
+  "blue": {
+   "seconds_seen": 599.4,
+   "share_by_state_pct": {
+    "moving": 14.9,
+    "resting": 76.1,
+    "warming_up": 9.0
+   },
+   "distance_px": 17146.5,
+   "distance_m": null,
+   "median_id_score": 0.228,
+   "fed_seen": false,
+   "drank_seen": false
+  },
+  "purple": {
+   "seconds_seen": 599.4,
+   "share_by_state_pct": {
+    "resting": 91.0,
+    "warming_up": 9.0
+   },
+   "distance_px": 24725.6,
+   "distance_m": null,
+   "median_id_score": 0.797,
+   "fed_seen": false,
+   "drank_seen": false
+  }
+ }
+}

@@ -3,7 +3,7 @@
 Frames are sent at the video's own frame rate and the file loops, so a client that falls behind loses
 frames exactly as with a real camera. Any OpenCV client reads it: cv2.VideoCapture("http://HOST:PORT/stream.mjpg").
 
-    python cv-feasibility/scripts/virtual_camera.py VIDEO --port 8090 [--width 1280] [--quality 80]
+    python cv-feasibility/scripts/virtual_camera.py VIDEO --port 8090 [--width 1280] [--quality 80] [--fps 12.5]
 """
 from __future__ import annotations
 
@@ -18,22 +18,25 @@ latest = {"jpg": None, "n": 0}
 cond = threading.Condition()
 
 
-def producer(path: str, width: int | None, quality: int, loop: bool):
+def producer(path: str, width: int | None, quality: int, loop: bool, out_fps: float | None):
     while True:
         cap = cv2.VideoCapture(path)
         fps = cap.get(cv2.CAP_PROP_FPS) or 25.0
+        step = max(1, round(fps / out_fps)) if out_fps else 1      # e.g. 25 -> 12.5 fps sends every 2nd frame
         t0, i = time.perf_counter(), 0
         while True:
             ok, f = cap.read()
             if not ok:
                 break
+            i += 1
+            if (i - 1) % step:
+                continue
             if width and f.shape[1] != width:
                 f = cv2.resize(f, (width, int(f.shape[0] * width / f.shape[1])), interpolation=cv2.INTER_AREA)
             jpg = cv2.imencode(".jpg", f, [cv2.IMWRITE_JPEG_QUALITY, quality])[1].tobytes()
             with cond:
                 latest["jpg"], latest["n"] = jpg, latest["n"] + 1
                 cond.notify_all()
-            i += 1
             wait = t0 + i / fps - time.perf_counter()
             if wait > 0:
                 time.sleep(wait)
@@ -71,9 +74,10 @@ def main() -> int:
     ap.add_argument("--port", type=int, default=8090)
     ap.add_argument("--width", type=int, default=None, help="resize frames (a 1080p MJPEG feed is heavy)")
     ap.add_argument("--quality", type=int, default=80)
+    ap.add_argument("--fps", type=float, default=None, help="send fewer frames per second, like a camera substream")
     ap.add_argument("--no-loop", action="store_true")
     a = ap.parse_args()
-    threading.Thread(target=producer, args=(a.video, a.width, a.quality, not a.no_loop), daemon=True).start()
+    threading.Thread(target=producer, args=(a.video, a.width, a.quality, not a.no_loop, a.fps), daemon=True).start()
     print(f"streaming {a.video} at http://0.0.0.0:{a.port}/stream.mjpg", flush=True)
     ThreadingHTTPServer(("0.0.0.0", a.port), Handler).serve_forever()
     return 0

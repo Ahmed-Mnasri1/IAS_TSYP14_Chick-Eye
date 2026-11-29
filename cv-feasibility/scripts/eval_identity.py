@@ -53,11 +53,13 @@ def iou(a, b):
 
 def match_tracks(tracks_csv, ref):
     from scipy.optimize import linear_sum_assignment
+    summ = json.loads((Path(tracks_csv).parent / "summary.json").read_text())
+    sx, sy = W / summ.get("frame_w", W), H / summ.get("frame_h", H)   # boxes from a substream -> label pixels
     per_frame = defaultdict(list)
     with gzip.open(tracks_csv, "rt") as f:
         for r in csv.DictReader(f):
-            per_frame[int(r["frame"])].append((int(r["track_id"]), [float(r[k]) for k in ("x1", "y1", "x2", "y2")]))
-    summ = json.loads((Path(tracks_csv).parent / "summary.json").read_text())
+            x1, y1, x2, y2 = (float(r[k]) for k in ("x1", "y1", "x2", "y2"))
+            per_frame[int(r["frame"])].append((int(r["track_id"]), [x1 * sx, y1 * sy, x2 * sx, y2 * sy]))
     processed = sorted(per_frame)                    # frames with at least one box (empty updates are rare)
     matches = {}                                     # frame -> {bird: track_id}
     for fr in processed:

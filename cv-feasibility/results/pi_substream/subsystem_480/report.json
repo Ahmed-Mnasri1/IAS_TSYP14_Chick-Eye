@@ -1,0 +1,98 @@
+{
+  "summary": {
+    "mode": "paced_video_latest_frame",
+    "source_video": "heldout/substream/055_angled_10min_360p.mp4",
+    "is_live_stream": false,
+    "loop_enabled": false,
+    "model": "model/yolo11n_multisource_480_ncnn_model",
+    "source_fps": 25.0,
+    "requested_sample_fps": 1.0,
+    "imgsz": 480,
+    "confidence": 0.35,
+    "tracking_enabled": true,
+    "source_video_seconds_reached": 600.0,
+    "wall_seconds": 602.001,
+    "real_time_factor": 1.003,
+    "capture_frames_read": 15001,
+    "inference_frames_processed": 597,
+    "sample_slots_missed": 4,
+    "source_frames_not_inferred_between_samples": 14380,
+    "detections_median_per_frame": 9,
+    "inference_ms_median": 263.7,
+    "inference_ms_p90": 379.3,
+    "capture_age_s_p90": 0.041,
+    "thermal_pause_s": 0.0,
+    "throttled_flags": "throttled=0x0",
+    "capture_error": null,
+    "interrupted": false,
+    "accuracy_note": "Detection counts are not accuracy metrics; this replay has no ground-truth labels."
+  },
+  "peak_sampled_c": 54.043,
+  "thermal_1s_samples": 605,
+  "thermal_1s_flags": [
+    "throttled=0x0"
+  ],
+  "last_sampled_c": 52.095,
+  "missing_slots": [
+    0,
+    2,
+    3,
+    4,
+    5
+  ],
+  "late_slots": [
+    1
+  ],
+  "buffer_peak_mib": 9.26971435546875,
+  "rss_first_mib": 464.828125,
+  "rss_peak_mib": 498.2265625,
+  "rss_after_2min_start_mib": 492.95703125,
+  "rss_after_2min_end_mib": 496.1015625,
+  "rss_after_2min_range_mib": 5.26953125,
+  "exports": [
+    {
+      "forced": true,
+      "wall_s": 60.24708254799998,
+      "seconds": 0.2523993030000611,
+      "frames_arrived_during_export": 6,
+      "playable": true,
+      "bytes": 108627,
+      "clip_seconds": 5.0,
+      "path": "results/pi_substream/subsystem_480/clips/incident_track_42_isolated_bird_1795988367.mp4"
+    },
+    {
+      "forced": false,
+      "wall_s": 183.34358747400006,
+      "seconds": 0.08173934100000224,
+      "frames_arrived_during_export": 2,
+      "playable": true,
+      "bytes": 106970,
+      "clip_seconds": 5.0,
+      "path": "results/pi_substream/subsystem_480/clips/incident_track_3_inactive_1795988490.mp4"
+    }
+  ],
+  "twin": {
+    "tracks": 25,
+    "updates": 300,
+    "median_ms": 0.9789850000743172,
+    "p95_ms": 1.0418649999337504,
+    "max_ms": 1.3314549998995062,
+    "alerts": [
+      {
+        "track_id": 25,
+        "bird_box": [
+          740.0,
+          380.0,
+          75.0,
+          24.0
+        ],
+        "type": "isolated",
+        "confidence": 0.825,
+        "clip_url": null,
+        "snapshot_url": null,
+        "_score": 0.825,
+        "_still_s": 25.0
+      }
+    ]
+  }
+}
