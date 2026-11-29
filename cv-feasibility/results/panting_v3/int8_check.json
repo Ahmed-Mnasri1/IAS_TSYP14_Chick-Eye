@@ -1,0 +1,18 @@
+{
+ "calibration": "160 training windows (80 panting, 80 not), percentile",
+ "quantized": "33 backbone convolutions (first conv, squeeze-excitation and temporal head in float)",
+ "test_windows": 5056,
+ "size_mb": {
+  "float": 5.89,
+  "int8": 4.7
+ },
+ "ap_all": {
+  "float": 0.25,
+  "int8": 0.1136
+ },
+ "ap_same_setup": {
+  "float": 0.2951,
+  "int8": 0.1694
+ },
+ "logit_correlation": 0.3768
+}

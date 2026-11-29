@@ -39,7 +39,7 @@ measurement and a computed verdict. Corrections to the submitted poster and repo
 | | Result | Label |
 |---|---|---|
 | Bird detection | mAP50 0.888 on 329 leakage-free validation images; 0.970 on an unseen house | REAL |
-| Pi 4 speed | 1.12 fps at 640 px with tracking on ~225 birds (flock indices yes, per-bird tracking no) | REAL |
+| Pi 4 speed (heatsinks + fan) | 1.86 fps at 640 px, 3.98 at 320 px with tracking on ~225 birds; the five-bird pilot twin runs 1.35x real time, 1 h soak never throttled | REAL |
 | Multi-camera fusion (4 cameras, 130 birds) | 94 % precision, 7 cm mean position error | REAL |
 | Naive "still for 30 s" rule | flags 64 % of healthy birds, so single-bird alerts compare each bird with its flock | REAL |
 | Pi crash | ESP32 in charge in ≤ 129 s, fan never below minimum (20/20 runs), SMS in ~91 s | SIM |

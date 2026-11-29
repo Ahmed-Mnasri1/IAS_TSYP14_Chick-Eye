@@ -1,0 +1,37 @@
+{
+ "duration_min": 60.0,
+ "runs": 124,
+ "temp_c": {
+  "min": 44.3,
+  "median": 56.9,
+  "max": 60.3,
+  "last_10_min_mean": 57.7
+ },
+ "arm_clock_mhz": {
+  "min": 1800,
+  "median": 1800
+ },
+ "throttle_flags_seen": [
+  "0x0"
+ ],
+ "load1_median": 6.21,
+ "per_run_30s_clip": {
+  "wall_s_median": 22.3,
+  "wall_s_first10": 21.7,
+  "wall_s_last10": 23.3,
+  "realtime_factor": 1.35
+ },
+ "detection_ms_median": {
+  "first10": 113.4,
+  "last10": 130.7
+ },
+ "stage_ms_median": {
+  "decode": 11.5,
+  "panting": 49.5,
+  "sample_total": 254.4
+ },
+ "panting_ms_per_bird": {
+  "first10": 47.9,
+  "last10": 56.9
+ }
+}

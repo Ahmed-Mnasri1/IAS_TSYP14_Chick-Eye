@@ -1,0 +1,45 @@
+{
+ "source": "heldout/mvbrotrack_sample1/3_12_2023-04-22_15_05_00_15_05_30.mp4",
+ "birds": [
+  "blue",
+  "purple"
+ ],
+ "samples": 29,
+ "sample_fps": 1.0,
+ "imgsz": 320,
+ "model": "model/yolo11n_multisource_320_ncnn_model",
+ "inference_ms_median": 105.0,
+ "stage_ms_median": {
+  "decode": 10.68,
+  "panting": 45.96,
+  "save_windows": 8.53,
+  "sample_total": 232.48
+ },
+ "note": "decode is per video frame (every frame is read for the panting buffer); panting is per bird; sample_total is detection + identity + twin + panting + saving, once per sample",
+ "frames_read": 716,
+ "wall_s": 21.3,
+ "per_bird": {
+  "blue": {
+   "seconds_seen": 26.0,
+   "share_by_state_pct": {
+    "warming_up": 100.0
+   },
+   "distance_px": 1072.4,
+   "distance_m": null,
+   "median_id_score": 0.434,
+   "fed_seen": false,
+   "drank_seen": false
+  },
+  "purple": {
+   "seconds_seen": 28.0,
+   "share_by_state_pct": {
+    "feeding": 100.0
+   },
+   "distance_px": 31.2,
+   "distance_m": null,
+   "median_id_score": 0.24,
+   "fed_seen": true,
+   "drank_seen": false
+  }
+ }
+}

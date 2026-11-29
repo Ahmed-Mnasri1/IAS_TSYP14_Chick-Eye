@@ -1,0 +1,100 @@
+{
+ "rows": [
+  {
+   "model": "panting_student_mnv3s_96.onnx",
+   "threads": 1,
+   "birds": 1,
+   "ms_per_call": 79.4,
+   "ms_per_bird": 79.4,
+   "temp_c": 41.8
+  },
+  {
+   "model": "panting_student_mnv3s_96.onnx",
+   "threads": 1,
+   "birds": 5,
+   "ms_per_call": 402.8,
+   "ms_per_bird": 80.6,
+   "temp_c": 43.8
+  },
+  {
+   "model": "panting_student_mnv3s_96.onnx",
+   "threads": 2,
+   "birds": 1,
+   "ms_per_call": 46.6,
+   "ms_per_bird": 46.6,
+   "temp_c": 45.7
+  },
+  {
+   "model": "panting_student_mnv3s_96.onnx",
+   "threads": 2,
+   "birds": 5,
+   "ms_per_call": 234.6,
+   "ms_per_bird": 46.9,
+   "temp_c": 47.2
+  },
+  {
+   "model": "panting_student_mnv3s_96.onnx",
+   "threads": 4,
+   "birds": 1,
+   "ms_per_call": 31.7,
+   "ms_per_bird": 31.7,
+   "temp_c": 49.6
+  },
+  {
+   "model": "panting_student_mnv3s_96.onnx",
+   "threads": 4,
+   "birds": 5,
+   "ms_per_call": 163.6,
+   "ms_per_bird": 32.7,
+   "temp_c": 51.1
+  },
+  {
+   "model": "panting_student_mnv3s_96_int8.onnx",
+   "threads": 1,
+   "birds": 1,
+   "ms_per_call": 45.8,
+   "ms_per_bird": 45.8,
+   "temp_c": 48.2
+  },
+  {
+   "model": "panting_student_mnv3s_96_int8.onnx",
+   "threads": 1,
+   "birds": 5,
+   "ms_per_call": 231.2,
+   "ms_per_bird": 46.2,
+   "temp_c": 47.7
+  },
+  {
+   "model": "panting_student_mnv3s_96_int8.onnx",
+   "threads": 2,
+   "birds": 1,
+   "ms_per_call": 33.6,
+   "ms_per_bird": 33.6,
+   "temp_c": 48.7
+  },
+  {
+   "model": "panting_student_mnv3s_96_int8.onnx",
+   "threads": 2,
+   "birds": 5,
+   "ms_per_call": 162.8,
+   "ms_per_bird": 32.6,
+   "temp_c": 48.7
+  },
+  {
+   "model": "panting_student_mnv3s_96_int8.onnx",
+   "threads": 4,
+   "birds": 1,
+   "ms_per_call": 29.2,
+   "ms_per_bird": 29.2,
+   "temp_c": 49.1
+  },
+  {
+   "model": "panting_student_mnv3s_96_int8.onnx",
+   "threads": 4,
+   "birds": 5,
+   "ms_per_call": 147.2,
+   "ms_per_bird": 29.4,
+   "temp_c": 51.6
+  }
+ ]
+}

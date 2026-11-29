@@ -459,9 +459,12 @@ def run(a) -> dict:
     saver = WindowWriter(Path(a.out).name) if a.save_windows else None
     buffer: deque = deque(maxlen=max(8, int(fps_in * 0.9) + 2))   # last ~0.9 s of frames, for panting
     last_proc = -1e18
+    stage_ms = {"decode": [], "panting": [], "save_windows": [], "sample_total": []}
     try:
         while True:
+            t_dec = time.perf_counter()
             ok, frame = cap.read()
+            stage_ms["decode"].append(1000 * (time.perf_counter() - t_dec))
             if not ok:
                 break
             n_frames += 1
@@ -480,6 +483,7 @@ def run(a) -> dict:
             h, w = frame.shape[:2]
             if twin is None:
                 twin = PenTwin(birds, load_zones(a.zones, (w, h)), px_per_cm=a.px_per_cm)
+            t_sample = time.perf_counter()
             t0 = time.perf_counter()
             dets = detect(model, frame, a.imgsz, a.conf)
             infer_ms.append(1000 * (time.perf_counter() - t0))
@@ -502,10 +506,14 @@ def run(a) -> dict:
             prev_gray = gray
             pant = None
             frames8 = PantingScorer.pick_frames(list(buffer), now) if buffer else None
-            if scorer is not None and frames8:
+            if scorer is not None and frames8 and assigned:
+                tp = time.perf_counter()
                 pant = scorer.score(frames8, {n: d["box"] for n, d in assigned.items()})
+                stage_ms["panting"].append(1000 * (time.perf_counter() - tp) / len(assigned))
             if saver is not None and frames8:
+                ts_ = time.perf_counter()
                 saver.add(frames8, assigned, now, pant)
+                stage_ms["save_windows"].append(1000 * (time.perf_counter() - ts_))
             rows, alerts = twin.step(now, assigned, activity, climate_at(climate, now), pant)
             if cw is None:
                 cw = csv.DictWriter(tl, fieldnames=list(rows[0]))
@@ -518,6 +526,7 @@ def run(a) -> dict:
                     writer = cv2.VideoWriter(str(out / "annotated.mp4"), cv2.VideoWriter_fourcc(*"mp4v"),
                                              a.sample_fps, (w, h))
                 writer.write(draw(frame.copy(), assigned, rows, alerts))
+            stage_ms["sample_total"].append(1000 * (time.perf_counter() - t_sample))
             n_samples += 1
     finally:
         cap.release()
@@ -530,6 +539,10 @@ def run(a) -> dict:
     summ = {"source": str(a.source), "birds": birds, "samples": n_samples, "sample_fps": a.sample_fps,
             "imgsz": a.imgsz, "model": a.model,
             "inference_ms_median": round(float(np.median(infer_ms)), 1) if infer_ms else None,
+            "stage_ms_median": {k: round(float(np.median(v)), 2) for k, v in stage_ms.items() if v},
+            "note": "decode is per video frame (every frame is read for the panting buffer); panting is per bird; "
+                    "sample_total is detection + identity + twin + panting + saving, once per sample",
+            "frames_read": n_frames,
             "wall_s": round(time.time() - t_wall0, 1),
             "per_bird": twin.summary() if twin else {}}
     (out / "summary.json").write_text(json.dumps(summ, indent=1), encoding="utf-8")

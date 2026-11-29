@@ -1,0 +1,42 @@
+{
+ "device": "Raspberry Pi 4B",
+ "input_fps": 5.0,
+ "rows": [
+  {
+   "resolution": "1920x1080",
+   "storage": "raw",
+   "ram_mb": 155.52,
+   "push_ms_median": 0.02,
+   "export_s": 1.701,
+   "clip_kb": 4470.6,
+   "snapshot_kb": 713.9
+  },
+  {
+   "resolution": "1920x1080",
+   "storage": "jpeg q80",
+   "ram_mb": 13.73,
+   "push_ms_median": 29.13,
+   "export_s": 2.226,
+   "clip_kb": 4945.0,
+   "snapshot_kb": 693.8
+  },
+  {
+   "resolution": "640x360",
+   "storage": "raw",
+   "ram_mb": 17.28,
+   "push_ms_median": 0.02,
+   "export_s": 0.171,
+   "clip_kb": 382.9,
+   "snapshot_kb": 83.5
+  },
+  {
+   "resolution": "640x360",
+   "storage": "jpeg q80",
+   "ram_mb": 1.56,
+   "push_ms_median": 3.55,
+   "export_s": 0.265,
+   "clip_kb": 530.8,
+   "snapshot_kb": 81.9
+  }
+ ]
+}
