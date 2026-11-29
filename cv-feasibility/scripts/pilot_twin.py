@@ -17,7 +17,8 @@ Outputs in --out: timeline.csv (one row per bird per sample), alerts.jsonl (twin
 summary.json (per-bird totals), and with --video-out an annotated MP4.
 
 "state" is derived from position and movement only (feeding / drinking / moving / resting). It is not
-a behaviour classifier; "panting" stays empty until the panting student model exists (urgent.md A).
+a behaviour classifier; "panting" is the probability from the distilled panting student (--panting-model, from
+panting_train.py) on 8 crops of the bird over the last 0.84 s; empty without the model.
 
     python cv-feasibility/scripts/pilot_twin.py --source pen.mp4 --out results/pilot_twin/run1 \
         --zones zones.json --climate climate.csv --start 2026-12-02T08:00:00Z
@@ -211,7 +212,8 @@ class PenTwin:
         return math.hypot(b.track[-1][1] - x0, b.track[-1][2] - y0) / (now - t0)
 
     def step(self, now: float, assigned: dict[str, dict], activity: float | None,
-             climate: tuple[float | None, float | None]) -> tuple[list[dict], list[dict]]:
+             climate: tuple[float | None, float | None],
+             panting: dict[str, float] | None = None) -> tuple[list[dict], list[dict]]:
         dt = 0.0 if self.last_t is None else now - self.last_t
         self.last_t = now
         centres = {n: d["centre"] for n, d in assigned.items()}
@@ -252,7 +254,8 @@ class PenTwin:
                            speed_px_s=None if sp is None else round(sp, 2),
                            nn_px=None if nn is None else round(nn, 1), id_score=round(d["score"], 3),
                            since_fed_s=None if b.last_fed is None else round(now - b.last_fed, 1),
-                           since_drank_s=None if b.last_drank is None else round(now - b.last_drank, 1))
+                           since_drank_s=None if b.last_drank is None else round(now - b.last_drank, 1),
+                           panting=None if not panting or name not in panting else round(panting[name], 3))
             rows.append(row)
         dets = [{"box": d["box"], "track_id": self.ids[n], "confidence": d["conf"]} for n, d in assigned.items()]
         alerts = self.twin.update(dets, None, zone_activity=activity, now=now)
@@ -276,6 +279,65 @@ class PenTwin:
                 "fed_seen": b.last_fed is not None, "drank_seen": b.last_drank is not None,
             }
         return out
+
+
+# ----------------------------------------------------------------------------- panting
+PANT_TIMES = tuple(-0.12 * k for k in range(7, -1, -1))     # 8 frames over 0.84 s, as in training
+
+
+def panting_crop(frame, box, out: int = 96) -> np.ndarray:
+    """Same preprocessing as panting_data.py + panting_train.py (eval): square crop 1.15x the box,
+    128 px, centre 90 %, resized to `out`, RGB, ImageNet-normalised, CHW."""
+    import cv2
+
+    h, w = frame.shape[:2]
+    x, y, bw, bh = box
+    cx, cy, side = x + bw / 2, y + bh / 2, max(bw, bh) * 1.15
+    a0, b0 = int(round(cx - side / 2)), int(round(cy - side / 2))
+    a1, b1 = int(round(cx + side / 2)), int(round(cy + side / 2))
+    pad = max(0, -a0, -b0, a1 - w, b1 - h)
+    if pad:
+        frame = cv2.copyMakeBorder(frame, pad, pad, pad, pad, cv2.BORDER_REPLICATE)
+        a0, b0, a1, b1 = a0 + pad, b0 + pad, a1 + pad, b1 + pad
+    c = cv2.resize(frame[b0:b1, a0:a1], (128, 128), interpolation=cv2.INTER_AREA)
+    m = (128 - int(128 * 0.9)) // 2
+    c = cv2.resize(c[m:m + int(128 * 0.9), m:m + int(128 * 0.9)], (out, out), interpolation=cv2.INTER_AREA)
+    c = c[:, :, ::-1].astype(np.float32) / 255.0
+    c = (c - np.array([0.485, 0.456, 0.406], np.float32)) / np.array([0.229, 0.224, 0.225], np.float32)
+    return c.transpose(2, 0, 1)
+
+
+class PantingScorer:
+    """Runs the distilled panting student (ONNX) on 8 crops of each bird over the last 0.84 s.
+    The bird's current box is used for all 8 frames: a panting bird barely moves."""
+
+    def __init__(self, onnx_path: str, threshold: float | None = None):
+        import onnxruntime as ort
+
+        self.session = ort.InferenceSession(onnx_path, providers=["CPUExecutionProvider"])
+        shape = self.session.get_inputs()[0].shape
+        self.size = int(shape[-1]) if isinstance(shape[-1], int) else 96
+        self.threshold = threshold
+
+    @staticmethod
+    def pick_frames(buffer, now: float):
+        """The buffered frame closest to each of the 8 sample times; None if the buffer is too short."""
+        if not buffer or now - buffer[0][0] < 0.80:
+            return None
+        out = []
+        for dt in PANT_TIMES:
+            t = now + dt
+            out.append(min(buffer, key=lambda tf: abs(tf[0] - t))[1])
+        return out
+
+    def score(self, frames, boxes: dict[str, list[float]]) -> dict[str, float]:
+        if not frames or not boxes:
+            return {}
+        names = list(boxes)
+        x = np.stack([np.stack([panting_crop(f, boxes[n], self.size) for f in frames]) for n in names])
+        logit = self.session.run(None, {self.session.get_inputs()[0].name: x.astype(np.float32)})[0]
+        prob = 1.0 / (1.0 + np.exp(-np.asarray(logit, np.float64).reshape(-1)))
+        return {n: float(p) for n, p in zip(names, prob)}
 
 
 # ----------------------------------------------------------------------------- video loop
@@ -342,15 +404,25 @@ def run(a) -> dict:
     step = max(1, int(round(fps_in / a.sample_fps)))
     infer_ms = []
     t_wall0 = time.time()
+    scorer = PantingScorer(a.panting_model) if a.panting_model else None
+    buffer: deque = deque(maxlen=max(8, int(fps_in * 0.9) + 2))   # last ~0.9 s of frames, for panting
+    last_proc = -1e18
     try:
         while True:
             ok, frame = cap.read()
             if not ok:
                 break
             n_frames += 1
-            if not live and (n_frames - 1) % step:
+            t_frame = time.time() if live else start + (n_frames - 1) / fps_in
+            if scorer is not None:
+                buffer.append((t_frame, frame))
+            if live:
+                if t_frame - last_proc < 1.0 / a.sample_fps:
+                    continue
+                last_proc = t_frame
+            elif (n_frames - 1) % step:
                 continue
-            now = time.time() if live else start + (n_frames - 1) / fps_in
+            now = t_frame
             if a.max_seconds and now - start > a.max_seconds:
                 break
             h, w = frame.shape[:2]
@@ -376,7 +448,11 @@ def run(a) -> dict:
             gray = cv2.cvtColor(cv2.resize(frame, (320, int(320 * h / w))), cv2.COLOR_BGR2GRAY)
             activity = flock_activity(prev_gray, gray)
             prev_gray = gray
-            rows, alerts = twin.step(now, assigned, activity, climate_at(climate, now))
+            pant = None
+            if scorer is not None:
+                frames8 = scorer.pick_frames(list(buffer), now)
+                pant = scorer.score(frames8, {n: d["box"] for n, d in assigned.items()}) if frames8 else None
+            rows, alerts = twin.step(now, assigned, activity, climate_at(climate, now), pant)
             if cw is None:
                 cw = csv.DictWriter(tl, fieldnames=list(rows[0]))
                 cw.writeheader()
@@ -389,8 +465,6 @@ def run(a) -> dict:
                                              a.sample_fps, (w, h))
                 writer.write(draw(frame.copy(), assigned, rows, alerts))
             n_samples += 1
-            if live:
-                time.sleep(max(0.0, 1.0 / a.sample_fps - (time.time() - now)))
     finally:
         cap.release()
         tl.close()
@@ -424,6 +498,7 @@ def parse(argv=None):
     ap.add_argument("--px-per-cm", type=float, help="floor scale, for distances in metres")
     ap.add_argument("--max-seconds", type=float)
     ap.add_argument("--video-out", action="store_true")
+    ap.add_argument("--panting-model", help="ONNX student from panting_train.py (fills the panting column)")
     ap.add_argument("--calibrate", action="store_true", help="print each box's colour scores")
     # Both tested on real footage (pilot_twin_markcheck.py --robust) and both made identity WORSE
     # (30 % correct vs 85 %): kept as options only. Use white light in the pen instead.

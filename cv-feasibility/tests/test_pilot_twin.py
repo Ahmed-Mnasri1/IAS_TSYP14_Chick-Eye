@@ -94,3 +94,19 @@ def test_twin_timeline_states_timers_and_identity_across_a_gap():
     s = pen.summary()
     assert s["red"]["fed_seen"] and s["red"]["drank_seen"]
     assert s["green"]["distance_px"] > s["blue"]["distance_px"]
+
+
+def test_panting_crop_matches_training_shape_and_normalisation():
+    from pilot_twin import panting_crop
+    frame = np.full((480, 640, 3), 128, np.uint8)
+    c = panting_crop(frame, [600, 440, 80, 60], 96)          # box partly outside the frame: padded
+    assert c.shape == (3, 96, 96) and c.dtype == np.float32
+    assert abs(float(c[0].mean()) - (128 / 255 - 0.485) / 0.229) < 0.05
+
+
+def test_panting_scorer_picks_eight_frames_over_084_s():
+    from pilot_twin import PantingScorer
+    buf = [(10.0 + i / 25, i) for i in range(23)]            # 0.88 s at 25 fps, frame value = index
+    picked = PantingScorer.pick_frames(buf, buf[-1][0])
+    assert len(picked) == 8 and picked[-1] == 22 and picked[0] == 1
+    assert PantingScorer.pick_frames(buf[-5:], buf[-1][0]) is None

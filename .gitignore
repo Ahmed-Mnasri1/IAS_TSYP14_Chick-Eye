@@ -2,6 +2,7 @@
 __pycache__/
 *.pyc
 .venv/
+.venv-gpu/
 venv/
 
 # Input documents written by others (teammates' proposals, challenge spec, third-party paper).

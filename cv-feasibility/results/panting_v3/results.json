@@ -1,0 +1,275 @@
+{
+ "label": "Big Broiler, split by video (panting_data.SPLITS)",
+ "device": "cuda",
+ "train": {
+  "windows": 16885,
+  "positives": 3384
+ },
+ "val": {
+  "windows": 1100,
+  "positives": 54
+ },
+ "teacher": {
+  "arch": "EfficientNet-B0 x 8 frames, 112 px",
+  "history": [
+   {
+    "epoch": 1,
+    "loss": 0.5323,
+    "val_ap": 0.1149,
+    "s": 507
+   },
+   {
+    "epoch": 2,
+    "loss": 0.3099,
+    "val_ap": 0.2556,
+    "s": 488
+   },
+   {
+    "epoch": 3,
+    "loss": 0.2804,
+    "val_ap": 0.1401,
+    "s": 488
+   },
+   {
+    "epoch": 4,
+    "loss": 0.2182,
+    "val_ap": 0.3721,
+    "s": 488
+   },
+   {
+    "epoch": 5,
+    "loss": 0.1763,
+    "val_ap": 0.3357,
+    "s": 488
+   },
+   {
+    "epoch": 6,
+    "loss": 0.1489,
+    "val_ap": 0.3862,
+    "s": 488
+   },
+   {
+    "epoch": 7,
+    "loss": 0.1144,
+    "val_ap": 0.3348,
+    "s": 488
+   },
+   {
+    "epoch": 8,
+    "loss": 0.1078,
+    "val_ap": 0.3392,
+    "s": 488
+   }
+  ],
+  "val_threshold": 0.9945307374000549,
+  "test": {
+   "model": "teacher",
+   "windows": 5056,
+   "positives": 341,
+   "average_precision": 0.1987,
+   "roc_auc": 0.7737,
+   "threshold": 0.9945,
+   "precision": 0.1429,
+   "recall": 0.0117,
+   "false_alarm_rate_by_behaviour": {
+    "drink": 0.0,
+    "dust_bathing": 0.0,
+    "eat": 0.0,
+    "explor_forag": 0.0099,
+    "feather_pecking": 0.0,
+    "inactive": 0.0084,
+    "locomotion": 0.0,
+    "preening": 0.0,
+    "resting": 0.0,
+    "short_leg_move": 0.0,
+    "sleeping": 0.0,
+    "stretching": 0.0
+   },
+   "per_video": {
+    "080_2_40_2688_024_0_10": {
+     "positives": 202,
+     "negatives": 752,
+     "ap": 0.3388,
+     "recall": 0.0,
+     "false_alarm_rate": 0.0
+    },
+    "081_2_29_1920_027_0_10": {
+     "positives": 25,
+     "negatives": 510,
+     "ap": 0.1394,
+     "recall": 0.16,
+     "false_alarm_rate": 0.0471
+    },
+    "087_3_32_1920_010_0_10": {
+     "positives": 45,
+     "negatives": 1500,
+     "ap": 0.0483,
+     "recall": 0.0,
+     "false_alarm_rate": 0.0
+    },
+    "091_3_32_1920_008_0_10": {
+     "positives": 25,
+     "negatives": 1395,
+     "ap": 0.1668,
+     "recall": 0.0,
+     "false_alarm_rate": 0.0
+    },
+    "101_2_40_2688_011_1_01": {
+     "positives": 44,
+     "negatives": 558,
+     "ap": 0.5606,
+     "recall": 0.0,
+     "false_alarm_rate": 0.0
+    }
+   },
+   "events": {
+    "labelled_bouts": 31,
+    "bouts_detected": 1,
+    "bout_recall": 0.032,
+    "events": 6,
+    "unmatched_events": 5
+   }
+  }
+ },
+ "student": {
+  "arch": "MobileNetV3-small x 8 frames, 96 px, distilled",
+  "history": [
+   {
+    "epoch": 1,
+    "loss": 0.5409,
+    "val_ap": 0.253,
+    "s": 115
+   },
+   {
+    "epoch": 2,
+    "loss": 0.329,
+    "val_ap": 0.1628,
+    "s": 86
+   },
+   {
+    "epoch": 3,
+    "loss": 0.2846,
+    "val_ap": 0.1763,
+    "s": 86
+   },
+   {
+    "epoch": 4,
+    "loss": 0.2448,
+    "val_ap": 0.1894,
+    "s": 86
+   },
+   {
+    "epoch": 5,
+    "loss": 0.2033,
+    "val_ap": 0.1954,
+    "s": 85
+   },
+   {
+    "epoch": 6,
+    "loss": 0.1846,
+    "val_ap": 0.2373,
+    "s": 86
+   },
+   {
+    "epoch": 7,
+    "loss": 0.157,
+    "val_ap": 0.1975,
+    "s": 86
+   },
+   {
+    "epoch": 8,
+    "loss": 0.1495,
+    "val_ap": 0.236,
+    "s": 86
+   },
+   {
+    "epoch": 9,
+    "loss": 0.1323,
+    "val_ap": 0.2381,
+    "s": 84
+   },
+   {
+    "epoch": 10,
+    "loss": 0.1246,
+    "val_ap": 0.2353,
+    "s": 85
+   }
+  ],
+  "val_threshold": 0.9680808186531067,
+  "test": {
+   "model": "student",
+   "windows": 5056,
+   "positives": 341,
+   "average_precision": 0.2482,
+   "roc_auc": 0.7558,
+   "threshold": 0.9681,
+   "precision": 0.375,
+   "recall": 0.0704,
+   "false_alarm_rate_by_behaviour": {
+    "drink": 0.0085,
+    "dust_bathing": 0.0,
+    "eat": 0.0,
+    "explor_forag": 0.0,
+    "feather_pecking": 0.0,
+    "inactive": 0.0155,
+    "locomotion": 0.0,
+    "preening": 0.0,
+    "resting": 0.0,
+    "short_leg_move": 0.0159,
+    "sleeping": 0.0,
+    "stretching": 0.0
+   },
+   "per_video": {
+    "080_2_40_2688_024_0_10": {
+     "positives": 202,
+     "negatives": 752,
+     "ap": 0.397,
+     "recall": 0.0941,
+     "false_alarm_rate": 0.016
+    },
+    "081_2_29_1920_027_0_10": {
+     "positives": 25,
+     "negatives": 510,
+     "ap": 0.232,
+     "recall": 0.16,
+     "false_alarm_rate": 0.0235
+    },
+    "087_3_32_1920_010_0_10": {
+     "positives": 45,
+     "negatives": 1500,
+     "ap": 0.0203,
+     "recall": 0.0,
+     "false_alarm_rate": 0.0
+    },
+    "091_3_32_1920_008_0_10": {
+     "positives": 25,
+     "negatives": 1395,
+     "ap": 0.0528,
+     "recall": 0.0,
+     "false_alarm_rate": 0.0
+    },
+    "101_2_40_2688_011_1_01": {
+     "positives": 44,
+     "negatives": 558,
+     "ap": 0.226,
+     "recall": 0.0227,
+     "false_alarm_rate": 0.0287
+    }
+   },
+   "events": {
+    "labelled_bouts": 31,
+    "bouts_detected": 4,
+    "bout_recall": 0.129,
+    "events": 8,
+    "unmatched_events": 4
+   }
+  },
+  "onnx": {
+   "path": "cv-feasibility\\model\\panting_student_mnv3s_96.onnx",
+   "max_abs_diff_vs_torch": 1.8477439880371094e-06,
+   "cpu_ms_per_bird_window_laptop": 2.8
+  }
+ },
+ "train_minutes": 83.2,
+ "quick": false
+}

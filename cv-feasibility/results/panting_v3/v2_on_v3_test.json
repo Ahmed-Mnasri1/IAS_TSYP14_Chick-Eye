@@ -1,0 +1,18 @@
+{
+ "model": "v2 (near-replica preprocessing, see docstring)",
+ "v2_threshold": 0.028602154329419156,
+ "all_test_videos": {
+  "windows": 5056,
+  "positives": 341,
+  "average_precision": 0.1258,
+  "precision_at_v2_threshold": 0.1288,
+  "recall_at_v2_threshold": 0.5718
+ },
+ "videos_unseen_by_v2": {
+  "windows": 2557,
+  "positives": 94,
+  "average_precision": 0.0792,
+  "precision_at_v2_threshold": 0.0741,
+  "recall_at_v2_threshold": 0.6277
+ }
+}

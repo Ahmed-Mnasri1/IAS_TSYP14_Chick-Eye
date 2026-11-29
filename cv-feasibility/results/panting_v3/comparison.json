@@ -1,0 +1,66 @@
+{
+ "all": {
+  "positives": 341,
+  "chance": 0.067,
+  "v2": {
+   "ap": 0.126,
+   "precision_at_recall50": 0.134
+  },
+  "v3_teacher": {
+   "ap": 0.199,
+   "precision_at_recall50": 0.218
+  },
+  "v3_student": {
+   "ap": 0.248,
+   "precision_at_recall50": 0.235
+  }
+ },
+ "unseen_by_v2 (081,091,101)": {
+  "positives": 94,
+  "chance": 0.037,
+  "v2": {
+   "ap": 0.079,
+   "precision_at_recall50": 0.095
+  },
+  "v3_teacher": {
+   "ap": 0.167,
+   "precision_at_recall50": 0.231
+  },
+  "v3_student": {
+   "ap": 0.147,
+   "precision_at_recall50": 0.154
+  }
+ },
+ "setup2 (080,081,101)": {
+  "positives": 271,
+  "chance": 0.13,
+  "v2": {
+   "ap": 0.128,
+   "precision_at_recall50": 0.135
+  },
+  "v3_teacher": {
+   "ap": 0.23,
+   "precision_at_recall50": 0.271
+  },
+  "v3_student": {
+   "ap": 0.293,
+   "precision_at_recall50": 0.291
+  }
+ },
+ "setup3 new camera (087,091)": {
+  "positives": 70,
+  "chance": 0.024,
+  "v2": {
+   "ap": 0.249,
+   "precision_at_recall50": 0.298
+  },
+  "v3_teacher": {
+   "ap": 0.047,
+   "precision_at_recall50": 0.04
+  },
+  "v3_student": {
+   "ap": 0.024,
+   "precision_at_recall50": 0.026
+  }
+ }
+}

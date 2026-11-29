@@ -1,0 +1,95 @@
+{
+ "source": "SYNTHETIC (generated days, built-in individual differences)",
+ "panting_signal": "PROXY: model score",
+ "horizon_min": 15,
+ "episode_min": 3,
+ "alert_budget_per_bird_day": 1.0,
+ "feature_sets": {
+  "climate": {
+   "logistic": {
+    "test_ap": 0.2473,
+    "test_brier": 0.0581,
+    "base_rate": 0.0713,
+    "threshold": 0.3203,
+    "onsets": 58,
+    "onsets_caught": 1,
+    "onset_recall": 0.017,
+    "alert_precision": 0.111,
+    "median_lead_min": 4.0,
+    "false_alerts_per_bird_day": 0.8
+   },
+   "boosted_trees": {
+    "test_ap": 0.2681,
+    "test_brier": 0.0575,
+    "base_rate": 0.0713,
+    "threshold": 0.2851,
+    "onsets": 58,
+    "onsets_caught": 0,
+    "onset_recall": 0.0,
+    "alert_precision": null,
+    "median_lead_min": null,
+    "false_alerts_per_bird_day": 0.0
+   }
+  },
+  "climate+flock": {
+   "logistic": {
+    "test_ap": 0.2471,
+    "test_brier": 0.0581,
+    "base_rate": 0.0713,
+    "threshold": 0.3175,
+    "onsets": 58,
+    "onsets_caught": 4,
+    "onset_recall": 0.069,
+    "alert_precision": 0.182,
+    "median_lead_min": 3.5,
+    "false_alerts_per_bird_day": 1.8
+   },
+   "boosted_trees": {
+    "test_ap": 0.2584,
+    "test_brier": 0.0577,
+    "base_rate": 0.0713,
+    "threshold": 0.3011,
+    "onsets": 58,
+    "onsets_caught": 0,
+    "onset_recall": 0.0,
+    "alert_precision": 0.0,
+    "median_lead_min": null,
+    "false_alerts_per_bird_day": 0.5
+   }
+  },
+  "climate+flock+individual": {
+   "logistic": {
+    "test_ap": 0.2704,
+    "test_brier": 0.057,
+    "base_rate": 0.0713,
+    "threshold": 0.3852,
+    "onsets": 58,
+    "onsets_caught": 0,
+    "onset_recall": 0.0,
+    "alert_precision": 0.0,
+    "median_lead_min": null,
+    "false_alerts_per_bird_day": 0.6
+   },
+   "boosted_trees": {
+    "test_ap": 0.2095,
+    "test_brier": 0.0617,
+    "base_rate": 0.0713,
+    "threshold": 0.2424,
+    "onsets": 58,
+    "onsets_caught": 0,
+    "onset_recall": 0.0,
+    "alert_precision": 0.0,
+    "median_lead_min": null,
+    "false_alerts_per_bird_day": 0.4
+   }
+  }
+ },
+ "split": {
+  "train_days": 5,
+  "val_day": 20793,
+  "test_days": 2,
+  "train_minutes": 34517,
+  "test_minutes": 13764,
+  "test_positive_minutes": 982
+ }
+}
