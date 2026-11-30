@@ -140,7 +140,8 @@ svg text { font-family: var(--body); }
       <ol class="steps">
         <li>ESP32 3V3 → A2. C2 → DHT22 +. D2 → LCD VCC.</li>
         <li>DHT22 − and LCD GND → the two GND pins of the ESP32.</li>
-        <li>DHT22 out → GPIO4 (GPIO27 on a LilyGO). LCD SDA → GPIO21, SCL → GPIO22.</li>
+        <li>DHT22 out → GPIO4. LCD SDA → GPIO21, SCL → GPIO22.</li>
+        <li>On the LilyGO bench board: DHT22 → GPIO27, LCD SDA → GPIO25, SCL → GPIO26.</li>
       </ol>
     </div>
 
@@ -148,7 +149,7 @@ svg text { font-family: var(--body); }
       <div class="dept-head"><h3>3 · Fan (2 wires)</h3><span class="tag">flash esp32dev_2wire</span></div>
       <figure><div class="sheet">{{FAN}}</div></figure>
       <ol class="steps">
-        <li>GPIO25 → A12. R1 330 Ω from B12 to B14.</li>
+        <li>GPIO25 → A12 (GPIO32 on the LilyGO). R1 330 Ω from B12 to B14.</li>
         <li>2N2222: collector C13, base C14, emitter C15.</li>
         <li>ESP32 GND → A15. E15 → GND Wago.</li>
         <li>Fan black → E13. Fan red → +12 V Wago. 1N4007 across the fan, stripe on red.</li>
@@ -208,7 +209,8 @@ svg text { font-family: var(--body); }
         <thead><tr><th>Part</th><th>Pin</th><th>To</th></tr></thead>
         <tbody>
           <tr><td>DHT22</td><td class="pin">+ · out · −</td><td>3V3 (C2) · GPIO4 · GND</td></tr>
-          <tr><td>LCD 20×2</td><td class="pin">VCC · GND · SDA · SCL</td><td>3V3 (D2) · GND · GPIO21 · GPIO22</td></tr>
+          <tr><td>LCD 20×2</td><td class="pin">VCC · GND · SDA · SCL</td><td>3V3 (D2) · GND · GPIO21 · GPIO22 (LilyGO: GPIO25 · GPIO26)</td></tr>
+          <tr><td>Fan transistor</td><td class="pin">R1 → base</td><td>GPIO25 (LilyGO: GPIO32)</td></tr>
           <tr><td>Fan</td><td class="pin">red · black</td><td>+12 V Wago · NPN collector (E13)</td></tr>
           <tr><td>Pack sense</td><td class="pin">midpoint</td><td>GPIO39 (F4)</td></tr>
           <tr><td>Buck</td><td class="pin">OUT+</td><td>ESP32 5V</td></tr>

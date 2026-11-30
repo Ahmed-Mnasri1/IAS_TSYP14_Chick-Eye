@@ -41,6 +41,7 @@ abstract interface class FarmData {
 
   /// A health alert's frame and clip, as mirrored to the cloud.
   Future<AlertMedia?> alertMedia(String eventId);
+  Stream<AlertMedia?> watchAlertMedia(String eventId);
 
   /// Where the camera is on the farm network (null: not configured).
   Stream<EdgeLan?> watchEdgeLan();

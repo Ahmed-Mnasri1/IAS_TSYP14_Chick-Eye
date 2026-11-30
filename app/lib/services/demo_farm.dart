@@ -473,4 +473,8 @@ class DemoFarm implements FarmData {
     }
     return AlertMedia(frame: clip.last, clip: clip, clipFps: 2, trackId: 3, ts: _oddChick.toUtc());
   }
+
+  @override
+  Stream<AlertMedia?> watchAlertMedia(String eventId) =>
+      Stream.fromFuture(alertMedia(eventId));
 }

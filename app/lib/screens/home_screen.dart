@@ -52,7 +52,7 @@ class HomeScreen extends StatefulWidget {
   });
 
   final FarmData repo;
-  final VoidCallback onSignOut;
+  final VoidCallback? onSignOut;
   final DateTime Function() clock;
   final ThemeMode themeMode;
   final ValueChanged<ThemeMode>? onThemeMode;
@@ -328,7 +328,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 case 'demo':
                   widget.onDemo?.call();
                 case 'signout':
-                  widget.onSignOut();
+                  widget.onSignOut?.call();
               }
             },
             itemBuilder: (_) => [
@@ -368,7 +368,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     Flexible(child: Text(demo ? l.demoLeave : l.demoStart)),
                   ]),
                 ),
-              PopupMenuItem(
+              if (widget.onSignOut != null) PopupMenuItem(
                 value: 'signout',
                 child: Row(children: [
                   const Icon(Icons.logout, size: 20),

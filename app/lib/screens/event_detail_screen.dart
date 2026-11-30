@@ -48,36 +48,47 @@ class EventDetailScreen extends StatefulWidget {
 class _EventDetailScreenState extends State<EventDetailScreen> {
   FarmEvent? _event;
   StreamSubscription<List<FarmEvent>>? _sub;
-  Future<AlertMedia?>? _media;
+  Future<AlertMedia?>? _lanMedia;
+  Stream<AlertMedia?>? _cloudMedia;
   bool _sending = false;
 
   @override
   void initState() {
     super.initState();
     _event = widget.initial;
+    _watchMedia();
     _sub = widget.events.listen((list) {
       for (final e in list) {
-        if (e.id == widget.eventId && mounted) setState(() => _event = e);
+        if (e.id == widget.eventId && mounted) {
+          setState(() {
+            _event = e;
+            _watchMedia();
+          });
+          break;
+        }
       }
     });
-    if (_event?.isVision ?? false) _media = _loadMedia();
   }
 
-  /// On the farm network the edge has the media at once; away, the copy in the cloud.
-  Future<AlertMedia?> _loadMedia() async {
-    final id = widget.eventId;
+  void _watchMedia() {
+    if (_event?.isVision != true || _cloudMedia != null) return;
+    _cloudMedia = widget.repo.watchAlertMedia(widget.eventId);
+    _lanMedia = _loadLanMedia();
+  }
+
+  Future<AlertMedia?> _loadLanMedia() async {
     try {
       final lan = await widget.repo.watchEdgeLan().first.timeout(const Duration(seconds: 2));
-      if (lan != null) {
-        final c = (widget.clientFor ?? CameraClient.new)(lan);
-        final m = await c.media(id);
-        c.close();
-        if (m != null) return m;
+      if (lan == null || !mounted) return null;
+      final client = (widget.clientFor ?? CameraClient.new)(lan);
+      try {
+        return await client.media(widget.eventId);
+      } finally {
+        client.close();
       }
     } on Exception {
-      // not on the farm network
+      return null;
     }
-    return widget.repo.alertMedia(id);
   }
 
   @override
@@ -156,7 +167,18 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
           Text(l.diagnosis(e), style: text.bodyLarge),
           if (e.isVision) ...[
             const SizedBox(height: Insets.l),
-            _MediaBlock(media: _media, event: e),
+            StreamBuilder<AlertMedia?>(
+              stream: _cloudMedia,
+              builder: (context, cloud) => FutureBuilder<AlertMedia?>(
+                future: _lanMedia,
+                builder: (context, lan) => _MediaBlock(
+                  media: cloud.data ?? lan.data,
+                  loading: cloud.connectionState == ConnectionState.waiting ||
+                      lan.connectionState == ConnectionState.waiting,
+                  event: e,
+                ),
+              ),
+            ),
           ],
           const SizedBox(height: Insets.l),
           if (widget.isFarmer && e.needsAck)
@@ -204,53 +226,49 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
 }
 
 class _MediaBlock extends StatelessWidget {
-  const _MediaBlock({required this.media, required this.event});
+  const _MediaBlock({required this.media, required this.loading, required this.event});
 
-  final Future<AlertMedia?>? media;
+  final AlertMedia? media;
+  final bool loading;
   final FarmEvent event;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final l = context.l;
-    return FutureBuilder<AlertMedia?>(
-      future: media,
-      builder: (context, snap) {
-        if (snap.connectionState != ConnectionState.done) {
-          return const AspectRatio(aspectRatio: 4 / 3, child: Center(child: CircularProgressIndicator()));
-        }
-        final m = snap.data;
-        if (m == null) {
-          return Card(
-            child: Padding(
-              padding: const EdgeInsets.all(Insets.l),
-              child: Row(children: [
-                const Icon(Icons.hide_image_outlined),
-                const SizedBox(width: Insets.m),
-                Expanded(
-                    child: Text(l.mediaNotAvailable, style: text.bodyMedium)),
-              ]),
-            ),
-          );
-        }
-        final track = m.trackId ?? event.trackId;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(track == null ? l.theBird : l.birdHighlighted('$track'),
-                style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-            const SizedBox(height: Insets.s),
-            CameraView(key: const Key('alert_frame'), frame: m.frame, highlight: track),
-            if (m.clip.isNotEmpty) ...[
-              const SizedBox(height: Insets.l),
-              Text(l.clipBefore((m.clipLength.inMilliseconds / 1000).toStringAsFixed(0)),
-                  style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-              const SizedBox(height: Insets.s),
-              ClipPlayer(key: const Key('alert_clip'), frames: m.clip, fps: m.clipFps, highlight: track),
-            ],
-          ],
-        );
-      },
+    if (loading && media == null) {
+      return const AspectRatio(aspectRatio: 4 / 3, child: Center(child: CircularProgressIndicator()));
+    }
+    final m = media;
+    if (m == null) {
+      return Card(
+        child: Padding(
+          padding: const EdgeInsets.all(Insets.l),
+          child: Row(children: [
+            const Icon(Icons.hide_image_outlined),
+            const SizedBox(width: Insets.m),
+            Expanded(
+                child: Text(l.mediaNotAvailable, style: text.bodyMedium)),
+          ]),
+        ),
+      );
+    }
+    final track = m.trackId ?? event.trackId;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(track == null ? l.theBird : l.birdHighlighted('$track'),
+            style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+        const SizedBox(height: Insets.s),
+        CameraView(key: const Key('alert_frame'), frame: m.frame, highlight: track),
+        if (m.clip.isNotEmpty) ...[
+          const SizedBox(height: Insets.l),
+          Text(l.clipBefore((m.clipLength.inMilliseconds / 1000).toStringAsFixed(0)),
+              style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: Insets.s),
+          ClipPlayer(key: const Key('alert_clip'), frames: m.clip, fps: m.clipFps, highlight: track),
+        ],
+      ],
     );
   }
 }

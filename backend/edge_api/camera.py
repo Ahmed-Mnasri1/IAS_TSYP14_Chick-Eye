@@ -306,9 +306,9 @@ class CameraHub:
             return
         if ev.get("state") not in ("ACTIVE_UNACK", "ACTIVE_ACK"):
             return
-        self._media_done.add(ev["id"])
         try:
             self.publish_media(ev)
+            self._media_done.add(ev["id"])
         except Exception as exc:            # a bad frame must never stop the camera
             self.errors.append(("media", repr(exc)))
 
@@ -435,17 +435,17 @@ class CameraHub:
         obs = ev.get("observed") or {}
         track = obs.get("track_id")
         with self._lock:
-            frames = list(self.clip) or ([self.frame] if self.frame else [])
-        if not frames:
+            last = self.frame
+            frames = list(self.clip)
+        if last is None:
             raise RuntimeError("no frame yet")
-        last = frames[-1]
+        frames = [f for f in frames if last.ts - CLIP_S < f.ts <= last.ts] or [last]
         dets, _ = self.detections(last)
         box = obs.get("bird_box")
         if box and obs.get("frame_wh") and not any(d.get("track_id") == track for d in dets):
             scaled = scale_detections([{"box": box}], obs["frame_wh"], last.wh)[0]["box"]
             dets = dets + [{"box": scaled, "track_id": track, "confidence": obs.get("confidence")}]
-        highlight = draw_overlay(last.jpeg, dets, highlight=track, width=640, quality=70,
-                                 label=f"Bird #{track}" if track is not None else "Vision alert")
+        highlight = draw_overlay(last.jpeg, dets, highlight=track, width=640, quality=70)
         clip = []
         for f in frames:
             fd, _ = self.detections(f)

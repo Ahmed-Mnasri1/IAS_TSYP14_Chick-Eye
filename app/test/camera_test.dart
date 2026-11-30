@@ -161,6 +161,17 @@ void main() {
       expect(fromLan.clip.single.jpeg, jpeg1);
     });
 
+    test('invalid camera metadata leaves the alert clip playable', () {
+      final data = {
+        'ts': iso(t0), 'frame_wh': ['bad', 0], 'jpeg': Blob(jpeg1),
+        'frame': Blob(jpeg1), 'clip_fps': 0, 'clip': [{'jpeg': Blob(jpeg1)}],
+      };
+      expect(CameraSnapshot.fromMap(data), isNull);
+      final media = AlertMedia.fromMap(data)!;
+      expect(media.frame.size, const Size(640, 480));
+      expect(media.clipLength, const Duration(milliseconds: 500));
+    });
+
     test('edge LAN settings need a camera token', () {
       expect(EdgeLan.fromMap({'base_url': 'http://x', 'camera_token': 'short'}), isNull);
       expect(EdgeLan.fromMap({'base_url': 'http://x', 'camera_token': 'camera-token-0123456789'})!.baseUrl, 'http://x');
@@ -301,7 +312,7 @@ void main() {
       await client.frames$.close();
     });
 
-    testWidgets('health alerts open their clip', (tester) async {
+    testWidgets('health alerts open their detail', (tester) async {
       final e = FarmEvent.fromMap('ev-v', eventDoc('ev-v', type: 'health_alert', priority: 'medium',
           observed: {'track_id': 3, 'alert_type': 'inactive', 'confidence': 0.81}));
       FarmEvent? opened;
@@ -316,6 +327,49 @@ void main() {
       expect(find.textContaining('81 % sure'), findsOneWidget);
       await tester.tap(find.byKey(const Key('vision_alert_ev-v')));
       expect(opened?.id, 'ev-v');
+    });
+
+    testWidgets('an open Arabic alert shows its clip when it syncs', (tester) async {
+      final e = FarmEvent.fromMap('ev-v', eventDoc('ev-v', type: 'health_alert'));
+      tester.view.physicalSize = const Size(412, 1500);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(MaterialApp(
+        locale: const Locale('ar'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: EventDetailScreen(
+          eventId: e.id,
+          initial: e,
+          events: const Stream.empty(),
+          repo: repo(),
+          isFarmer: true,
+          enabled: true,
+          clock: () => t0,
+        ),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('alert_clip')), findsNothing);
+      await db.doc('$farm/zones/1/media/${e.id}').set({
+        'ts': iso(t0),
+        'frame_wh': [4, 3],
+        'frame': Blob(jpeg1),
+        'clip_fps': 2,
+        'clip': [
+          {'ts': iso(t0), 'jpeg': Blob(jpeg1)},
+          {'ts': iso(t0.add(const Duration(milliseconds: 500))), 'jpeg': Blob(jpeg1)},
+        ],
+      });
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('alert_clip')), findsOneWidget);
+      final play = find.byKey(const Key('clip_play'));
+      final l = tester.element(play).l;
+      expect(Directionality.of(tester.element(play)), TextDirection.rtl);
+      expect(tester.widget<IconButton>(play).tooltip, l.playClip);
+      await tester.tap(play);
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(tester.widget<IconButton>(play).tooltip, l.pause);
+      await tester.pumpAndSettle();
     });
   });
 

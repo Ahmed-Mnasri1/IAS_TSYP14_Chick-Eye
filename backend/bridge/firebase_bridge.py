@@ -2,7 +2,7 @@
 back to the farm.
 
 Edge -> cloud (always through the durable outbox):
-    zones/{z}/state/current    about once a minute, at once when the mode or the alarms change
+    zones/{z}/state/current    periodic readings and immediate controller state changes
     zones/{z}/history/{bucket} 5-minute aggregates
     events/{id}                every change; a push for each notification from the event manager
     zones/{z}/camera/latest    the latest camera snapshot (JPEG bytes + boxes), at most every
@@ -132,6 +132,7 @@ class FirebaseBridge:
         self.decision: dict | None = None
         self._last_state = -1e18
         self._state_key = None
+        self._fan_key = None
         self._bucket: _Bucket | None = None
         self._seen: set[str] = set()
         self._pending: dict[str, _Pending] = {}
@@ -187,9 +188,16 @@ class FirebaseBridge:
             self.tel = m
             # sensor_status is left out on purpose: it flickers on single-sample noise, which the
             # controller filters for 60 s. Sustained trouble appears in active_alarms.
-            key = (m.get("mode"), tuple(m.get("active_alarms", [])))
-            if key != self._state_key or now - self._last_state >= self.state_period:
+            key = (m.get("mode"), tuple(sorted(m.get("active_alarms", []))),
+                   m.get("fan_running"), m.get("mains_ok"))
+            fan = (m.get("fan_request_pct"), m.get("fan_pct"))
+            elapsed = now - self._last_state
+            # Coalesce quickly changing fan percentages while keeping them fresher than
+            # routine sensor readings. Mode, alarms, fan on/off and power bypass the limit.
+            if (key != self._state_key or elapsed >= self.state_period
+                    or (fan != self._fan_key and elapsed >= 10)):
                 self._state_key, self._last_state = key, now
+                self._fan_key = fan
                 self.outbox.put("set", self._zone_path("state/current"),
                                 {**m, "decision": self.decision, "edge_seen_at": iso(now)}, now, key="state")
             self._aggregate(m, now)

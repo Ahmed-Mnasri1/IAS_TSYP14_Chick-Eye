@@ -100,6 +100,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   TextField(
                     key: const Key('email'),
                     controller: _email,
+                    textDirection: TextDirection.ltr,
                     keyboardType: TextInputType.emailAddress,
                     autofillHints: const [AutofillHints.email],
                     decoration: InputDecoration(labelText: l.email, prefixIcon: const Icon(Icons.mail_outline)),
@@ -108,6 +109,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   TextField(
                     key: const Key('password'),
                     controller: _password,
+                    textDirection: TextDirection.ltr,
                     obscureText: !_show,
                     autofillHints: const [AutofillHints.password],
                     textInputAction: TextInputAction.go,

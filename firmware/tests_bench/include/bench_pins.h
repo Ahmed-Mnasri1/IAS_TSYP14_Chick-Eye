@@ -36,6 +36,17 @@ inline void relay_begin() {
     pinMode(PIN_RELAY, OUTPUT);
 }
 
+// Board overrides (env esp32dev_lilygo*): the pins above are the DevKitC map.
+#ifndef SPG_FAN_PWM_PIN
+#define SPG_FAN_PWM_PIN PIN_FAN_PWM
+#endif
+#ifndef SPG_I2C_SDA
+#define SPG_I2C_SDA PIN_SDA
+#endif
+#ifndef SPG_I2C_SCL
+#define SPG_I2C_SCL PIN_SCL
+#endif
+
 constexpr int FAN_PWM_CHANNEL = 0;
 #ifndef SPG_FAN_PWM_HZ
 #define SPG_FAN_PWM_HZ 25000   // 4-pin fans want 25 kHz; a 2-wire fan switched on its ground may prefer ~100 Hz
@@ -58,5 +69,5 @@ inline void fan_pwm_set_pct(int pct) {
 inline void fan_pwm_begin(int pct) {
     ledcSetup(FAN_PWM_CHANNEL, FAN_PWM_HZ, FAN_PWM_BITS);
     fan_pwm_set_pct(pct);         // the duty first, then the pin: no full-speed pulse at start-up
-    ledcAttachPin(PIN_FAN_PWM, FAN_PWM_CHANNEL);
+    ledcAttachPin(SPG_FAN_PWM_PIN, FAN_PWM_CHANNEL);
 }

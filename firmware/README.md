@@ -67,8 +67,8 @@ no SHT31 since 2026-11-28 (the DHT22 is the only probe), a 20×2 status LCD, no 
 | `esp32dev_minimal` | DHT22 only, no battery measurement, no LCD | Divider or screen not fitted yet |
 | `esp32dev_sht31` | SHT31 as s1 and the DHT22 as s2, fused, LCD | If an SHT31 is fitted again |
 | `esp32dev_2wire` | Pilot parts with a 2-wire fan switched on its ground: PWM not inverted, no tachometer (no `fan_stopped`) | A fan with only + and − |
-| `esp32dev_lilygo_2wire` | LilyGO board, DHT22 on GPIO27, 2-wire fan | The bench prototype |
-| `esp32dev_lilygo` | Pilot parts, DHT22 on GPIO27 | A LilyGO ESP32 board, where GPIO4 may drive the board's screen |
+| `esp32dev_lilygo_2wire` | LilyGO board, DHT22 on GPIO27, LCD on GPIO25/26, fan on GPIO32, 2-wire fan | The bench prototype |
+| `esp32dev_lilygo` | Pilot parts on a LilyGO: DHT22 on GPIO27, LCD on GPIO25/26, fan PWM on GPIO32 | A LilyGO ESP32 board, where GPIO4 may drive the board's screen |
 | `esp32dev_full` | Two SHT31, relay, PC817 mains sense, DS18B20, battery, PWM wired straight | The earlier mains design, a bigger farm |
 | `esp32dev_sim800l` | Pilot parts, SMS through a SIM800L | Later option only: not bought, not wired |
 

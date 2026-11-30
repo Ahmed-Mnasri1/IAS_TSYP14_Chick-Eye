@@ -1,0 +1,14 @@
+# Live jury scenario — Smart Poultry Guardian
+
+On the table are the assembled box, five 3D-printed chickens, a camera above the pen, the Raspberry Pi, the ESP32, the temperature display, the fan, and a phone running the installed Android app. The phone is unplugged. The Pi runs the software inside the exhibit. Follow [the setup and rehearsal guide](demo%20live.md) before presenting.
+
+| Moment | Presenter action | What the jury can verify |
+|---|---|---|
+| Establish the baseline | Start with the figures spaced apart. Open **Live** on the phone. Read the air temperature on the box, then the air temperature, fan output and RPM on the phone. | The display and the app report the same physical system. Readings can be one update apart. Note the baseline RPM aloud. |
+| Show the camera responding | Open **Camera** and point out the bird count and huddling reading. Invite a judge to move the figures closer together while keeping each visible from above. Remove hands from view and wait for fresh samples. | The count should remain credible and the huddling reading should rise relative to baseline. Use this scene only after it passes with these exact printed figures. |
+| Show a real fan-speed change | Say “Now I’ll use the phone to change ventilation.” In **Control**, choose a rehearsed manual percentage above the current output, within the controller’s limits, and confirm. Return to **Live**. | The jury hears or sees the physical fan change speed. The phone shows the applied percentage and the speed measured by the tachometer. If the controller limits the request, show the applied value. |
+| Close the loop with the audience | Return the fan to **Automatic**. Spread the figures out again and show the refreshed camera reading. | The phone reports automatic mode. The camera responds to the new arrangement. |
+
+**What causes the fan to change?** In this script, the presenter’s phone command causes the speed change. The current controller interprets sustained huddling as a possible cold signal. Its default vision mode records the recommendation. Even in active mode, confirmed huddling can request a *lower* ventilation stage, subject to minimum ventilation. The system may already be running the fan at baseline.
+
+**If the jury expects autonomous control**, rehearse a separate automatic sequence on the empty model pen. Leave the controller in Automatic and use an independently measured, approved change in ambient conditions that crosses the configured climate threshold. Show temperature, the controller’s reason, applied output, and measured RPM. Allow for the 30-second decision cycle and configured 180-second stage dwell. A camera-caused speed increase would require separate validation of the active heat-behaviour path. Printed figures clustering alone do not demonstrate that path.

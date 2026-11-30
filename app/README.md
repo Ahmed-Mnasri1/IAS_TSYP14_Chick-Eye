@@ -65,6 +65,22 @@ cd ../app
 flutter run -d chrome --dart-define=SPG_EMULATOR=true
 ```
 
+For a preview without a Firebase account or emulator, run
+`flutter run -d chrome --dart-define=SPG_DEMO=true` from `app/`.
+Choose **العربية** in the menu. The simulated camera alert appears at 15:10 on the farm clock
+(about 80 seconds after opening the demo). Open that alert to play or scrub its clip.
+
+To test sign-in against the emulators, start the simulated farm from `backend/` in another
+terminal after the emulators are ready (PowerShell):
+
+```powershell
+$env:FIRESTORE_EMULATOR_HOST = '127.0.0.1:8085'
+../edge/.venv/Scripts/python.exe -m tests.app_e2e_rig
+```
+
+Wait for `RIG READY` and sign in with `farmer@spg.test` / `farmer-pass-1` in the
+`SPG_EMULATOR` build. This account only exists in the local emulator.
+
 ## Tests
 
 * `flutter test`: unit and widget tests.

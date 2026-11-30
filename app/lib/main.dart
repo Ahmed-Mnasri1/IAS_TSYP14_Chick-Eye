@@ -37,14 +37,18 @@ Future<void> startFirebase() async {
       options:
           useEmulator ? _emulatorOptions : DefaultFirebaseOptions.currentPlatform);
   if (useEmulator) {
-    FirebaseFirestore.instance.useFirestoreEmulator('127.0.0.1', firestorePort);
-    await FirebaseAuth.instance.useAuthEmulator('127.0.0.1', 9099);
+    // A USB-connected handset reaches the PC through adb reverse on its loopback.
+    const mapHost = !bool.fromEnvironment('SPG_USB_PHONE');
+    FirebaseFirestore.instance.useFirestoreEmulator('127.0.0.1', firestorePort,
+        automaticHostMapping: mapHost);
+    await FirebaseAuth.instance.useAuthEmulator('127.0.0.1', 9099,
+        automaticHostMapping: mapHost);
   }
 }
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await startFirebase();
+  if (!startInDemo) await startFirebase();
   runApp(SpgApp(language: await LanguagePrefs.load()));
 }
 
@@ -113,8 +117,8 @@ class _SpgAppState extends State<SpgApp> {
               key: const ValueKey('demo'),
               repo: _demo!,
               clock: _demo!.clock,
-              onSignOut: _toggleDemo,
-              onDemo: _toggleDemo,
+              onSignOut: startInDemo ? null : _toggleDemo,
+              onDemo: startInDemo ? null : _toggleDemo,
               themeMode: _theme,
               onThemeMode: _setTheme,
               language: _language,

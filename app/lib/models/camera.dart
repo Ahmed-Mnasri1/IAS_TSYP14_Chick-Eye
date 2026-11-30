@@ -7,6 +7,15 @@ import 'zone_state.dart' show parseTime;
 
 double? _num(Object? v) => v is num ? v.toDouble() : null;
 
+Size? _frameSize(Object? value) {
+  if (value case [num width, num height]) {
+    if (width.isFinite && width > 0 && height.isFinite && height > 0) {
+      return Size(width.toDouble(), height.toDouble());
+    }
+  }
+  return null;
+}
+
 /// Firestore bytes (Blob) or raw bytes.
 Uint8List? bytesOf(Object? v) => switch (v) {
       Blob b => b.bytes,
@@ -102,12 +111,12 @@ class CameraSnapshot {
     if (d == null) return null;
     final jpeg = bytesOf(d['jpeg']);
     final ts = parseTime(d['ts']);
-    final wh = d['frame_wh'];
-    if (jpeg == null || ts == null || wh is! List || wh.length != 2) return null;
+    final size = _frameSize(d['frame_wh']);
+    if (jpeg == null || ts == null || size == null) return null;
     return CameraSnapshot(
       ts: ts,
       jpeg: jpeg,
-      size: Size((wh[0] as num).toDouble(), (wh[1] as num).toDouble()),
+      size: size,
       detections: Detection.listFrom(d['detections']),
       reason: d['reason'] as String? ?? 'periodic',
       eventId: d['event_id'] as String?,
@@ -143,12 +152,10 @@ class AlertMedia {
     if (d == null) return null;
     final dec = decode ?? bytesOf;
     final frame = dec(d['frame'] ?? d['frame_b64']);
-    final wh = d['frame_wh'];
+    final fps = _num(d['clip_fps']);
     final ts = parseTime(d['ts']) ?? DateTime.now().toUtc();
     if (frame == null) return null;
-    final size = wh is List && wh.length == 2
-        ? Size((wh[0] as num).toDouble(), (wh[1] as num).toDouble())
-        : const Size(640, 480);
+    final size = _frameSize(d['frame_wh']) ?? const Size(640, 480);
     final clip = <CameraFrame>[
       if (d['clip'] is List)
         for (final c in d['clip'] as List)
@@ -163,7 +170,7 @@ class AlertMedia {
     return AlertMedia(
       frame: CameraFrame(ts: ts, size: size, detections: const [], jpeg: frame),
       clip: clip,
-      clipFps: _num(d['clip_fps']) ?? 2,
+      clipFps: fps != null && fps.isFinite && fps > 0 ? fps : 2,
       trackId: d['track_id'] is int ? d['track_id'] as int : null,
       ts: ts,
     );

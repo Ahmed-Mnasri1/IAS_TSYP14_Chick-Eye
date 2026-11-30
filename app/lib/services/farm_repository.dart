@@ -154,6 +154,13 @@ class FarmRepository implements FarmData {
   }
 
   @override
+  Stream<AlertMedia?> watchAlertMedia(String eventId) => _farm
+      .collection('zones/$zone/media')
+      .doc(eventId)
+      .snapshots()
+      .map((s) => AlertMedia.fromMap(s.data()));
+
+  @override
   Stream<EdgeLan?> watchEdgeLan() => _farm
       .collection('private')
       .doc('edge_lan')

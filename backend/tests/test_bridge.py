@@ -141,6 +141,19 @@ def test_state_is_written_at_once_when_the_mode_changes():
     assert st["mode"] == "MANUAL" and st["edge_seen_at"] != before
 
 
+def test_fan_speed_is_mirrored_before_the_periodic_refresh():
+    rig = Rig("warm_day_regulation")
+    rig.advance(0.2)
+    telemetry = rig.bridge.tel.copy()
+    fan_pct = 100 if telemetry["fan_pct"] != 100 else 75
+    rig.world.now += 10
+    rig.broker.client("controller").publish(rig.bridge.t.telemetry(1), {
+        **telemetry, "ts": iso(rig.world.now), "fan_pct": fan_pct,
+    })
+    rig.bridge.step(rig.world.now)
+    assert rig.cloud.docs[rig.state]["fan_pct"] == fan_pct
+
+
 def test_events_are_mirrored_once_per_id_with_their_latest_state():
     rig = Rig("fan_failure")
     rig.advance()

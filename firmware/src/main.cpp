@@ -115,12 +115,12 @@ void setup() {
     Serial.println("SMS DISABLED: no spg_secrets_local.h (run edge/tools/export_firmware_config.py)");
 #endif
     Serial.printf("SMS: %s, %u recipient(s)\n", kSmsBackend, static_cast<unsigned>(cfg.sms_recipients.size()));
-    Serial.printf("HW: sensor1=%d sensor2=%d dht_pin=%d lcd=%d tach=%d relay=%d mains=%d ds18b20=%d battery=%d "
-                  "pwm_inverted=%d link=%s\n", SPG_HW_SENSOR1, SPG_HW_SENSOR2, SPG_DHT_PIN, SPG_HW_LCD, SPG_HW_TACH, SPG_HW_RELAY,
+    Serial.printf("HW: sensor1=%d sensor2=%d dht_pin=%d i2c=%d/%d fan_pin=%d lcd=%d tach=%d relay=%d mains=%d ds18b20=%d battery=%d "
+                  "pwm_inverted=%d link=%s\n", SPG_HW_SENSOR1, SPG_HW_SENSOR2, SPG_DHT_PIN, SPG_I2C_SDA, SPG_I2C_SCL, SPG_FAN_PWM_PIN, SPG_HW_LCD, SPG_HW_TACH, SPG_HW_RELAY,
                   SPG_HW_MAINS_SENSE, SPG_HW_DS18B20, SPG_HW_BATTERY, SPG_HW_FAN_PWM_INVERTED,
                   SPG_LINK_UART2 ? "uart2" : "usb");
 
-    Wire.begin(PIN_SDA, PIN_SCL, 100000);
+    Wire.begin(SPG_I2C_SDA, SPG_I2C_SCL, 100000);
     Wire.setTimeOut(50);
 #if SPG_HW_TACH
     tach.begin();

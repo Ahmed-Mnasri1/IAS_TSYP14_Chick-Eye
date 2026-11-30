@@ -134,6 +134,9 @@ class Rig:
         self.db.document(f"farms/{FARM}").set({"name": "E2E", "members": {uid_farmer: "farmer", uid_team: "team"}})
 
         cfg = Config.load()
+        # For a jury rehearsal, mirror each new telemetry sample to the local emulator.
+        if os.environ.get("SPG_JURY_LIVE") == "1":
+            cfg.farm["cloud"]["state_period_s"] = cfg.farm["timing"]["telemetry_period_s"]
         now = time.time()
         scenario = {
             "name": "app_e2e", "start": iso(now), "duration_h": 2, "seed": 1,

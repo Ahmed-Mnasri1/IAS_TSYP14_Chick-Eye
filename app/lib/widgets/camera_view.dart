@@ -148,8 +148,7 @@ class BoxesPainter extends CustomPainter {
       old.detections != detections || old.highlight != highlight || old.frame != frame;
 }
 
-/// Plays a health alert's clip (frames at [fps]) with play/pause and a scrubber. Respects
-/// "remove animations": then it shows the frames one at a time with the scrubber only.
+/// Plays a health alert's clip with play/pause and a scrubber.
 class ClipPlayer extends StatefulWidget {
   const ClipPlayer({super.key, required this.frames, required this.fps, this.highlight});
 
@@ -173,13 +172,13 @@ class _ClipPlayerState extends State<ClipPlayer> with SingleTickerProviderStateM
     super.dispose();
   }
 
-  int get _index => (_c.value * (widget.frames.length - 1)).round().clamp(0, widget.frames.length - 1);
+  int get _index => (_c.value * widget.frames.length).floor().clamp(0, widget.frames.length - 1);
 
   @override
   Widget build(BuildContext context) {
     if (widget.frames.isEmpty) return const SizedBox.shrink();
     final playing = _c.isAnimating;
-    final secs = (_index / widget.fps).toStringAsFixed(1);
+    final secs = (_c.value * widget.frames.length / widget.fps).toStringAsFixed(1);
     final total = (widget.frames.length / widget.fps).toStringAsFixed(1);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -209,6 +208,7 @@ class _ClipPlayerState extends State<ClipPlayer> with SingleTickerProviderStateM
                 onChanged: (v) {
                   _c.stop();
                   _c.value = v;
+                  setState(() {});
                 },
               ),
             ),
