@@ -41,3 +41,6 @@ materiels/_original/
 
 # Downloaded datasets (MVBroTrack etc.): too big for git, fetched with cv-feasibility/scripts/fetch_mvbrotrack.py
 cv-feasibility/heldout/
+
+# Pi-test crop windows: 100+ MB each, over the GitHub file limit
+cv-feasibility/results/**/windows.npz
