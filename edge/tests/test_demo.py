@@ -1,0 +1,145 @@
+"""Jury demo (config/demo.yaml): the camera's huddling reading drives the fan, end to end on the edge."""
+from __future__ import annotations
+
+import pytest
+
+from spg.config import Config, ConfigError
+from spg.runtime.bus import LocalBroker
+from spg.runtime.edge_main import EdgeRuntime
+from spg.runtime.topics import Topics
+from spg.schemas import errors
+from spg.timeutil import iso
+
+T0 = 1_796_000_000.0
+W, H = 1280, 720
+
+
+@pytest.fixture
+def demo_cfg() -> Config:
+    return Config.load().with_overlay(Config.load().config_dir / "demo.yaml")
+
+
+def tel(t=20.0, mode="AUTO", age=26.0):
+    return {"t_air_c": t, "rh_pct": 50.0, "fan_pct": 60.0, "mode": mode, "age_days": age, "sensor_status": "ok"}
+
+
+def figures(huddled: bool) -> list[dict]:
+    """Five printed chickens, 60 px boxes: spread over the pen, or touching in its middle."""
+    if huddled:
+        centres = [(600, 330), (660, 330), (630, 380), (570, 380), (690, 380)]
+    else:
+        centres = [(250, 180), (1030, 180), (640, 360), (250, 540), (1030, 540)]
+    return [{"box": [x - 30, y - 30, 60, 60], "track_id": i + 1, "confidence": 0.8}
+            for i, (x, y) in enumerate(centres)]
+
+
+def vision(now: float, huddled: bool) -> dict:
+    det = figures(huddled)
+    return {"contract": "v1", "ts": iso(now), "zone": 1, "model": "test", "bird_count": len(det),
+            "tracked": len(det), "immobile": None, "image_quality": {"ok": True, "reason": None},
+            "activity": 0.2, "regions": None, "frame_wh": [W, H], "detections": det,
+            "panting_fraction": None, "health_alerts": []}
+
+
+class Box:
+    """The edge runtime on an in-memory bus, fed like the real ESP32 and camera."""
+
+    def __init__(self, cfg: Config):
+        self.broker = LocalBroker()
+        self.t = Topics(cfg.farm["farm_id"])
+        self.rt = EdgeRuntime(self.broker.client("edge"), cfg, 1)
+        self.cmds: list[dict] = []
+        self.decisions: list[dict] = []
+        self.broker.client("esp").subscribe(self.t.cmd_agent(1), lambda _t, m: self.cmds.append(m))
+        self.broker.client("app").subscribe(self.t.decision(1), lambda _t, m: self.decisions.append(m))
+        self.now = T0
+
+    def run(self, seconds: float, huddled: bool, **kw) -> dict:
+        end = self.now + seconds
+        while self.now < end:
+            self.now += 1
+            self.rt._handle(self.t.telemetry(1), tel(**kw), self.now)
+            if int(self.now) % 2 == 0:
+                self.rt._handle(self.t.vision(1), vision(self.now, huddled), self.now)
+            self.rt.step(self.now)
+        return self.cmds[-1]
+
+
+def test_huddling_on_camera_drops_the_fan_to_minimum_and_spreading_brings_it_back(demo_cfg):
+    box = Box(demo_cfg)
+    assert box.run(20, huddled=False)["fan_pct"] == 60          # demo baseline, stage 3
+    assert box.decisions[-1]["l3"]["scores"]["s_f"] < 0.55
+
+    cmd = box.run(25, huddled=True)                              # 10 s sustain + 10 s dwell, with margin
+    assert cmd["stage"] == 0 and cmd["fan_pct"] == 20            # minimum ventilation, never lower
+    dec = box.decisions[-1]
+    assert "DEMO_VISION_ONLY" in dec["reasons"] and dec["why"]["rule"] == "L3_BEHAVIOUR"
+    assert "huddling" in dec["explanation"]
+    assert errors("decision", dec) == []
+
+    assert box.run(25, huddled=False)["fan_pct"] == 60
+
+
+def test_the_demo_reacts_within_about_twenty_seconds(demo_cfg):
+    box = Box(demo_cfg)
+    box.run(20, huddled=False)
+    start = box.now
+    while box.cmds[-1]["fan_pct"] != 20:
+        box.run(1, huddled=True)
+        assert box.now - start <= 25
+    assert box.now - start >= 10                                # a brief cluster does not count
+
+
+def test_a_short_cluster_does_not_move_the_fan(demo_cfg):
+    box = Box(demo_cfg)
+    box.run(20, huddled=False)
+    box.run(6, huddled=True)
+    assert box.run(10, huddled=False)["fan_pct"] == 60
+
+
+def test_manual_mode_is_left_alone_in_the_demo(demo_cfg):
+    box = Box(demo_cfg)
+    box.run(20, huddled=False, mode="MANUAL")
+    box.run(30, huddled=True, mode="MANUAL")
+    dec = box.decisions[-1]
+    assert not dec["l3"]["applied"] and "DEMO_BASELINE" not in dec["reasons"]
+
+
+def test_a_warm_room_still_drops_to_minimum(demo_cfg):
+    box = Box(demo_cfg)
+    box.run(20, huddled=False, t=25.0)                           # above the day-26 band: base stage > 3
+    assert box.cmds[-1]["stage"] >= 3
+    assert box.run(30, huddled=True, t=25.0)["fan_pct"] == 20
+
+
+def test_without_the_overlay_the_camera_never_acts_alone():
+    box = Box(Config.load())
+    box.run(60, huddled=False)
+    before = box.cmds[-1]["fan_pct"]
+    assert box.run(400, huddled=True)["fan_pct"] == before       # shadow mode by default
+
+
+def test_an_overlay_typo_fails_loudly(tmp_path):
+    bad = tmp_path / "demo.yaml"
+    bad.write_text("agent:\n  l3:\n    huddle_on: 0.5\n", encoding="utf-8")
+    with pytest.raises(ConfigError):
+        Config.load().with_overlay(bad)
+
+
+def test_a_fallen_bird_seen_by_the_camera_becomes_a_farmer_alert(demo_cfg):
+    box = Box(demo_cfg)
+    events, notes = [], []
+    box.broker.client("bridge").subscribe(box.t.events, lambda _t, m: events.append(m))
+    box.broker.client("bridge").subscribe(box.t.notify, lambda _t, m: notes.append(m))
+    box.run(6, huddled=False)
+    msg = vision(box.now + 1, huddled=False)
+    msg["health_alerts"] = [{"track_id": 3, "bird_box": [610, 330, 60, 60], "type": "fallen", "confidence": 0.8,
+                             "clip_url": None, "snapshot_url": None}]
+    assert errors("vision", msg) == []
+    box.rt._handle(box.t.vision(1), msg, box.now + 1)
+    box.run(3, huddled=False)
+    ev = [e for e in events if e["type"] == "health_alert"]
+    assert ev and ev[-1]["observed"]["alert_type"] == "fallen" and ev[-1]["source"] == "vision"
+    assert errors("event", ev[-1]) == []
+    assert [n["types"] for n in notes] == [["health_alert"]]          # pushed to the phone
+    assert "fallen" in notes[0]["body"]

@@ -248,6 +248,7 @@
   "evChickInactive": "كتكوت لا يتحرك",
   "evChickIsolated": "كتكوت منعزل",
   "evChickLame": "كتكوت يعرج",
+  "evChickFallen": "كتكوت ساقط على الأرض",
   "evOther": "تنبيه",
   "advOther": "راجع التفاصيل في المزرعة.",
   "alertTitle": "تنبيه",

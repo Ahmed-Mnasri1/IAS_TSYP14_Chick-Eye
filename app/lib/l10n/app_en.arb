@@ -505,6 +505,7 @@
   "evChickInactive": "A chick is not moving",
   "evChickIsolated": "A chick is alone",
   "evChickLame": "A chick is limping",
+  "evChickFallen": "A chick is down",
   "evOther": "Alert",
   "advOther": "Look at the details on the farm.",
   "alertTitle": "Alert",

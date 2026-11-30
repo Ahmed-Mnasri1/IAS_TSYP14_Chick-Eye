@@ -931,6 +931,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get evChickLame => 'كتكوت يعرج';
 
   @override
+  String get evChickFallen => 'كتكوت ساقط على الأرض';
+
+  @override
   String get evOther => 'تنبيه';
 
   @override

@@ -36,6 +36,16 @@ def require(cfg: dict, dotted: str) -> Any:
     return node
 
 
+def _merge(base: dict, over: dict, where: str) -> None:
+    for k, v in over.items():
+        if isinstance(v, dict) and isinstance(base.get(k), dict):
+            _merge(base[k], v, f"{where}.{k}")
+        elif k in base:
+            base[k] = v
+        else:
+            raise ConfigError(f"{where}.{k}: not a key of the base configuration")
+
+
 @dataclass(frozen=True)
 class AgeTarget:
     day: float
@@ -119,6 +129,18 @@ class Config:
             alarms=load_yaml(d / "alarms.yaml"),
             config_dir=d,
         )
+
+    def with_overlay(self, path: str | Path) -> "Config":
+        """Merges an overlay file (e.g. config/demo.yaml) over farm/agent/safety/alarms, key by key.
+        Only keys that already exist may be changed or added under; a typo fails loudly."""
+        overlay = load_yaml(Path(path))
+        unknown = set(overlay) - {"farm", "agent", "safety", "alarms", "description"}
+        if unknown:
+            raise ConfigError(f"{path}: unknown top-level keys {sorted(unknown)}")
+        for name in ("farm", "agent", "safety", "alarms"):
+            if name in overlay:
+                _merge(getattr(self, name), overlay[name], f"{Path(path).name}:{name}")
+        return self
 
     @property
     def timing(self) -> dict:

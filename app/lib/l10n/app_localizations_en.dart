@@ -908,6 +908,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get evChickLame => 'A chick is limping';
 
   @override
+  String get evChickFallen => 'A chick is down';
+
+  @override
   String get evOther => 'Alert';
 
   @override

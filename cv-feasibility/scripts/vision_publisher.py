@@ -100,6 +100,13 @@ def parse_args() -> argparse.Namespace:
         default=0.70,
         help="Composite anomaly score threshold (0-1) for raising health alerts",
     )
+    parser.add_argument("--no-twin", dest="enable_twin", action="store_false",
+                        help="turn the behavioural digital twin off")
+    parser.add_argument("--fallen-watch", action="store_true",
+                        help="flag a bird that is knocked over or vanished where it stood (posture_watch.py)")
+    parser.add_argument("--expected-birds", type=int, default=5, help="flock size for --fallen-watch")
+    parser.add_argument("--demo", action="store_true",
+                        help="jury demo: --track --fallen-watch --no-twin, report every 2 s")
     parser.add_argument(
         "--alert-cooldown",
         type=float,
@@ -111,6 +118,10 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = parse_args()
+    if args.demo:
+        args.track, args.fallen_watch, args.enable_twin = True, True, False
+        if args.interval == 10.0:
+            args.interval = 2.0
     if args.zone < 1:
         raise SystemExit("--zone must be at least 1")
     if not math.isfinite(args.interval) or args.interval <= 0:
@@ -138,10 +149,12 @@ def main() -> None:
     try:
         from behavioral_digital_twin import BehavioralDigitalTwin
         from incident_ring_buffer import IncidentRingBuffer
+        from posture_watch import PostureWatch
     except ImportError:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         from behavioral_digital_twin import BehavioralDigitalTwin
         from incident_ring_buffer import IncidentRingBuffer
+        from posture_watch import PostureWatch
 
     twin = (
         BehavioralDigitalTwin(
@@ -151,9 +164,10 @@ def main() -> None:
         if args.track and args.enable_twin
         else None
     )
+    fallen = PostureWatch(expected_birds=args.expected_birds) if args.fallen_watch else None
     ring_buffer = (
         IncidentRingBuffer(buffer_seconds=5.0)
-        if twin is not None
+        if twin is not None or fallen is not None
         else None
     )
 
@@ -250,13 +264,17 @@ def main() -> None:
             height, width = frame.shape[:2]
 
             health_alerts = []
+            raw_alerts = []
             if twin is not None:
-                raw_alerts = twin.update(
+                raw_alerts += twin.update(
                     detections=detections,
                     frame_wh=[width, height],
                     zone_activity=activity,
                     now=now,
                 )
+            if fallen is not None:
+                raw_alerts += fallen.update(detections, frame, now, image_ok=quality["ok"])
+            if raw_alerts:
                 for alert in raw_alerts:
                     clip_info = (
                         ring_buffer.export_incident(

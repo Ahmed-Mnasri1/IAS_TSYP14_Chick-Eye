@@ -199,6 +199,12 @@ void main() {
       expect(english.headline(e), 'Fan stopped');
     });
 
+    test('a fallen bird from the camera has its own headline', () {
+      final e = FarmEvent.fromMap('ev-f', eventDoc('ev-f', type: 'health_alert', priority: 'medium',
+          observed: {'track_id': 3, 'alert_type': 'fallen', 'confidence': 0.8}));
+      expect(english.headline(e), 'A chick is down');
+    });
+
     testWidgets('the detail screen shows the timeline and acknowledges', (tester) async {
       final db = FakeFirebaseFirestore();
       await db.doc(farm).set({'members': {'farmer1': 'farmer'}});

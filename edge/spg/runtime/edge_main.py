@@ -204,8 +204,13 @@ def main() -> None:
     ap.add_argument("--no-weather", action="store_true", help="do not fetch the weather forecast")
     ap.add_argument("--weather-cache", default="data/weather.json",
                     help="last forecast on disk, kept for when the internet is down")
+    ap.add_argument("--demo", action="store_true",
+                    help="jury demo: merge config/demo.yaml (camera huddling drives the fan, delays in seconds)")
     a = ap.parse_args()
     cfg = Config.load()
+    if a.demo:
+        cfg.with_overlay(cfg.config_dir / "demo.yaml")
+        print("DEMO MODE: config/demo.yaml merged. The camera acts on the fan without the temperature.", flush=True)
     t = Topics(cfg.farm["farm_id"])
     bus = MqttBus("spg-edge", a.host, a.port, a.user, a.password, sync=a.sim_clock,
                   will=(t.heartbeat, {"ts": iso(time.time()), "alive": False, "cloud_ok": False}))

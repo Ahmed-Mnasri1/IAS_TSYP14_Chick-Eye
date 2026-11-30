@@ -107,6 +107,11 @@ l3:
   score_on: 0.6
   temperature_margin_c: 0.5     # +1 needs error >= -margin, -1 needs error <= +margin
   observation_off_s: 300
+  demo:                         # jury demo only: config/demo.yaml turns it on (edge_main --demo). See l3.py.
+    enabled: false
+    require_temperature: true   # false: huddling seen by the camera acts without the temperature's agreement
+    huddle_stages: 1            # stages removed while the flock huddles (never below minimum ventilation)
+    base_stage_floor: 0         # stage the fan holds while the flock looks normal
 
 comparison:
   # A vs C trial (project note): modes alternate by half-day, the order is reversed every day,

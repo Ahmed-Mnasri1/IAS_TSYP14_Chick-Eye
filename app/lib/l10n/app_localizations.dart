@@ -1586,6 +1586,12 @@ abstract class AppLocalizations {
   /// **'A chick is limping'**
   String get evChickLame;
 
+  /// No description provided for @evChickFallen.
+  ///
+  /// In en, this message translates to:
+  /// **'A chick is down'**
+  String get evChickFallen;
+
   /// No description provided for @evOther.
   ///
   /// In en, this message translates to:

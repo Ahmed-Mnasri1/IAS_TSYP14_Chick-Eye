@@ -1,0 +1,34 @@
+description: >
+  Jury demo overlay, loaded only by `python -m spg.runtime.edge_main --demo`. It is merged over
+  farm.yaml and agent.yaml. Never use it on a farm: the camera acts on the fan without the
+  temperature's agreement, and every delay is cut from minutes to seconds so the jury can see it.
+
+  Story: while the five figures are spread out, the fan holds stage 3 (60 %). When the camera sees
+  them huddle for 10 s, the agent drops ventilation to minimum (20 %, never lower: air quality).
+  When they spread again for 10 s, the fan goes back to 60 %. The ESP32 applies each command and
+  its tachometer shows the change in RPM.
+
+farm:
+  timing:
+    agent_period_s: 3           # was 30: one decision every 3 s
+    vision_period_s: 2
+    vision_stale_s: 15          # vision older than this is ignored: the fan returns to the baseline
+
+agent:
+  staging:
+    min_dwell_s: 10             # was 180
+  vision:
+    # Calibrate both on the exhibit (cv-feasibility/scripts/demo_calibrate.py prints the live index).
+    comfort_nn_frac: 0.25       # spread figures ~25 % of the image diagonal apart read as huddling 0
+    count_tolerance: 2           # touching figures can merge into one box: 3 of 5 still counts
+  l3:
+    mode: active
+    sustain_s: 10               # was 120
+    huddling_sustain_s: 10      # was 300
+    huddling_on: 0.55
+    observation_off_s: 30
+    demo:
+      enabled: true
+      require_temperature: false
+      huddle_stages: 5          # all the way to stage 0 = minimum ventilation
+      base_stage_floor: 3       # 60 % while the flock looks normal

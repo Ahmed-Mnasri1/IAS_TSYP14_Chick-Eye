@@ -3,6 +3,12 @@
 The camera never decides alone: a correction needs the temperature's agreement, and behaviour
 without it only produces an observation event. It never adds ventilation on the cold side.
 In shadow mode the proposal is logged and nothing else happens.
+
+Jury demo (`l3.demo.enabled`, set by `edge_main --demo` from config/demo.yaml): the five printed
+figures in a box at room temperature cannot give the temperature's agreement, so the demo lets the
+camera act alone on huddling. The fan holds a demo baseline stage while the flock is spread out,
+and drops to minimum ventilation (never below) while the camera sees the flock huddle. It does not
+need an A/C half-day. Every demo decision carries the reason DEMO_VISION_ONLY.
 """
 from __future__ import annotations
 
@@ -28,6 +34,10 @@ class BehaviourLayer:
         self.proposal = 0
         self.proposed_at: float | None = None
         self.final_stage: int | None = None
+        self.demo = dict(self.c.get("demo") or {})
+        self.demo_on = bool(self.demo.get("enabled"))
+        if self.demo_on and self.mode != "active":
+            raise ConfigError("agent.l3.demo needs agent.l3.mode: active")
         self._reset()
 
     def _reset(self) -> None:
@@ -57,6 +67,8 @@ class BehaviourLayer:
                 return 1, scores, ["L3_HEAT_BEHAVIOUR_CONFIRMED"], None
             return 0, scores, ["L3_BEHAVIOUR_NOT_CONFIRMED"], "Birds behave as if hot, but the temperature does not confirm it."
         if self.huddled.active:
+            if self.demo_on and not self.demo.get("require_temperature", True):
+                return -int(self.demo.get("huddle_stages", 1)), scores, ["L3_HUDDLING_SEEN", "DEMO_VISION_ONLY"], None
             if e <= c["temperature_margin_c"]:
                 return -1, scores, ["L3_HUDDLING_CONFIRMED"], None
             return 0, scores, ["L3_BEHAVIOUR_NOT_CONFIRMED"], "Birds huddle as if cold, but the temperature does not confirm it."
@@ -66,8 +78,11 @@ class BehaviourLayer:
         """Adds the behaviour evidence to the decision and, when allowed, corrects it and the command."""
         dec["inputs"]["behaviour"] = snapshot
         base = dec["stage"]
-        allowed = self.mode == "active" and dec.get("ac_mode") == "C" and tel.get("mode") != "MANUAL"
+        in_c = dec.get("ac_mode") == "C" or self.demo_on
+        allowed = self.mode == "active" and in_c and tel.get("mode") != "MANUAL"
         info = {"mode": self.mode, "applied": False, "proposed": 0, "correction": 0, "scores": None, "reasons": []}
+        if self.demo_on:
+            info["demo"] = True
         dec["l3"] = info
         if cmd is None or dec["error_c"] is None:
             self._reset()
@@ -77,6 +92,14 @@ class BehaviourLayer:
         tgt = self.curve.at(tel["age_days"])
         e, t = float(dec["error_c"]), float(tel["t_air_c"])
         note = None
+        floor = int(self.demo.get("base_stage_floor", 0)) if self.demo_on and allowed else 0
+        if base < floor:        # demo baseline: an audible fan the camera can then slow down
+            pct = agent.stage_to_pct(floor, tgt)
+            dec.update(stage=floor, fan_pct=pct)
+            cmd.update(stage=floor, fan_pct=pct)
+            dec["reasons"].append("DEMO_BASELINE")
+            dec["explanation"] += f" Demo: the fan holds stage {floor} ({pct:.0f} %) while the flock looks normal."
+            base = floor
         if snapshot["status"] != "ok" or tel.get("mode") == "MANUAL":
             self._reset()
             wanted, scores, reasons = 0, None, [f"L3_VISION_{snapshot['status'].upper()}"] if snapshot["status"] != "ok" else []
@@ -98,7 +121,11 @@ class BehaviourLayer:
             pct = agent.stage_to_pct(final, tgt)
             dec.update(base_stage=base, stage=final, fan_pct=pct, level="L3-behaviour")
             cmd.update(stage=final, fan_pct=pct)
-            dec["explanation"] += f" Behaviour agrees with the temperature: stage {base} -> {final} ({pct:.0f} %)."
+            if "DEMO_VISION_ONLY" in reasons:
+                dec["explanation"] += (f" Camera: the flock is huddling, so ventilation drops to stage {final}"
+                                       f" ({pct:.0f} %), never below minimum ventilation.")
+            else:
+                dec["explanation"] += f" Behaviour agrees with the temperature: stage {base} -> {final} ({pct:.0f} %)."
         if allowed and self.final_stage is not None:
             dec["changed"] = final != self.final_stage
         self.final_stage = final
