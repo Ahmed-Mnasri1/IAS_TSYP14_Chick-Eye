@@ -1,0 +1,41 @@
+{
+ "machine": "aarch64",
+ "node": "rasberrypi",
+ "temp_c_start": 40.894,
+ "crop_ms_per_bird_window": 9.69,
+ "behaviour": {
+  "1_birds": {
+   "ms_per_call_median": 30.2,
+   "ms_per_call_p95": 32.6,
+   "ms_per_bird": 30.2
+  },
+  "5_birds": {
+   "ms_per_call_median": 161.4,
+   "ms_per_call_p95": 282.9,
+   "ms_per_bird": 32.3
+  },
+  "10_birds": {
+   "ms_per_call_median": 322.1,
+   "ms_per_call_p95": 471.8,
+   "ms_per_bird": 32.2
+  }
+ },
+ "panting": {
+  "1_birds": {
+   "ms_per_call_median": 30.5,
+   "ms_per_call_p95": 67.8,
+   "ms_per_bird": 30.5
+  },
+  "5_birds": {
+   "ms_per_call_median": 161.1,
+   "ms_per_call_p95": 309.8,
+   "ms_per_bird": 32.2
+  },
+  "10_birds": {
+   "ms_per_call_median": 319.4,
+   "ms_per_call_p95": 471.5,
+   "ms_per_bird": 31.9
+  }
+ },
+ "temp_c_end": 58.426
+}

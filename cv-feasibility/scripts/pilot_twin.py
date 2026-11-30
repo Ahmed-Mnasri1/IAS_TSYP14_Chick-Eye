@@ -20,6 +20,12 @@ summary.json (per-bird totals), and with --video-out an annotated MP4.
 a behaviour classifier; "panting" is the probability from the distilled panting student (--panting-model, from
 panting_train.py) on 8 crops of the bird over the last 0.84 s; empty without the model.
 
+With --behaviour-model (behaviour_train.py student, 10 classes: eat, drink, rest, walk, preen, forage, pant,
+peck, dust, other) every marked bird also gets a behaviour per sample, a time budget in summary.json, and
+behaviour alerts (feather pecking, sustained panting, a bird resting far more than its flock-mates).
+--behaviour-flock N scores up to N detected birds per sample whether marked or not, and writes the flock's
+time budget to flock_behaviour.csv: this works on unmarked flocks too.
+
     python cv-feasibility/scripts/pilot_twin.py --source pen.mp4 --out results/pilot_twin/run1 \
         --zones zones.json --climate climate.csv --start 2026-12-02T08:00:00Z
     python cv-feasibility/scripts/pilot_twin.py --source 0 ...        # live USB camera
@@ -184,6 +190,9 @@ class BirdState:
     seconds_by_state: dict = field(default_factory=dict)
     distance_px: float = 0.0
     id_scores: deque = field(default_factory=lambda: deque(maxlen=30))
+    seconds_by_behaviour: dict = field(default_factory=dict)
+    behaviours: deque = field(default_factory=lambda: deque(maxlen=900))   # (t, label, p), last ~15 min
+    last_alert: dict = field(default_factory=dict)                          # alert type -> t
 
 
 class PenTwin:
@@ -213,7 +222,8 @@ class PenTwin:
 
     def step(self, now: float, assigned: dict[str, dict], activity: float | None,
              climate: tuple[float | None, float | None],
-             panting: dict[str, float] | None = None) -> tuple[list[dict], list[dict]]:
+             panting: dict[str, float] | None = None,
+             behaviour: dict[str, tuple[str, float]] | None = None) -> tuple[list[dict], list[dict]]:
         dt = 0.0 if self.last_t is None else now - self.last_t
         self.last_t = now
         centres = {n: d["centre"] for n, d in assigned.items()}
@@ -224,7 +234,8 @@ class PenTwin:
                    "zone": None, "state": "unseen", "speed_px_s": None, "nn_px": None,
                    "since_fed_s": None if b.last_fed is None else round(now - b.last_fed, 1),
                    "since_drank_s": None if b.last_drank is None else round(now - b.last_drank, 1),
-                   "id_score": None, "t_c": climate[0], "rh_pct": climate[1], "panting": None}
+                   "id_score": None, "t_c": climate[0], "rh_pct": climate[1], "panting": None,
+                   "behaviour": None, "behaviour_p": None}
             if d is not None:
                 x, y = d["centre"]
                 if b.track:
@@ -256,6 +267,11 @@ class PenTwin:
                            since_fed_s=None if b.last_fed is None else round(now - b.last_fed, 1),
                            since_drank_s=None if b.last_drank is None else round(now - b.last_drank, 1),
                            panting=None if not panting or name not in panting else round(panting[name], 3))
+                if behaviour and name in behaviour:
+                    lab, p = behaviour[name]
+                    b.behaviours.append((now, lab, p))
+                    b.seconds_by_behaviour[lab] = b.seconds_by_behaviour.get(lab, 0.0) + dt
+                    row.update(behaviour=lab, behaviour_p=round(p, 3))
             rows.append(row)
         dets = [{"box": d["box"], "track_id": self.ids[n], "confidence": d["conf"]} for n, d in assigned.items()]
         alerts = self.twin.update(dets, None, zone_activity=activity, now=now)
@@ -263,13 +279,49 @@ class PenTwin:
         for a in alerts:
             a["bird"] = inv.get(a["track_id"])
             a["t"] = round(now, 2)
+        if behaviour:
+            alerts += self.behaviour_alerts(now)
         return rows, alerts
+
+    # behaviour alert rules: (label, samples in the last 10 that must carry it with p >= 0.5, cooldown s)
+    BEHAVIOUR_RULES = (("peck", 3, 60.0), ("pant", 6, 300.0))
+
+    def behaviour_alerts(self, now: float) -> list[dict]:
+        """Feather pecking and sustained panting from the last 10 samples of each bird, and a bird resting
+        far more than its flock-mates over the last 10 minutes (needs at least 5 minutes seen)."""
+        out = []
+
+        def fire(b, kind, **extra):
+            if now - b.last_alert.get(kind, -1e18) >= extra.pop("cooldown"):
+                b.last_alert[kind] = now
+                out.append({"t": round(now, 2), "bird": b.name, "type": kind, "source": "behaviour", **extra})
+
+        rest_share = {}
+        for b in self.birds.values():
+            last10 = [x for x in b.behaviours if now - x[0] <= 10.5]
+            for lab, need, cool in self.BEHAVIOUR_RULES:
+                n = sum(1 for _, l, p in last10 if l == lab and p >= 0.5)
+                if n >= need:
+                    fire(b, lab, cooldown=cool, samples_in_last_10=n)
+            win = [x for x in b.behaviours if now - x[0] <= 600.0]
+            if len(win) >= 300:
+                rest_share[b.name] = sum(1 for _, l, _ in win if l == "rest") / len(win)
+        for name, share in rest_share.items():
+            others = [v for n, v in rest_share.items() if n != name]
+            if others and share >= 0.85 and share - float(np.median(others)) >= 0.30:
+                fire(self.birds[name], "inactive_vs_flock", cooldown=600.0, rest_share=round(share, 2),
+                     flock_median=round(float(np.median(others)), 2))
+        return out
 
     def summary(self) -> dict:
         out = {}
         for name, b in self.birds.items():
             total = sum(b.seconds_by_state.values())
+            tb = sum(b.seconds_by_behaviour.values())
             out[name] = {
+                "share_by_behaviour_pct": {k: round(100 * v / tb, 1) for k, v in
+                                           sorted(b.seconds_by_behaviour.items(), key=lambda kv: -kv[1])}
+                if tb else {},
                 "seconds_seen": round(b.seconds_seen, 1),
                 "share_by_state_pct": {k: round(100 * v / total, 1) for k, v in sorted(b.seconds_by_state.items())}
                 if total else {},
@@ -391,6 +443,50 @@ class PantingScorer:
         return {n: float(p) for n, p in zip(names, prob)}
 
 
+BEHAVIOURS = ["eat", "drink", "rest", "walk", "preen", "forage", "pant", "peck", "dust", "other"]
+
+
+def union_box(box, prev_box):
+    """Training crops cover the union of the bird's boxes over the 0.84-s window (panting_data.square_crop).
+    Detection runs once per sample, so the union of this box and the previous sample's box stands in."""
+    if prev_box is None:
+        return box
+    x0, y0 = min(box[0], prev_box[0]), min(box[1], prev_box[1])
+    x1 = max(box[0] + box[2], prev_box[0] + prev_box[2])
+    y1 = max(box[1] + box[3], prev_box[1] + prev_box[3])
+    return [x0, y0, x1 - x0, y1 - y0]
+
+
+class BehaviourScorer:
+    """Runs the distilled behaviour student (ONNX, behaviour_train.py) on 8 crops of each bird over the
+    last 0.84 s, with the same crop as training (square 1.15x the box, centre 90 %, 96 px)."""
+
+    def __init__(self, onnx_path: str, classes: list[str] | None = None):
+        import onnxruntime as ort
+
+        self.session = ort.InferenceSession(onnx_path, providers=["CPUExecutionProvider"])
+        shape = self.session.get_inputs()[0].shape
+        self.size = int(shape[-1]) if isinstance(shape[-1], int) else 96
+        cj = Path(onnx_path).with_name("behaviour_classes.json")
+        self.classes = classes or (json.loads(cj.read_text()) if cj.exists() else BEHAVIOURS)
+
+    def probs(self, frames, boxes: dict) -> dict:
+        """{key: probability vector over self.classes}."""
+        if not frames or not boxes:
+            return {}
+        keys = list(boxes)
+        x = np.stack([np.stack([panting_crop(f, boxes[k], self.size) for f in frames]) for k in keys])
+        logit = np.asarray(self.session.run(None, {self.session.get_inputs()[0].name: x.astype(np.float32)})[0],
+                           np.float64)
+        e = np.exp(logit - logit.max(1, keepdims=True))
+        p = e / e.sum(1, keepdims=True)
+        return {k: p[i] for i, k in enumerate(keys)}
+
+    def label(self, pv) -> tuple[str, float]:
+        i = int(np.argmax(pv))
+        return self.classes[i], float(pv[i])
+
+
 # ----------------------------------------------------------------------------- video loop
 def detect(model, frame, imgsz: int, conf: float) -> list[dict]:
     r = model.predict(frame, imgsz=imgsz, conf=conf, verbose=False)[0]
@@ -471,10 +567,19 @@ def run(a) -> dict:
     infer_ms = []
     t_wall0 = clock()
     scorer = PantingScorer(a.panting_model) if a.panting_model else None
+    bscorer = BehaviourScorer(a.behaviour_model) if a.behaviour_model else None
+    rng = np.random.default_rng(0)
+    prev_named: dict[str, tuple[float, list]] = {}      # bird -> (t, box) at the previous sample
+    prev_dets: list[tuple[float, tuple, list]] = []     # (t, centre, box) of every detection, previous sample
+    fb_counts = np.zeros(len(bscorer.classes)) if bscorer else None
+    fb = None
     saver = WindowWriter(Path(a.out).name) if a.save_windows else None
     buffer: deque = deque(maxlen=max(8, int(fps_in * 0.9) + 2))   # last ~0.9 s of frames, for panting
     last_proc = -1e18
-    stage_ms = {"decode": [], "panting": [], "save_windows": [], "sample_total": []}
+    stage_ms = {"decode": [], "panting": [], "behaviour": [], "save_windows": [], "sample_total": []}
+    if bscorer and a.behaviour_flock:
+        fb = open(out / "flock_behaviour.csv", "w", newline="", encoding="utf-8")
+        fb.write("t,n_detected,n_scored," + ",".join(bscorer.classes) + "\n")
     status = open(out / "status.csv", "w", encoding="utf-8") if a.status_every else None
     if status:
         status.write("wall_s,samples,frames,sample_ms_last_min,temp_c,rss_mib,outages\n")
@@ -519,7 +624,7 @@ def run(a) -> dict:
                 next_status = max(next_status + a.status_every, clock())   # no burst of lines after a gap
             n_frames += 1
             t_frame = clock() if live else start + (n_frames - 1) / fps_in
-            if scorer is not None or saver is not None:
+            if scorer is not None or saver is not None or bscorer is not None:
                 buffer.append((t_frame, frame))
             if live:
                 if t_frame - last_proc < 1.0 / a.sample_fps:
@@ -560,11 +665,39 @@ def run(a) -> dict:
                 tp = time.perf_counter()
                 pant = scorer.score(frames8, {n: d["box"] for n, d in assigned.items()})
                 stage_ms["panting"].append(1000 * (time.perf_counter() - tp) / len(assigned))
+            bhv = None
+            if bscorer is not None and frames8 and dets:
+                tb = time.perf_counter()
+                boxes = {}
+                for name, d in assigned.items():           # marked birds: union with the bird's last box
+                    pb = prev_named.get(name)
+                    boxes[("bird", name)] = union_box(d["box"], pb[1] if pb and now - pb[0] <= 1.5 else None)
+                if a.behaviour_flock:                      # any detected bird, marked or not
+                    pick_i = rng.permutation(len(dets))[:a.behaviour_flock]
+                    for j in pick_i:
+                        cx, cy = dets[j]["centre"]
+                        near = [(math.hypot(cx - c[0], cy - c[1]), bx) for t_, c, bx in prev_dets
+                                if now - t_ <= 1.5]
+                        near = min(near, key=lambda z: z[0], default=None)
+                        side = max(dets[j]["box"][2], dets[j]["box"][3])
+                        boxes[("det", int(j))] = union_box(dets[j]["box"],
+                                                           near[1] if near and near[0] <= side else None)
+                pv = bscorer.probs(frames8, boxes)
+                stage_ms["behaviour"].append(1000 * (time.perf_counter() - tb) / max(1, len(boxes)))
+                bhv = {k[1]: bscorer.label(v) for k, v in pv.items() if k[0] == "bird"}
+                flock = [v for k, v in pv.items() if k[0] == "det"]
+                if fb is not None and flock:
+                    lab = np.bincount([int(np.argmax(v)) for v in flock], minlength=len(bscorer.classes))
+                    fb_counts += lab
+                    fb.write(f"{now:.2f},{len(dets)},{len(flock)}," + ",".join(str(int(v)) for v in lab) + "\n")
+            prev_named = {n: (now, d["box"]) for n, d in assigned.items()} | {
+                n: v for n, v in prev_named.items() if n not in assigned and now - v[0] <= 1.5}
+            prev_dets = [(now, d["centre"], d["box"]) for d in dets]
             if saver is not None and frames8:
                 ts_ = time.perf_counter()
                 saver.add(frames8, assigned, now, pant)
                 stage_ms["save_windows"].append(1000 * (time.perf_counter() - ts_))
-            rows, alerts = twin.step(now, assigned, activity, climate_at(climate, now), pant)
+            rows, alerts = twin.step(now, assigned, activity, climate_at(climate, now), pant, bhv)
             if cw is None:
                 cw = csv.DictWriter(tl, fieldnames=list(rows[0]))
                 cw.writeheader()
@@ -582,6 +715,8 @@ def run(a) -> dict:
         cap.release()
         if status:
             status.close()
+        if fb is not None:
+            fb.close()
         if saver is not None:
             print(f"saved {saver.save(out / 'windows.npz')} bird windows to {out / 'windows.npz'}")
         tl.close()
@@ -592,9 +727,13 @@ def run(a) -> dict:
             "imgsz": a.imgsz, "model": a.model,
             "inference_ms_median": round(float(np.median(infer_ms)), 1) if infer_ms else None,
             "stage_ms_median": {k: round(float(np.median(v)), 2) for k, v in stage_ms.items() if v},
-            "note": "decode is per video frame (every frame is read for the panting buffer); panting is per bird; "
+            "note": "decode is per video frame (every frame is read for the panting buffer); panting and behaviour are per bird window; "
                     "sample_total is detection + identity + twin + panting + saving, once per sample",
             "frames_read": n_frames, "outages": outages,
+            "behaviour_model": a.behaviour_model,
+            "flock_behaviour_pct": None if fb_counts is None or not fb_counts.sum() else
+            {c: round(100 * float(v) / float(fb_counts.sum()), 1) for c, v in zip(bscorer.classes, fb_counts)},
+            "flock_windows_scored": None if fb_counts is None else int(fb_counts.sum()),
             "wall_s": round(clock() - t_wall0, 1),
             "per_bird": twin.summary() if twin else {}}
     (out / "summary.json").write_text(json.dumps(summ, indent=1), encoding="utf-8")
@@ -623,6 +762,9 @@ def parse(argv=None):
     ap.add_argument("--status-every", type=float, default=0, help="append a line to status.csv every N s")
     ap.add_argument("--video-out", action="store_true")
     ap.add_argument("--panting-model", help="ONNX student from panting_train.py (fills the panting column)")
+    ap.add_argument("--behaviour-model", help="ONNX student from behaviour_train.py (10 behaviours per bird)")
+    ap.add_argument("--behaviour-flock", type=int, default=0,
+                    help="also score up to N detected birds per sample (marked or not): flock_behaviour.csv")
     ap.add_argument("--save-windows", action="store_true",
                     help="save each bird's 8-crop window every sample to windows.npz (for labelling and fine-tuning)")
     ap.add_argument("--calibrate", action="store_true", help="print each box's colour scores")

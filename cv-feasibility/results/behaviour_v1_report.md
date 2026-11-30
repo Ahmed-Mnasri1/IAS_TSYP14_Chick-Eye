@@ -90,3 +90,57 @@ go from 0.24 to 0.53. The pilot labelling loop (`pilot_label_*`) is the way to c
 - Not integrated into `pilot_twin.py`.
 - Single run, no seeds repeated.
 - Per-class thresholds not tuned.
+
+## On the Raspberry Pi 4 (2026-11-30)
+
+The model is now part of `pilot_twin.py`:
+
+- `--behaviour-model` gives each marked bird a behaviour every sample, a time budget, and behaviour alerts:
+  - feather pecking: 3 of the last 10 samples
+  - sustained panting: 6 of the last 10
+  - a bird resting at least 30 points more than its flock-mates over 10 minutes
+- `--behaviour-flock N` also scores up to N detected birds per sample, marked or not, and writes the flock's
+  time budget to `flock_behaviour.csv`.
+
+Results are in `pi_behaviour/`.
+
+**Model speed** (`bench.json`, `scripts/pi_behaviour_bench.py`), on the Pi 4B with fan:
+
+| | Behaviour model | Panting model |
+|---|---|---|
+| Per bird, model alone | 30–32 ms | 30–32 ms |
+| Cutting the 8 crops | 10 ms | 10 ms |
+| 10 birds in one call | 322 ms | 319 ms |
+
+The behaviour model costs the same as the panting model it replaces.
+
+**Full pipeline, 10 minutes** (`live_480_flock10/`):
+
+- Input: Big Broiler video 051 streamed from the laptop as a 720p, 12.5 fps network camera.
+- Settings: 480 px detector, 10 birds scored per second.
+
+| | Result |
+|---|---|
+| Samples | 570 in 600 s (0.95 per second), no outage |
+| Time per sample | median 974 ms: detection 238 ms; behaviour 60 ms per bird inside the loop, against 40 ms alone |
+| Temperature, memory | up to 63.8 °C; 660–690 MiB |
+| Flock windows scored | 5,526 |
+
+Flock time budget from the Pi against the human labels for the same video (all 14 labelled birds, one label
+per bird per second):
+
+| % of time | eat | drink | rest | walk | preen | forage | pant | peck | other |
+|---|---|---|---|---|---|---|---|---|---|
+| Pi pipeline | 5.2 | 1.1 | 27.4 | 4.8 | 1.1 | 22.3 | 36.9 | 0.1 | 1.1 |
+| Human labels | 4.5 | 0.9 | 29.8 | 3.3 | 1.1 | 24.7 | 34.4 | 0.1 | 1.3 |
+
+Every class is within 2.5 points.
+
+**Caveat:** video 051 is a TRAINING video, so this checks that the live pipeline (stream, detector, crops and
+model) reproduces what the model learnt. It does not measure accuracy; the held-out test above does.
+
+The marked-bird names in this run carry no meaning: Big Broiler birds are unmarked, and the colour scores
+are noise (median 0.035). The two panting alerts on "blue" show that the alert path works, nothing more.
+
+Headroom: 10 birds per second fills the 1-second budget. A pilot should score 5 birds per second, or use
+the 320 px detector, to keep about 30 % in reserve.
