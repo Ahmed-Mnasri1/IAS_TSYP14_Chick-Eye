@@ -188,7 +188,23 @@ pilot, offline, the twin's absolute times would still be off after a power cut: 
 5, or a module for the Pi 4) or the ESP32's time would solve it. Data should be flushed more often or sent
 off the Pi, so a power cut loses seconds, not minutes.
 
-### 24-hour soak
+### Long run (stopped at 8.9 h of a planned 24 h)
 
 Started 2026-11-30 00:19 as the boot service (480 px, 720p 12.5-fps network camera, panting, heartbeat
-every minute, `results/service/20261130_001928/`). Results to follow.
+every minute) and stopped by hand at 09:11 when Pi testing ended; results in `pi_soak/`.
+
+| | Result |
+|---|---|
+| Run time | 31,919 s (8.9 h), no crash, no restart |
+| Samples | 28,814 = 0.96 per second outside the outage (target 1) |
+| Camera outage | 1, 05:28 to 06:02 (34 min, laptop network unreachable); reconnected by itself |
+| Memory (RSS) | 596 to 613 MiB, first hour 600, last hour 606: no leak |
+| Temperature | 51 to 77.4 °C (median 72.5); throttle flags 0x0, ARM clock 1.8 GHz throughout |
+| Time per sample | 430 ms at start, rising to about 970 ms after 2 h, then flat to the end |
+
+The time per sample doubled over the first two hours while the Pi warmed from 58 to 71 °C, with no
+throttling reported, and the frames read fell from 12.5 to about 2.4 per second as the loop got busier.
+The 1-sample-per-second target was still met, but with almost no headroom. The cause was not
+isolated (laptop stream, growing per-bird state and heat are all possible); a pilot should run 320 px
+or a lower sample rate until it is. Not tested: the full 24 h, and a real camera instead of the laptop
+stream.
