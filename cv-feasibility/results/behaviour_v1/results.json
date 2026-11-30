@@ -1,0 +1,1110 @@
+{
+ "label": "Big Broiler, split by video (behaviour_data.SPLITS)",
+ "tag": "v1",
+ "device": "cuda",
+ "augmentation": "basic",
+ "holdout_setup": null,
+ "note": "all test videos are unseen videos of camera setups seen in training",
+ "windows": {
+  "train": 29991,
+  "val": 6067,
+  "test": 8192
+ },
+ "teacher": {
+  "arch": "EfficientNet-B0 x 8 frames, 112 px",
+  "history": [
+   {
+    "epoch": 1,
+    "loss": 1.9063,
+    "val_macro_ap": 0.362,
+    "val_balanced_acc": 0.3938,
+    "s": 299
+   },
+   {
+    "epoch": 2,
+    "loss": 1.2767,
+    "val_macro_ap": 0.4047,
+    "val_balanced_acc": 0.4221,
+    "s": 287
+   },
+   {
+    "epoch": 3,
+    "loss": 1.0835,
+    "val_macro_ap": 0.4196,
+    "val_balanced_acc": 0.4726,
+    "s": 293
+   },
+   {
+    "epoch": 4,
+    "loss": 0.9458,
+    "val_macro_ap": 0.3967,
+    "val_balanced_acc": 0.4112,
+    "s": 288
+   },
+   {
+    "epoch": 5,
+    "loss": 0.8379,
+    "val_macro_ap": 0.4221,
+    "val_balanced_acc": 0.4322,
+    "s": 288
+   },
+   {
+    "epoch": 6,
+    "loss": 0.7318,
+    "val_macro_ap": 0.4618,
+    "val_balanced_acc": 0.4774,
+    "s": 297
+   },
+   {
+    "epoch": 7,
+    "loss": 0.6585,
+    "val_macro_ap": 0.4571,
+    "val_balanced_acc": 0.4675,
+    "s": 303
+   },
+   {
+    "epoch": 8,
+    "loss": 0.635,
+    "val_macro_ap": 0.4513,
+    "val_balanced_acc": 0.4765,
+    "s": 298
+   }
+  ],
+  "test": {
+   "model": "teacher",
+   "classes": [
+    "eat",
+    "drink",
+    "rest",
+    "walk",
+    "preen",
+    "forage",
+    "pant",
+    "peck",
+    "dust",
+    "other"
+   ],
+   "windows": 8192,
+   "macro_ap": 0.4979,
+   "accuracy": 0.585,
+   "balanced_accuracy": 0.5141,
+   "per_class": {
+    "eat": {
+     "support": 1420,
+     "chance_ap": 0.1733,
+     "ap": 0.8476,
+     "precision": 0.8375,
+     "recall": 0.7697
+    },
+    "drink": {
+     "support": 1071,
+     "chance_ap": 0.1307,
+     "ap": 0.81,
+     "precision": 0.7993,
+     "recall": 0.7993
+    },
+    "rest": {
+     "support": 1951,
+     "chance_ap": 0.2382,
+     "ap": 0.5387,
+     "precision": 0.5425,
+     "recall": 0.5689
+    },
+    "walk": {
+     "support": 817,
+     "chance_ap": 0.0997,
+     "ap": 0.6676,
+     "precision": 0.5237,
+     "recall": 0.743
+    },
+    "preen": {
+     "support": 969,
+     "chance_ap": 0.1183,
+     "ap": 0.4934,
+     "precision": 0.5376,
+     "recall": 0.3767
+    },
+    "forage": {
+     "support": 1234,
+     "chance_ap": 0.1506,
+     "ap": 0.4881,
+     "precision": 0.4717,
+     "recall": 0.4457
+    },
+    "pant": {
+     "support": 141,
+     "chance_ap": 0.0172,
+     "ap": 0.2001,
+     "precision": 0.1932,
+     "recall": 0.3617
+    },
+    "peck": {
+     "support": 171,
+     "chance_ap": 0.0209,
+     "ap": 0.175,
+     "precision": 0.2092,
+     "recall": 0.2398
+    },
+    "dust": {
+     "support": 71,
+     "chance_ap": 0.0087,
+     "ap": 0.4534,
+     "precision": 0.4314,
+     "recall": 0.6197
+    },
+    "other": {
+     "support": 347,
+     "chance_ap": 0.0424,
+     "ap": 0.3048,
+     "precision": 0.3676,
+     "recall": 0.2161
+    }
+   },
+   "confusion_matrix_rows_true_cols_pred": [
+    [
+     1093,
+     55,
+     57,
+     65,
+     27,
+     92,
+     1,
+     10,
+     11,
+     9
+    ],
+    [
+     55,
+     856,
+     24,
+     89,
+     13,
+     22,
+     8,
+     0,
+     0,
+     4
+    ],
+    [
+     49,
+     69,
+     1110,
+     75,
+     122,
+     268,
+     146,
+     63,
+     7,
+     42
+    ],
+    [
+     43,
+     33,
+     29,
+     607,
+     16,
+     45,
+     11,
+     4,
+     8,
+     21
+    ],
+    [
+     10,
+     31,
+     363,
+     16,
+     365,
+     111,
+     18,
+     33,
+     9,
+     13
+    ],
+    [
+     45,
+     4,
+     257,
+     202,
+     91,
+     550,
+     26,
+     14,
+     10,
+     35
+    ],
+    [
+     3,
+     0,
+     42,
+     9,
+     8,
+     5,
+     51,
+     23,
+     0,
+     0
+    ],
+    [
+     1,
+     3,
+     48,
+     5,
+     21,
+     50,
+     0,
+     41,
+     2,
+     0
+    ],
+    [
+     0,
+     0,
+     5,
+     3,
+     3,
+     11,
+     0,
+     0,
+     44,
+     5
+    ],
+    [
+     6,
+     20,
+     111,
+     88,
+     13,
+     12,
+     3,
+     8,
+     11,
+     75
+    ]
+   ],
+   "per_setup": {
+    "1": {
+     "windows": 3059,
+     "macro_ap": 0.4204,
+     "accuracy": 0.6172,
+     "balanced_accuracy": 0.4018,
+     "per_class": {
+      "eat": {
+       "support": 600,
+       "chance_ap": 0.1961,
+       "ap": 0.8378,
+       "precision": 0.767,
+       "recall": 0.8067
+      },
+      "drink": {
+       "support": 600,
+       "chance_ap": 0.1961,
+       "ap": 0.807,
+       "precision": 0.8056,
+       "recall": 0.7667
+      },
+      "rest": {
+       "support": 600,
+       "chance_ap": 0.1961,
+       "ap": 0.5756,
+       "precision": 0.5722,
+       "recall": 0.5417
+      },
+      "walk": {
+       "support": 467,
+       "chance_ap": 0.1527,
+       "ap": 0.7087,
+       "precision": 0.5865,
+       "recall": 0.7837
+      },
+      "preen": {
+       "support": 169,
+       "chance_ap": 0.0552,
+       "ap": 0.3212,
+       "precision": 0.2378,
+       "recall": 0.4024
+      },
+      "forage": {
+       "support": 587,
+       "chance_ap": 0.1919,
+       "ap": 0.504,
+       "precision": 0.5675,
+       "recall": 0.3152
+      },
+      "pant": {
+       "support": 4,
+       "chance_ap": 0.0013,
+       "ap": 0.0027,
+       "precision": 0.0,
+       "recall": 0.0
+      },
+      "peck": {
+       "support": 11,
+       "chance_ap": 0.0036,
+       "ap": 0.0094,
+       "precision": 0.0,
+       "recall": 0.0
+      },
+      "other": {
+       "support": 21,
+       "chance_ap": 0.0069,
+       "ap": 0.0175,
+       "precision": 0.0,
+       "recall": 0.0
+      }
+     }
+    },
+    "2": {
+     "windows": 2436,
+     "macro_ap": 0.5353,
+     "accuracy": 0.5411,
+     "balanced_accuracy": 0.5096,
+     "per_class": {
+      "eat": {
+       "support": 316,
+       "chance_ap": 0.1297,
+       "ap": 0.8285,
+       "precision": 0.8159,
+       "recall": 0.7152
+      },
+      "drink": {
+       "support": 137,
+       "chance_ap": 0.0562,
+       "ap": 0.7251,
+       "precision": 0.5723,
+       "recall": 0.7226
+      },
+      "rest": {
+       "support": 751,
+       "chance_ap": 0.3083,
+       "ap": 0.5371,
+       "precision": 0.5516,
+       "recall": 0.6405
+      },
+      "walk": {
+       "support": 163,
+       "chance_ap": 0.0669,
+       "ap": 0.5508,
+       "precision": 0.3565,
+       "recall": 0.7546
+      },
+      "preen": {
+       "support": 358,
+       "chance_ap": 0.147,
+       "ap": 0.5084,
+       "precision": 0.7519,
+       "recall": 0.2793
+      },
+      "forage": {
+       "support": 358,
+       "chance_ap": 0.147,
+       "ap": 0.6703,
+       "precision": 0.7198,
+       "recall": 0.5168
+      },
+      "pant": {
+       "support": 67,
+       "chance_ap": 0.0275,
+       "ap": 0.368,
+       "precision": 0.1977,
+       "recall": 0.7612
+      },
+      "peck": {
+       "support": 16,
+       "chance_ap": 0.0066,
+       "ap": 0.2394,
+       "precision": 0.0,
+       "recall": 0.0
+      },
+      "other": {
+       "support": 270,
+       "chance_ap": 0.1108,
+       "ap": 0.39,
+       "precision": 0.438,
+       "recall": 0.1963
+      }
+     }
+    },
+    "3": {
+     "windows": 2697,
+     "macro_ap": 0.5292,
+     "accuracy": 0.5881,
+     "balanced_accuracy": 0.5153,
+     "per_class": {
+      "eat": {
+       "support": 504,
+       "chance_ap": 0.1869,
+       "ap": 0.893,
+       "precision": 0.9647,
+       "recall": 0.7599
+      },
+      "drink": {
+       "support": 334,
+       "chance_ap": 0.1238,
+       "ap": 0.9551,
+       "precision": 0.9083,
+       "recall": 0.8892
+      },
+      "rest": {
+       "support": 600,
+       "chance_ap": 0.2225,
+       "ap": 0.5565,
+       "precision": 0.5017,
+       "recall": 0.5067
+      },
+      "walk": {
+       "support": 187,
+       "chance_ap": 0.0693,
+       "ap": 0.7241,
+       "precision": 0.6211,
+       "recall": 0.631
+      },
+      "preen": {
+       "support": 442,
+       "chance_ap": 0.1639,
+       "ap": 0.6633,
+       "precision": 0.7577,
+       "recall": 0.4457
+      },
+      "forage": {
+       "support": 289,
+       "chance_ap": 0.1072,
+       "ap": 0.3479,
+       "precision": 0.3087,
+       "recall": 0.6228
+      },
+      "pant": {
+       "support": 70,
+       "chance_ap": 0.026,
+       "ap": 0.0567,
+       "precision": 0.0,
+       "recall": 0.0
+      },
+      "peck": {
+       "support": 144,
+       "chance_ap": 0.0534,
+       "ap": 0.2114,
+       "precision": 0.2169,
+       "recall": 0.2847
+      },
+      "dust": {
+       "support": 71,
+       "chance_ap": 0.0263,
+       "ap": 0.4654,
+       "precision": 0.4583,
+       "recall": 0.6197
+      },
+      "other": {
+       "support": 56,
+       "chance_ap": 0.0208,
+       "ap": 0.4186,
+       "precision": 0.5,
+       "recall": 0.3929
+      }
+     }
+    }
+   },
+   "per_video": {
+    "035_1_10_1920_203_0_01": {
+     "windows": 1613,
+     "balanced_accuracy": 0.4836
+    },
+    "037_1_10_1920_157_0_01": {
+     "windows": 1446,
+     "balanced_accuracy": 0.4142
+    },
+    "053_2_26_1910_012_1_05": {
+     "windows": 1472,
+     "balanced_accuracy": 0.499
+    },
+    "081_2_29_1920_027_0_10": {
+     "windows": 504,
+     "balanced_accuracy": 0.4298
+    },
+    "087_3_32_1920_010_0_10": {
+     "windows": 1449,
+     "balanced_accuracy": 0.5152
+    },
+    "091_3_32_1920_008_0_10": {
+     "windows": 1248,
+     "balanced_accuracy": 0.5202
+    },
+    "101_2_40_2688_011_1_01": {
+     "windows": 460,
+     "balanced_accuracy": 0.5546
+    }
+   },
+   "classes_present": [
+    "eat",
+    "drink",
+    "rest",
+    "walk",
+    "preen",
+    "forage",
+    "pant",
+    "peck",
+    "dust",
+    "other"
+   ]
+  }
+ },
+ "student": {
+  "arch": "MobileNetV3-small x 8 frames, 96 px, distilled (T=2)",
+  "history": [
+   {
+    "epoch": 1,
+    "loss": 2.1542,
+    "val_macro_ap": 0.3414,
+    "val_balanced_acc": 0.3854,
+    "s": 198
+   },
+   {
+    "epoch": 2,
+    "loss": 1.3959,
+    "val_macro_ap": 0.3774,
+    "val_balanced_acc": 0.3565,
+    "s": 196
+   },
+   {
+    "epoch": 3,
+    "loss": 1.1338,
+    "val_macro_ap": 0.3553,
+    "val_balanced_acc": 0.3867,
+    "s": 194
+   },
+   {
+    "epoch": 4,
+    "loss": 0.9726,
+    "val_macro_ap": 0.3713,
+    "val_balanced_acc": 0.391,
+    "s": 194
+   },
+   {
+    "epoch": 5,
+    "loss": 0.8356,
+    "val_macro_ap": 0.3785,
+    "val_balanced_acc": 0.3662,
+    "s": 198
+   },
+   {
+    "epoch": 6,
+    "loss": 0.7172,
+    "val_macro_ap": 0.4184,
+    "val_balanced_acc": 0.4551,
+    "s": 195
+   },
+   {
+    "epoch": 7,
+    "loss": 0.615,
+    "val_macro_ap": 0.4372,
+    "val_balanced_acc": 0.4768,
+    "s": 188
+   },
+   {
+    "epoch": 8,
+    "loss": 0.5496,
+    "val_macro_ap": 0.4462,
+    "val_balanced_acc": 0.4603,
+    "s": 190
+   },
+   {
+    "epoch": 9,
+    "loss": 0.5104,
+    "val_macro_ap": 0.447,
+    "val_balanced_acc": 0.4611,
+    "s": 190
+   },
+   {
+    "epoch": 10,
+    "loss": 0.4983,
+    "val_macro_ap": 0.4429,
+    "val_balanced_acc": 0.4588,
+    "s": 186
+   }
+  ],
+  "test": {
+   "model": "student",
+   "classes": [
+    "eat",
+    "drink",
+    "rest",
+    "walk",
+    "preen",
+    "forage",
+    "pant",
+    "peck",
+    "dust",
+    "other"
+   ],
+   "windows": 8192,
+   "macro_ap": 0.5136,
+   "accuracy": 0.5814,
+   "balanced_accuracy": 0.533,
+   "per_class": {
+    "eat": {
+     "support": 1420,
+     "chance_ap": 0.1733,
+     "ap": 0.8348,
+     "precision": 0.8296,
+     "recall": 0.7373
+    },
+    "drink": {
+     "support": 1071,
+     "chance_ap": 0.1307,
+     "ap": 0.8281,
+     "precision": 0.7413,
+     "recall": 0.8347
+    },
+    "rest": {
+     "support": 1951,
+     "chance_ap": 0.2382,
+     "ap": 0.5353,
+     "precision": 0.5272,
+     "recall": 0.5664
+    },
+    "walk": {
+     "support": 817,
+     "chance_ap": 0.0997,
+     "ap": 0.689,
+     "precision": 0.5593,
+     "recall": 0.716
+    },
+    "preen": {
+     "support": 969,
+     "chance_ap": 0.1183,
+     "ap": 0.4607,
+     "precision": 0.4827,
+     "recall": 0.3736
+    },
+    "forage": {
+     "support": 1234,
+     "chance_ap": 0.1506,
+     "ap": 0.4769,
+     "precision": 0.4458,
+     "recall": 0.4335
+    },
+    "pant": {
+     "support": 141,
+     "chance_ap": 0.0172,
+     "ap": 0.1037,
+     "precision": 0.2286,
+     "recall": 0.2837
+    },
+    "peck": {
+     "support": 171,
+     "chance_ap": 0.0209,
+     "ap": 0.3214,
+     "precision": 0.3483,
+     "recall": 0.3626
+    },
+    "dust": {
+     "support": 71,
+     "chance_ap": 0.0087,
+     "ap": 0.6184,
+     "precision": 0.4634,
+     "recall": 0.8028
+    },
+    "other": {
+     "support": 347,
+     "chance_ap": 0.0424,
+     "ap": 0.2674,
+     "precision": 0.4872,
+     "recall": 0.219
+    }
+   },
+   "confusion_matrix_rows_true_cols_pred": [
+    [
+     1047,
+     79,
+     98,
+     45,
+     16,
+     126,
+     0,
+     5,
+     3,
+     1
+    ],
+    [
+     46,
+     894,
+     26,
+     81,
+     7,
+     8,
+     6,
+     2,
+     1,
+     0
+    ],
+    [
+     59,
+     82,
+     1105,
+     84,
+     170,
+     272,
+     94,
+     46,
+     9,
+     30
+    ],
+    [
+     38,
+     55,
+     32,
+     585,
+     12,
+     40,
+     8,
+     11,
+     15,
+     21
+    ],
+    [
+     4,
+     47,
+     359,
+     23,
+     362,
+     131,
+     2,
+     17,
+     11,
+     13
+    ],
+    [
+     62,
+     32,
+     249,
+     168,
+     143,
+     535,
+     14,
+     10,
+     10,
+     11
+    ],
+    [
+     0,
+     4,
+     61,
+     3,
+     5,
+     8,
+     40,
+     19,
+     0,
+     1
+    ],
+    [
+     0,
+     2,
+     31,
+     4,
+     17,
+     50,
+     1,
+     62,
+     1,
+     3
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     1,
+     11,
+     0,
+     2,
+     57,
+     0
+    ],
+    [
+     6,
+     11,
+     135,
+     53,
+     17,
+     19,
+     10,
+     4,
+     16,
+     76
+    ]
+   ],
+   "per_setup": {
+    "1": {
+     "windows": 3059,
+     "macro_ap": 0.4233,
+     "accuracy": 0.6188,
+     "balanced_accuracy": 0.4045,
+     "per_class": {
+      "eat": {
+       "support": 600,
+       "chance_ap": 0.1961,
+       "ap": 0.8385,
+       "precision": 0.7668,
+       "recall": 0.7617
+      },
+      "drink": {
+       "support": 600,
+       "chance_ap": 0.1961,
+       "ap": 0.8044,
+       "precision": 0.7875,
+       "recall": 0.84
+      },
+      "rest": {
+       "support": 600,
+       "chance_ap": 0.1961,
+       "ap": 0.6061,
+       "precision": 0.5567,
+       "recall": 0.54
+      },
+      "walk": {
+       "support": 467,
+       "chance_ap": 0.1527,
+       "ap": 0.7415,
+       "precision": 0.6071,
+       "recall": 0.8009
+      },
+      "preen": {
+       "support": 169,
+       "chance_ap": 0.0552,
+       "ap": 0.2682,
+       "precision": 0.2158,
+       "recall": 0.4201
+      },
+      "forage": {
+       "support": 587,
+       "chance_ap": 0.1919,
+       "ap": 0.5316,
+       "precision": 0.6221,
+       "recall": 0.2777
+      },
+      "pant": {
+       "support": 4,
+       "chance_ap": 0.0013,
+       "ap": 0.0017,
+       "precision": 0.0,
+       "recall": 0.0
+      },
+      "peck": {
+       "support": 11,
+       "chance_ap": 0.0036,
+       "ap": 0.0022,
+       "precision": 0.0,
+       "recall": 0.0
+      },
+      "other": {
+       "support": 21,
+       "chance_ap": 0.0069,
+       "ap": 0.0151,
+       "precision": 0.0,
+       "recall": 0.0
+      }
+     }
+    },
+    "2": {
+     "windows": 2436,
+     "macro_ap": 0.5042,
+     "accuracy": 0.5378,
+     "balanced_accuracy": 0.5153,
+     "per_class": {
+      "eat": {
+       "support": 316,
+       "chance_ap": 0.1297,
+       "ap": 0.8079,
+       "precision": 0.77,
+       "recall": 0.6994
+      },
+      "drink": {
+       "support": 137,
+       "chance_ap": 0.0562,
+       "ap": 0.727,
+       "precision": 0.4522,
+       "recall": 0.7591
+      },
+      "rest": {
+       "support": 751,
+       "chance_ap": 0.3083,
+       "ap": 0.5253,
+       "precision": 0.5143,
+       "recall": 0.6724
+      },
+      "walk": {
+       "support": 163,
+       "chance_ap": 0.0669,
+       "ap": 0.5914,
+       "precision": 0.4107,
+       "recall": 0.7055
+      },
+      "preen": {
+       "support": 358,
+       "chance_ap": 0.147,
+       "ap": 0.4517,
+       "precision": 0.6574,
+       "recall": 0.1983
+      },
+      "forage": {
+       "support": 358,
+       "chance_ap": 0.147,
+       "ap": 0.6367,
+       "precision": 0.68,
+       "recall": 0.5223
+      },
+      "pant": {
+       "support": 67,
+       "chance_ap": 0.0275,
+       "ap": 0.1954,
+       "precision": 0.2286,
+       "recall": 0.597
+      },
+      "peck": {
+       "support": 16,
+       "chance_ap": 0.0066,
+       "ap": 0.184,
+       "precision": 0.8,
+       "recall": 0.25
+      },
+      "other": {
+       "support": 270,
+       "chance_ap": 0.1108,
+       "ap": 0.4182,
+       "precision": 0.6702,
+       "recall": 0.2333
+      }
+     }
+    },
+    "3": {
+     "windows": 2697,
+     "macro_ap": 0.5311,
+     "accuracy": 0.5784,
+     "balanced_accuracy": 0.5137,
+     "per_class": {
+      "eat": {
+       "support": 504,
+       "chance_ap": 0.1869,
+       "ap": 0.889,
+       "precision": 0.9736,
+       "recall": 0.7321
+      },
+      "drink": {
+       "support": 334,
+       "chance_ap": 0.1238,
+       "ap": 0.9424,
+       "precision": 0.8512,
+       "recall": 0.8563
+      },
+      "rest": {
+       "support": 600,
+       "chance_ap": 0.2225,
+       "ap": 0.5412,
+       "precision": 0.5188,
+       "recall": 0.46
+      },
+      "walk": {
+       "support": 187,
+       "chance_ap": 0.0693,
+       "ap": 0.6722,
+       "precision": 0.64,
+       "recall": 0.5134
+      },
+      "preen": {
+       "support": 442,
+       "chance_ap": 0.1639,
+       "ap": 0.6555,
+       "precision": 0.7029,
+       "recall": 0.4977
+      },
+      "forage": {
+       "support": 289,
+       "chance_ap": 0.1072,
+       "ap": 0.3582,
+       "precision": 0.279,
+       "recall": 0.6401
+      },
+      "pant": {
+       "support": 70,
+       "chance_ap": 0.026,
+       "ap": 0.0232,
+       "precision": 0.0,
+       "recall": 0.0
+      },
+      "peck": {
+       "support": 144,
+       "chance_ap": 0.0534,
+       "ap": 0.376,
+       "precision": 0.3372,
+       "recall": 0.4028
+      },
+      "dust": {
+       "support": 71,
+       "chance_ap": 0.0263,
+       "ap": 0.6244,
+       "precision": 0.475,
+       "recall": 0.8028
+      },
+      "other": {
+       "support": 56,
+       "chance_ap": 0.0208,
+       "ap": 0.2287,
+       "precision": 0.4062,
+       "recall": 0.2321
+      }
+     }
+    }
+   },
+   "per_video": {
+    "035_1_10_1920_203_0_01": {
+     "windows": 1613,
+     "balanced_accuracy": 0.4866
+    },
+    "037_1_10_1920_157_0_01": {
+     "windows": 1446,
+     "balanced_accuracy": 0.4194
+    },
+    "053_2_26_1910_012_1_05": {
+     "windows": 1472,
+     "balanced_accuracy": 0.5028
+    },
+    "081_2_29_1920_027_0_10": {
+     "windows": 504,
+     "balanced_accuracy": 0.4178
+    },
+    "087_3_32_1920_010_0_10": {
+     "windows": 1449,
+     "balanced_accuracy": 0.5184
+    },
+    "091_3_32_1920_008_0_10": {
+     "windows": 1248,
+     "balanced_accuracy": 0.5008
+    },
+    "101_2_40_2688_011_1_01": {
+     "windows": 460,
+     "balanced_accuracy": 0.3585
+    }
+   },
+   "classes_present": [
+    "eat",
+    "drink",
+    "rest",
+    "walk",
+    "preen",
+    "forage",
+    "pant",
+    "peck",
+    "dust",
+    "other"
+   ]
+  },
+  "onnx": {
+   "path": "cv-feasibility/model/behaviour_student_mnv3s_96_v1.onnx",
+   "max_abs_diff_vs_torch": 1.1920928955078125e-06,
+   "cpu_ms_per_bird_window_this_machine": 4.8
+  }
+ },
+ "train_minutes": 77.5,
+ "quick": false
+}
