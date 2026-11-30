@@ -1,0 +1,114 @@
+/* Slides 1–10, version 2 (first10.html): layouts for the new research and market slides. Same tokens as style.css. */
+.s-x .src { position: absolute; left: 140px; right: 140px; bottom: 96px; font-family: var(--f-mono); font-stretch: 87.5%; font-size: 14px; letter-spacing: .08em; color: var(--ink-3); }
+.s-x .num.big { display: block; font-size: 64px; line-height: 1; color: var(--ink); margin: 18px 0 12px; white-space: nowrap; }
+.s-x .num.big.red { color: var(--red); }
+.s-x .core p { margin: 0; font-size: 21px; color: var(--ink-2); line-height: 1.38; }
+.s-x .yr { display: block; margin-top: 14px; font-family: var(--f-mono); font-stretch: 87.5%; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--green); }
+
+/* 3 · industry */
+.s-ind .kpis4 { position: absolute; left: 140px; right: 140px; top: 410px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
+.s-ind .kpis4 .core { padding: 28px 30px; }
+.s-ind .strip { position: absolute; left: 140px; right: 140px; top: 740px; display: grid; grid-template-columns: 1fr 1fr 1fr 1.6fr; gap: 30px; border-top: 1px solid var(--hair-2); padding-top: 26px; align-items: center; }
+.s-ind .strip .num { font-size: 48px; color: var(--green); display: block; line-height: 1; margin-bottom: 8px; }
+.s-ind .strip p { margin: 0; font-size: 19px; color: var(--ink-2); line-height: 1.3; }
+.s-ind .strip .say p { font-size: 26px; color: var(--ink); line-height: 1.35; }
+
+/* 4 · problem tweaks */
+.s-problem .reasons { top: 540px; }
+
+/* 5 · research field */
+.s-field .cards5 { position: absolute; left: 140px; right: 140px; top: 420px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; }
+.s-field .cards5 .core { padding: 26px 24px; height: 400px; display: flex; flex-direction: column; }
+.s-field .cards5 .num.big { color: var(--green); margin-top: 4px; }
+.s-field h4 { font-family: var(--f-display); font-stretch: 112%; font-size: 27px; font-weight: 700; margin: 0 0 10px; letter-spacing: -.01em; }
+.s-field .cards5 p { flex: 1; font-size: 19px; }
+
+/* 6 · research gap */
+.s-gap .gaps { position: absolute; left: 140px; right: 140px; top: 400px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 70px; }
+.s-gap .it { display: grid; grid-template-columns: 54px 1fr; column-gap: 10px; padding: 24px 0; border-top: 1px solid var(--hair-2); }
+.s-gap .it .k { grid-row: span 3; font-family: var(--f-mono); color: var(--red); font-size: 20px; letter-spacing: .1em; padding-top: 6px; }
+.s-gap .it b { font-family: var(--f-display); font-stretch: 112%; font-size: 29px; font-weight: 680; letter-spacing: -.01em; }
+.s-gap .it p { margin: 6px 0 0; font-size: 21px; color: var(--ink-2); line-height: 1.35; }
+.s-gap .it p.ans { color: var(--green); }
+
+/* 7 · orientation */
+.s-orient .lanes3 { position: absolute; left: 140px; right: 140px; top: 470px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.s-orient .lane .core { padding: 26px 30px; height: 390px; }
+.s-orient .lane .core.now { box-shadow: inset 0 0 0 1.5px rgba(62,224,143,.55); }
+.s-orient h5 { font-family: var(--f-mono); font-size: 15px; letter-spacing: .18em; color: var(--green); margin: 0 0 10px; font-weight: 500; text-transform: uppercase; }
+.s-orient h4 { font-family: var(--f-display); font-stretch: 115%; font-size: 36px; font-weight: 700; margin: 0 0 14px; letter-spacing: -.02em; }
+.s-orient ul { margin: 0; padding-left: 22px; }
+.s-orient li { font-size: 22px; color: var(--ink-2); line-height: 1.5; }
+.s-orient .modes { position: absolute; left: 140px; right: 140px; bottom: 100px; display: flex; gap: 18px; align-items: center; }
+.s-orient .modes .chip { font-size: 16px; }
+.s-orient .modes .arr { color: var(--ink-3); font-size: 22px; }
+
+/* 8 · market */
+.s-market .mk { position: absolute; left: 140px; right: 140px; top: 420px; display: grid; grid-template-columns: 430px 1fr; gap: 26px; height: 470px; }
+.s-market .bigstat .core { display: flex; flex-direction: column; justify-content: center; }
+.s-market .bigstat .num { white-space: nowrap; font-size: 130px; color: var(--green); line-height: 1; }
+.s-market .bigstat p { font-size: 26px; color: var(--ink); margin-top: 18px; }
+.s-market .segs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.s-market .seg { border: 1px solid var(--hair-2); border-radius: 24px; padding: 26px 22px; display: flex; flex-direction: column; background: rgba(8, 14, 12, 0.6); }
+.s-market .seg.on { border-color: var(--green); background: rgba(62,224,143,.08); box-shadow: 0 0 40px rgba(62,224,143,.12); }
+.s-market .seg .sz { font-family: var(--f-display); font-stretch: 112%; font-weight: 720; font-size: 38px; letter-spacing: -.02em; white-space: nowrap; }
+.s-market .seg.on .sz { color: var(--green); }
+.s-market .seg b { display: block; font-size: 21px; margin: 14px 0 10px; font-weight: 600; }
+.s-market .seg p { margin: 0; font-size: 19px; color: var(--ink-2); line-height: 1.38; flex: 1; }
+.s-market .seg .chip { align-self: flex-start; margin-top: 16px; }
+
+/* 9 · why */
+.s-why .mx { position: absolute; left: 140px; right: 140px; top: 420px; display: grid; grid-template-columns: 1fr 1.45fr 1.05fr 1.1fr 1.35fr 1.15fr; border-top: 1px solid var(--hair-2); }
+.s-why .mx > div { padding: 17px 12px 17px 0; border-bottom: 1px solid var(--hair); font-size: 21px; color: var(--ink-2); display: flex; align-items: center; }
+.s-why .mx .h { font-family: var(--f-mono); font-size: 13px; letter-spacing: .16em; color: var(--ink-3); text-transform: uppercase; }
+.s-why .mx .sz { font-family: var(--f-display); font-stretch: 112%; font-weight: 700; font-size: 25px; color: var(--ink); white-space: nowrap; }
+.s-why .mx .sz.on { color: var(--green); }
+.s-why .mx .green { color: var(--green); } .s-why .mx .red { color: var(--red); } .s-why .mx .amber { color: var(--amber); }
+.s-why .reasons5 { position: absolute; left: 140px; right: 140px; bottom: 110px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+.s-why .reasons5 > div { border: 1px solid var(--hair-2); border-radius: 18px; padding: 18px 18px; font-size: 18.5px; line-height: 1.35; color: var(--ink); background: rgba(8, 14, 12, 0.6); }
+.s-why .reasons5 .k { display: block; font-family: var(--f-mono); color: var(--green); font-size: 15px; letter-spacing: .1em; margin-bottom: 8px; }
+
+/* 10 · customer */
+.s-cust .cust { position: absolute; left: 140px; right: 140px; top: 420px; display: grid; grid-template-columns: 1fr 1fr; gap: 60px; }
+.s-cust .req { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--hair); font-size: 23px; }
+.s-cust .req:last-child { border-bottom: 0; }
+.s-cust .ladder .step { display: grid; grid-template-columns: 330px 1fr; align-items: center; gap: 20px; padding: 16px 0 16px 26px; border-left: 2px solid var(--hair-2); position: relative; }
+.s-cust .ladder .step::before { content: ""; position: absolute; left: -9px; top: 50%; width: 16px; height: 16px; margin-top: -8px; border-radius: 50%; border: 2px solid var(--green); background: var(--bg); }
+.s-cust .ladder .step.on::before { background: var(--green); box-shadow: 0 0 18px var(--green-glow); }
+.s-cust .ladder .num { font-size: 40px; color: var(--ink-2); white-space: nowrap; }
+.s-cust .ladder .step.on .num { color: var(--green); }
+.s-cust .ladder b { font-size: 24px; font-weight: 600; display: block; }
+.s-cust .ladder p { margin: 4px 0 0; font-size: 19px; color: var(--ink-2); }
+
+/* 6 · research gap, v2: who does what */
+.s-gap2 .gm { position: absolute; left: 140px; right: 140px; top: 380px; display: grid; grid-template-columns: 1.5fr repeat(5, 1fr); border-top: 1px solid var(--hair-2); }
+.s-gap2 .gm > div { padding: 14px 12px 14px 0; border-bottom: 1px solid var(--hair); font-size: 22px; display: flex; flex-direction: column; justify-content: center; }
+.s-gap2 .gm .h { font-family: var(--f-mono); font-size: 13px; letter-spacing: .14em; color: var(--ink-3); text-transform: uppercase; line-height: 1.4; }
+.s-gap2 .gm .who b { font-family: var(--f-display); font-stretch: 112%; font-size: 26px; font-weight: 700; color: var(--ink); }
+.s-gap2 .gm .who small { font-family: var(--f-mono); font-size: 12.5px; letter-spacing: .08em; color: var(--ink-3); text-transform: uppercase; margin-top: 4px; }
+.s-gap2 .gm .y { color: var(--green); } .s-gap2 .gm .n { color: var(--red); } .s-gap2 .gm .m { color: var(--amber); }
+.s-gap2 .gm .who.us b { color: var(--green); }
+.s-gap2 .gm .who.us, .s-gap2 .gm .who.us ~ div { background: rgba(62,224,143,.07); }
+.s-gap2 .gm .who.us { padding-left: 14px; margin-left: -14px; border-radius: 14px 0 0 14px; }
+.s-gap2 .gapline { position: absolute; left: 140px; right: 140px; top: 792px; display: flex; gap: 22px; align-items: flex-start; }
+.s-gap2 .gapline .chip { margin-top: 4px; }
+.s-gap2 .gapline p { margin: 0; font-size: 24px; line-height: 1.4; color: var(--ink); }
+
+/* 10 · customer, v2: has + adds, then the path */
+.s-cust2 .ba { position: absolute; left: 140px; right: 140px; top: 370px; display: grid; grid-template-columns: 1fr 60px 1fr; gap: 10px; align-items: stretch; }
+.s-cust2 .ba .core { padding: 26px 30px; }
+.s-cust2 .ba ul { list-style: none; margin: 14px 0 0; padding: 0; }
+.s-cust2 .ba li { display: flex; gap: 16px; align-items: flex-start; font-size: 23px; line-height: 1.35; color: var(--ink); padding: 10px 0; }
+.s-cust2 .ba li i { font-size: 30px; color: var(--ink-3); flex: none; }
+.s-cust2 .ba .add .core { box-shadow: inset 0 0 0 1.5px rgba(62,224,143,.5); }
+.s-cust2 .ba .add li i { color: var(--green); }
+.s-cust2 .plus { display: grid; place-items: center; font-family: var(--f-display); font-size: 64px; color: var(--green); }
+.s-cust2 .path { position: absolute; left: 140px; right: 140px; top: 760px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border-top: 2px solid var(--hair-2); }
+.s-cust2 .st { position: relative; padding: 26px 20px 0 0; }
+.s-cust2 .st::before { content: ""; position: absolute; left: 0; top: -10px; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--green); background: var(--bg); }
+.s-cust2 .st.done::before { background: var(--ink-3); border-color: var(--ink-3); }
+.s-cust2 .st.on::before { background: var(--green); box-shadow: 0 0 20px var(--green-glow); }
+.s-cust2 .st .n { display: block; font-family: var(--f-display); font-stretch: 112%; font-weight: 720; font-size: 36px; letter-spacing: -.02em; color: var(--ink-2); white-space: nowrap; }
+.s-cust2 .st.on .n { color: var(--green); }
+.s-cust2 .st b { display: block; font-size: 22px; margin: 8px 0 4px; font-weight: 600; }
+.s-cust2 .st p { margin: 0; font-size: 18px; color: var(--ink-2); }
