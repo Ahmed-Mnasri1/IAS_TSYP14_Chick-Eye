@@ -67,7 +67,7 @@ no SHT31 since 2026-11-28 (the DHT22 is the only probe), a 20×2 status LCD, no 
 | `esp32dev_minimal` | DHT22 only, no battery measurement, no LCD | Divider or screen not fitted yet |
 | `esp32dev_sht31` | SHT31 as s1 and the DHT22 as s2, fused, LCD | If an SHT31 is fitted again |
 | `esp32dev_2wire` | Pilot parts with a 2-wire fan switched on its ground: PWM not inverted, no tachometer (no `fan_stopped`) | A fan with only + and − |
-| `esp32dev_lilygo_2wire` | LilyGO board, DHT22 on GPIO27, LCD on GPIO25/26, fan on GPIO32, 2-wire fan | The bench prototype |
+| `esp32dev_lilygo_2wire` | LilyGO board, DHT22 on GPIO27, LCD on GPIO25/26, fan on GPIO32, 2-wire fan, link to the Pi on UART2 on GPIO13/33 (RX from Pi pin 8, TX to Pi pin 10, GND on Pi pin 14) | The bench prototype (its Pi's USB ports are faulty, so the USB cable goes to the PC) |
 | `esp32dev_lilygo` | Pilot parts on a LilyGO: DHT22 on GPIO27, LCD on GPIO25/26, fan PWM on GPIO32 | A LilyGO ESP32 board, where GPIO4 may drive the board's screen |
 | `esp32dev_full` | Two SHT31, relay, PC817 mains sense, DS18B20, battery, PWM wired straight | The earlier mains design, a bigger farm |
 | `esp32dev_sim800l` | Pilot parts, SMS through a SIM800L | Later option only: not bought, not wired |
@@ -105,7 +105,7 @@ diode D3 keeps the USB VBUS apart from the 5V pin (check it on a clone, guide st
 | `PowerMonitor` | none on the pilot | — | `mains_ok` is null. Optional PC817 on GPIO33 (`esp32dev_full`) |
 | `TempProbe` `ref_probe` | none on the pilot | — | `t_ref_c` is null. Optional DS18B20 on GPIO13 (`esp32dev_full`) |
 | `SmsModem` | An Android phone as SMS gateway (SMSGate, local server), over its Wi-Fi hotspot | none | Default backend (`sms.backend: phone_gateway`, D10). See `docs/bench_pc_bringup.md`. No SMS for 60 s raises `sms_unavailable` |
-| none (link to the edge) | Raspberry Pi USB-A | Micro-USB (`Serial`, through the CP2102N) | 115200 8N1, `/dev/ttyUSB0` on the Pi. Normal cable: do not cut its 5 V wire. Option `esp32dev_uart2`: GPIO16 ← Pi GPIO14, GPIO17 → Pi GPIO15 |
+| none (link to the edge) | Raspberry Pi USB-A | Micro-USB (`Serial`, through the CP2102N) | 115200 8N1, `/dev/ttyUSB0` on the Pi. Normal cable: do not cut its 5 V wire. Option `esp32dev_uart2`: GPIO16 ← Pi GPIO14, GPIO17 → Pi GPIO15; the LilyGO bench (`esp32dev_lilygo_2wire`): GPIO13 ← Pi pin 8, GPIO33 → Pi pin 10. On UART the bridge uses `/dev/serial0` by itself |
 
 Optional parts keep their pins: DS18B20 GPIO13, relay GPIO26, mains sense GPIO33. Reserved for a second fan:
 PWM GPIO32, tachometer GPIO35. Boot-strapping pins (0, 2, 5, 12, 15) are left free.

@@ -3,7 +3,7 @@ bridge. The golden frames are the same as in firmware/test/test_link: both sides
 import pytest
 
 from spg.runtime.bus import LocalBroker
-from spg.runtime.serial_link import SerialBridge, crc16_ccitt, decode_frame, encode_frame
+from spg.runtime.serial_link import SerialBridge, crc16_ccitt, decode_frame, default_port, encode_frame
 from spg.runtime.topics import Topics
 
 HB = '{"t":"heartbeat","m":{"alive":true,"cloud_ok":false}}'
@@ -100,3 +100,13 @@ def test_run_loop_reads_until_stopped():
     broker.client("edge").subscribe(T.alarm(1), lambda t, m: (got.append(m), bridge.stop()))
     bridge.run()
     assert got and got[0]["type"] == "power_loss"
+
+
+@pytest.mark.parametrize("present,expected", [
+    ({"/dev/ttyUSB0", "/dev/serial0"}, "/dev/ttyUSB0"),   # the USB cable wins when the ESP32 is on it
+    ({"/dev/ttyACM0"}, "/dev/ttyACM0"),
+    ({"/dev/serial0"}, "/dev/serial0"),                   # the bench Pi: GPIO UART, USB ports unusable
+    (set(), "/dev/ttyUSB0"),
+])
+def test_the_bridge_finds_the_esp32_port(present, expected):
+    assert default_port(present.__contains__) == expected

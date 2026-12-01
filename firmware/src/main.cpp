@@ -1,8 +1,8 @@
 // ESP32 controller entry point (Arduino). All logic lives in lib/spg_safety (Node,
 // SafetyController), which the native tests cover; this file only wires hardware.
 //
-// Link to the edge (D5): Serial over the board's USB port (CP2102N), 115200 8N1, or UART2 on
-// GPIO16/17 with SPG_LINK_UART2. What is fitted: include/spg_hardware.h (defaults = the pilot parts of
+// Link to the edge (D5): Serial over the board's USB port (CP2102N), 115200 8N1, or UART2 with
+// SPG_LINK_UART2 (GPIO16/17, or SPG_LINK_RX_PIN/SPG_LINK_TX_PIN: GPIO13/33 on the LilyGO bench). What is fitted: include/spg_hardware.h (defaults = the pilot parts of
 // materiels/: one DHT22, status LCD, fan without relay, battery voltage, no mains sense, no DS18B20). Pins:
 // the map in firmware/README.md, as constants in tests_bench/include/bench_pins.h (shared with the
 // bench sketches). Drivers: src/drivers.cpp and src/sms_drivers.cpp.
@@ -58,6 +58,10 @@ spg::BatteryAdc battery;
 
 #if SPG_LINK_UART2
 HardwareSerial& edge_link = Serial2;   // to the Pi's UART (GPIO14/15); USB stays for flashing and logs
+static_assert(!(SPG_HW_DS18B20 && (SPG_LINK_RX_PIN == PIN_ONEWIRE || SPG_LINK_TX_PIN == PIN_ONEWIRE)),
+              "the UART2 link pins clash with the DS18B20 pin");
+static_assert(!(SPG_HW_MAINS_SENSE && (SPG_LINK_RX_PIN == PIN_MAINS || SPG_LINK_TX_PIN == PIN_MAINS)),
+              "the UART2 link pins clash with the mains sense pin");
 #else
 HardwareSerial& edge_link = Serial;    // the USB cable to the Pi
 #endif
@@ -93,7 +97,7 @@ void setup() {
     fan.begin(20);
     Serial.begin(115200);
 #if SPG_LINK_UART2
-    Serial2.begin(115200, SERIAL_8N1, PIN_LINK_RX, PIN_LINK_TX);
+    Serial2.begin(115200, SERIAL_8N1, SPG_LINK_RX_PIN, SPG_LINK_TX_PIN);
 #endif
     esp_task_wdt_init(kWdtTimeoutS, true);   // hardware watchdog: reset if loop() hangs
     esp_task_wdt_add(nullptr);
@@ -116,9 +120,10 @@ void setup() {
 #endif
     Serial.printf("SMS: %s, %u recipient(s)\n", kSmsBackend, static_cast<unsigned>(cfg.sms_recipients.size()));
     Serial.printf("HW: sensor1=%d sensor2=%d dht_pin=%d i2c=%d/%d fan_pin=%d lcd=%d tach=%d relay=%d mains=%d ds18b20=%d battery=%d "
-                  "pwm_inverted=%d link=%s\n", SPG_HW_SENSOR1, SPG_HW_SENSOR2, SPG_DHT_PIN, SPG_I2C_SDA, SPG_I2C_SCL, SPG_FAN_PWM_PIN, SPG_HW_LCD, SPG_HW_TACH, SPG_HW_RELAY,
+                  "pwm_inverted=%d link=%s (rx %d, tx %d)\n", SPG_HW_SENSOR1, SPG_HW_SENSOR2, SPG_DHT_PIN, SPG_I2C_SDA, SPG_I2C_SCL, SPG_FAN_PWM_PIN, SPG_HW_LCD, SPG_HW_TACH, SPG_HW_RELAY,
                   SPG_HW_MAINS_SENSE, SPG_HW_DS18B20, SPG_HW_BATTERY, SPG_HW_FAN_PWM_INVERTED,
-                  SPG_LINK_UART2 ? "uart2" : "usb");
+                  SPG_LINK_UART2 ? "uart2" : "usb", SPG_LINK_UART2 ? SPG_LINK_RX_PIN : -1,
+                  SPG_LINK_UART2 ? SPG_LINK_TX_PIN : -1);
 
     Wire.begin(SPG_I2C_SDA, SPG_I2C_SCL, 100000);
     Wire.setTimeOut(50);

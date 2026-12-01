@@ -79,6 +79,7 @@ def test_firmware_defaults_are_the_pilot_parts():
     assert hw_default("SPG_HW_BATTERY") == "1"
     assert hw_default("SPG_HW_FAN_PWM_INVERTED") == "1"
     assert hw_default("SPG_LINK_UART2") == "0"
+    assert hw_default("SPG_LINK_RX_PIN") == "PIN_LINK_RX" and hw_default("SPG_LINK_TX_PIN") == "PIN_LINK_TX"
     assert float(hw_default("SPG_BATT_R_TOP_KOHM")) == 47.0 and float(hw_default("SPG_BATT_R_BOTTOM_KOHM")) == 10.0
 
 
@@ -134,3 +135,11 @@ def test_the_electrical_warnings_are_in_the_guide():
 def test_the_status_screen_library_is_pinned():
     """The LCD driver needs hd44780; an unpinned library would change under a rebuild."""
     assert "duinowitchery/hd44780@1.3.2" in PIO
+
+
+def test_the_lilygo_bench_links_to_the_pi_over_uart_on_13_33():
+    """Tested on the bench on 2026-11-30 (Pi pins 8/10/14): the bench Pi's USB ports are faulty."""
+    env = re.search(r"^\[env:esp32dev_lilygo_2wire\](.*?)(?=^\[|\Z)", PIO, re.S | re.M).group(1)
+    for flag in ("-DSPG_LINK_UART2=1", "-DSPG_LINK_RX_PIN=13", "-DSPG_LINK_TX_PIN=33"):
+        assert flag in env
+    assert "UART2 on GPIO13/33" in README and "pin 8" in README and "pin 14" in README

@@ -10,13 +10,20 @@ rest of the system (edge runtime, API, ACLs) is unchanged:
     serial -> MQTT: telemetry, alarm, status                         (farm/{id}/zone/{z}/<leaf>)
     MQTT -> serial: cmd/agent, cmd/manual, alarm_ack (zone z), edge/heartbeat
 
-    python -m spg.runtime.serial_link --port /dev/ttyUSB0 --password <esp32-z1 pw>
+    python -m spg.runtime.serial_link --password <esp32-z1 pw>     # port: see default_port()
+
+Port: the ESP32's USB cable (/dev/ttyUSB0 or /dev/ttyACM0) when it shows up, else the Pi's GPIO UART
+(/dev/serial0: Pi pin 8 TXD, pin 10 RXD, pin 14 GND; firmware built with SPG_LINK_UART2). The bench Pi
+uses the UART because its USB ports are faulty (2026-11-30). Enable it with raspi-config: serial
+hardware on, login console off.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import threading
+from collections.abc import Callable
 from typing import Protocol
 
 from .bus import Bus
@@ -24,6 +31,14 @@ from .topics import Topics
 
 MAX_FRAME = 2048
 UP = {"telemetry": (0, False), "alarm": (1, False), "status": (1, True)}      # leaf -> (qos, retain)
+
+
+PORTS = ("/dev/ttyUSB0", "/dev/ttyACM0", "/dev/serial0")   # USB cable first, then the GPIO UART
+
+
+def default_port(exists: Callable[[str], bool] = os.path.exists) -> str:
+    """The first of PORTS that exists, or /dev/ttyUSB0 (the error then names the USB cable)."""
+    return next((p for p in PORTS if exists(p)), PORTS[0])
 
 
 def crc16_ccitt(data: bytes) -> int:
@@ -113,7 +128,7 @@ def main() -> None:
     from .bus import MqttBus
 
     ap = argparse.ArgumentParser(description="ESP32 UART <-> MQTT bridge")
-    ap.add_argument("--port", default="/dev/ttyUSB0")
+    ap.add_argument("--port", default=None, help="default: " + " or ".join(PORTS) + ", whichever exists")
     ap.add_argument("--baud", type=int, default=115200)
     ap.add_argument("--zone", type=int, default=1)
     ap.add_argument("--host", default="127.0.0.1")
@@ -121,6 +136,7 @@ def main() -> None:
     ap.add_argument("--user", default="esp32-z1")
     ap.add_argument("--password", default=None)
     a = ap.parse_args()
+    a.port = a.port or default_port()
     cfg = Config.load()
     t = Topics(cfg.farm["farm_id"])
     bus = MqttBus(f"spg-serial-z{a.zone}", a.host, a.mqtt_port, a.user, a.password,

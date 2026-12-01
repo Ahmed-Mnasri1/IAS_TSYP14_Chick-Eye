@@ -94,6 +94,16 @@
 #define SPG_LINK_UART2 0
 #endif
 
+// UART2 link pins: GPIO16/17 on the DevKitC (PIN_LINK_RX/TX). The LilyGO bench board uses GPIO13/33
+// (env esp32dev_lilygo_2wire, tested 2026-11-30 against the Pi's pins 8/10, GND on pin 14): free
+// there because it has no DS18B20 and no mains sense (main.cpp refuses to build if they clash).
+#ifndef SPG_LINK_RX_PIN
+#define SPG_LINK_RX_PIN PIN_LINK_RX   // receives from the Pi's TXD (GPIO14, header pin 8)
+#endif
+#ifndef SPG_LINK_TX_PIN
+#define SPG_LINK_TX_PIN PIN_LINK_TX   // sends to the Pi's RXD (GPIO15, header pin 10)
+#endif
+
 #if SPG_LINK_UART2 && (defined(SPG_SMS_BACKEND_SIM800L) || defined(SPG_SMS_FORCE_SIM800L))
-#error "SPG_LINK_UART2 and the SIM800L both use GPIO16/17: choose one"
+#error "SPG_LINK_UART2 and the SIM800L both use Serial2: choose one"
 #endif

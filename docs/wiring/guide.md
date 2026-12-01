@@ -152,7 +152,7 @@ cd edge && .venv/bin/python ../firmware/tests_bench/pi_usb_check.py --port /dev/
 
 Attendu : des trames valides, `redemarrages vus : 0` et `RESULTAT : OK`. L'ouverture du port ne doit pas redémarrer l'ESP32. Au démarrage, l'ESP32 écrit `HW: sensor1=2 sensor2=0 dht_pin=4 lcd=1 relay=0 mains=0 ds18b20=0 battery=1 ...` : c'est la configuration du pilote (DHT22 seul, écran LCD).
 
-**Option UART2** (carte sans diode D3) : firmware `esp32dev_uart2`, puis trois fils : GPIO14 (TXD) du Pi vers GPIO16 de l'ESP32, GPIO15 (RXD) du Pi vers GPIO17, GND vers GND. Sur le Pi, active l'UART (`enable_uart=1`, sans console série) et lance `serial_link --port /dev/serial0`. L'USB reste libre pour flasher.
+**Option UART2** (carte sans diode D3) : firmware `esp32dev_uart2`, puis trois fils : GPIO14 (TXD) du Pi vers GPIO16 de l'ESP32, GPIO15 (RXD) du Pi vers GPIO17, GND vers GND. Sur le Pi, active l'UART (`enable_uart=1`, sans console série) et lance `serial_link` (il prend `/dev/serial0` tout seul si aucun ESP32 n'est sur l'USB). L'USB reste libre pour flasher. Carte LilyGO du banc (firmware `esp32dev_lilygo_2wire`) : GPIO13 de l'ESP32 ← broche 8 du Pi, GPIO33 → broche 10, GND → broche 14 (testé le 2026-11-30 : 0 trame perdue, 9 ms aller-retour).
 
 ## 5. Problèmes fréquents
 
