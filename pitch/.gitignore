@@ -1,7 +1,19 @@
 deck/node_modules/
 deck/dist/
+deck/dist29/
 video/**/.hyperframes/
 video/renders/
 video/assets/raw_cam*.mp4
 video/assets/det_cam*.mp4
 share/
+deck/dist_enh/
+deck/dist_tech/
+# Old copies of deck videos and the unused first thank-you loop: kept locally only
+deck/public/media/demo_v1_30s.mp4
+deck/public/media/demo_fast_v1.mp4
+deck/public/media/thanks_loop.mp4
+# Q&A loop: HyperFrames caches, snapshots, check reports and the render (the render is inside final/'s zip)
+qna_loop/.hyperframes/
+qna_loop/.snap/
+qna_loop/.check.json
+qna_loop/renders/

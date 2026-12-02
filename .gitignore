@@ -44,3 +44,7 @@ cv-feasibility/heldout/
 
 # Pi-test crop windows: 100+ MB each, over the GitHub file limit
 cv-feasibility/results/**/windows.npz
+# Phase 2 report: the Overleaf upload copy and an old figure stay local (duplicates of rapport_v3)
+/livrable 2/rapport_v3/overleaf_upload/
+/livrable 2/rapport_v3/overleaf_upload.zip
+/livrable 2/rapport_v3/figures/architecture_before_relabel.png
