@@ -1,0 +1,135 @@
+{
+  "clip": "091_3_32_1920_008_0_10",
+  "bird": 3556,
+  "window_s": [
+    0.0,
+    60.0
+  ],
+  "shown_frame": 525,
+  "shown_s": 21.0,
+  "configs": [
+    {
+      "label": "1080p stream \u00b7 480 px",
+      "stream": "1080p",
+      "imgsz": 480,
+      "pi_tracking_fps_10min": 0.86,
+      "pi_update_ms_median": 1170.8,
+      "bird_window_updates_with_bird_visible": 39,
+      "bird_window_matched": 39,
+      "bird_window_coverage": 1.0,
+      "bird_window_distinct_ids": [
+        3
+      ],
+      "bird_window_conf_median": 0.837,
+      "bird_window_conf_min": 0.799,
+      "shown_id": 3,
+      "shown_conf": 0.823,
+      "clip_all_birds_matched_over_visible": "3062 / 3160",
+      "clip_correct_at_30s": "40 / 45",
+      "clip_correct_at_60s": "29 / 36"
+    },
+    {
+      "label": "1080p stream \u00b7 320 px",
+      "stream": "1080p",
+      "imgsz": 320,
+      "pi_tracking_fps_10min": 1.17,
+      "pi_update_ms_median": 826.6,
+      "bird_window_updates_with_bird_visible": 54,
+      "bird_window_matched": 54,
+      "bird_window_coverage": 1.0,
+      "bird_window_distinct_ids": [
+        1
+      ],
+      "bird_window_conf_median": 0.804,
+      "bird_window_conf_min": 0.757,
+      "shown_id": 1,
+      "shown_conf": 0.783,
+      "clip_all_birds_matched_over_visible": "4255 / 4328",
+      "clip_correct_at_30s": "41 / 43",
+      "clip_correct_at_60s": "29 / 37"
+    },
+    {
+      "label": "360p substream \u00b7 480 px",
+      "stream": "360p",
+      "imgsz": 480,
+      "pi_tracking_fps_10min": 3.58,
+      "pi_update_ms_median": 255.9,
+      "bird_window_updates_with_bird_visible": 177,
+      "bird_window_matched": 177,
+      "bird_window_coverage": 1.0,
+      "bird_window_distinct_ids": [
+        1
+      ],
+      "bird_window_conf_median": 0.822,
+      "bird_window_conf_min": 0.757,
+      "shown_id": 1,
+      "shown_conf": 0.798,
+      "clip_all_birds_matched_over_visible": "12868 / 13274",
+      "clip_correct_at_30s": "43 / 43",
+      "clip_correct_at_60s": "36 / 39"
+    },
+    {
+      "label": "360p substream \u00b7 320 px",
+      "stream": "360p",
+      "imgsz": 320,
+      "pi_tracking_fps_10min": 6.64,
+      "pi_update_ms_median": 135.6,
+      "bird_window_updates_with_bird_visible": 324,
+      "bird_window_matched": 324,
+      "bird_window_coverage": 1.0,
+      "bird_window_distinct_ids": [
+        1
+      ],
+      "bird_window_conf_median": 0.77,
+      "bird_window_conf_min": 0.717,
+      "shown_id": 1,
+      "shown_conf": 0.763,
+      "clip_all_birds_matched_over_visible": "24314 / 24600",
+      "clip_correct_at_30s": "44 / 44",
+      "clip_correct_at_60s": "38 / 41"
+    }
+  ],
+  "zoom": [
+    {
+      "tile": "zoom_camera.png",
+      "what": "camera frame, 1080p",
+      "bird_px": [
+        151,
+        217
+      ]
+    },
+    {
+      "tile": "zoom_1080p_480.png",
+      "what": "1080p stream \u00b7 480 px",
+      "frame": 525,
+      "bird_px": [
+        38,
+        54
+      ],
+      "id": 3,
+      "conf": 0.823
+    },
+    {
+      "tile": "zoom_1080p_320.png",
+      "what": "1080p stream \u00b7 320 px",
+      "frame": 525,
+      "bird_px": [
+        25,
+        36
+      ],
+      "id": 1,
+      "conf": 0.783
+    },
+    {
+      "tile": "zoom_360p_320.png",
+      "what": "360p substream \u00b7 320 px",
+      "frame": 525,
+      "bird_px": [
+        25,
+        36
+      ],
+      "id": 1,
+      "conf": 0.763
+    }
+  ]
+}
