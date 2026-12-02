@@ -1,0 +1,60 @@
+<template>
+  <style>
+    @font-face { font-family: "Geist"; src: url("assets/fonts/geist.woff2") format("woff2"); font-weight: 100 900; }
+    @font-face { font-family: "JB Mono"; src: url("assets/fonts/jbmono-500.woff2") format("woff2"); font-weight: 500; }
+    #root { position: absolute; inset: 0; pointer-events: none; }
+    #n-dim { position: absolute; inset: 0; background: rgba(4, 7, 6, 0.5); }
+    .box { position: absolute; border: 3px solid #3ee08f; border-radius: 10px; box-shadow: 0 0 24px rgba(62, 224, 143, 0.45); }
+    .box.amber { border-color: #ffb547; box-shadow: 0 0 24px rgba(255, 181, 71, 0.45); }
+    .box.blue { border-color: #5aa8ff; box-shadow: 0 0 24px rgba(90, 168, 255, 0.45); }
+    .lbl { position: absolute; padding: 12px 18px; border-radius: 12px; background: rgba(4, 7, 6, 0.9);
+      border: 1px solid rgba(150, 255, 200, 0.25); font-family: "Geist", sans-serif; font-size: 30px; font-weight: 600; color: #ffffff; white-space: nowrap; }
+    .lbl small { display: block; margin-top: 4px; font-family: "JB Mono", monospace; font-size: 19px; font-weight: 500;
+      letter-spacing: 0.12em; text-transform: uppercase; color: #3ee08f; }
+    .lbl.amber small { color: #ffb547; } .lbl.blue small { color: #5aa8ff; }
+    #n-cone { position: absolute; inset: 0; overflow: visible; }
+    #n-cam { position: absolute; left: 1212px; top: 150px; width: 76px; height: 46px; border-radius: 10px; background: #5aa8ff;
+      box-shadow: 0 0 30px rgba(90, 168, 255, 0.8); }
+    #n-cam::after { content: ""; position: absolute; left: 26px; bottom: -14px; width: 24px; height: 24px; border-radius: 50%;
+      background: #0b1a2c; border: 4px solid #5aa8ff; }
+    #n-probe { position: absolute; left: 1398px; top: 745px; width: 30px; height: 30px; border-radius: 50%; background: #ffb547;
+      box-shadow: 0 0 22px rgba(255, 181, 71, 0.9); }
+  </style>
+  <div id="root" data-composition-id="notes" data-width="1920" data-height="1080">
+    <div id="n-dim"></div>
+
+    <div id="n-fan1" class="box" style="left: 350px; top: 312px; width: 100px; height: 100px"></div>
+    <div id="n-fan2" class="box" style="left: 822px; top: 322px; width: 102px; height: 102px"></div>
+    <div id="n-fanlbl" class="lbl" style="left: 470px; top: 216px">Exhaust fans<small>The farm's own · the ESP32 drives them</small></div>
+
+    <div id="n-drink" class="box amber" style="left: 562px; top: 615px; width: 100px; height: 170px"></div>
+    <div id="n-feed" class="box amber" style="left: 52px; top: 700px; width: 186px; height: 240px"></div>
+    <div id="n-feedlbl" class="lbl amber" style="left: 60px; top: 548px">Feeders &amp; drinkers<small>Birds gathered here: normal</small></div>
+
+    <svg id="n-cone" viewBox="0 0 1920 1080">
+      <path id="n-conepath" d="M1250 210 L930 1000 M1250 210 L1640 1000" fill="none" stroke="#5aa8ff" stroke-width="3" stroke-dasharray="10 10" opacity="0.85" />
+    </svg>
+    <div id="n-cam"></div>
+    <div id="n-camlbl" class="lbl blue" style="left: 1310px; top: 150px">Camera on the roof beam<small>Looking down · several views, one floor map</small></div>
+
+    <div id="n-probe"></div>
+    <div id="n-probelbl" class="lbl amber" style="left: 1120px; top: 600px">T / RH probe<small>At bird height · wired to the ESP32</small></div>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#n-dim", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power1.out" }, 0);
+      const pop = (els, t) => tl.fromTo(els, { opacity: 0, scale: 1.35 }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(2)", stagger: 0.08 }, t);
+      const lbl = (el, t) => tl.fromTo(el, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, t);
+      pop(["#n-fan1", "#n-fan2"], 0.4); lbl("#n-fanlbl", 0.65);
+      pop(["#n-drink", "#n-feed"], 1.5); lbl("#n-feedlbl", 1.75);
+      tl.fromTo("#n-conepath", { attr: { "stroke-dashoffset": 400 }, opacity: 0 }, { attr: { "stroke-dashoffset": 0 }, opacity: 0.85, duration: 0.9, ease: "power2.out" }, 2.6);
+      pop(["#n-cam"], 2.5); lbl("#n-camlbl", 2.8);
+      pop(["#n-probe"], 3.6); lbl("#n-probelbl", 3.85);
+      // Gentle pulse on the fans while the rest settles.
+      tl.to(["#n-fan1", "#n-fan2"], { scale: 1.08, duration: 0.5, ease: "sine.inOut", yoyo: true, repeat: 3 }, 4.0);
+      tl.to("#root > *", { opacity: 0, duration: 0.35, ease: "power2.in" }, 6.6);
+      window.__timelines["notes"] = tl;
+    })();
+  </script>
+</template>

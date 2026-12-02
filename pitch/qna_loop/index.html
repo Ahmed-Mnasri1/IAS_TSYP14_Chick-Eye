@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="assets/lib/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #040706; }
+      #root { position: relative; width: 100%; height: 100%; }
+      #root video, #root img.shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    </style>
+  </head>
+  <body>
+    <!--
+      Chick-Eye Q&A loop · 23.9 s, silent, made to loop behind questions.
+      Source: a phone video of a real broiler house (IMG_4286), cut by tools/prep_footage.py.
+      Story: a real barn and the problem (few checks, nobody at night) -> freeze: what Chick-Eye uses in this
+      barn (its fans, the drinkers and feeders, where cameras and probes go) -> our own detector run on this
+      footage -> what is normal and what triggers an alert. Starts and ends on black so the loop is clean.
+    -->
+    <div id="root" data-composition-id="main" data-start="0" data-duration="23.9" data-width="1920" data-height="1080">
+      <video id="v-wide1" class="clip" src="assets/wide1.mp4" muted playsinline data-start="0" data-duration="4.7" data-track-index="1"></video>
+      <img id="i-freeze" class="clip shot" src="assets/freeze.png" alt="" data-start="4.7" data-duration="7" data-track-index="1" />
+      <video id="v-wide2" class="clip" src="assets/wide2.mp4" muted playsinline data-start="11.7" data-duration="4.5" data-track-index="1"></video>
+      <video id="v-close" class="clip" src="assets/close_boxes.mp4" muted playsinline data-start="16.2" data-duration="3.8" data-track-index="1"></video>
+      <video id="v-feeder" class="clip" src="assets/feeder.mp4" muted playsinline data-start="20" data-duration="3.9" data-track-index="1"></video>
+
+      <div id="notes" data-composition-id="notes" data-composition-src="compositions/notes.html" style="z-index: 7"
+        data-start="4.7" data-duration="7" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="caps" data-composition-id="caps" data-composition-src="compositions/caps.html" style="z-index: 6"
+        data-start="0" data-duration="23.9" data-track-index="3" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="hud" data-composition-id="hud" data-composition-src="compositions/hud.html" style="z-index: 8"
+        data-start="0" data-duration="23.9" data-track-index="4" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    </div>
+    <script>
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

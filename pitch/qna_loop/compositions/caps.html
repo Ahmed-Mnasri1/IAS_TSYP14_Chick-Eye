@@ -1,0 +1,67 @@
+<template>
+  <style>
+    @font-face { font-family: "Archivo X"; src: url("assets/fonts/archivo.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; }
+    @font-face { font-family: "Geist"; src: url("assets/fonts/geist.woff2") format("woff2"); font-weight: 100 900; }
+    @font-face { font-family: "JB Mono"; src: url("assets/fonts/jbmono-500.woff2") format("woff2"); font-weight: 500; }
+    #root { position: absolute; inset: 0; pointer-events: none; color: #ffffff; }
+    .cap > * { opacity: 0; }
+    #cap-shade { position: absolute; left: 0; right: 0; bottom: 0; height: 560px;
+      background: linear-gradient(0deg, rgba(4, 7, 6, 0.96) 0%, rgba(4, 7, 6, 0.75) 45%, rgba(4, 7, 6, 0) 100%); }
+    .cap { position: absolute; left: 120px; bottom: 112px; width: 1240px; }
+    .cap.r { left: auto; right: 120px; text-align: right; width: 1100px; }
+    .cap .eb { font-family: "JB Mono", monospace; font-size: 24px; letter-spacing: 0.2em; text-transform: uppercase; color: #3ee08f; }
+    .cap .eb.blue { color: #5aa8ff; }
+    .cap h2 { margin-top: 14px; font-family: "Archivo X", sans-serif; font-stretch: 112%; font-weight: 760; font-size: 64px;
+      letter-spacing: -0.03em; line-height: 1.04; }
+    .cap h2 em { font-style: normal; color: #3ee08f; }
+    .cap p { margin-top: 16px; font-family: "Geist", sans-serif; font-size: 31px; line-height: 1.4; color: #e6efe9; }
+    .cap p b { color: #3ee08f; font-weight: 600; }
+  </style>
+  <div id="root" data-composition-id="caps" data-width="1920" data-height="1080">
+    <div id="cap-shade"></div>
+
+    <div id="cap1" class="cap">
+      <div class="eb">Q&amp;A · A real broiler house</div>
+      <h2>Hundreds of birds in one view. <em>A few checks a day, by eye.</em></h2>
+    </div>
+
+    <div id="cap2" class="cap r">
+      <div class="eb">What Chick-Eye uses here</div>
+      <h2>The barn keeps its fans. <em>We watch the birds and drive them.</em></h2>
+    </div>
+
+    <div id="cap3" class="cap">
+      <div class="eb">The gap</div>
+      <h2>Tonight, nobody will watch <em>these birds.</em></h2>
+      <p>Chick-Eye watches around the clock. Night needs infrared cameras: planned for the pilot.</p>
+    </div>
+
+    <div id="cap4" class="cap">
+      <div class="eb blue">Our detector · run offline on this phone video</div>
+      <h2>Never trained on this barn. <em>It still finds the birds.</em></h2>
+      <p>Made for overhead cameras: <b>0.97 mAP50</b> on an unseen barn.</p>
+    </div>
+
+    <div id="cap5" class="cap">
+      <div class="eb">Normal or not?</div>
+      <h2>Resting at the feeder: normal. <em>Still while the others move: alert.</em></h2>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      const show = (id, t0, t1) => {
+        const kids = `${id} > *`;
+        tl.fromTo(kids, { opacity: 0, y: 34, filter: "blur(10px)" },
+          { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.6, ease: "expo.out", stagger: 0.1 }, t0);
+        tl.to(kids, { opacity: 0, y: -18, duration: 0.3, ease: "power2.in" }, t1 - 0.3);
+      };
+      show("#cap1", 0.4, 4.6);
+      show("#cap2", 5.2, 11.6);
+      show("#cap3", 12.0, 16.1);
+      show("#cap4", 16.25, 20.0);
+      show("#cap5", 20.15, 23.8);
+      window.__timelines["caps"] = tl;
+    })();
+  </script>
+</template>
