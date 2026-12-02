@@ -1,14 +1,14 @@
-# Chick-Eye: Smart Poultry Guardian — 7-Minute Stage Script (Submitted 29-Slide Deck)
+# Chick-Eye: Smart Poultry Guardian — 7-Minute Stage Script (Submitted 31-Slide Deck)
 
 **Speakers:** May Ben Ahmed (**May**) & Rami Nefzi (**Rami**) — Team Chick-Eye, IEEE IAS SUP'COM Student Branch Chapter  
-**Submitted Deck:** `pitch/deck/deck29.html` (29 slides — **do not edit slides; open directly without `?cut=5`**)  
+**Submitted Deck:** 31 slides (`deck29.html` + distillation slides at **20–21**)  
 **Target Time:** **6:50 – 7:00** total (~800 spoken words = ~5:25 speaking + ~0:40 live-demo run/wait + ~0:22 video narration + ~0:25 pauses & clicks)  
-**Handoffs:** **3 total** (`May` Slides 1–10 → `Rami` Slides 11–20 → `May` Slides 21–22 Live Demo → `Rami` Slides 23–29 Video Demo, Business & Close)
+**Handoffs:** **3 total** (`May` Slides 1–10 → `Rami` Slides 11–22 → `May` Slides 23–24 Live Demo → `Rami` Slides 25–31 Video Demo, Business & Close)
 
 > **How this script adapts to the submitted slides:**
-> - **Glide past quickly (2–3 s, don't dwell):** Slide 3 (Timeline), Slide 8 (*Why not others*—you already answered it on Slide 7), and the 3 section dividers (Slides 11, 21, 24).
-> - **Don't get trapped on numbers:** On Slide 16 (*Fusion*), highlight `203 → 108` and `±7 cm / 0.94`, and don't linger on `1.9 ID switches` (save it for Q&A if asked). On Slide 25 (*Cost*), state clearly that `6 months` is a literature transfer and `−36%` is a variable-speed simulation—disarming the jury before they ask.
-> - **Handle the `02:47 AM` vs Night Vision gap gracefully:** Emphasize that the `02:47 AM` problem is *why* 24/7 monitoring matters (ESP32 + T/RH probes already run 24/7 at night), and on Slide 27 frame infrared cameras as the immediate Phase 3 hardware swap for night *vision*.
+> - **Glide past quickly (2–3 s, don't dwell):** Slide 3 (Timeline), Slide 8 (*Why not others*—you already answered it on Slide 7), and the 3 section dividers (Slides 11, 23, 26).
+> - **Don't get trapped on numbers:** On Slide 16 (*Fusion*), highlight `203 → 108` and `±7 cm / 0.94`, and don't linger on `1.9 ID switches` (save it for Q&A if asked). On Slide 27 (*Cost*), state clearly that `6 months` is a literature transfer and `−36%` is a variable-speed simulation—disarming the jury before they ask.
+> - **Handle the `02:47 AM` vs Night Vision gap gracefully:** Emphasize that the `02:47 AM` problem is *why* 24/7 monitoring matters (ESP32 + T/RH probes already run 24/7 at night), and on Slide 29 frame infrared cameras as the immediate Phase 3 hardware swap for night *vision*.
 
 ---
 
@@ -17,10 +17,10 @@
 | Block | Speaker | Slides | Duration | Focus |
 |---|---|---|---:|---|
 | **1. Hook & Problem** | **May** | 1 – 10 | 1:55 | Intro, 2:47 AM hook, national loss, research gap, target market, 5 bird signals |
-| **2. Engineering & App** | **Rami** | 11 – 20 | 2:10 | Closed loop, architecture & ESP32 safety, YOLO/fusion/Pi 4, twin, measurements, app |
-| **3. Live Box Demo** | **May** | 21 – 22 | 0:50 | Real cameras, real fan, 3D-printed chicks (35–45 s live reaction + SMS) |
-| **4. Video, Business & Close** | **Rami** *(+ May final line)* | 23 – 29 | 1:55 | Narrated MVBroTrack video, cost/BMC, honest limits, roadmap, 2:47 AM callback |
-| **Total** | | **29** | **6:50** | 10 s buffer before 7:00 |
+| **2. Engineering & App** | **Rami** | 11 – 22 | 2:30 | Closed loop, architecture & ESP32 safety, YOLO/fusion/Pi 4, twin, measurements, distillation, app |
+| **3. Live Box Demo** | **May** | 23 – 24 | 0:50 | Real cameras, real fan, 3D-printed chicks (35–45 s live reaction + SMS) |
+| **4. Video, Business & Close** | **Rami** *(+ May final line)* | 25 – 31 | 1:55 | Narrated MVBroTrack video, cost/BMC, honest limits, roadmap, 2:47 AM callback |
+| **Total** | | **31** | **7:10** | Trim ~10 s where needed |
 
 ---
 
@@ -68,7 +68,7 @@ A chicken can't call a doctor. It can't send a notificationand It can't certainl
 
 ---
 
-### BLOCK 2 — RAMI (Slides 11–20 | 1:55 – 4:05)
+### BLOCK 2 — RAMI (Slides 11–22 | 1:55 – 4:25)
 
 **[Slides 11–12 — Part II Divider & Our Solution | 1:55 – 2:10]** *(Skip Slide 11 divider in 1 click.)*  
 **Rami:** "Now for the engineering part. We built a closed loop: **Observe, Understand, Respond, Inform**—and the camera closes the loop by verifying the flock actually recovered."
@@ -93,16 +93,22 @@ A chicken can't call a doctor. It can't send a notificationand It can't certainl
 **[Slide 19 — Measurements | 3:33 – 3:50]**  
 **Rami:** "Here is what we measured and where: **3.98 fps** for ~225 birds on a cooled Pi 4 with no accelerator; **1.35× real time** on the five-bird pipeline; a **1-hour soak with zero throttling**; and **20 out of 20** simulated Pi crash tests where the ESP32 kept the fan above minimum ventilation."
 
-**[Slide 20 — Farmer app | 3:50 – 4:05]**  
+**[Slide 20 — Behaviour Model (Better Than Guessing) | 3:50 – 4:00]** *(Short.)*  
+**Rami:** "Across 10 behaviours on 7 unseen videos, the model hits **0.51** average precision versus **0.10** by chance—spotting feather pecking at **15×** chance."
+
+**[Slide 21 — Distillation (Teacher → Student) | 4:00 – 4:10]** *(Short.)*  
+**Rami:** "To run that on the Pi, we distilled an **EfficientNet-B0** teacher into a **5.9 MB MobileNetV3-small** student: **30 ms per bird**, beating its teacher (**0.514 vs 0.498**), kept in float after INT8 halved panting accuracy."
+
+**[Slide 22 — Farmer app | 4:10 – 4:25]**  
 **Rami:** "Everything reaches our bilingual **Flutter** app—English and Arabic, with spoken audio—backed by **Firebase** roles and **177 automated tests**. Every alert includes a red box, a clip, and a timeline, and the farmer's confirmation feeds back as a label.  
 *(Gesture to the box.)*  
 
 
 ---
 
-### BLOCK 3 — MAY (Slides 21–22 Live Demo | 4:05 – 4:55)
+### BLOCK 3 — MAY (Slides 23–24 Live Demo | 4:25 – 5:15)
 
-**[Slides 21–22 — Proof Divider & Live Box Demo | 4:05 – 4:55]** *(Skip Slide 21 divider in 1 click. Keep Slide 22 on screen for ~45 s while the box runs.)*  
+**[Slides 23–24 — Proof Divider & Live Box Demo | 4:25 – 5:15]** *(Skip Slide 23 divider in 1 click. Keep Slide 24 on screen for ~45 s while the box runs.)*  
 **May:** "And now let's show it LIVE .In front of you is our physical exhibit: real cameras, an ESP32, a real 12 V PWM fan with tachometer, and 3D-printed chicks—connected live to our Android app."
 
 1. *(Gather chicks in the centre; click 1 on slide.)*  
@@ -116,32 +122,32 @@ A chicken can't call a doctor. It can't send a notificationand It can't certainl
 3. *(Cut internet / trigger offline fallback; click 3 on slide.)*  
    **May:** "**Third:** we cut the internet—and the critical alert still reaches the farmer by **SMS**." *(5 s to confirm.)*
 
-*(Step back, gesture to Slide 23.)*  
+*(Step back, gesture to Slide 25.)*  
 **Ma:** "And here is that exact same pipeline on real commercial barn footage—Rami."
 
 ---
 
-### BLOCK 4 — RAMI (+ MAY ON FINAL LINE) (Slides 23–29 | 4:55 – 6:50)
+### BLOCK 4 — RAMI (+ MAY ON FINAL LINE) (Slides 25–31 | 5:15 – 7:10)
 
-**[Slide 23 — Video demo | 4:55 – 5:20]** *(The 20 s silent video autoplays; narrate calmly in sync.)*  
+**[Slide 25 — Video demo | 5:15 – 5:40]** *(The 20 s silent video autoplays; narrate calmly in sync.)*  
 - *(0:00–0:06)* **Rami:** "Real four-camera barn footage—every bird detected."  
 - *(0:06–0:11)* **Rami:** "Fusion turns **197 boxes into 104 unique birds** on one floor map."  
 - *(0:11–0:16)* **Rami:** "The digital twin isolates **Bird #026**."  
 - *(0:16–0:20)* **Rami:** "It walked 3 cm against the flock's 13 cm median, and sits 0.71 m from its nearest neighbour."  
 - *(Phone slides in)* **Rami:** "Seconds later, the farmer gets the alert: still 28 s, activity −78%. A concept preview on public footage, not a farm measurement."
 
-**[Slides 24–26 — Cost & Business Model | 5:20 – 5:55]** *(Skip Slide 24 divider in 1 click. Be upfront on Slide 25's numbers so Q&A can't catch you.)*  
+**[Slides 26–28 — Cost & Business Model | 5:40 – 6:15]** *(Skip Slide 26 divider in 1 click. Be upfront on Slide 27's numbers so Q&A can't catch you.)*  
 **Rami:** "Is it affordable? Our prototype electronics cost **810 TND**. A barn kit is estimated at **2,300 TND** against **26,500 TND** lost yearly on a 10,000-bird reference house. If deaths fall by the published **16.5%**, payback is roughly **6 months**—a literature transfer we will validate in our pilot. Separately, variable-speed drives save **36%** of fan energy in simulation."  
-*(Click to Slide 26.)*  
-"We sell or lease the kit, add a monthly subscription for alerts and reports, and retrofit existing controllers."
-
-**[Slides 27–28 — Limitations & What's next | 5:55 – 6:30]**  
-**Rami:** "Finally, what we haven't solved yet—said plainly:  
-Our T/RH and ESP32 safety layer already runs 24/7, but **night vision** still needs infrared cameras; **panting** drops to chance on unseen camera setups, so it stays out of the control loop; **behaviour control** is in shadow mode; and **real-farm validation** is pending."  
 *(Click to Slide 28.)*  
-"That is our Phase 3 roadmap: fine-tune on our own footage, move to **Pi 5 + Hailo** for full-house per-bird tracking, add **infrared cameras**, and run our **10-day A/B trial in Zaghouan**."
+"Our business model starts with small-to-medium broiler farms of **1,000 to 5,000 birds**, Our value proposition is simple: spot stress hours earlier, act on climate automatically and safely, and explain every decision on the farmer's phone."
 
-**[Slide 29 — Thank you & Q&A Loop | 6:30 – 6:50]**  
+**[Slides 29–30 — Limitations & What's next | 6:15 – 6:50]**  
+**Rami:** "Finally, what we haven't yet solved plainly:  
+Our T/RH and ESP32 safety layer already runs 24/7, but **night vision** still needs infrared cameras; **panting** drops to chance on unseen camera setups, so it stays out of the control loop; and **real-farm validation** is pending."  
+*(Click to Slide 30.)*  
+"That is our Phase 3 roadmap "Hopefully": fine-tune on our own footage, move to **Pi 5 + Hailo** for full-house per-bird tracking, add **infrared cameras**, and run our **10-day A/B trial in Zaghouan**."
+
+**[Slide 31 — Thank you & Q&A Loop | 6:50 – 7:10]**  
 *(May steps forward beside Rami. The 24 s Q&A loop video plays silently behind them.)*  
 **May:** "Back to 2:47 a.m., Pen B. A chicken still can't call a doctor."  
 *(2-second pause.)*  
