@@ -18,12 +18,12 @@
   </head>
   <body>
     <!--
-      Chick-Eye pitch · 30 s multi-camera demo.
+      Chick-Eye pitch · 37.5 s multi-camera demo.
       Story: four cameras each see part of a real flock (MVBroTrack sample 1) -> the system fuses them
       into one floor map so each bird counts once -> a digital twin of the flock flags one bird that
-      barely moves -> the farmer gets a clip. The twin's risk model is labelled as a concept preview.
+      barely moves -> the farmer gets a clip -> one bird's twin card: its walk against the flock's normal range, its spacing, and a concept check score. The twin's risk model is labelled as a concept preview.
     -->
-    <div id="root" data-composition-id="main" data-start="0" data-duration="30" data-width="1920" data-height="1080">
+    <div id="root" data-composition-id="main" data-start="0" data-duration="37.5" data-width="1920" data-height="1080">
       <div id="ground"></div>
       <div id="title" data-composition-id="title" data-composition-src="compositions/title.html"
         data-start="0" data-duration="3.5" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
@@ -33,10 +33,12 @@
         data-start="12.5" data-duration="6.5" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
       <div id="twin" data-composition-id="twin" data-composition-src="compositions/twin.html"
         data-start="19" data-duration="8" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="twincard" data-composition-id="twincard" data-composition-src="compositions/twincard.html"
+        data-start="27" data-duration="7.5" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
       <div id="end" data-composition-id="end" data-composition-src="compositions/end.html"
-        data-start="27" data-duration="3" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+        data-start="34.5" data-duration="3" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
       <div id="hud" data-composition-id="hud" data-composition-src="compositions/hud.html" style="z-index: 10"
-        data-start="0" data-duration="30" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+        data-start="0" data-duration="37.5" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
     </div>
     <script>
       window.__timelines["main"] = gsap.timeline({ paused: true });

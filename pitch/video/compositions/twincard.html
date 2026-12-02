@@ -1,0 +1,114 @@
+<template>
+  <style>
+    @font-face { font-family: "Archivo X"; src: url("assets/fonts/archivo.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; }
+    @font-face { font-family: "JB Mono"; src: url("assets/fonts/jbmono-500.woff2") format("woff2"); font-weight: 500; }
+    @font-face { font-family: "Geist V"; src: url("assets/fonts/geist.woff2") format("woff2"); font-weight: 100 900; }
+    #root { position: absolute; inset: 0; color: #e6efe9; font-family: "Geist V", sans-serif; }
+    #c-glow { position: absolute; inset: 0; background: radial-gradient(ellipse 50% 60% at 28% 52%, rgba(255,91,74,.10), transparent 70%), radial-gradient(ellipse 60% 60% at 72% 50%, rgba(62,224,143,.07), transparent 70%); }
+    #c-eyebrow { position: absolute; left: 110px; top: 130px; font-family: "JB Mono", monospace; font-size: 19px; letter-spacing: .22em; text-transform: uppercase; color: #3ee08f; display: flex; gap: 16px; align-items: center; }
+    #c-eyebrow i { display: block; width: 44px; height: 2px; background: #3ee08f; }
+    #c-title { position: absolute; left: 110px; top: 172px; font-family: "Archivo X", sans-serif; font-stretch: 122%; font-weight: 780; font-size: 70px; letter-spacing: -.03em; line-height: 1; }
+    #c-title em { font-style: normal; color: #3ee08f; }
+    /* left: the bird */
+    #c-pic { position: absolute; left: 110px; top: 300px; width: 700px; height: 393px; border-radius: 22px; overflow: hidden; border: 2px solid rgba(255,91,74,.7); }
+    #c-img { position: absolute; left: 0; top: 0; width: 700px; height: 393px; object-fit: cover; }
+    #c-scan { position: absolute; left: 0; right: 0; top: 0; height: 120px; background: linear-gradient(180deg, transparent, rgba(255,91,74,.22), transparent); }
+    #c-badge { position: absolute; left: 130px; top: 320px; font-family: "JB Mono", monospace; font-size: 17px; letter-spacing: .14em; text-transform: uppercase; color: #ff5b4a; background: rgba(4,7,6,.85); border: 1px solid rgba(255,91,74,.6); border-radius: 999px; padding: 9px 16px; display: flex; gap: 10px; align-items: center; }
+    #c-badge s { display: block; width: 9px; height: 9px; border-radius: 50%; background: #ff5b4a; box-shadow: 0 0 10px #ff5b4a; text-decoration: none; }
+    .c-stat { position: absolute; top: 720px; width: 222px; padding: 18px 20px; border-radius: 18px; background: rgba(14,24,20,.85); border: 1px solid rgba(150,255,200,.16); }
+    .c-stat b { display: block; font-family: "Archivo X", sans-serif; font-stretch: 112%; font-weight: 740; font-size: 40px; letter-spacing: -.02em; line-height: 1; }
+    .c-stat span { display: block; margin-top: 8px; font-size: 19px; line-height: 1.3; color: #e6efe9; }
+    #c-s1 { left: 110px; } #c-s2 { left: 349px; } #c-s3 { left: 588px; }
+    /* right: the twin */
+    #c-card { position: absolute; left: 880px; top: 300px; width: 930px; height: 560px; border-radius: 28px; padding: 8px; background: rgba(150,255,200,.04); border: 1px solid rgba(150,255,200,.16); }
+    #c-core { position: absolute; inset: 8px; border-radius: 21px; background: linear-gradient(180deg, rgba(16,28,23,.97), rgba(8,14,12,.97)); }
+    .c-k { position: absolute; font-family: "JB Mono", monospace; font-size: 16px; letter-spacing: .16em; text-transform: uppercase; color: #3ee08f; }
+    #c-k1 { left: 40px; top: 32px; }
+    #c-chart { position: absolute; left: 40px; top: 70px; width: 560px; height: 250px; overflow: visible; }
+    .c-lab { font-family: "JB Mono", monospace; font-size: 15px; letter-spacing: .08em; }
+    #c-k2 { left: 40px; top: 372px; }
+    .c-bar { position: absolute; left: 40px; height: 34px; border-radius: 8px; transform-origin: left center; }
+    #c-bar1 { top: 410px; width: 560px; background: linear-gradient(90deg, #a83226, #ff5b4a); }
+    #c-bar2 { top: 462px; width: 221px; background: #e6efe9; }
+    .c-bv { position: absolute; left: 56px; font-family: "JB Mono", monospace; font-size: 19px; color: #04110a; white-space: nowrap; }
+    /* gauge */
+    #c-gauge { position: absolute; left: 640px; top: 40px; width: 250px; height: 250px; }
+    #c-pct { position: absolute; left: 640px; top: 112px; width: 250px; text-align: center; font-family: "Archivo X", sans-serif; font-stretch: 118%; font-weight: 780; font-size: 74px; letter-spacing: -.03em; color: #ff5b4a; line-height: 1; }
+    #c-pct small { font-size: 36px; }
+    #c-glab { position: absolute; left: 630px; top: 300px; width: 270px; text-align: center; font-size: 24px; font-weight: 650; color: #e6efe9; }
+    #c-gsub { position: absolute; left: 630px; top: 336px; width: 270px; text-align: center; font-family: "JB Mono", monospace; font-size: 14px; letter-spacing: .1em; text-transform: uppercase; color: #ffb547; line-height: 1.5; }
+    #c-sent { position: absolute; left: 640px; top: 462px; width: 250px; display: flex; justify-content: center; gap: 10px; align-items: center; font-family: "JB Mono", monospace; font-size: 16px; letter-spacing: .12em; text-transform: uppercase; color: #04110a; background: #3ee08f; padding: 13px 0; border-radius: 999px; }
+    #c-caption { position: absolute; left: 110px; top: 905px; font-family: "Archivo X", sans-serif; font-stretch: 112%; font-weight: 650; font-size: 40px; }
+    #c-caption em { font-style: normal; color: #3ee08f; }
+  </style>
+  <div id="root" data-composition-id="twincard" data-width="1920" data-height="1080">
+    <div id="c-glow"></div>
+    <div id="c-eyebrow"><i></i>Digital twin · one bird</div>
+    <div id="c-title">Bird #026 <em>against its flock.</em></div>
+
+    <div id="c-pic"><img id="c-img" src="assets/bird026.jpg" alt="Bird 026 in the flock twin" /><div id="c-scan"></div></div>
+    <div id="c-badge"><s></s>Bird #026 · flagged</div>
+    <div id="c-s1" class="c-stat"><b style="color:#ff5b4a">3 cm</b><span>walked in 28.6 s</span></div>
+    <div id="c-s2" class="c-stat"><b>13 cm</b><span>the flock's median</span></div>
+    <div id="c-s3" class="c-stat"><b style="color:#ff5b4a">2.5×</b><span>farther from its neighbours</span></div>
+
+    <div id="c-card"><div id="c-core">
+      <div id="c-k1" class="c-k">Distance walked · 28.6 s</div>
+      <svg id="c-chart" viewBox="0 0 760 250" preserveAspectRatio="none">
+        <path id="c-band" d="M0.0 250.0 L15.8 241.5 L31.7 233.1 L47.5 225.9 L63.3 224.1 L79.2 218.1 L95.0 217.4 L110.8 210.0 L126.7 209.6 L142.5 206.5 L158.3 193.3 L174.2 190.1 L190.0 183.3 L205.8 177.0 L221.7 173.9 L237.5 167.4 L253.3 164.6 L269.2 149.0 L285.0 144.6 L300.8 144.6 L316.7 139.3 L332.5 139.3 L348.3 133.1 L364.2 128.3 L380.0 125.9 L395.8 117.5 L411.7 109.6 L427.5 101.8 L443.3 100.5 L459.2 94.0 L475.0 92.7 L490.8 84.2 L506.7 76.4 L522.5 75.9 L538.3 69.6 L554.2 68.5 L570.0 60.1 L585.8 52.3 L601.7 52.3 L617.5 52.3 L633.3 32.9 L649.2 32.9 L665.0 32.9 L680.8 32.9 L696.7 32.9 L712.5 32.9 L728.3 32.9 L744.2 26.3 L760.0 18.5 L760.0 207.1 L744.2 213.0 L728.3 213.0 L712.5 213.0 L696.7 215.0 L680.8 215.6 L665.0 217.4 L649.2 218.7 L633.3 221.1 L617.5 222.0 L601.7 224.6 L585.8 225.2 L570.0 225.2 L554.2 225.2 L538.3 225.2 L522.5 226.5 L506.7 226.5 L490.8 229.5 L475.0 230.0 L459.2 230.5 L443.3 233.1 L427.5 233.7 L411.7 233.7 L395.8 233.7 L380.0 233.7 L364.2 233.7 L348.3 233.7 L332.5 233.7 L316.7 234.4 L300.8 234.4 L285.0 238.0 L269.2 238.5 L253.3 238.5 L237.5 241.5 L221.7 241.5 L205.8 241.5 L190.0 241.5 L174.2 241.5 L158.3 241.5 L142.5 242.2 L126.7 242.2 L110.8 242.2 L95.0 242.2 L79.2 250.0 L63.3 250.0 L47.5 250.0 L31.7 250.0 L15.8 250.0 L0.0 250.0 Z" fill="rgba(62,224,143,.18)" stroke="none" />
+        <path id="c-med" d="M0.0 250.0 L15.8 250.0 L31.7 242.2 L47.5 241.5 L63.3 241.5 L79.2 238.5 L95.0 233.7 L110.8 233.7 L126.7 233.7 L142.5 230.6 L158.3 226.5 L174.2 225.9 L190.0 224.6 L205.8 224.0 L221.7 221.5 L237.5 218.1 L253.3 217.4 L269.2 217.4 L285.0 217.4 L300.8 217.4 L316.7 216.8 L332.5 216.8 L348.3 216.1 L364.2 210.2 L380.0 208.3 L395.8 207.8 L411.7 207.8 L427.5 201.1 L443.3 201.1 L459.2 201.1 L475.0 199.8 L490.8 199.3 L506.7 198.1 L522.5 196.3 L538.3 191.3 L554.2 190.0 L570.0 190.0 L585.8 187.8 L601.7 187.8 L617.5 187.8 L633.3 186.1 L649.2 184.2 L665.0 177.6 L680.8 177.6 L696.7 177.0 L712.5 177.0 L728.3 176.3 L744.2 169.3 L760.0 165.5" fill="none" stroke="#e6efe9" stroke-width="3" stroke-dasharray="10 8" vector-effect="non-scaling-stroke" />
+        <path id="c-bird" d="M0.0 250.0 L15.8 250.0 L31.7 250.0 L47.5 250.0 L63.3 250.0 L79.2 250.0 L95.0 250.0 L110.8 250.0 L126.7 250.0 L142.5 250.0 L158.3 250.0 L174.2 250.0 L190.0 250.0 L205.8 250.0 L221.7 250.0 L237.5 250.0 L253.3 250.0 L269.2 250.0 L285.0 250.0 L300.8 250.0 L316.7 250.0 L332.5 250.0 L348.3 250.0 L364.2 250.0 L380.0 250.0 L395.8 250.0 L411.7 250.0 L427.5 250.0 L443.3 250.0 L459.2 250.0 L475.0 250.0 L490.8 250.0 L506.7 242.2 L522.5 242.2 L538.3 242.2 L554.2 242.2 L570.0 242.2 L585.8 242.2 L601.7 242.2 L617.5 242.2 L633.3 242.2 L649.2 242.2 L665.0 242.2 L680.8 242.2 L696.7 242.2 L712.5 242.2 L728.3 242.2 L744.2 242.2 L760.0 230.6" fill="none" stroke="#ff5b4a" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+      </svg>
+      <div class="c-k" id="c-l1" style="left:300px;top:150px;color:#3ee08f">flock · middle half</div>
+      <div class="c-k" id="c-l2" style="left:400px;top:226px;color:#e6efe9">flock median</div>
+      <div class="c-k" id="c-l3" style="left:40px;top:332px;color:#ff5b4a">bird #026</div>
+      <div id="c-k2" class="c-k">Distance to the nearest bird</div>
+      <div id="c-bar1" class="c-bar"></div>
+      <div id="c-bar2" class="c-bar"></div>
+      <div id="c-bv1" class="c-bv" style="top:416px">Bird #026 · 0.71 m</div>
+      <div id="c-bv2" class="c-bv" style="top:468px">Flock · 0.28 m</div>
+      <svg id="c-gauge" viewBox="0 0 250 250">
+        <circle cx="125" cy="125" r="104" fill="none" stroke="rgba(150,255,200,.12)" stroke-width="18" />
+        <circle id="c-arc" cx="125" cy="125" r="104" fill="none" stroke="#ff5b4a" stroke-width="18" stroke-linecap="round" stroke-dasharray="653.5" stroke-dashoffset="653.5" transform="rotate(-90 125 125)" />
+        <line x1="125" y1="7" x2="125" y2="37" stroke="#ffb547" stroke-width="3" transform="rotate(252 125 125)" />
+      </svg>
+      <div id="c-pct"><span id="c-num">0</span><small>%</small></div>
+      <div id="c-glab">Needs a check</div>
+      <div id="c-gsub">Concept score<br />alert line 70 %<br />the farmer confirms</div>
+      <div id="c-sent">Clip sent →</div>
+    </div></div>
+
+    <div id="c-caption">Every bird gets a twin. <em>This one needs a look.</em></div>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      const num = document.getElementById("c-num");
+      const score = { v: 0 };
+      tl.fromTo("#c-glow", { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "power2.out" }, 0);
+      tl.fromTo(["#c-eyebrow", "#c-title"], { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.7, ease: "expo.out", stagger: 0.1 }, 0.05);
+      tl.fromTo("#c-pic", { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.8, ease: "expo.out" }, 0.2);
+      tl.fromTo("#c-img", { scale: 1.25 }, { scale: 1.05, duration: 6, ease: "power1.out" }, 0.2);
+      tl.fromTo("#c-scan", { y: -140 }, { y: 420, duration: 1.4, ease: "none" }, 0.6);
+      tl.fromTo("#c-badge", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.5, ease: "back.out(2)" }, 1.0);
+      tl.fromTo(["#c-s1", "#c-s2", "#c-s3"], { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.6, ease: "expo.out", stagger: 0.12 }, 1.2);
+      tl.fromTo("#c-card", { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: 0.8, ease: "expo.out" }, 0.4);
+      tl.fromTo("#c-k1", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.9);
+      tl.fromTo("#c-band", { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "power2.out" }, 1.0);
+      tl.fromTo("#c-med", { strokeDashoffset: 0, opacity: 0 }, { opacity: 1, duration: 0.3 }, 1.1);
+      tl.fromTo("#c-bird", { attr: { "stroke-dasharray": "0 2000" } }, { attr: { "stroke-dasharray": "2000 0" }, duration: 1.4, ease: "power2.inOut" }, 1.3);
+      tl.fromTo(["#c-l1", "#c-l2", "#c-l3"], { opacity: 0 }, { opacity: 1, duration: 0.4, stagger: 0.15 }, 1.9);
+      tl.fromTo("#c-k2", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 2.3);
+      tl.fromTo(["#c-bar1", "#c-bar2"], { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: "power3.out", stagger: 0.15 }, 2.4);
+      tl.fromTo(["#c-bv1", "#c-bv2"], { opacity: 0 }, { opacity: 1, duration: 0.4, stagger: 0.15 }, 2.9);
+      tl.fromTo("#c-arc", { attr: { "stroke-dashoffset": 653.5 } }, { attr: { "stroke-dashoffset": 653.5 * (1 - 0.78) }, duration: 1.4, ease: "power3.out" }, 2.8);
+      tl.fromTo(score, { v: 0 }, { v: 78, duration: 1.4, ease: "power3.out", onUpdate: () => { num.textContent = Math.round(score.v); } }, 2.8);
+      tl.fromTo(["#c-glab", "#c-gsub"], { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out", stagger: 0.12 }, 3.6);
+      tl.fromTo("#c-sent", { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(2)" }, 4.4);
+      tl.fromTo("#c-caption", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7, ease: "expo.out" }, 3.2);
+      tl.to("#root > *", { opacity: 0, duration: 0.4, ease: "power2.in" }, 7.05);
+      num.textContent = "0";
+      window.__timelines["twincard"] = tl;
+    })();
+  </script>
+</template>

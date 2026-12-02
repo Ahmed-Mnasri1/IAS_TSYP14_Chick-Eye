@@ -28,14 +28,14 @@
       const clock = { t: 0 };
       // Timecode and REC blink are pure functions of timeline time.
       tl.to(clock, {
-        t: 30, duration: 30, ease: "none",
+        t: 37.5, duration: 37.5, ease: "none",
         onUpdate: () => {
           const f = Math.floor(clock.t * 30);
           const s = Math.floor(clock.t);
           tc.textContent = `00:${String(s).padStart(2, "0")}:${String(f % 30).padStart(2, "0")}`;
         },
       }, 0);
-      for (let k = 0; k < 15; k++) {
+      for (let k = 0; k < 19; k++) {
         tl.set("#hud-dot", { opacity: 1 }, k * 2).set("#hud-dot", { opacity: 0.15 }, k * 2 + 1);
       }
       tl.fromTo(["#hud-tl", "#hud-tr", "#hud-bl", "#hud-br"], { opacity: 0, scale: 1.6 },
