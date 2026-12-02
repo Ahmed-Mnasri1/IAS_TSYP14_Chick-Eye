@@ -1,0 +1,237 @@
+<!--
+  New slides for the combined deck (deck29.html). tools/assemble29.py picks each slide by its data-key.
+  Slides carried over from the 34-slide deck (index.html) and the 10-slide v2 (first10.html) are not here:
+  the assembler copies them from those files and applies the listed edits. Animations: src/deck29.js.
+-->
+
+<section data-key="timeline" class="s-x s-tl" data-section="Overview — Our timeline" data-cam="problem" data-static>
+  <div class="frame">
+    <div class="eyebrow">Overview · Our timeline</div>
+    <h2 class="display d-m">From the problem <em>to the pilot.</em></h2>
+  </div>
+  <div class="stairs">
+    <div class="st" style="--x:0"><div class="lab"><span class="n">01</span><b>The problem</b></div><div class="step"></div></div>
+    <div class="st" style="--x:1"><div class="lab"><span class="n">02</span><b>Research &amp; market</b></div><div class="step"></div></div>
+    <div class="st" style="--x:2"><div class="lab"><span class="n">03</span><b>The solution</b></div><div class="step"></div></div>
+    <div class="st" style="--x:3"><div class="lab"><span class="n">04</span><b>Under the hood</b></div><div class="step"></div></div>
+    <div class="st" style="--x:4"><div class="lab"><span class="n">05</span><b>One sick chicken</b></div><div class="step"></div></div>
+    <div class="st" style="--x:5"><div class="lab"><span class="n">06</span><b>Proof</b></div><div class="step"></div></div>
+    <div class="st" style="--x:6"><div class="lab"><span class="n">07</span><b>Business</b></div><div class="step"></div></div>
+    <div class="st on" style="--x:7"><div class="lab"><span class="n">08</span><b>What's next</b></div><div class="step"></div></div>
+  </div>
+  <aside class="notes">TO WRITE. One sentence per stop is enough; the jury only needs to know where the talk goes.</aside>
+</section>
+
+<section data-key="research" class="s-x s-res" data-section="Part I — Research and gap" data-cam="signals" data-static>
+  <div class="frame">
+    <div class="eyebrow">Part I · Research and the gap</div>
+    <h2 class="display d-m" style="font-size:66px">Years of research. <em>One missing connection.</em></h2>
+  </div>
+  <div class="before">
+    <div class="band">
+      <div><span class="num">20</span><span>open datasets</span></div>
+      <div><span class="num">82</span><span>YOLO studies</span></div>
+      <div><span class="num">90 %</span><span>per-bird behaviour</span></div>
+      <div><span class="num">0.89</span><span>IDF1 tracking</span></div>
+      <div><span class="num">1</span><span>thermal-stress index</span></div>
+    </div>
+    <div class="gm">
+      <div class="h"></div><div class="h">Sees bird behaviour</div><div class="h">Reads T + RH</div><div class="h">Acts on fans &amp; heater</div><div class="h">Checks birds recovered</div><div class="h">Fits a 1,000–5,000 bird farm</div>
+      <div class="who"><b>Research papers</b><small>82 YOLO studies · 2024–2026</small></div>
+      <div class="y">✓</div><div class="n">✗</div><div class="n">✗</div><div class="n">✗</div><div class="n">✗ lab rigs</div>
+      <div class="who"><b>Climate controllers</b><small>thermostats, poultry controllers</small></div>
+      <div class="n">✗</div><div class="y">✓</div><div class="y">✓</div><div class="n">✗</div><div class="m">~ costly, industrial</div>
+      <div class="who"><b>The farmer</b><small>2–4 checks a day</small></div>
+      <div class="m">~ by day only</div><div class="m">~ one thermometer</div><div class="y">✓ by hand</div><div class="m">~ next round</div><div class="y">✓</div>
+      <div class="who us"><b>Chick-Eye</b><small>this project</small></div>
+      <div class="y">✓</div><div class="y">✓</div><div class="y">✓</div><div class="y">✓</div><div class="y">✓ low-cost kit</div>
+    </div>
+  </div>
+  <div class="gapshow fragment fx" data-fx="gap29">
+    <div class="ghead">
+      <span class="warn"><i class="ph-light ph-warning"></i></span>
+      <h3 class="gtitle"><span>The gap</span></h3>
+      <span class="warn"><i class="ph-light ph-warning"></i></span>
+    </div>
+    <p class="gtext">Papers stop at a label <q>“huddling”,</q> <q>“panting”.</q> <b>None turns that label into a climate action, then checks the birds got better.</b> Even the best study (1,120 broilers, 2026) says <b>farm validation is still missing.</b></p>
+  </div>
+  <aside class="notes">TO WRITE. One click: the table wipes out and the gap appears.
+    Moved from the slide: Our limits: identities drop after ~4 min of tracking (2024), so we compare each bird with its flock · night needs infrared, not yet tested · we flag, the vet diagnoses.
+    Sources for the band: Poultry Science dataset survey (2025, 20 datasets) · narrative review of 82 YOLO studies (2026) · individual broiler behaviour study, feeding 89.5 % / drinking 90 % (2024) · multi-view tracking of 1,120 broilers, MOTA 0.81 / IDF1 0.89 (2026) · thermal-stress index for day-old broilers (2025).</aside>
+</section>
+
+<section data-key="whynot" class="s-x s-half2" data-section="Part I — Why this target" data-cam="how" data-static>
+  <div class="frame">
+    <div class="eyebrow">Part I · Why this target</div>
+    <h2 class="display d-m">Why 1,000–5,000 birds, <em>not the others.</em></h2>
+  </div>
+  <div class="two">
+    <div class="side">
+      <h3>Why not smaller?</h3>
+      <div class="sz">&lt; 1,000 birds</div>
+      <ul>
+        <li><i class="ph-light ph-eye"></i>The farmer already sees every bird</li>
+        <li><i class="ph-light ph-wallet"></i>Little budget to invest</li>
+        <li><i class="ph-light ph-plug"></i>Often no infrastructure</li>
+      </ul>
+      <div class="foot"><span class="chip">Later · low-cost version</span></div>
+    </div>
+    <div class="side">
+      <h3>Why not bigger?</h3>
+      <div class="sz">&gt; 5,000 birds</div>
+      <ul>
+        <li><i class="ph-light ph-gear-six"></i>Climate controllers already installed</li>
+        <li><i class="ph-light ph-plugs-connected"></i>We must integrate, not install</li>
+        <li><i class="ph-light ph-buildings"></i>Above 10,000: enterprise, certified</li>
+      </ul>
+      <div class="foot"><span class="chip b">5,000–10,000 · Next</span><span class="chip a">&gt; 10,000 · Future</span></div>
+    </div>
+  </div>
+  <aside class="notes">TO WRITE. Start where the problem is significant, the solution is practical and the installation remains affordable (line removed from the slide).
+    The five reasons (from the v2 deck): 01 A real problem: nobody can watch every bird, especially at night. 02 A flock big enough that changes are hard to see by eye. 03 Install without an industrial automation system. 04 Affordable: a modular kit, not a full installation. 05 Scalable: once proven, grow to 5,000–10,000+.</aside>
+</section>
+
+<section data-key="quality" class="s-x s-q2" data-section="Part III — Edge computing" data-cam="models">
+  <div class="frame">
+    <div class="eyebrow" data-in data-scramble>Part III · Edge computing · measured on the Pi</div>
+    <h2 class="display d-m" data-in style="font-size:64px">Lower the quality. <em>Same chicken, same ID.</em></h2>
+  </div>
+  <div class="tiles">
+    <div class="t ref" data-in><div class="img"><img src="media/quality/zoom_camera.png" alt="Bird 3556 in the camera's 1080p frame" /></div>
+      <div class="lbl">What the camera films</div><div class="px">217 px<small>bird height</small></div><span class="chip">Reference · 1080p</span></div>
+    <div class="t" data-in><div class="img"><img src="media/quality/zoom_1080p_480.png" alt="What the Pi's detector sees at 480 px input" /></div>
+      <div class="lbl">Pi · 480 px input</div><div class="px">54 px<small>conf. 0.84</small></div><span class="chip g">1 ID · 39 / 39</span></div>
+    <div class="t" data-in><div class="img"><img src="media/quality/zoom_1080p_320.png" alt="What the Pi's detector sees at 320 px input" /></div>
+      <div class="lbl">Pi · 320 px input</div><div class="px">36 px<small>conf. 0.80</small></div><span class="chip g">1 ID · 54 / 54</span></div>
+    <div class="t low" data-in><div class="img"><img src="media/quality/zoom_360p_320.png" alt="What the Pi's detector sees from the 360p substream at 320 px" /></div>
+      <div class="lbl">Pi · 320 px, 360p stream</div><div class="px">36 px<small>conf. 0.77</small></div><span class="chip g">1 ID · 324 / 324</span></div>
+  </div>
+  <div class="arrow-q" data-in><span>Quality goes down</span></div>
+  <div class="take" data-in><span class="chip g"><span class="dot"></span>The trade</span><p>From 217 to 36 pixels: <b>−0.07</b> confidence, <b>8×</b> more updates. The Pi never lost the bird.</p></div>
+  <aside class="notes">TO WRITE.
+    What it shows: one reference-labelled bird (3556) on held-out Big Broiler clip 091, first 60 s, in four Raspberry Pi 4 runs: full 1080p stream or 360p substream, detector input 480 or 320 px. Boxes, IDs and confidences are the Pi's own logged tracker output (YOLO11n multi-source NCNN, ByteTrack, confidence 0.35); the crops are cut from the source videos and pixelated to the detector's input size for display.
+    Tiles: the bird in the camera's own 1080p frame, then exactly the pixels the Pi's detector received (whole frame shrunk to the detector input, blown up without smoothing), with the Pi's logged box. Bird height: 217 px in the camera frame, 54 px at 480 px input, 36 px at 320 px. Chip "1 ID · 39 / 39": one tracker ID for the whole minute, the bird boxed in 39 of 39 Pi updates; conf. = median confidence over the minute. Left out of the tiles because it looks the same to the detector as the 1080p · 480 px run: 360p substream · 480 px, conf. 0.82, 1 ID, 177 / 177. Tracking speed over the 10-min run: 0.86 (1080p · 480), 1.17 (1080p · 320), 3.58 (360p · 480) and 6.64 fps (360p · 320).
+    Whole clip, all labelled birds, 360p at 320 px: 24,314 / 24,600 visible birds boxed, right bird found again after 30 s in 44 / 44 checks and after 60 s in 38 / 41.
+    Sources: cv-feasibility/results/one_bird_quality/summary.json (scripts/one_bird_quality.py), results/pi_identity_cooled, results/pi_substream.</aside>
+</section>
+
+<section data-key="measures" class="s-x s-meas" data-section="Part IV — Measurements" data-cam="honest">
+  <div class="frame">
+    <div class="eyebrow" data-in data-scramble>Part IV · Measurements</div>
+    <h2 class="display d-m" data-in>What we <em>measured,</em> <span class="muted">and where.</span></h2>
+  </div>
+  <div class="mgrid">
+    <div class="shell" data-in><div class="core"><span class="where chip g">Pi 4</span><span class="num">3.98 <small>fps</small></span><b>Detection + tracking</b><p>About 225 birds per frame, 320 px, cooled Pi 4, no accelerator.</p></div></div>
+    <div class="shell" data-in><div class="core"><span class="where chip g">Pi 4</span><span class="num">1.35×</span><b>Faster than real time</b><p>Full per-bird pipeline with panting, on a 30-s 1080p farm clip.</p></div></div>
+    <div class="shell" data-in><div class="core"><span class="where chip g">Pi 4</span><span class="num">1 h · 0 <small>throttles</small></span><b>One-hour soak</b><p>124 runs back to back, peak 60.3 °C, CPU at 1.8 GHz throughout.</p></div></div>
+    <div class="shell" data-in><div class="core"><span class="where chip g">Pi 4</span><span class="num">33 <small>ms</small></span><b>Panting model per bird</b><p>Float ONNX, 4 threads.</p></div></div>
+    <div class="shell" data-in><div class="core"><span class="where chip b">PC · held out</span><span class="num">0.97</span><b>mAP50 on an unseen house</b><p>ChickenDet house F4, never used in training.</p></div></div>
+    <div class="shell" data-in><div class="core"><span class="where chip a">Simulation</span><span class="num">20 / 20</span><b>Pi crash tests</b><p>Fan never below minimum ventilation. ESP32 in charge after 101–129 s, farmer told in 91–124 s.</p></div></div>
+  </div>
+  <aside class="notes">TO WRITE. Not measured yet (removed from the slide): a live camera on the Pi, night or infrared video, a 24-hour run, the pilot farm.
+    Sources: cv-feasibility/results/pi4_cooled_report.md (3.98 fps, 1.35x, soak, 33 ms) · cv-feasibility/multisource-retraining-report.md (0.97 on F4) · experiments/REPORT.md E5 (crash tests, simulation of the firmware's reference code, not hardware).</aside>
+</section>
+
+<section data-key="demo" class="s-live s-demo" data-section="Part V — Live demo" data-cam="live" data-dim>
+  <div class="left">
+    <div class="live" data-in><i></i>Live</div>
+    <h2 class="display d-m" data-in>The box<br>in front of you.</h2>
+    <p class="lede" data-in>Real cameras, a real fan, 3D-printed chicks.</p>
+    <div class="table">
+      <div class="r fragment fx" data-fx="fault"><span class="led"></span><div class="fault">The chickens gather in the centre<small>Huddled: they feel cold</small></div><div class="resp">The running fan slows down; the app shows it.</div><div class="tagc"><span class="chip g">Fan slows</span></div></div>
+      <div class="r fragment fx" data-fx="fault"><span class="led"></span><div class="fault">One chicken shows discomfort<small>Apart, not moving</small></div><div class="resp">The system flags it in the farmer's app.</div><div class="tagc"><span class="chip b">App alert</span></div></div>
+      <div class="r fragment fx" data-fx="fault"><span class="led"></span><div class="fault">No internet connection<small>Rural network down</small></div><div class="resp">The alert goes out by SMS instead.</div><div class="tagc"><span class="chip a">SMS sent</span></div></div>
+    </div>
+  </div>
+  <div class="stage3d" id="box3d"></div>
+  <aside class="notes">TO WRITE. Three clicks, one scenario each (the fault goes red, then the response turns it green, blue or amber).
+    01 "The fan is already running. Now the chickens gather in the centre: huddling means they feel cold. The cameras see it, the fan slows down within about 15 seconds, and the phone shows the new speed. When they spread out again, the fan comes back up."
+    02 "One chicken stays apart and still. The system does not act on the climate: it flags that bird in the farmer's app."
+    03 "We cut the internet. The alert still reaches the farmer, by SMS."
+    Why the fan slows: a centre huddle is a cold sign, so the agent cuts ventilation to the minimum (20 %, never lower). In demo mode (edge_main --demo, config/demo.yaml) the camera acts on huddling alone and the delays are seconds; on a farm the thermometer must agree and the behaviour must last 5 minutes.
+    Replaces 24/34 (live demo) and 25/34 (failure scenarios); the other failure cases are in 25/34 of the 34-slide deck for Q&amp;A.</aside>
+</section>
+
+<section data-key="video" class="s-video s-vid2" data-section="Part V — Video demo" data-cam="video" data-dim>
+  <div class="head">
+    <div class="eyebrow blue" style="margin:0">Part V · Watch it in action</div>
+    <span class="small-mono">Real barn footage · MVBroTrack</span>
+  </div>
+  <div class="player vf">
+    <video id="demo-video" src="media/demo_fast.mp4" muted playsinline preload="auto"></video>
+    <div class="ending">
+      <div class="say">
+        <span class="small-mono red">Seconds later</span>
+        <h3>Bird #026 is on the <em>farmer's phone.</em></h3>
+        <p>Red box, short clip, and why: still for 28 s while the others move.</p>
+      </div>
+      <div class="phone"><div class="scr"><div class="island"></div>
+        <div class="sb"><span>15:10</span><span><i class="ph-light ph-cell-signal-full"></i> <i class="ph-light ph-battery-high"></i></span></div>
+        <div class="push"><div class="ic"><i class="ph-light ph-video-camera"></i></div><div><b>Chick-Eye · now</b><span>Bird #026 is not moving. Clip attached.</span></div></div>
+        <div class="bar"><i class="ph-light ph-arrow-left"></i>Alert</div>
+        <div class="body">
+          <span class="chip-app warn">CAMERA · HEALTH</span>
+          <h5>A chick is not moving</h5>
+          <div class="media"><img src="media/bird026.jpg" alt="Bird 026 highlighted in red" /><span class="play">Bird #026 · 10 s clip</span></div>
+          <div class="card"><div class="ic" style="background:#4a3207;color:#fde68a"><i class="ph-light ph-pause"></i></div><div><b>Still 28 s</b><span>while the others move</span></div></div>
+          <div class="card"><div class="ic" style="background:#16305c;color:#bfdbfe"><i class="ph-light ph-activity"></i></div><div><b>Activity −78 %</b><span>compared with the flock</span></div></div>
+        </div>
+        <div class="tabs"><span><i class="ph-light ph-pulse"></i>Live</span><span><i class="ph-light ph-sliders-horizontal"></i>Control</span><span><i class="ph-light ph-video-camera"></i>Camera</span><span class="on"><i class="ph-light ph-bell"></i>Alerts</span><span><i class="ph-light ph-chat-circle"></i>Assistant</span></div>
+      </div></div>
+    </div>
+  </div>
+  <aside class="notes">TO WRITE. The video starts by itself (about 20 s, 1.2× speed, silent). When it ends, the farmer's phone slides in with the alert for bird #026.
+    Beats: 0–7.5 the cameras, detection switches on · 7.5–13 fusion, 197 boxes → 104 birds · 13–19.5 digital twin, bird #026 flagged · 19.5–25.5 bird #026's twin card (walk vs the flock, spacing, 78 % concept check score) · end: the alert on the phone.
+    Video: media/demo_fast.mp4, cut from demo.mp4 at 3.5–34 s, 1.2× speed, without the title card and the end card. It ends on bird #026's twin card: distance walked against the flock's middle half (3 cm vs 13 cm median in 28.6 s, from the dataset's tracks), distance to the nearest bird (0.71 m vs 0.28 m), and a 78 % concept check score, labelled as a concept, not a diagnosis. The phone screen is built like our app's screens (22/34); the bird figures (−78 %, 28 s) are the video's concept preview, not a farm measurement.</aside>
+</section>
+
+<section data-key="lim" class="s-x s-lim2" data-section="Part VII — Limitations" data-cam="lim" data-static>
+  <div class="frame">
+    <div class="eyebrow amber">Part VII · Limitations</div>
+    <h2 class="display d-m">What we haven't solved <em>yet.</em></h2>
+  </div>
+  <div class="cards">
+    <div class="c"><div class="top"><i class="ph-light ph-moon-stars"></i><span class="chip a">Not tested</span></div><b>Night vision</b><p>Next: infrared cameras</p></div>
+    <div class="c"><div class="top"><i class="ph-light ph-waveform"></i><span class="chip a">New cameras</span></div><b>Panting detection</b><p>Next: fine-tune on our birds</p></div>
+    <div class="c"><div class="top"><i class="ph-light ph-fan"></i><span class="chip b">Shadow mode</span></div><b>Behaviour drives the fan</b><p>Next: auto mode on one zone</p></div>
+    <div class="c"><div class="top"><i class="ph-light ph-cpu"></i><span class="chip a">3.98 fps</span></div><b>Speed on the Pi 4</b><p>Next: Pi 5 + Hailo</p></div>
+    <div class="c"><div class="top"><i class="ph-light ph-barn"></i><span class="chip a">Pending</span></div><b>Real-farm validation</b><p>Next: Zaghouan pilot pen</p></div>
+    <div class="c"><div class="top"><i class="ph-light ph-shield-check"></i><span class="chip a">To harden</span></div><b>App security</b><p>Next: audit before the pilot</p></div>
+  </div>
+  <aside class="notes">TO WRITE. Said plainly, fast and confident: naming limits is a strength.
+    Night: our cameras are daylight webcams. Panting: twice as good as our first model on familiar cameras, at chance on a new one, so it stays out of the loop. Behaviour intelligence suggests and logs, it does not drive the fan yet. Pi 4: 3.98 fps at 320 px for about 225 birds, enough for the flock; per-bird tracking at full resolution needs an accelerator. Real farm: tested on public barn datasets and our box. App: authentication and data rules need a full review.
+    Source: 31/34 Limitations, Pi figure updated from cv-feasibility/results/pi4_cooled_report.md.</aside>
+</section>
+
+<section data-key="next" class="s-x s-next" data-section="Part VII — What's next" data-cam="road" data-static>
+  <div class="frame">
+    <div class="eyebrow">Part VII · What's next</div>
+    <h2 class="display d-m">What's next? <em>Scale what already works.</em></h2>
+  </div>
+  <div class="path">
+    <div class="rail"></div>
+    <div class="s"><span class="dot"></span><span class="n">01</span><i class="ph-light ph-stack"></i><b>A model that scales</b><ul><li>Fine-tune on pilot footage</li><li>Test on barns never seen</li></ul></div>
+    <div class="s"><span class="dot"></span><span class="n">02</span><i class="ph-light ph-cpu"></i><b>A faster edge</b><ul><li>Raspberry Pi 5 + Hailo AI accelerator</li><li>Every bird tracked in real time</li></ul></div>
+    <div class="s"><span class="dot"></span><span class="n">03</span><i class="ph-light ph-moon-stars"></i><b>Day and night</b><ul><li>Infrared cameras</li><li>24-hour runs</li></ul></div>
+    <div class="s"><span class="dot"></span><span class="n">04</span><i class="ph-light ph-barn"></i><b>The pilot farm</b><ul><li>Zaghouan pen, real birds</li><li>With vs without Chick-Eye</li></ul></div>
+  </div>
+  <div class="vision"><span class="chip g"><span class="dot"></span>Vision</span><p>Barns that <b>predict</b> heat stress and illness, plugged into the climate controllers farms already own.</p></div>
+  <aside class="notes">TO WRITE.
+    01 Start from the model that already works on three barns (multi-source YOLO11n, 5.3 MB) and make it better on our own footage; leave-one-barn-out tests show if it generalises.
+    02 The Pi 4 does 3.98 fps at 320 px. A Raspberry Pi 5 with a Hailo accelerator (AI Kit, Hailo-8L) is the next step for per-bird tracking at full rate.
+    03 Infrared cameras for nights, and a 24-hour run.
+    04 The pilot pen at the partner farm in Zaghouan: with vs without the camera.
+    Vision: the digital twin predicts stress and health risk; retrofit to existing climate controllers, multi-house dashboard.
+    Sources: 33/34 Roadmap and 32/34 Impact of the 34-slide deck.</aside>
+</section>
+
+<section data-key="thanks" class="s-x s-thanks" data-section="Chick-Eye — Thank you" data-cam="close" data-dim>
+  <div class="msg">
+    <h2 class="display">Thank<br>you<span class="green">.</span></h2>
+    <div class="sign"><svg><use href="#mark" /></svg><div><div class="small-mono" style="color:var(--ink)">Chick-Eye · Smart Poultry Guardian</div><div class="small-mono green" style="margin-top:8px">Questions welcome</div></div></div>
+  </div>
+  <div class="player vf"><video src="media/qna_loop.mp4" data-autoplay autoplay muted loop playsinline preload="auto"></video></div>
+  <aside class="notes">TO WRITE. Leave this slide up during questions: the video loops by itself (24 s, silent).
+    What it shows, to point at when a question comes: a real broiler house (phone video IMG_4286) · freeze frame: the barn's own exhaust fans (the ESP32 drives them), drinkers and feeders (birds gathered there are normal), where a camera (roof beam, looking down) and a T / RH probe (bird height, wired to the ESP32) would go: suggested positions, not installed · our YOLO11n detector run offline on this footage (real boxes, about 34 birds per frame on the close-up; no counts or IDs shown, a handheld side view is not what it is built for) · resting at the feeder is normal, the alert is for the bird that stays still while the others move.
+    Source project: pitch/qna_loop (tools/prep_footage.py, then npx hyperframes render); full-size copy: pitch/share/Chick-Eye_QnA_loop.mp4.</aside>
+</section>

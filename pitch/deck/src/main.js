@@ -103,6 +103,8 @@ function scramble(el, delay = 0) {
 function classesOf(slide) { return slide.className.split(" ").filter((c) => c.startsWith("s-")); }
 
 function enter(slide) {
+  // data-static slides (29-slide deck) show their final state: no entrance, no scramble, no slide effect.
+  if (slide.hasAttribute("data-static")) return;
   const lines = slide.querySelectorAll(".mask > span");
   gsap.fromTo(lines, { yPercent: 105 }, { yPercent: 0, duration: 1.0, ease: EASE, stagger: 0.09, delay: 0.1, overwrite: true });
   const heads = slide.querySelectorAll(".display[data-in]");
@@ -133,6 +135,9 @@ const COST = [
   { k: "Sensing · 2 × SHT31, DS18B20", v: 62, c: "#9be7c1" },
   { k: "Fan · 12 V PWM with tachometer", v: 35, c: "#ffb547" },
 ];
+// The 29-slide deck counts the electronics only: no enclosure, printed flock or fan (809 TND).
+const DECK29 = document.body.dataset.deck === "29";
+const cost = () => (DECK29 ? COST.filter((c) => !/Enclosure|Fan ·/.test(c.k)) : COST);
 // cv-feasibility/multisource-retraining-report.md (mAP50, before → after the multi-source retrain)
 const MODELS = {
   labels: ["PIO", ["ChickenDet F4", "unseen barn"], ["Big Broiler", "overhead"], ["Big Broiler", "angled*"]],
@@ -269,11 +274,11 @@ const SLIDE_FX = {
   "s-cost": {
     enter(slide) {
       const legend = slide.querySelector("#cost-legend");
-      legend.innerHTML = COST.map((c) => `<div class="li"><span class="sw" style="background:${c.c}"></span><span>${c.k}</span><span class="v">${c.v} TND</span></div>`).join("")
-        + `<div class="li" style="border:0"><span></span><span class="small-mono">First estimate · Tunisian retail · to confirm</span><span></span></div>`;
+      legend.innerHTML = cost().map((c) => `<div class="li"><span class="sw" style="background:${c.c}"></span><span>${c.k}</span><span class="v">${c.v} TND</span></div>`).join("")
+        + (DECK29 ? "" : `<div class="li" style="border:0"><span></span><span class="small-mono">First estimate · Tunisian retail · to confirm</span><span></span></div>`);
       makeChart("cost-chart", {
         type: "doughnut",
-        data: { labels: COST.map((c) => c.k), datasets: [{ data: COST.map((c) => c.v), backgroundColor: COST.map((c) => c.c), borderColor: "#040706", borderWidth: 6, hoverOffset: 10 }] },
+        data: { labels: cost().map((c) => c.k), datasets: [{ data: cost().map((c) => c.v), backgroundColor: cost().map((c) => c.c), borderColor: "#040706", borderWidth: 6, hoverOffset: 10 }] },
         options: {
           responsive: false, cutout: "74%", rotation: -90,
           animation: { animateRotate: true, duration: 1600, easing: "easeOutQuart" },

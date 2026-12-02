@@ -36,6 +36,25 @@ const N = {
   sms:   { p: [8.0, -2.6, -0.4], label: "SMS gateway", kind: "neuron", c: RED, r: 0.2 },
 };
 
+// The combined deck (body data-deck="29") draws a calmer version: icons inside the nodes, a cloud for Firebase,
+// short node names, softer packets and no labels on the links (the slide shows one caption per click instead).
+const V2 = typeof document !== "undefined" && document.body.dataset.deck === "29";
+if (V2) {
+  Object.assign(N.det9, { label: "YOLO11n", r: 0.34 });
+  for (const k of ["det10", "det11", "det12"]) Object.assign(N[k], { label: "", r: 0.34 });
+  Object.assign(N.sht1, { label: "Sensors · T / RH", r: 0.28 });
+  Object.assign(N.sht2, { r: 0.28 });
+  N.hub.label = "Fusion";
+  N.agent.label = "Agent · L1–L3";
+  N.cloud.p = [4.5, -2.0, 0.2]; // outside the Pi box
+  N.phone.p = [6.4, -2.2, 0];
+  N.esp.label = "ESP32";
+  Object.assign(N.cloud, { label: "Firebase · push", kind: "cloud" });
+  N.sms.label = "SMS";
+}
+const ICONS = V2 ? { det9: "eye", det10: "eye", det11: "eye", det12: "eye", trk9: "fingerprint", trk10: "fingerprint", trk11: "fingerprint",
+  trk12: "fingerprint", sht1: "thermometer-simple", sht2: "drop" } : {};
+
 // Links: [from, to, colour, label, stage, packets per second, bend]
 const L = [
   // stage 1: cameras talk to each other (cross-view association of the same bird)
@@ -65,6 +84,29 @@ const L = [
   ["phone", "sms", RED, "no ack → SMS ×3", 4, 0.5, -0.3],
 ];
 
+// Combined deck: the wiring as built (docs/system-overview.md, docs/multi-camera.md).
+// Each camera's pipeline is YOLO11n (finds the birds) then ByteTrack (keeps one ID per bird); the probes are
+// wired to the ESP32, which forwards T / RH to the agent; the ESP32, not the app, sends the SMS. Cameras only
+// report to the Pi, where fusion links overlapping views (docs/multi-camera.md).
+if (V2) {
+  const trk = { trk9: [-2.5, 1.6, 0.2], trk10: [-2.6, 0.55, -0.1], trk11: [-2.6, -0.55, 0.1], trk12: [-2.5, -1.6, -0.2] };
+  for (const [k, p] of Object.entries(trk)) N[k] = { p, label: k === "trk9" ? "ByteTrack" : "", kind: "neuron", c: BLUE, r: 0.28 };
+  Object.assign(N.det9, { label: "YOLO11n" });
+  N.sht1.p = [4.7, 3.7, -0.4];
+  N.sht2.p = [6.4, 3.8, 0.3];
+  const drop = (a, b) => { const i = L.findIndex((l) => l[0] === a && l[1] === b); if (i >= 0) L.splice(i, 1); };
+  for (const c of ["9", "10", "11", "12"]) {
+    drop("det" + c, "hub");
+    L.push(["det" + c, "trk" + c, BLUE, "", 2, 1.6, 0.15], ["trk" + c, "hub", BLUE, "", 2, 1.3, 0.3]);
+  }
+  drop("sht1", "agent"); drop("sht2", "agent"); drop("phone", "sms");
+  // Cameras do not talk to each other: drop the camera-to-camera links; click 1 is now camera -> detector.
+  drop("cam9", "cam10"); drop("cam10", "cam11"); drop("cam11", "cam12"); drop("cam9", "cam12");
+  for (const l of L) if (l[0].startsWith("cam") && l[1].startsWith("det")) l[4] = 1;
+  L.push(["sht1", "esp", AMBER, "", 3, 0.8, 0.2], ["sht2", "esp", AMBER, "", 3, 0.8, 0.2], ["esp", "agent", AMBER, "", 3, 0.8, -0.6]);
+  L.find((l) => l[0] === "esp" && l[1] === "sms")[5] = 0.6;
+}
+
 export function initNet(el) {
   const W = () => el.clientWidth || 1640, H = () => el.clientHeight || 720;
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -86,7 +128,7 @@ export function initNet(el) {
 
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, cam));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(1024, 576), 0.6, 0.45, 0.32);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(1024, 576), V2 ? 0.38 : 0.6, 0.45, 0.32);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
 
@@ -102,6 +144,12 @@ export function initNet(el) {
       const r = n.r || 0.24;
       g.add(new THREE.Mesh(new THREE.SphereGeometry(r, 32, 16), glowMat(n.c)));
       g.add(new THREE.Mesh(new THREE.SphereGeometry(r * 1.9, 32, 16), new THREE.MeshBasicMaterial({ color: n.c, transparent: true, opacity: 0.08, depthWrite: false })));
+    } else if (n.kind === "cloud") {
+      // A cloud: a few overlapping spheres, flattened at the bottom.
+      const m = new THREE.MeshBasicMaterial({ color: 0x9fe6c9 });
+      for (const [x, y, r] of [[-0.42, -0.08, 0.26], [-0.12, 0.12, 0.36], [0.26, 0.06, 0.3], [0.5, -0.1, 0.2], [0.05, -0.14, 0.26]]) {
+        const b = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 12), m); b.position.set(x, y, 0); b.scale.z = 0.7; g.add(b);
+      }
     } else if (n.kind === "fan") {
       const blades = new THREE.Group();
       for (let i = 0; i < 5; i++) {
@@ -143,6 +191,17 @@ export function initNet(el) {
   loader.load(hubUrl, (g) => { const h = dress(g.scene, 1.6); h.rotation.set(0.35, -0.5, 0); nodes.hub.add(h); });
   loader.load(espUrl, (g) => { const e = dress(g.scene, 1.4); e.rotation.set(0.5, -0.4, 0); nodes.esp.add(e); });
 
+  // Combined deck: a dashed outline for the Raspberry Pi. Detection, tracking, fusion and the agent (all three
+  // levels) run on it; the cameras, probes, ESP32, fan and cloud are outside.
+  const piBox = V2 ? (() => {
+    const [x0, x1, y0, y1] = [-5.0, 3.7, -2.75, 2.75];
+    const g = new THREE.BufferGeometry().setFromPoints([[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]].map(([x, y]) => new THREE.Vector3(x, y, 0)));
+    const line = new THREE.Line(g, new THREE.LineDashedMaterial({ color: BLUE, dashSize: 0.18, gapSize: 0.14, transparent: true, opacity: 0.55 }));
+    line.computeLineDistances();
+    scene.add(line);
+    return new THREE.Vector3(x0 + 1.25, y1, 0);
+  })() : null;
+
   // Faint dense mesh between cameras and detectors: the "fully connected" look of a network.
   {
     const pts = [];
@@ -153,7 +212,8 @@ export function initNet(el) {
   }
 
   // Links as curves, packets as small glowing spheres travelling along them.
-  const packetGeo = new THREE.SphereGeometry(0.075, 12, 8);
+  const packetGeo = new THREE.SphereGeometry(V2 ? 0.055 : 0.075, 12, 8);
+  const packetMat = (c) => (V2 ? glowMat(new THREE.Color(c).multiplyScalar(0.55)) : glowMat(c));
   const links = L.map(([a, b, c, label, stage, rate, bend]) => {
     const pa = V(a), pb = V(b);
     const mid = pa.clone().lerp(pb, 0.5); mid.y += bend; mid.z += bend * 0.4;
@@ -163,17 +223,24 @@ export function initNet(el) {
     scene.add(line);
     const n = Math.max(1, Math.round(rate * 2.2));
     const packets = Array.from({ length: n }, (_, i) => {
-      const m = new THREE.Mesh(packetGeo, glowMat(c)); m.visible = false; scene.add(m);
+      const m = new THREE.Mesh(packetGeo, packetMat(c)); m.visible = false; scene.add(m);
       return { m, off: i / n };
     });
     let tag = null;
-    if (label) { tag = document.createElement("div"); tag.className = "net-tag"; tag.textContent = label; tag.style.color = "#" + c.toString(16).padStart(6, "0"); labels.appendChild(tag); }
+    if (label && !V2) { tag = document.createElement("div"); tag.className = "net-tag"; tag.textContent = label; tag.style.color = "#" + c.toString(16).padStart(6, "0"); labels.appendChild(tag); }
     return { curve, line, packets, rate, stage, tag, on: 0 };
   });
 
+  let piTag = null;
+  if (piBox) { piTag = document.createElement("div"); piTag.className = "net-node net-pi"; piTag.textContent = "Raspberry Pi 4 · edge"; labels.appendChild(piTag); }
   const nodeTags = Object.entries(N).filter(([, n]) => n.label).map(([k, n]) => {
     const t = document.createElement("div"); t.className = "net-node"; t.textContent = n.label; labels.appendChild(t);
     return { k, t, kind: n.kind };
+  });
+
+  const icons = Object.entries(ICONS).map(([k, name]) => {
+    const t = document.createElement("i"); t.className = `ph-light ph-${name} net-ico`; labels.appendChild(t);
+    return { k, t };
   });
 
   let stage = 0;
@@ -217,6 +284,8 @@ export function initNet(el) {
       const dy = nt.kind === "cam" ? -58 : nt.kind === "hub" || nt.kind === "esp" ? 56 : nt.kind === "phone" ? 66 : nt.kind === "fan" ? 64 : nt.k.startsWith("sht") ? -36 : 26 + r * 70;
       place(nt.t, nodes[nt.k].position, dy);
     }
+    for (const ic of icons) place(ic.t, nodes[ic.k].position, 0);
+    if (piTag) place(piTag, piBox, 0);
     composer.render();
     requestAnimationFrame(frame);
   }

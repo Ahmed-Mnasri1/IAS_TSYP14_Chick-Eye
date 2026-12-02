@@ -65,3 +65,27 @@ Then copy the MP4 to `pitch/deck/public/media/demo.mp4`. Data prep scripts are i
 - Hook wording (doc says "not settled").
 - Real prices for slide 10 (all current figures are placeholders).
 - Live demo: our crowding code reads a centre gathering as "cold"; agree how to explain the fan reacting.
+
+## The 29-slide deck (`deck29.html`)
+
+The combined deck: the 34-slide deck and the 10-slide v2 (`deck/first10.html`) merged per the team's
+slide spec. `deck/tools/assemble29.py` builds `deck/deck29.html` from `index.html`, `first10.html` and the
+new slides in `deck/slides/deck29-new.html`, applying each listed edit (it stops if an edit no longer matches).
+Styles: `deck/src/first10.css`, `deck/src/deck29.css`. Slides marked `data-static` have no animation.
+Effects of this deck only (hook sequence, gap reveal, market flash, loop, video ending): `deck/src/deck29.js`.
+`deck/src/net3d.js` draws a calmer network when the page body has `data-deck="29"`. The video slide plays
+`media/demo_fast.mp4` (demo.mp4 at 3.5-34 s, 1.2x, no title or end card; ends on the twin card).
+
+```powershell
+python pitch/deck/tools/assemble29.py
+npm --prefix pitch/deck run dev            # then http://localhost:5181/deck29.html
+```
+
+One offline file for sharing (images, logos and video inlined, about 22 MB):
+
+```powershell
+cd pitch/deck; npx vite build --config vite.deck29.config.js; python tools/embed_media.py dist29/deck29.html ../share/Chick-Eye_deck29.html
+```
+
+`pitch/share/Chick-Eye_deck29.pdf` is a 30-page capture (slide 6 twice: before and after the gap click) of that file (all builds shown). Slide 18's
+one-chicken example comes from `cv-feasibility/scripts/one_bird_quality.py` (the Pi's own logged tracks).

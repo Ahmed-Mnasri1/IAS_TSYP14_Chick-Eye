@@ -1,0 +1,203 @@
+/* Technical proposal slides (technical.html). Same tokens as the main deck; text in --ink, emphasis in green.
+   Animations start when Reveal marks the slide .present (bars grow, lines draw, dots light up). */
+
+.s-t { --pad: 140px; }
+.s-t .t-big { font-family: var(--f-display); font-stretch: 112%; font-weight: 760; font-size: 84px; line-height: 1; letter-spacing: -0.03em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.s-t .t-big small { font-size: 32px; font-weight: 600; letter-spacing: -0.01em; margin-left: 8px; }
+.s-t .t-big.red, .s-t .red { color: var(--red); }
+.s-t .g { color: var(--green); }
+.s-t .r { color: var(--red); }
+.s-t .a { color: var(--amber); }
+.s-t .core p { margin: 0; font-size: 22px; line-height: 1.42; color: var(--ink); }
+.s-t .core p b { color: var(--green); font-weight: 600; }
+.s-t .t-label { font-family: var(--f-mono); font-stretch: 87.5%; font-size: 16px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--green); }
+.s-t .t-label.red { color: var(--red); }
+.s-t .shell.win .core { box-shadow: inset 0 0 0 1.5px rgba(62, 224, 143, 0.55), inset 0 1px 0 rgba(200, 255, 225, 0.08); }
+.s-t .t-take { position: absolute; left: var(--pad); right: var(--pad); bottom: 130px; display: flex; align-items: center; gap: 26px; }
+.s-t .t-take p { margin: 0; font-size: 28px; line-height: 1.35; color: var(--ink); }
+.s-t .t-take p b { color: var(--green); font-weight: 650; }
+
+@keyframes t-grow-x { from { transform: scaleX(0); } }
+@keyframes t-grow-y { from { transform: scaleY(0); } }
+@keyframes t-draw { from { stroke-dashoffset: 1200; } to { stroke-dashoffset: 0; } }
+@keyframes t-pop { 0% { transform: scale(0); opacity: 0; } 70% { transform: scale(1.35); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes t-dot { from { background: rgba(150, 255, 200, 0.14); box-shadow: none; } }
+@keyframes t-spin { to { stroke-dashoffset: -1445; } }
+
+/* ---------- T1 · Opening ---------- */
+.t-open .frame { display: flex; flex-direction: column; justify-content: center; padding-top: 120px; }
+.t-open .display .mask { display: block; overflow: hidden; padding-bottom: 6px; }
+.t-open .display .mask > span { display: block; }
+.t-open .t-lede { font-size: 34px; line-height: 1.4; color: var(--ink); max-width: 34ch; margin: 44px 0 0; font-weight: 380; }
+.t-open .t-chips { display: flex; gap: 16px; margin-top: 48px; }
+
+/* ---------- T2 · One-second budget ---------- */
+.t-steps { position: absolute; left: var(--pad); right: var(--pad); top: 360px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 14px; }
+.t-steps .st { position: relative; border: 1px solid var(--hair-2); border-radius: 22px; padding: 22px 18px 20px; background: rgba(8, 14, 12, 0.72); display: flex; flex-direction: column; gap: 6px; }
+.t-steps .st + .st::before { content: ""; position: absolute; left: -15px; top: 50%; width: 14px; height: 1.5px; background: var(--green); }
+.t-steps .st i { font-size: 38px; color: var(--green); }
+.t-steps .st b { font-size: 24px; font-weight: 650; color: var(--ink); }
+.t-steps .st span { font-size: 17px; color: var(--ink); opacity: 0.85; }
+.t-steps .st.hot { border-color: rgba(255, 91, 74, 0.5); }
+.t-steps .st.hot i { color: var(--red); }
+.t-budgetbar { position: absolute; left: var(--pad); right: var(--pad); top: 610px; }
+.t-budgetbar .scale { display: flex; justify-content: space-between; font-family: var(--f-mono); font-size: 15px; letter-spacing: 0.1em; color: var(--green); margin-bottom: 12px; }
+.t-budgetbar .bar { display: flex; height: 110px; border-radius: 18px; overflow: hidden; border: 1px solid var(--hair-2); }
+.t-budgetbar .seg { width: var(--w); height: 100%; box-sizing: border-box; padding: 16px 16px; display: flex; flex-direction: column; justify-content: space-between; font-style: normal; transform-origin: left center; overflow: hidden; white-space: nowrap; }
+.t-budgetbar .seg b { font-size: 20px; font-weight: 600; color: #04130b; }
+.t-budgetbar .seg em { font-style: normal; font-family: var(--f-mono); font-size: 18px; color: #04130b; }
+.t-budgetbar .s1 { background: #2a9d68; }
+.t-budgetbar .s2 { background: #3ee08f; border-left: 2px solid #04130b; }
+.t-budgetbar .s3 { background: #7cf0b5; border-left: 2px solid #04130b; }
+.t-budgetbar .s4 { background: #b9f7d7; border-left: 2px solid #04130b; padding: 16px 6px; }
+.t-budgetbar .spare { background: repeating-linear-gradient(135deg, rgba(62, 224, 143, 0.12) 0 14px, rgba(62, 224, 143, 0.04) 14px 28px); border-left: 2px dashed var(--green); }
+.t-budgetbar .spare b, .t-budgetbar .spare em { color: var(--green); }
+section.present .t-grow .seg { animation: t-grow-x 1s var(--ease-out) both; animation-delay: var(--d, 0s); }
+
+/* ---------- T3 · Why relative ---------- */
+.t-why-grid { position: absolute; left: var(--pad); right: var(--pad); top: 340px; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.t-why-grid .core { height: 480px; padding: 34px 40px; display: flex; flex-direction: column; gap: 18px; }
+.t-dots { display: grid; grid-template-columns: repeat(26, 1fr); gap: 9px; margin: 6px 0 4px; }
+.t-dots i { aspect-ratio: 1; border-radius: 50%; background: rgba(150, 255, 200, 0.14); }
+.t-dots i.on { background: var(--red); box-shadow: 0 0 8px rgba(255, 91, 74, 0.6); }
+section.present .t-dots i.on { animation: t-dot 0.35s both; animation-delay: calc(var(--i) * 9ms + 0.5s); }
+.t-formula { display: grid; gap: 12px; margin-top: 4px; }
+.t-formula div { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--hair-2); padding-bottom: 10px; }
+.t-formula span { font-size: 22px; color: var(--ink); }
+.t-formula code { font-family: var(--f-mono); font-size: 19px; color: var(--green); }
+.t-formula .off span, .t-formula .off code { color: var(--amber); }
+.t-why-grid .t-big { font-size: 76px; margin-top: auto; }
+.t-row3 { position: absolute; left: var(--pad); right: var(--pad); bottom: 130px; display: flex; gap: 18px; flex-wrap: wrap; }
+.t-row3 .chip { font-size: 17px; padding: 12px 20px; }
+
+/* ---------- T4 · Twin card ---------- */
+.t-card-grid { position: absolute; left: var(--pad); right: var(--pad); top: 340px; display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 40px; align-items: start; }
+.t-card-grid .pic { border-radius: 22px; }
+.t-card-grid .pic img { width: 100%; display: block; border-radius: 18px; }
+.t-card-grid .pic .tagb { position: absolute; left: 22px; bottom: 22px; }
+.t-card-grid .core { padding: 28px 34px; }
+.t-card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.t-card-head b { font-family: var(--f-display); font-stretch: 112%; font-size: 34px; font-weight: 720; color: var(--ink); }
+.t-plot { width: 100%; height: auto; display: block; overflow: visible; }
+.t-plot .lab { font-family: var(--f-mono); font-size: 15px; letter-spacing: 0.08em; fill: var(--ink); }
+.t-plot .lab.g { fill: var(--green); } .t-plot .lab.a { fill: var(--amber); } .t-plot .lab.r { fill: var(--red); } .t-plot .lab.w { fill: var(--ink); }
+.t-plot .flock { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 8 8; }
+.t-plot .bird { fill: none; stroke: var(--green); stroke-width: 4; stroke-linecap: round; }
+.t-plot .score { fill: none; stroke: var(--red); stroke-width: 4; stroke-linecap: round; }
+.t-plot .thr { stroke: var(--amber); stroke-width: 2; stroke-dasharray: 4 6; }
+.t-plot .hit { fill: var(--red); filter: drop-shadow(0 0 10px var(--red)); transform-box: fill-box; transform-origin: center; }
+.t-plot .draw { stroke-dasharray: 1200; stroke-dashoffset: 0; }
+section.present .t-plot .draw { animation: t-draw 2.4s var(--ease-io) both 0.4s; }
+section.present .t-plot .score { animation-delay: 1.4s; }
+section.present .t-plot .hit { animation: t-pop 0.6s both 3.4s; }
+.t-mini { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 18px; }
+.t-mini div { border-top: 1.5px solid var(--green); padding-top: 12px; display: flex; flex-direction: column; gap: 4px; }
+.t-mini b { font-size: 22px; font-weight: 650; color: var(--green); }
+.t-mini span { font-size: 18px; color: var(--ink); }
+
+/* ---------- T5 · Time budget ---------- */
+.t-tb { position: absolute; left: var(--pad); right: var(--pad); top: 330px; display: grid; grid-template-columns: 1.55fr 1fr; gap: 44px; }
+.t-tb .chart { display: flex; flex-direction: column; }
+.t-tb .legend { display: flex; gap: 28px; font-family: var(--f-mono); font-size: 16px; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 16px; }
+.t-tb .legend span::before { content: ""; display: inline-block; width: 16px; height: 16px; border-radius: 4px; margin-right: 10px; vertical-align: -2px; }
+.t-tb .legend .g { color: var(--green); } .t-tb .legend .g::before { background: var(--green); }
+.t-tb .legend .w { color: var(--ink); } .t-tb .legend .w::before { background: var(--ink); }
+.t-tb .cols { display: grid; grid-template-columns: repeat(8, 1fr); gap: 16px; height: 330px; border-bottom: 1.5px solid var(--hair-2); }
+.t-tb .col { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 0; position: relative; }
+.t-tb .pair { display: flex; gap: 6px; align-items: flex-end; height: 100%; width: 100%; justify-content: center; }
+.t-tb .pair i { width: 32px; height: var(--h); border-radius: 6px 6px 0 0; transform-origin: bottom center; min-height: 3px; }
+.t-tb .pair .pi { background: var(--green); box-shadow: 0 0 14px rgba(62, 224, 143, 0.35); }
+.t-tb .pair .hu { background: var(--ink); }
+.t-tb .col b { position: absolute; bottom: -38px; font-size: 19px; font-weight: 600; color: var(--ink); }
+section.present .t-growy i { animation: t-grow-y 1s var(--ease-out) both; animation-delay: var(--d, 0s); }
+.t-tb-take { display: flex; align-items: center; gap: 24px; margin-top: 66px; }
+.t-big-s { font-family: var(--f-display); font-stretch: 112%; font-weight: 760; font-size: 64px; color: var(--green); line-height: 1; }
+.t-tb-take span:last-child { font-size: 24px; line-height: 1.4; color: var(--ink); max-width: 30ch; }
+.t-tb .rules { display: flex; flex-direction: column; gap: 18px; }
+.t-tb .rules .core { padding: 26px 30px; display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
+.t-tb .rules p { font-size: 24px; }
+
+/* ---------- T6 · Better than guessing ---------- */
+.t-hbars { position: absolute; left: var(--pad); top: 340px; width: 1090px; display: flex; flex-direction: column; gap: 16px; }
+.t-hbars .hr { display: grid; grid-template-columns: 230px 1fr 90px 110px; align-items: center; gap: 18px; }
+.t-hbars .hr b { font-size: 23px; font-weight: 600; color: var(--ink); }
+.t-hbars .trk { height: 30px; border-radius: 8px; background: rgba(150, 255, 200, 0.05); position: relative; overflow: hidden; }
+.t-hbars .trk i { position: absolute; left: 0; top: 0; bottom: 0; width: var(--w); border-radius: 8px; background: linear-gradient(90deg, #1f7a4f, var(--green)); transform-origin: left center; }
+.t-hbars .hr:nth-child(-n+2) .trk i { box-shadow: 0 0 18px rgba(62, 224, 143, 0.45); }
+section.present .t-hbars .trk i { animation: t-grow-x 1.1s var(--ease-out) both; animation-delay: var(--d, 0s); }
+.t-hbars em { font-style: normal; font-family: var(--f-display); font-stretch: 112%; font-weight: 720; font-size: 28px; color: var(--green); }
+.t-hbars .ap { font-family: var(--f-mono); font-size: 15px; letter-spacing: 0.06em; color: var(--ink); }
+.t-hbars .axis { display: flex; justify-content: space-between; margin-left: 248px; margin-right: 236px; font-family: var(--f-mono); font-size: 14px; color: var(--green); border-top: 1px solid var(--hair-2); padding-top: 8px; }
+.t-side { position: absolute; right: var(--pad); top: 340px; width: 470px; display: flex; flex-direction: column; gap: 22px; }
+.t-side .core { padding: 30px 34px; display: flex; flex-direction: column; gap: 12px; }
+.t-side .t-big { font-size: 78px; color: var(--green); }
+
+/* ---------- T7 · Teacher → student ---------- */
+.t-strip { position: absolute; left: var(--pad); right: var(--pad); top: 330px; display: grid; grid-template-columns: auto 1fr; gap: 36px; align-items: center; }
+.t-strip .tiles { display: flex; gap: 8px; }
+.t-strip .tiles span { width: 92px; height: 92px; border-radius: 12px; border: 1.5px solid rgba(62, 224, 143, 0.5); overflow: hidden; }
+.t-strip .tiles img { width: 260%; height: auto; max-width: none; transform: translate(calc(-18.5% - var(--x) * 0.74%), calc(-17.6% - var(--x) * 0.28%)); display: block; }
+.t-strip p { margin: 0; font-size: 24px; line-height: 1.42; color: var(--ink); }
+.t-strip p b { color: var(--green); }
+.t-models { position: absolute; left: var(--pad); right: var(--pad); top: 500px; display: grid; grid-template-columns: 1fr 120px 1fr 1fr; gap: 24px; align-items: stretch; }
+.t-models .core { padding: 30px 32px; display: flex; flex-direction: column; gap: 14px; align-items: flex-start; height: 100%; }
+.t-models .mn { font-family: var(--f-display); font-stretch: 112%; font-size: 34px; font-weight: 720; color: var(--ink); margin: 4px 0 6px; }
+.t-models .kv { display: flex; justify-content: space-between; width: 100%; border-top: 1px solid var(--hair-2); padding-top: 12px; font-size: 21px; color: var(--ink); }
+.t-models .kv b { font-weight: 650; color: var(--ink); }
+.t-models .kv b.g { color: var(--green); } .t-models .kv b.r { color: var(--red); }
+.t-arrow { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--green); }
+.t-arrow i { font-size: 64px; }
+.t-arrow span { font-family: var(--f-mono); font-size: 14px; letter-spacing: 0.14em; text-transform: uppercase; }
+
+/* ---------- T8 · Identity ---------- */
+.t-stairs { position: absolute; left: var(--pad); right: var(--pad); top: 330px; height: 430px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; align-items: end; }
+.t-stairs .shell { margin-bottom: var(--lift); }
+.t-stairs .core { padding: 30px 34px; display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
+.t-stairs .t-big { font-size: 80px; }
+
+/* ---------- T9 · Experiment ladder ---------- */
+.t-lad { position: absolute; left: var(--pad); right: var(--pad); top: 330px; display: flex; flex-direction: column; gap: 10px; }
+.t-lad .hd, .t-lad .lr { display: grid; grid-template-columns: 1.35fr 1fr 0.95fr 1.05fr; gap: 26px; align-items: center; }
+.t-lad .hd { font-family: var(--f-mono); font-size: 15px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--green); padding: 0 26px 6px; }
+.t-lad .lr { border: 1px solid var(--hair-2); border-radius: 18px; padding: 18px 26px; background: rgba(8, 14, 12, 0.72); }
+.t-lad .lr b { font-size: 23px; font-weight: 620; color: var(--ink); }
+.t-lad .lr span { font-size: 20px; color: var(--ink); }
+.t-lad .lr em { font-style: normal; font-family: var(--f-mono); font-size: 19px; }
+.t-lad .lr em.g { color: var(--green); } .t-lad .lr em.r { color: var(--red); } .t-lad .lr em.a { color: var(--amber); }
+.t-lad .lr strong { font-size: 21px; font-weight: 650; color: var(--green); }
+
+/* ---------- T10 · Farmer trains the system ---------- */
+.t-cycle { position: absolute; left: 220px; top: 300px; width: 640px; height: 640px; }
+.t-cycle .ring { position: absolute; inset: 0; width: 100%; height: 100%; }
+.t-cycle .track { fill: none; stroke: var(--hair-2); stroke-width: 2; }
+.t-cycle .run { fill: none; stroke: var(--green); stroke-width: 3; stroke-dasharray: 120 1325; filter: drop-shadow(0 0 6px var(--green)); }
+section.present .t-cycle .run { animation: t-spin 6s linear infinite; }
+.t-cycle .node { position: absolute; width: 250px; padding: 18px 20px; border-radius: 20px; background: rgba(8, 14, 12, 0.92); border: 1px solid rgba(62, 224, 143, 0.4); display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; transform: translate(-50%, -50%); }
+.t-cycle .node i { font-size: 36px; color: var(--green); }
+.t-cycle .node b { font-size: 23px; font-weight: 650; color: var(--ink); }
+.t-cycle .node span { font-size: 17px; color: var(--ink); }
+.t-cycle .n1 { left: 50%; top: 14%; }
+.t-cycle .n2 { left: 86%; top: 50%; }
+.t-cycle .n3 { left: 50%; top: 86%; }
+.t-cycle .n4 { left: 14%; top: 50%; }
+.t-proof { position: absolute; right: var(--pad); top: 420px; width: 760px; display: flex; flex-direction: column; gap: 22px; align-items: flex-start; }
+.t-proof .t-big { font-size: 120px; }
+.t-proof .arr { color: var(--green); font-size: 90px; margin: 0 10px; }
+.t-proof p { margin: 0; font-size: 28px; line-height: 1.42; color: var(--ink); }
+.t-proof p b { color: var(--green); }
+
+/* ---------- T11 · Trust ---------- */
+.t-guards { position: absolute; left: var(--pad); right: var(--pad); top: 360px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.t-guards .core { height: 340px; padding: 34px 32px; display: flex; flex-direction: column; gap: 18px; }
+.t-guards i { font-size: 56px; color: var(--green); }
+.t-guards b { font-size: 30px; font-weight: 680; color: var(--ink); line-height: 1.15; }
+.t-guards p { font-size: 22px; }
+
+/* ---------- T12 · Measurements ---------- */
+.t-mgrid { position: absolute; left: var(--pad); right: var(--pad); top: 340px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.t-mgrid .core { height: 270px; padding: 26px 30px; display: flex; flex-direction: column; align-items: flex-start; }
+.t-mgrid .chip { font-size: 14px; }
+.t-num { font-family: var(--f-display); font-stretch: 112%; font-weight: 740; font-size: 60px; line-height: 1; margin: 20px 0 10px; color: var(--green); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.t-num small { font-size: 28px; color: var(--green); }
+.t-mgrid b { font-size: 23px; font-weight: 620; color: var(--ink); }
+.t-mgrid p { margin-top: 6px !important; font-size: 19px !important; }

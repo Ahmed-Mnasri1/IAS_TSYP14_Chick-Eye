@@ -1,0 +1,127 @@
+<!--
+  "Enhanced tech slides": a separate preview deck (enhanced.html), built by tools/assemble_enhanced.py.
+  It does not change deck29.html. Detector and fusion are copied from the built deck29.html with tags added.
+-->
+
+<section data-key="intro" class="s-x s-enh0" data-section="Preview — Enhanced tech slides" data-cam="div3" data-static>
+  <div class="frame">
+    <div class="eyebrow">Preview · not in the deck yet</div>
+    <h2 class="display d-m">Enhanced tech slides.</h2>
+  </div>
+  <div class="map">
+    <div><span class="n">02</span><b>Architecture</b><span class="chip b">would replace 14</span></div>
+    <div><span class="n">03</span><b>Detector</b><span class="chip b">would replace 15</span></div>
+    <div><span class="n">04</span><b>Multi-camera fusion</b><span class="chip b">would replace 16</span></div>
+    <div><span class="n">05</span><b>Edge computing</b><span class="chip b">would replace 17</span></div>
+    <div><span class="n">06</span><b>Control &amp; safety</b><span class="chip g">new · replaces 19 Measurements</span></div>
+  </div>
+  <p class="rule">Each number says where it was measured: <span class="chip g">Pi</span> <span class="chip b">PC</span> <span class="chip a">Simulation</span></p>
+  <aside class="notes">Preview only. Measurements slide (19) is dropped: its numbers move to the slides they prove.</aside>
+</section>
+
+<section data-key="arch" class="s-x s-arch" data-section="Part III — Architecture" data-cam="net" data-dim>
+  <div class="frame">
+    <div class="eyebrow" data-in data-scramble>Part III · Architecture</div>
+    <h2 class="display d-m" data-in>What travels on <em>every link.</em></h2>
+  </div>
+  <div class="dia" data-in>
+    <svg viewBox="0 0 1640 610" class="wires">
+      <defs>
+        <marker id="ah-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5aa8ff" /></marker>
+        <marker id="ah-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ffb547" /></marker>
+        <marker id="ah-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3ee08f" /></marker>
+        <marker id="ah-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff5b4a" /></marker>
+      </defs>
+      <path class="w b" d="M230 125 H370" marker-end="url(#ah-b)" />
+      <path class="w b" d="M495 175 V275" marker-end="url(#ah-b)" />
+      <path class="w g" d="M620 330 H655 V250 H690" marker-end="url(#ah-g)" />
+      <path class="w g" d="M955 200 H1070" marker-end="url(#ah-g)" />
+      <path class="w a" d="M1070 250 H955" marker-end="url(#ah-a)" />
+      <path class="w a" d="M1185 85 V160" marker-end="url(#ah-a)" />
+      <path class="w g" d="M1300 210 H1410" marker-end="url(#ah-g)" />
+      <path class="w g" d="M1410 245 H1300" marker-end="url(#ah-g)" />
+      <path class="w r" d="M1240 280 V420 H1525 V500" marker-end="url(#ah-r)" />
+      <path class="w r" d="M820 320 V500" marker-end="url(#ah-r)" />
+      <path class="w r" d="M940 550 H1070" marker-end="url(#ah-r)" />
+    </svg>
+    <div class="pi"><span class="tag">Raspberry Pi 4 · edge</span></div>
+    <div class="nd cams" style="left:0;top:40px;width:230px;height:170px"><i class="ph-light ph-video-camera blue"></i><b>Cameras</b><small>multiple views of the pen</small></div>
+    <div class="nd" style="left:370px;top:75px;width:250px;height:100px"><i class="ph-light ph-eye blue"></i><b>Detector</b><small>YOLO11n + ByteTrack</small></div>
+    <div class="nd" style="left:370px;top:275px;width:250px;height:110px"><i class="ph-light ph-map-trifold blue"></i><b>Fusion</b><small>one floor map</small></div>
+    <div class="nd agent" style="left:690px;top:120px;width:265px;height:200px"><i class="ph-light ph-graph"></i><b>Agent</b><small>decision + why</small><ul class="lv"><li><span>L1</span>rules</li><li><span>L2</span>predictive</li><li><span>L3</span>behaviour · shadow</li></ul></div>
+    <div class="nd amber" style="left:1070px;top:0;width:230px;height:85px"><i class="ph-light ph-thermometer-simple"></i><b>Probes</b><small>T / RH</small></div>
+    <div class="nd" style="left:1070px;top:160px;width:230px;height:120px"><i class="ph-light ph-cpu"></i><b>ESP32</b><small>safety · hard limits</small></div>
+    <div class="nd" style="left:1410px;top:170px;width:230px;height:110px"><i class="ph-light ph-fan"></i><b>Fan</b><small>12 V, tachometer</small></div>
+    <div class="nd red" style="left:700px;top:500px;width:240px;height:100px"><i class="ph-light ph-cloud"></i><b>Firebase</b><small>push</small></div>
+    <div class="nd red" style="left:1070px;top:500px;width:230px;height:100px"><i class="ph-light ph-device-mobile"></i><b>Farmer app</b><small>alert + clip</small></div>
+    <div class="nd red" style="left:1410px;top:500px;width:230px;height:100px"><i class="ph-light ph-chat-text"></i><b>SMS</b><small>via a phone, offline</small></div>
+    <span class="lb b" style="left:236px;top:84px">frames · 5 Hz</span>
+    <span class="lb b" style="left:262px;top:208px">MQTT · 1 topic / camera</span>
+    <span class="lb g" style="left:962px;top:160px">fan target + why</span>
+    <span class="lb a" style="left:962px;top:262px">T / RH · every 10 s</span>
+    <span class="lb g" style="left:1312px;top:170px">PWM</span>
+    <span class="lb g" style="left:1312px;top:252px">tachometer</span>
+    <span class="lb r" style="left:1252px;top:300px">fan at 0 rpm → alarm in ~20 s</span>
+    <span class="lb r" style="left:1300px;top:432px">no ack in 120 s → SMS</span>
+    <span class="lb r" style="left:832px;top:380px">health events, alarms<br>+ 10 s clip</span>
+      </div>
+  <p class="weak"><span class="chip a">Not tested yet</span>Night: our cameras are daylight cameras; infrared comes with the pilot.</p>
+  <aside class="notes">PREVIEW (would replace 14). Left to right: the cameras send frames at 5 Hz to the detector on the Pi (YOLO11n + ByteTrack); boxes and track IDs go on one MQTT topic per camera (farm/{farm}/zone/{zone}/vision/cam/{camera}); fusion builds one floor map; the agent picks a fan target with a reason. The agent runs on the Pi, with its three levels: L1 rules (band for the chicks' age), L2 predictive (same rules, a few minutes ahead), L3 behaviour (the camera may shift the fan by one step, only if the temperature agrees; shadow mode today). The probes are read by the ESP32 (the safety controller, separate from the agent), which sends T / RH to the Pi every 10 s and drives the fan by PWM while reading its tachometer. The fan sends only tachometer pulses: the ESP32 sees 0 rpm and raises a critical alarm in about 20 s (to the app, through the Pi). If nobody acknowledges it in 120 s (30 s if the app is offline), the ESP32 itself sends SMS to 3 numbers, over Wi-Fi to a phone running an SMS gateway app: this path needs neither the Pi nor the internet. A bird that looks wrong becomes a health event with a 10 s clip, pushed through Firebase to the app.
+    Sources: docs/vision-contract.md (topics, 5 Hz tracking, 10 s reports, clips ≤ 10 s), docs/system-overview.md and docs/architecture.md (tachometer on the ESP32, SMS gateway, 120 s escalation), 25/34 failure scenarios (~20 s alarm).</aside>
+</section>
+
+<section data-key="edge" class="s-x s-edge2" data-section="Part III — Edge computing" data-cam="models">
+  <div class="frame">
+    <div class="eyebrow" data-in data-scramble>Part III · Edge computing · measured on the Pi</div>
+    <h2 class="display d-m" data-in style="font-size:64px">Lower the quality. <em>Same chicken, same ID.</em></h2>
+  </div>
+  <div class="tiles">
+    <div class="t" data-in><div class="img"><img src="media/quality/zoom_camera.png" alt="Bird in the camera's 1080p frame" /></div><div class="lbl">Camera · <b>217 px</b></div></div>
+    <div class="t" data-in><div class="img"><img src="media/quality/zoom_1080p_480.png" alt="Pi detector input 480 px" /></div><div class="lbl">480 px · <b>0.84</b></div></div>
+    <div class="t" data-in><div class="img"><img src="media/quality/zoom_1080p_320.png" alt="Pi detector input 320 px" /></div><div class="lbl">320 px · <b>0.80</b></div></div>
+    <div class="t" data-in><div class="img"><img src="media/quality/zoom_360p_320.png" alt="Pi detector input 320 px from the 360p stream" /></div><div class="lbl">360p + 320 px · <b>0.77</b></div></div>
+  </div>
+  <div class="side">
+    <div class="m" data-in><span class="chip g">Pi 4</span><span class="num">0.86 → 6.64 <small>fps</small></span><span class="k">Tracking, same bird, same ID</span></div>
+    <div class="m" data-in><span class="chip g">Pi 4</span><span class="num">3.98 <small>fps</small></span><span class="k">~225 birds per frame, 320 px</span></div>
+    <div class="m" data-in><span class="chip g">Pi 4</span><span class="num">1.35×</span><span class="k">faster than real time, full pipeline</span></div>
+  </div>
+  <div class="time" data-in>
+    <div class="cap"><span>Where the Pi's time goes · 320 px</span><span>Why we cut the input and use the 360p stream</span></div>
+    <div class="bar">
+      <span class="s inf" style="width:41%"><b>41 %</b> inference</span>
+      <span class="s trk" style="width:27%"><b>27 %</b> tracking</span>
+      <span class="s dec" style="width:26%"><b>26 %</b> decoding</span>
+      <span class="s oth" style="width:6%"></span>
+    </div>
+  </div>
+  <p class="weak"><span class="chip a">Weak point</span>Panting runs in 33 ms per bird on the Pi, but is at chance level on a camera it hasn't seen.</p>
+  <aside class="notes">PREVIEW (would replace 17). Tiles: the bird in the camera's frame, then what the Pi's detector receives (bird height 217 → 54 → 36 px), with the Pi's median confidence over the minute; one tracker ID in every run.
+    0.86 → 6.64 fps: Pi tracking speed over a 10-min run, 1080p stream at 480 px vs 360p substream at 320 px (results/pi_identity_cooled, results/pi_substream). 3.98 fps: detection + tracking benchmark, ~225 birds, 320 px, cooled Pi 4; 1.35×: full per-bird pipeline with panting on a 30-s 1080p clip (pi4_cooled_report.md). Time split: stage timing on the cooled Pi at 320 px, inference 41 %, tracking 27 %, decode 26 %, rest 6 %. Decoding is a quarter of the time, so a smaller stream (360p) helps as much as a smaller input.
+    Weak point: panting model twice as good as the first one on familiar cameras, at chance on a new one (31/34).</aside>
+</section>
+
+<section data-key="ctrl" class="s-x s-ctrl" data-section="Part III — Control & safety" data-cam="layers">
+  <div class="frame">
+    <div class="eyebrow" data-in data-scramble>Part III · Control &amp; safety</div>
+    <h2 class="display d-m" data-in style="font-size:62px">Three layers. <em>The bottom one never sleeps.</em></h2>
+  </div>
+  <div class="stack">
+    <div class="lay l3" data-in><span class="lv">L3</span><div><b>Behaviour</b><small>cameras · Pi</small></div><span class="chip b">Shadow mode</span></div>
+    <div class="lay l2" data-in><span class="lv">L2</span><div><b>Agent decides</b><small>T + RH band for the chicks' age · Pi</small></div><span class="chip g">Every decision has a why</span></div>
+    <div class="lay l1" data-in><span class="lv">L1</span><div><b>ESP32 enforces</b><small>hard limits in firmware · thermostat alone if the Pi dies</small></div><span class="chip g">Always on</span></div>
+  </div>
+  <div class="why" data-in>
+    <span class="small-mono">App · Why?</span>
+    <div class="bubble">Fan 60 % because 29.4 °C &gt; 28.0 °C, the step-up point (band 24–28 °C, age 21 d)</div>
+  </div>
+  <div class="crash" data-in>
+    <span class="chip a">Simulation</span>
+    <div class="num">20 / 20</div>
+    <b>Pi crash tests: fan never below minimum ventilation</b>
+    <div class="facts"><span>ESP32 in charge after <b>101–129 s</b></span><span>Farmer told in <b>91–124 s</b></span></div>
+  </div>
+  <p class="weak"><span class="chip a">Weak point</span>Crash tests run on a simulation of the firmware's reference code, not yet on the board.</p>
+  <aside class="notes">PREVIEW (new; would take the place of 19 Measurements). Bottom-up: L1, the ESP32, owns the hard limits (minimum ventilation, draught limit, step by step, cold lockout, heat emergency, no trusted probe) and keeps a thermostat if the Pi, the network and the AI are gone. L2, the agent on the Pi, keeps temperature and humidity in the band for the chicks' age and writes a reason for every change (example from the app). L3, behaviour from the cameras, runs in shadow mode: logged and compared, never moves the fan alone.
+    Crash tests: experiments/REPORT.md E5, 20 crash runs, ESP32 thermostat in charge after 101–129 s (median 113 s, command TTL 120 s), fan never below minimum ventilation, farmer told in 91–124 s. SIM of the firmware's reference code, not hardware.</aside>
+</section>
