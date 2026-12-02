@@ -1,0 +1,511 @@
+% =====================================================================
+%  Smart Poultry Guardian -- Phase 2 Technical Report (TSYP14 IAS Challenge)
+%  Team Chick-Eye -- 7-page version, airy layout
+%  Compile with pdfLaTeX (Overleaf default).
+%  Needs the folder "figures/" with architecture.png and phones.jpg.
+% =====================================================================
+\documentclass[10pt,a4paper]{article}
+
+% ---------- Fonts and encoding ----------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[scaled=0.95]{helvet}
+\usepackage{microtype}
+\usepackage{textcomp}
+\usepackage{amsmath}
+
+% ---------- Page layout ----------
+\usepackage[a4paper,top=2.1cm,bottom=2cm,left=2.1cm,right=2.1cm,headheight=13pt,headsep=10pt,footskip=22pt]{geometry}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\linespread{1.05}
+\raggedbottom
+\setlength{\textfloatsep}{12pt plus 3pt minus 2pt}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+
+% ---------- Colours (one accent, all body text stays black) ----------
+\usepackage[table]{xcolor}
+\definecolor{accent}{RGB}{0,105,75}      % dark green: headings, rules, our results
+\definecolor{base}{RGB}{214,140,40}      % orange: baselines in charts
+\definecolor{blueA}{RGB}{30,90,160}      % blue: second data series
+\definecolor{redA}{RGB}{180,40,40}
+\definecolor{tint}{RGB}{236,246,241}     % very light green: key-figures box
+
+% ---------- Graphics, tables, charts ----------
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multicol}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[most]{tcolorbox}
+
+\captionsetup{font=small,labelfont={bf,color=accent},labelsep=period,skip=5pt}
+\setlist{itemsep=2pt,parsep=0pt,leftmargin=1.2em,topsep=3pt}
+\renewcommand{\arraystretch}{1.3}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+
+% ---------- Section headings ----------
+\usepackage{titlesec}
+\titleformat{\section}{\sffamily\large\bfseries\color{accent}}{\thesection}{0.6em}{}[\vspace{-2pt}\color{accent}\titlerule]
+\titleformat{\subsection}{\sffamily\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+\titlespacing*{\subsection}{0pt}{9pt}{3pt}
+
+% ---------- Header and footer ----------
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\small Smart Poultry Guardian \,|\, Phase 2 Technical Report}
+\fancyhead[R]{\sffamily\small Team Chick-Eye \,|\, IEEE IAS TSYP14}
+\fancyfoot[C]{\sffamily\small \thepage\ / \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ---------- Links ----------
+\usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=blueA]{hyperref}
+
+% ---------- Helpers ----------
+\newcommand{\degC}{\,\textdegree C}
+\newcommand{\kpi}[2]{\begin{minipage}[t]{\linewidth}\centering{\sffamily\Large\bfseries\color{accent}#1}\\[2pt]{\footnotesize #2}\end{minipage}}
+
+% =====================================================================
+\begin{document}
+
+% ---------------------------- Title block ----------------------------
+\begin{center}
+{\sffamily\small\bfseries\color{accent} IEEE IAS \,\textbullet\, TSYP14 Technical Challenge \,\textbullet\, Phase 2: Technical Report and Proof of Concept}\\[8pt]
+{\sffamily\LARGE\bfseries Smart Poultry Guardian}\\[4pt]
+{\sffamily\normalsize A camera that reads the flock, a controller that acts on temperature and humidity,\\ and a safety layer that never depends on the AI}\\[8pt]
+{\small Team \textbf{Chick-Eye} \,\textbullet\, Field partner: broiler farm, Zaghouan (Tunisia) \,\textbullet\, 1 December 2026\\[1pt]
+\url{https://github.com/Ahmed-Mnasri1/IAS_TSYP14}}
+\end{center}
+
+\vspace{4pt}
+\begin{tcolorbox}[colback=tint,colframe=accent,boxrule=0.6pt,arc=2pt,left=6pt,right=6pt,top=6pt,bottom=6pt]
+\begin{tabularx}{\linewidth}{@{}CCC@{}}
+\kpi{0.97}{mAP50 bird detection on a poultry house never seen in training} &
+\kpi{3.98 fps}{detection and tracking of $\sim$225 birds on a Raspberry Pi 4, no accelerator} &
+\kpi{28$\times$}{fewer false alerts than a fixed rule when flagging an abnormal bird} \\[12pt]
+\kpi{0.51}{macro AP on 10 bird behaviours (chance $\approx$ 0.10), 30 ms per bird on the Pi} &
+\kpi{20 / 20}{Pi crash tests: the ESP32 takes over, fan never below minimum} &
+\kpi{$-$36\,\%}{fan energy against an on/off thermostat at equal comfort} \\
+\end{tabularx}
+\end{tcolorbox}
+\vspace{2pt}
+
+\textbf{Summary.} A broiler house is regulated on one air-temperature probe, while the birds, which show stress first, are checked by hand a few times a day. Smart Poultry Guardian closes this loop. Edge vision on a Raspberry Pi~4 measures how the flock and each bird behave. A decision agent combines this with temperature and humidity and selects a ventilation stage. An independent ESP32 applies it within hard limits, and a bilingual mobile app explains every decision to the farmer. Results are measured on held-out farm video and on our own hardware; control and safety results come from our real control code running in a fault-injecting simulator.
+
+% =====================================================================
+\section{Industrial problem and the bottlenecks to remove}
+
+Climate is the first driver of broiler growth and survival. During the 2026 heat waves, Tunisia lost about 13\,\% of its national poultry output, and 78\,\% of its farms raise fewer than 10{,}000 birds per cycle~\cite{news}. Our first target is the small-to-medium commercial farm of 1{,}000--5{,}000 birds: too many birds to watch one by one, and no smart monitoring installed. On our partner farm, a thermostat switches the equipment on a single air temperature, and the farmer walks the house 2--4 times a day, never at night~\cite{interview}. The AS-IS process, mapped in our Phase 1 poster, has four bottlenecks:
+
+\begin{itemize}
+\item \textbf{B1, blind controller:} the thermostat never sees panting, huddling or a bird that is down.
+\item \textbf{B2, humidity ignored:} at the same air temperature, birds feel about $+8$\degC{} more at 85\,\% RH than at 40\,\% RH.
+\item \textbf{B3, human-only watch:} stress is seen 2--6 hours after it starts.
+\item \textbf{B4, no check:} a correction is never verified, and a stopped fan is found late.
+\end{itemize}
+
+% =====================================================================
+\section{State of the art and choice of solution}
+
+Heat-stressed broilers pant and move to the walls; cold birds huddle~\cite{lara}. Our review of 82 YOLO-based poultry studies and 20 open datasets shows that research detects these signs, but stops at a label~\cite{studies}. Commercial controllers act on air temperature only, and camera products do not drive the climate~\cite{vendors}. The closest patent sets air outlets from bird posture, without humidity or verification~\cite{patent}. The design follows EU Directives 2007/43/EC and 98/58/EC~\cite{eu}, the WOAH welfare indicators~\cite{woah} and ISA-18.2 alarm management~\cite{isa}.
+
+We compared three solutions: \textbf{A}, a smarter thermostat (still blind to the birds); \textbf{B}, camera alerts only (the farmer still acts by hand); and \textbf{C}, a closed loop in which the camera, cross-checked with temperature and humidity, requests a bounded ventilation change and then verifies that the birds recovered.
+
+\begin{table}[!htb]
+\centering\small
+\caption{Weighted comparison (scores 1--5). C ranks first even when any single weight is tripled.}
+\label{tab:compare}
+\begin{tabularx}{0.75\linewidth}{@{}Ycccc@{}}
+\toprule
+\textbf{Criterion} & \textbf{Weight} & \textbf{A} & \textbf{B} & \textbf{C} \\
+\midrule
+Sees bird stress (B1, B3) & 30\,\% & 1 & 4 & 5 \\
+Corrects T and RH itself (B2, B4) & 20\,\% & 4 & 2 & 5 \\
+Safety and reliability & 20\,\% & 4 & 4 & 3 \\
+Cost for a small farm & 15\,\% & 4 & 3 & 3 \\
+Feasible by December 2026 & 15\,\% & 5 & 4 & 3 \\
+\midrule
+\textbf{Weighted score / 5} & & 3.25 & 3.45 & \textbf{\color{accent}4.00} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The weak point of C is safety, so C is built on top of A: a plain thermostat on an independent controller always runs, and the AI can only \emph{request} a change.
+
+% =====================================================================
+\section{TO-BE architecture}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{figures/architecture.png}
+\caption{TO-BE architecture and the data on every link. The Raspberry Pi~4 runs vision and the decision agent; the ESP32 owns the fan and the probes; alerts reach the farmer through the app, or by SMS when nobody answers within 120\,s.}
+\label{fig:arch}
+\end{figure}
+
+The AI decides, but \textbf{one independent board owns safety}:
+
+\begin{itemize}
+\item \textbf{ESP32 guardian (hard limits).} The only device wired to the fan. It clamps every request to the flock's age curve, never lets the fan go below minimum ventilation, and runs its own thermostat if the Pi is silent for 120\,s. Its firmware matches a Python reference on more than 220{,}000 simulated control steps.
+\item \textbf{Raspberry Pi edge.} Detection, tracking, multi-camera fusion, the decision agent and the alarm manager. Services exchange checked JSON messages over an authenticated MQTT broker, so any of them can restart alone.
+\item \textbf{Decision agent, three levels.} \emph{L1, rules} (default): fan stage from the felt temperature. \emph{L2, predictive}: acts on the temperature expected a few minutes ahead. \emph{L3, behaviour}: the camera may change the request by at most one stage, never on behaviour alone; it runs in shadow mode until validated on a farm.
+\end{itemize}
+
+The agent regulates the \textbf{felt temperature}, air temperature corrected for humidity, against the comfort band for the flock's age. Every decision carries a one-sentence reason shown in the app, for example: \emph{``Fan 60\,\% because 29.4\degC{} is above the step-up point of 28.0\degC{} (age 21 days).''}
+
+Table~\ref{tab:tobe} shows how the TO-BE process removes each bottleneck of the AS-IS process, and where the evidence is in this report.
+
+\begin{table}[!htb]
+\centering\small
+\caption{From AS-IS to TO-BE: each bottleneck, its remedy and the evidence.}
+\label{tab:tobe}
+\begin{tabularx}{\linewidth}{@{}p{3.1cm}YY@{}}
+\toprule
+\textbf{AS-IS bottleneck} & \textbf{TO-BE remedy} & \textbf{Evidence} \\
+\midrule
+B1 \; Blind controller & The camera measures huddling, spreading, activity and each bird's behaviour every second & 0.97 mAP50 on an unseen house; per-bird models at 30--33\,ms per bird on the Pi (Section~\ref{sec:vision}) \\
+B2 \; Humidity ignored & The agent regulates the felt temperature, not the air reading & A thermostat under-ventilates on 22.6\,\% of the temperature--humidity range \\
+B3 \; Human-only watch & Watch 24 hours a day; alert with picture and clip; SMS if nobody answers & Farmer warned in 25\,s instead of 2--6 hours (Section~\ref{sec:valid}) \\
+B4 \; No check & Every decision has a reason; the camera verifies that the flock recovers & Reason shown in the app; event log for every alert (Section~\ref{sec:app}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================================
+\section{Vision and AI models}
+\label{sec:vision}
+
+Every model was trained on public farm datasets~\cite{data} split \emph{by whole video}, so that test footage is never seen in training.
+
+\subsection{Bird detector: from baseline to a model that generalises}
+
+\begin{table}[!htb]
+\centering\small
+\caption{Detector baselines and the deployed model, on held-out data.}
+\label{tab:yolo}
+\begin{tabularx}{\linewidth}{@{}p{5.2cm}Yp{3.4cm}@{}}
+\toprule
+\textbf{Model} & \textbf{Result} & \textbf{Lesson} \\
+\midrule
+YOLO11n, general (COCO) weights & 0.1\,\% of birds detected & Fine-tuning is required \\
+YOLO11n, one dataset (PIO) & mAP50 0.95 on PIO, 0.38 on angled cameras & Does not generalise \\
+YOLO11s, one dataset (larger model) & Angled cameras still fail & Size is not the fix \\
+\textbf{YOLO11n, three datasets (ours)} & \textbf{mAP50 0.97 on an unseen house}, 0.97 on angled cameras & \textbf{Data diversity is the fix} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The key improvement came from the data, not the model size: retraining the small YOLO11n (5.3\,MB) on three datasets from three countries fixed angled cameras without losing accuracy elsewhere (Fig.~\ref{fig:charts1}a). Better detection also gave stable identities: on an overhead pen, each bird kept its ID for the full 3 minutes instead of 7 seconds. With four cameras, fusion merges duplicate detections into one floor map of the house (94\,\% precision, 7\,cm position error).
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.72\linewidth]{figures/detect.jpg}
+\caption{Our detector on a flock it never saw during training: every box is a bird. The share of birds in each zone feeds the huddling and spreading indices.}
+\label{fig:detect}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\begin{minipage}[t]{0.49\linewidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar, bar width=8pt, width=\linewidth, height=5cm,
+  ymin=0, ymax=1.15, ytick={0,0.25,0.5,0.75,1},
+  ylabel={mAP50}, ylabel style={font=\small},
+  symbolic x coords={A,B,C,D}, xtick=data,
+  xticklabels={{PIO\\(seen type)}, {ChickenDet\\(unseen house)}, {Big Broiler\\(overhead)}, {Big Broiler\\(angled)}},
+  xticklabel style={align=center,font=\scriptsize},
+  yticklabel style={font=\scriptsize},
+  nodes near coords, nodes near coords style={font=\tiny,rotate=90,anchor=west},
+  every node near coord/.append style={/pgf/number format/fixed,/pgf/number format/precision=2},
+  legend style={font=\scriptsize,at={(0.5,1.03)},anchor=south,legend columns=2,draw=none},
+  enlarge x limits=0.18, axis line style={black}, tick style={black}
+]
+\addplot[fill=base,draw=base] coordinates {(A,0.950) (B,0.963) (C,0.703) (D,0.378)};
+\addplot[fill=accent,draw=accent] coordinates {(A,0.948) (B,0.970) (C,0.795) (D,0.974)};
+\legend{One dataset, Three datasets (ours)}
+\end{axis}
+\end{tikzpicture}
+\par\small (a) Detector accuracy on held-out data.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar, bar width=10pt, width=\linewidth, height=5cm,
+  ymin=0, ymax=4.8, ylabel={frames per second}, ylabel style={font=\small},
+  symbolic x coords={640,480,320}, xtick=data,
+  xticklabels={640 px, 480 px, 320 px},
+  xticklabel style={font=\scriptsize}, yticklabel style={font=\scriptsize},
+  nodes near coords, nodes near coords style={font=\tiny},
+  every node near coord/.append style={/pgf/number format/fixed,/pgf/number format/precision=2},
+  legend style={font=\scriptsize,at={(0.5,1.03)},anchor=south,legend columns=2,draw=none},
+  enlarge x limits=0.25, axis line style={black}, tick style={black}
+]
+\addplot[fill=base,draw=base] coordinates {(640,1.12) (480,1.47) (320,2.02)};
+\addplot[fill=accent,draw=accent] coordinates {(640,1.86) (480,2.74) (320,3.98)};
+\legend{Fanless, With heatsinks and fan}
+\end{axis}
+\end{tikzpicture}
+\par\small (b) Detection and tracking on the Raspberry Pi 4.
+\end{minipage}
+\caption{(a) Retraining on three datasets lifts angled cameras from 0.38 to 0.97 (on camera set-ups also seen in training; the fully unseen test is the ChickenDet house, 0.97). (b) On a dense house ($\sim$225 birds per frame), the Pi reaches up to 3.98 frames per second; the flock indices need only one.}
+\label{fig:charts1}
+\end{figure}
+
+\subsection{Behaviour of each bird, and knowledge distillation}
+
+For each tracked bird, the model reads 8 images over 0.84\,s and recognises 10 behaviours, including \emph{panting} (heat stress), \emph{feather pecking} (injury risk) and \emph{dust bathing} (a sign of good welfare).
+
+A large model is accurate but too slow for the Pi, so we used \textbf{knowledge distillation}~\cite{tools}: a small student (MobileNetV3-small) learns from a large teacher (EfficientNet-B0) by imitating its soft predictions as well as the human labels:
+\begin{equation}
+\mathcal{L} = (1-\alpha)\,\mathrm{CE}(y, z_s) + \alpha\, T^{2}\, \mathrm{KL}\!\left(\mathrm{softmax}(z_t/T)\,\|\,\mathrm{softmax}(z_s/T)\right), \qquad T=2,\ \alpha=0.5,
+\end{equation}
+where $z_t$ and $z_s$ are the teacher and student outputs and $y$ is the human label. The student turned out \textbf{smaller and better} than its teacher (Table~\ref{tab:distill}). The same recipe gives our dedicated panting model (33\,ms per bird on the Pi), which raises a flag after three positive seconds in a row. It works on known cameras but not yet on a new one, so panting stays out of the control loop until it is fine-tuned on pilot footage.
+
+\begin{table}[!htb]
+\centering\small
+\caption{Teacher against distilled student, on 8{,}192 test windows from 7 unseen videos.}
+\label{tab:distill}
+\begin{tabularx}{0.85\linewidth}{@{}Ycc@{}}
+\toprule
+ & \textbf{Teacher} & \textbf{Student (deployed)} \\
+\midrule
+Macro AP, 10 behaviours (chance $\approx$ 0.10) & 0.498 & \textbf{0.514} \\
+Runs on the Raspberry Pi 4 & no & \textbf{yes, 30 ms per bird} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[!htb]
+\centering
+\begin{minipage}[t]{0.49\linewidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  xbar, bar width=3.8pt, width=\linewidth, height=6cm,
+  xmin=0, xmax=1, xlabel={Average precision}, xlabel style={font=\small},
+  symbolic y coords={pant,other,peck,preen,forage,rest,dust,walk,drink,eat},
+  ytick=data, yticklabels={pant,other,feather pecking,preen,forage,rest,dust bathing,walk,drink,eat},
+  yticklabel style={font=\scriptsize}, xticklabel style={font=\scriptsize},
+  legend style={font=\scriptsize,at={(0.98,0.02)},anchor=south east,draw=none,fill=white},
+  enlarge y limits=0.06, axis line style={black}, tick style={black}
+]
+\addplot[fill=accent,draw=accent] coordinates {(0.10,pant) (0.27,other) (0.32,peck) (0.46,preen) (0.48,forage) (0.54,rest) (0.62,dust) (0.69,walk) (0.83,drink) (0.84,eat)};
+\addplot[fill=base,draw=base] coordinates {(0.017,pant) (0.042,other) (0.021,peck) (0.12,preen) (0.15,forage) (0.24,rest) (0.009,dust) (0.10,walk) (0.13,drink) (0.17,eat)};
+\legend{Our model, Chance}
+\end{axis}
+\end{tikzpicture}
+\par\small (a) Accuracy per behaviour on unseen videos.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar, bar width=4.5pt, width=\linewidth, height=6cm,
+  ymin=0, ymax=42, ylabel={\% of the flock's time}, ylabel style={font=\small},
+  symbolic x coords={eat,drink,rest,walk,preen,forage,pant,peck,other}, xtick=data,
+  xticklabel style={font=\scriptsize,rotate=45,anchor=north east}, yticklabel style={font=\scriptsize},
+  legend style={font=\scriptsize,at={(0.02,0.98)},anchor=north west,draw=none,fill=white},
+  enlarge x limits=0.07, axis line style={black}, tick style={black}
+]
+\addplot[fill=accent,draw=accent] coordinates {(eat,5.2) (drink,1.1) (rest,27.4) (walk,4.8) (preen,1.1) (forage,22.3) (pant,36.9) (peck,0.1) (other,1.1)};
+\addplot[fill=blueA,draw=blueA] coordinates {(eat,4.5) (drink,0.9) (rest,29.8) (walk,3.3) (preen,1.1) (forage,24.7) (pant,34.4) (peck,0.1) (other,1.3)};
+\legend{Raspberry Pi, Human labels}
+\end{axis}
+\end{tikzpicture}
+\par\small (b) Flock time budget, 10-minute live run on the Pi.
+\end{minipage}
+\caption{(a) Eating and drinking reach AP 0.84; dust bathing is found at 71 times chance. (b) Running live on the Pi, the flock's time budget matches the human labels within 2.5 points for every behaviour (this checks the live chain; accuracy is measured in (a)).}
+\label{fig:behaviour}
+\end{figure}
+
+\subsection{Abnormal-bird detection: a digital twin of each bird}
+
+Besides climate control, the camera flags \textbf{a single chicken that behaves differently} from its flock-mates and sends its picture and a 10-second clip to the farmer, who decides whether it is ill. A fixed rule does not work: ``still for 30 seconds'' flags 64\,\% of healthy birds on a real farm, because broilers rest most of the time.
+
+Our twin compares each bird with \textbf{its own flock at the same moment}: how much less it moves than the birds around it (ignored when the whole flock rests), how far it stays from the others, and how its posture differs. An alert is raised only when the difference persists, at most once per bird per hour; the system never names a disease, and the farmer confirms or rejects every alert.
+
+\begin{table}[!htb]
+\centering\small
+\caption{Abnormal-bird detection on a flock calibrated on real broiler tracks.}
+\label{tab:twin}
+\begin{tabularx}{0.85\linewidth}{@{}Ycc@{}}
+\toprule
+ & \textbf{Fixed rule} & \textbf{Our twin} \\
+\midrule
+False alerts per 100 bird-hours & 94.0 & \textbf{3.4} (28$\times$ fewer) \\
+Isolated birds found & -- & \textbf{90\,\%} \\
+Birds with abnormal posture found & -- & \textbf{100\,\%} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Flock management}
+
+The same camera turns every second of video into indicators the farmer and the agent can use:
+\begin{itemize}
+\item \textbf{Thermal comfort:} huddling (cold), birds at the walls and activity, which drive the ventilation and confirm that the flock recovers after each correction.
+\item \textbf{Time budget:} the share of time the flock spends eating, drinking, resting or panting.
+\item \textbf{Welfare alerts per bird:} repeated feather pecking, sustained panting, or a bird resting far more than its flock-mates.
+\item \textbf{One count for the house}, merged across cameras.
+\end{itemize}
+
+% =====================================================================
+\section{Running on the edge: the Raspberry Pi 4}
+
+Everything runs on a Raspberry Pi~4 CPU with a small fan, without any AI accelerator.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[x=0.062cm]
+  \fill[accent!85]   (0,0)   rectangle (64,0.55);
+  \fill[blueA!85]    (64,0)  rectangle (164,0.55);
+  \fill[base!90]     (164,0) rectangle (230,0.55);
+  \fill[redA!70]     (230,0) rectangle (242,0.55);
+  \node[white,font=\scriptsize\bfseries] at (32,0.275)  {decode 64 ms};
+  \node[white,font=\scriptsize\bfseries] at (114,0.275) {inference 100 ms};
+  \node[white,font=\scriptsize\bfseries] at (197,0.275) {tracking 66 ms};
+  \node[font=\scriptsize,anchor=west] at (242,0.275) {other};
+  \draw[black] (0,-0.08) -- (242,-0.08);
+  \foreach \x in {0,50,100,150,200,242} {\draw[black] (\x,-0.08) -- (\x,-0.15); \node[font=\scriptsize,below] at (\x,-0.13) {\x};}
+  \node[font=\scriptsize,anchor=north] at (121,-0.48) {milliseconds per frame (320 px input, $\sim$225 birds)};
+\end{tikzpicture}
+\caption{Where the Pi's time goes. Inference is only 41\,\% of each frame, so the Pi reads the camera's smaller stream to cut decoding time (Fig.~\ref{fig:strip}).}
+\label{fig:stages}
+\end{figure}
+
+\begin{table}[!htb]
+\centering\small
+\caption{Measured on the Raspberry Pi 4.}
+\label{tab:pi}
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+\textbf{Test} & \textbf{Result} \\
+\midrule
+Detection and tracking, dense house & up to \textbf{3.98 frames per second}; peak 53\degC, never slowed by heat \\
+Per-bird models & behaviour \textbf{30 ms}, panting 33\,ms per bird; 10 birds in 0.32\,s \\
+Full pipeline, live camera stream & 10 birds analysed every second for 10 minutes, no interruption \\
+Reliability & \textbf{8.9 hours unattended} without a crash; camera and power cuts recovered automatically \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.82\linewidth]{figures/strip.jpg}
+\caption{The same bird at the same moment, boxed by the Pi at four image qualities, from the full stream (left) to the small stream at 320\,px (right). The bird shrinks from 217 to 36 pixels, yet keeps the same ID for the whole minute and loses only 0.07 in confidence, for 8 times more updates.}
+\label{fig:strip}
+\end{figure}
+
+% =====================================================================
+\section{Farmer mobile app}
+\label{sec:app}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.88\linewidth]{figures/phones.jpg}
+\caption{The farmer app, in English and Arabic: an alert to acknowledge and confirm, the live felt temperature against the age band, the reason behind the fan speed, and manual control.}
+\label{fig:app}
+\end{figure}
+
+The Pi sends its data to a cloud database (Firebase), which feeds the app in real time and pushes alerts to the phone. Commands from the phone travel back to the ESP32, which applies them within its safety limits and reports the speed it actually applied. The app shows live conditions, the camera view with every bird boxed, alerts with a clip, \textbf{history charts} of temperature, humidity, fan and behaviour over 6 hours to 7 days, manual control and a read-aloud assistant. If the internet or the Pi is down, the farmer is still reached by SMS.
+
+% =====================================================================
+\section{Validation and proof of concept}
+\label{sec:valid}
+
+\begin{table}[!htb]
+\centering\small
+\caption{Safety and control under injected faults, running our real control code in a simulated house.}
+\label{tab:safety}
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+\textbf{Scenario} & \textbf{Result} \\
+\midrule
+Fan motor stops & Alarm in 20\,s, phone notified in 25\,s, SMS at 140\,s (today: 2--6 hours) \\
+Raspberry Pi crashes & ESP32 in charge after 101--129\,s, farmer told in 91--124\,s; \textbf{fan never below minimum in 20 of 20 runs} \\
+Agent against thermostat & Time in the comfort band never worse in 14 scenarios, up to $+10.8$ points in heat \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+About \textbf{770 automated tests} cover vision, edge, firmware, app and cloud. The \textbf{bench prototype} (ESP32, temperature and humidity probe, 12\,V fan, Raspberry Pi, camera above a model pen, Android app) runs the full TO-BE loop live, with 3D-printed chicks:
+\begin{itemize}
+\item \textbf{The chicks gather in the centre} (huddling, a cold sign): the fan slows to the minimum of 20\,\%, never lower, within about 15\,s, and the app shows the new speed.
+\item \textbf{One chick stays apart and still:} the system does not act on the climate; it flags that bird in the farmer's app.
+\item \textbf{The internet is cut:} the alert still reaches the farmer, by SMS.
+\end{itemize}
+
+% =====================================================================
+\section{Impact assessment}
+
+\begin{table}[!htb]
+\centering\small
+\caption{Impact for a reference house of 10{,}000 broilers (estimates and simulation). The bench prototype itself costs about 810 TND in parts.}
+\label{tab:impact}
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+\textbf{Dimension} & \textbf{Value} \\
+\midrule
+Technical & Farmer warned in seconds instead of hours; watch 24 hours a day; safe without Pi, internet or mains \\
+Economic & Kit $\approx$ 2{,}300 TND; up to 4{,}400 TND per year in birds saved~\cite{daniel}; payback $\approx$ 6 months \\
+Energy & $-$36\,\% fan energy: 8{,}700 kWh and 3{,}000--4{,}100 TND saved per year \\
+Environmental & 4.1 t of CO$_2$ avoided per year; $\approx$ 410 birds and 1.1 t of feed not wasted \\
+Welfare & Welfare signs watched continuously; alerts in Arabic; no night rounds \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================================
+\section{The three focus areas, and next steps}
+
+\begin{table}[!htb]
+\centering\small
+\caption{How Smart Poultry Guardian answers the three focus areas of the challenge.}
+\label{tab:focus}
+\begin{tabularx}{\linewidth}{@{}p{2.9cm}YY@{}}
+\toprule
+\textbf{Focus area} & \textbf{What the project brings} & \textbf{Evidence} \\
+\midrule
+Resilient & An independent safety controller, a backup thermostat, SMS without internet, self-recovering services & ESP32 in charge within 129\,s, 20 of 20 runs safe; 8.9 hours unattended on the Pi \\
+Efficient and sustainable & Variable-speed ventilation on felt temperature; fewer birds lost & $-$36\,\% fan energy; 4.1\,t of CO$_2$ avoided per house per year \\
+Digitalised & Edge AI on a low-cost board, explained decisions, a cloud history and a bilingual app & Detection, tracking, behaviour and panting models running on the Pi; about 770 automated tests \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Next steps.} The models were validated on public farm video; the next step is the farm itself. In Phase~3, the camera will be installed at our partner farm in Zaghouan, the behaviour models will be fine-tuned with a few labelled videos from that camera (three videos were enough to restore accuracy on a new camera in our tests), and a 10-day trial with and without the agent will measure mortality, comfort, energy and false alarms. A Raspberry Pi~5 with a Hailo AI accelerator will track every bird in real time, and infrared cameras with 24-hour runs will extend monitoring to the night.
+
+% =====================================================================
+\renewcommand{\refname}{\sffamily\large\bfseries\color{accent} References}
+\begin{multicols}{2}
+\footnotesize
+\begin{thebibliography}{99}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\bibitem{news} I. Nouira, \emph{Business News}, 25 Aug. 2026; W. Belhaj, \emph{Webdo}, 8 Sep. 2026.
+\bibitem{interview} Interview, partner broiler farm, Zaghouan, Oct. 2026.
+\bibitem{lara} L. J. Lara, M. H. Rostagno, \emph{Animals}, vol. 3, pp. 356--369, 2013.
+\bibitem{studies} Y. Ma et al., \emph{Animals} 15, 2025; T. Ehsan et al., arXiv:2401.12176; Y. Guo et al., \emph{J. Agric. Eng.} 57(3), 2026.
+\bibitem{vendors} Big Dutchman, Vento III; Fancom, eYeNamic: product documentation.
+\bibitem{patent} US 11,744,223 B2, Zhejiang University, 2023.
+\bibitem{eu} Council Directives 2007/43/EC and 98/58/EC.
+\bibitem{woah} WOAH, \emph{Terrestrial Animal Health Code}, ch. 7.10.
+\bibitem{isa} ANSI/ISA-18.2; IEC 62682, alarm management.
+\bibitem{data} PIO, \emph{Sci. Data}, 2026; ChickenDet, Zenodo 20672799; Big Broiler, imec / Ghent Univ.
+\bibitem{tools} G. Hinton et al., ``Distilling the knowledge in a neural network,'' 2015.
+\bibitem{daniel} K. F. Daniel et al., \emph{Animals}, vol. 14, 3430, 2024.
+\end{thebibliography}
+\end{multicols}
+
+\end{document}
