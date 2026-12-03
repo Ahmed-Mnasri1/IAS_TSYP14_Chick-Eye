@@ -167,8 +167,12 @@ class EventManager:
         if ev["alerted_at"] is None:
             ev["alerted_at"] = iso(now)
             self._touch(ev, now)
+        what = ev["type"].replace("_", " ")
+        if ev["type"] == "health_alert":     # say what the camera saw: "chick flipped", "flock huddling"
+            seen = (ev.get("observed") or {}).get("alert_type")
+            what = {"huddling": "flock huddling"}.get(seen, f"chick {seen}" if seen else what)
         title = {"alert": "", "escalation": "NOT RECOVERED: "}.get(kind, "") + \
-            f"Zone {ev['zone']} {ev['priority'].upper()}: {ev['type'].replace('_', ' ')}"
+            f"Zone {ev['zone']} {ev['priority'].upper()}: {what}"
         self._emit_push(ev["zone"], now, kind=kind, event_ids=[ev["id"]], priority=ev["priority"],
                         title=title, body=ev["diagnosis"]["text"], types=[ev["type"]])
 

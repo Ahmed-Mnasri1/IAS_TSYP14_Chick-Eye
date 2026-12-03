@@ -250,3 +250,23 @@ def test_no_huddle_push_outside_the_demo():
     box.broker.client("bridge").subscribe(box.t.notify, lambda _t, m: notes.append(m))
     box.run(400, huddled=True)
     assert not [n for n in notes if "huddling" in n.get("body", "")]
+
+
+def test_a_flipped_chick_is_pushed_at_once_and_the_title_says_so(demo_cfg):
+    box = Box(demo_cfg)
+    notes = []
+    box.broker.client("bridge").subscribe(box.t.notify, lambda _t, m: notes.append(m))
+    box.run(6, huddled=False)
+    msg = vision(box.now + 0.3, huddled=False)
+    msg["health_alerts"] = [{"track_id": 3, "bird_box": [610, 330, 60, 60], "type": "flipped", "confidence": 0.97,
+                             "clip_url": None, "snapshot_url": None}]
+    box.rt._handle(box.t.vision(1), msg, box.now + 0.3)          # no step(): the push is already out
+    assert len(notes) == 1 and notes[0]["title"].endswith("chick flipped")
+
+
+def test_the_huddle_push_title_says_flock_huddling(demo_cfg):
+    box = Box(demo_cfg)
+    notes = []
+    box.broker.client("bridge").subscribe(box.t.notify, lambda _t, m: notes.append(m))
+    box.run(30, huddled=True)
+    assert notes and notes[0]["title"].endswith("flock huddling")

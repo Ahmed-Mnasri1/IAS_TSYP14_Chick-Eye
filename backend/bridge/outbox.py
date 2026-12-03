@@ -57,11 +57,12 @@ class Outbox:
                 self.dropped_full += cur.rowcount
 
     def flush(self, deliver: Deliver) -> int:
-        """Deliver oldest first. Raises CloudUnavailable after a transient failure."""
+        """Deliver pushes first, then the rest oldest first: a push never waits behind a photo and clip
+        upload or a backlog after an outage. Raises CloudUnavailable after a transient failure."""
         sent = 0
         while True:
             with self._lock:
-                row = self._db.execute("SELECT id, kind, path, doc, created FROM outbox ORDER BY id LIMIT 1").fetchone()
+                row = self._db.execute("SELECT id, kind, path, doc, created FROM outbox ORDER BY kind = 'fcm' DESC, id LIMIT 1").fetchone()
             if row is None:
                 return sent
             rid, kind, path, doc, created = row

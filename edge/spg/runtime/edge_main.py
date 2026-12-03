@@ -127,6 +127,8 @@ class EdgeRuntime:
                              key=f"track{ha.get('track_id')}",
                              media={"clip_url": ha.get("clip_url"),
                                     "snapshot_url": ha.get("snapshot_url")})
+        if msg.get("health_alerts"):
+            self._flush_events(now)       # the push leaves now, not at the next loop
 
     def _on_feedback(self, fb: dict, now: float) -> None:
         ev = self.em.feedback(fb["event_id"], fb["action"], fb.get("user", "farmer"), now, fb.get("comment"))

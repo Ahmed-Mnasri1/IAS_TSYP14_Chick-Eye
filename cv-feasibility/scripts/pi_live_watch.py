@@ -405,7 +405,8 @@ def main() -> None:
                 dets.append({"box": [x1, y1, x2 - x1, y2 - y1], "conf": c,
                              "track_id": int(tid) if tid is not None else None})
 
-        if mqtt_client is not None and now >= next_publish:
+        # an alert does not wait for the next report: it leaves with the next frame (~0.2 s)
+        if mqtt_client is not None and (now >= next_publish or pending_alerts):
             gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
             quality = image_quality(previous_gray, gray)
             previous_gray = gray

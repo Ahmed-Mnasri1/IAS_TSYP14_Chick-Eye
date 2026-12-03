@@ -433,3 +433,14 @@ def test_tomorrows_weather_is_mirrored_and_pushed():
     assert doc["advisories"] == ["cold"] and doc["t_min_c"] == 9.0 and "received_at" in doc
     tokens, title, body, data = rig.fcm.sent[-1]
     assert title == "Weather warning for tomorrow" and data["kind"] == "weather" and data["event_ids"] == ""
+
+
+def test_a_push_never_waits_behind_photos_or_a_backlog():
+    box = Outbox()
+    box.put("set", "farms/f/zones/1/camera/media/ev-1", {"frame_b64": "x" * 1000}, 1.0)
+    for i in range(50):                                   # a backlog after an internet cut
+        box.put("set", f"farms/f/zones/1/readings/{i}", {"i": i}, 2.0 + i)
+    box.put("fcm", "", {"event_ids": ["ev-2"]}, 60.0)
+    order = []
+    box.flush(lambda kind, path, doc, created: order.append(kind))
+    assert order[0] == "fcm" and order.count("fcm") == 1 and len(order) == 52
