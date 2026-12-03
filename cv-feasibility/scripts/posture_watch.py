@@ -67,7 +67,14 @@ class PostureWatch:
     # short side x1.48-1.78), unlike any standing print (>= 1.55, facing or side-on). That is "fallen"
     # wherever it lies, in the flock or touching another figure. (max elongation, min short ratio)
     flip_compact: tuple[float, float] | None = None
+    # Pose classifier (pose_classifier.py): when set, a detection's "_flip_p" (its smoothed probability of
+    # lying on its back) is the only odd-shape signal. Every pose on the base, side-on or turned, is
+    # normal; the shape, tilt and isolation rules above are off. Flagged at or above this probability.
+    flip_p_threshold: float | None = None
+    rearm_s: float = 5.0                                 # pose classifier: normal this long before a new alert
     flagged: dict = field(default_factory=dict)          # key -> alert, sustained now (for drawing)
+    _episode_sent: set = field(default_factory=set)      # keys whose current flip was already sent
+    _normal_since: dict = field(default_factory=dict)
     _iso_since: dict = field(default_factory=dict)
     _odd_since: dict = field(default_factory=dict)       # key -> first time seen odd
     _tracks: dict = field(default_factory=dict)          # track id -> _Track
@@ -167,7 +174,37 @@ class PostureWatch:
         x, y, w, h = d["box"]
         return f"p{int((x + w / 2) // 80)}_{int((y + h / 2) // 80)}"
 
+    def _flipped_by_model(self, dets: list[dict], now: float) -> list[dict]:
+        """The pose classifier's verdict, held `combo_sustain_s`: on its back = "fallen", wherever it is.
+        One alert per episode: a chicken that stays flipped is not re-sent every `cooldown_s`; it can
+        alert again once it has looked normal for `rearm_s` (stood back up, then flipped again)."""
+        out, odd_now = [], set()
+        for d in dets:
+            p = d.get("_flip_p")
+            if p is None or p < self.flip_p_threshold:
+                continue
+            k = self._key(d)
+            odd_now.add(k)
+            self._normal_since.pop(k, None)
+            since = self._odd_since.setdefault(k, now)
+            if now - since >= self.combo_sustain_s:
+                a = self._alert(d, "flipped", round(min(0.99, p), 2), {"flip_p": round(p, 2)})
+                self.flagged[k] = a
+                if k not in self._episode_sent:
+                    self._episode_sent.add(k)
+                    out.append(a)
+        for k in list(self._odd_since):
+            if k not in odd_now:
+                del self._odd_since[k]
+        for k in list(self._episode_sent):
+            if k not in odd_now and now - self._normal_since.setdefault(k, now) >= self.rearm_s:
+                self._episode_sent.discard(k)
+                del self._normal_since[k]
+        return out
+
     def _odd_shapes(self, dets: list[dict], shapes: list[tuple], now: float) -> list[dict]:
+        if self.flip_p_threshold is not None:
+            return self._flipped_by_model(dets, now)
         out, odd_now, iso_now = [], set(), set()
         apart = self.isolated(dets)
         # "isolated" on its own (a standing bird apart) asks for a clearer gap than "isolated and

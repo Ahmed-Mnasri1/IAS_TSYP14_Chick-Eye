@@ -1,0 +1,59 @@
+{
+  "classes": [
+    "normal",
+    "flipped"
+  ],
+  "size": 112,
+  "folds": [
+    {
+      "train_rounds": [
+        "back1",
+        "side1",
+        "standing1"
+      ],
+      "test_rounds": [
+        "back2",
+        "standing2"
+      ],
+      "n": 666,
+      "accuracy": 1.0,
+      "normal_correct": "274/274",
+      "flipped_correct": "392/392"
+    },
+    {
+      "train_rounds": [
+        "back2",
+        "standing2"
+      ],
+      "test_rounds": [
+        "back1",
+        "side1",
+        "standing1"
+      ],
+      "n": 850,
+      "accuracy": 1.0,
+      "normal_correct": "458/458",
+      "flipped_correct": "392/392"
+    }
+  ],
+  "final": {
+    "n": 1516,
+    "epochs": 12,
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ],
+    "pad_rgb": [
+      70,
+      60,
+      110
+    ]
+  },
+  "folds_note": "held-out arrangements, same data and recipe (first run, 2026-12-03); OpenCV DNN = PyTorch on 240 sampled crops (max prob diff 0.006)"
+}

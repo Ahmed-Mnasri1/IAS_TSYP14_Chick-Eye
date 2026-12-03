@@ -73,6 +73,22 @@ Nothing in the pack protects each cell, and the three cells are not a matched se
 
 ## Every time: start on the Pi (one terminal each, or services)
 
+One command starts everything in the background (broker, serial link, edge `--demo`, bridge, camera
+watch, edge API on :8080 for the app's Camera tab and the bird-alert clips), one log per process in
+`~/spg/logs/`. The fan only follows the camera when the DHT22 reads: with no temperature the ESP32
+holds minimum ventilation (`NO_SENSOR_HOLD`) whatever the edge asks. Passwords come from `~/spg/secrets.env`; the camera's
+outline and count from `DEMO_ROI` / `DEMO_EXPECTED` (default `0.03,0.1,0.97,0.97` and 14):
+
+```bash
+bash ~/spg/tools/demo_stack.sh up        # down | status
+```
+
+The Pi runs it by itself 30 s after every boot (user crontab: `@reboot sleep 30 && … demo_stack.sh up`,
+output in `~/spg/logs/stack.log`), so powering the box on is enough. `crontab -r` removes it.
+
+The Pi needs internet for the app (the bridge queues alerts until it is back) and for its clock: with
+no internet its clock drifts, and Firebase refuses a wrong clock. The same processes by hand:
+
 ```bash
 cd ~/chickeye
 python -m spg.runtime.serial_link --port /dev/serial0 --mqtt-port 1883 --password "$ESP_MQTT_PASSWORD"

@@ -131,3 +131,35 @@ def test_without_a_frame_the_box_shape_is_used():
     dets = detections(img, SPREAD)
     alerts, _ = run(PostureWatch(5), lambda t: (None, dets), 20)
     assert [a["track_id"] for a in alerts] == [1]
+
+
+# ---------------------------------------------------------------- pose classifier mode (flip_p_threshold)
+def _flip_dets(ps):
+    """Detections far apart, each with a classifier probability of lying on its back."""
+    return [{"box": [100 + 200 * i, 100, 50, 50], "track_id": i + 1, "_flip_p": p} for i, p in enumerate(ps)]
+
+
+def test_classifier_mode_flags_only_the_flipped_bird_after_the_sustain():
+    w = PostureWatch(3, flip_p_threshold=0.7, combo_sustain_s=2.0)
+    assert w.update(_flip_dets([0.9, 0.1, 0.2]), None, 0.0) == []
+    alerts = w.update(_flip_dets([0.9, 0.1, 0.2]), None, 2.1)
+    assert [(a["track_id"], a["_signal"], a["type"]) for a in alerts] == [(1, "flipped", "fallen")]
+    assert list(w.flagged) == ["t1"]
+
+
+def test_classifier_mode_ignores_shape_tilt_and_isolation():
+    """A normal bird far from the others, wide and tilted, stays green: only the classifier decides."""
+    w = PostureWatch(3, flip_p_threshold=0.7, isolation_ratio=2.0, tilt_deg=30.0, combo_sustain_s=2.0)
+    dets = _flip_dets([0.05, 0.05, 0.05])
+    dets[2].update(box=[1200, 600, 120, 50], _tilt=80.0, _shape=(120, 50, 6000))
+    for t in range(0, 30, 2):
+        assert w.update(dets, None, float(t)) == []
+    assert w.flagged == {}
+
+
+def test_classifier_mode_sends_one_alert_per_flip_episode():
+    w = PostureWatch(1, flip_p_threshold=0.7, combo_sustain_s=2.0, cooldown_s=60.0)
+    n = lambda t, p: len(w.update(_flip_dets([p]), None, t))  # noqa: E731
+    assert [n(0, .9), n(2.1, .9), n(70, .9), n(130, .9)] == [0, 1, 0, 0]   # left flipped: sent once
+    assert [n(131, .1), n(134, .9), n(136.5, .9)] == [0, 0, 0]             # up for 3 s only: same episode
+    assert [n(140, .1), n(146, .1), n(147, .9), n(149.5, .9)] == [0, 0, 0, 1]  # up 6 s, flipped again: new alert

@@ -162,7 +162,10 @@ def open_widest(cap, cv2, modes=DEVICE_MODES) -> tuple[int, int]:
 
 
 class OpenCvSource:
-    """A recording in a loop (fake live, at its own frame rate), a USB camera or a network stream."""
+    """A recording in a loop (fake live, at its own frame rate), a USB camera or a network stream.
+    A network stream that ends is reopened, so restarting the vision does not blind the Camera tab."""
+
+    RETRY_S = 2.0
 
     def __init__(self, spec: str, width: int = 640):
         import sys
@@ -189,6 +192,7 @@ class OpenCvSource:
         self.period = 1.0 / fps if 1.0 <= fps <= 120.0 else 0.0
         self._next = 0.0
         self._last: Frame | None = None
+        self._target, self._retry_at = target, 0.0
 
     def read(self, now: float) -> Frame | None:
         cv2 = self._cv2
@@ -198,6 +202,12 @@ class OpenCvSource:
         if not ok and self.kind == "video":         # end of the recording: loop
             self.cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
             ok, img = self.cap.read()
+        if not ok and self.kind == "url" and now >= self._retry_at:
+            # the stream ended (the vision on the Pi restarted): reopen it, at most every RETRY_S
+            self._retry_at = now + self.RETRY_S
+            self.cap.release()
+            self.cap = cv2.VideoCapture(self._target)
+            ok, img = self.cap.read() if self.cap.isOpened() else (False, None)
         if not ok:
             return None
         h, w = img.shape[:2]

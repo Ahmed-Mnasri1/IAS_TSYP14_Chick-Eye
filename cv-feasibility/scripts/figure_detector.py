@@ -16,7 +16,8 @@ How it works, per frame:
    the figures stand apart (`ref_area`); a blob of about k times that area holds k figures, and the
    flock size (`expected`) settles the rounding. A blob holding several figures is split with
    k-means on its pixels, so a huddle of five still gives five boxes close together.
-4. A large blob touching the ROI border is a hand or an arm: it is ignored, and `occluded` is set.
+4. Only the mat counts: its outline is found in the frame (largest floor-coloured region). A large
+   blob touching the mat's edge or the ROI border is a hand or an arm: it is ignored, and `occluded` is set.
 
 Each detection carries `_shape` (long side, short side, area of the single figure's blob) and `_ref`
 (the learned short side and area of one standing figure). posture_watch.py uses them: a figure laid
@@ -55,8 +56,17 @@ class FigureDetector:
     # perspective: a tilted camera sees near figures larger. sqrt(standing area) = a + b * y (frame px),
     # learned with the size; every area and short side is scaled to the ROI's middle row before use
     persp: Any = None               # (a, b) or None (camera straight down, or not learned yet)
+    # the mat's outline: only pixels on the mat count, and a blob reaching its edge is a hand. Found
+    # from the frame itself (largest floor-coloured region, convex hull), refreshed every mat_every
+    # frames, so a wall, boxes or a clip beside the mat never trip the hand check
+    mat_outline: bool = True
+    mat_thresh: float = 10.0        # Lab distance to the floor colour still counted as mat
+    mat_every: int = 100            # frames between refreshes of the outline (5x that while a hand is in)
     occluded: bool = False
     last_mask: Any = None
+    mat: Any = None                 # work-size mask of the mat (255 inside), or None
+    _mat_band: Any = None
+    _mat_age: int = 0
     _bg_lab: Any = None
     _last_lab: Any = None
     _learn_n: int = 0
@@ -117,8 +127,58 @@ class FigureDetector:
         k5 = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))
         m = cv2.morphologyEx(m, cv2.MORPH_OPEN, k3, iterations=1)
         m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, k5, iterations=2)
+        if self.mat_outline:
+            self._mat_age += 1
+            # not while a hand is in, unless that lasts: after the camera moves, the old outline
+            # could keep saying "hand" forever
+            due = self._mat_age >= (5 * self.mat_every if self.occluded else self.mat_every)
+            if self.mat is None or self.mat.shape != m.shape or due:
+                self._find_mat(lab)
+            if self.mat is not None:
+                m = cv2.bitwise_and(m, self.mat)
         self.last_mask, self._last_lab = m, lab
         return m, 1.0 / scale, x0, y0
+
+    def _find_mat(self, lab) -> None:
+        """The mat: the largest floor-coloured region, filled to its convex hull (the figures on it are
+        holes) and pulled in a little from its fuzzy edge. None when no clear mat is seen."""
+        import cv2
+        import numpy as np
+
+        self._mat_age = 0
+        floor = np.median(lab[::4, ::4].reshape(-1, 3), axis=0)
+        like = (np.linalg.norm(lab - floor, axis=2) < self.mat_thresh).astype(np.uint8) * 255
+        like = cv2.morphologyEx(like, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
+        like = cv2.morphologyEx(like, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)),
+                                iterations=1)   # light: a heavier close pulls thin strips of wall in
+        n, lbl, st, _ = cv2.connectedComponentsWithStats(like)
+        if n < 2:
+            self.mat = self._mat_band = None
+            return
+        big = 1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA]))
+        if st[big, cv2.CC_STAT_AREA] < 0.2 * like.size:      # no dominant floor: keep the whole ROI
+            self.mat = self._mat_band = None
+            return
+        comp = (lbl == big).astype(np.uint8) * 255
+        hull = cv2.convexHull(cv2.findContours(comp, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0][0])
+        mat = np.zeros_like(like)
+        cv2.fillPoly(mat, [hull], 255)
+        k3 = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))
+        mat = cv2.erode(mat, k3, iterations=3)
+        self.mat = mat
+        self._mat_band = cv2.subtract(mat, cv2.erode(mat, k3, iterations=2))
+
+    def mat_polygon(self, inv: float, ox: int, oy: int):
+        """The mat's outline in frame pixels (for drawing), or None."""
+        import cv2
+        import numpy as np
+
+        if self.mat is None:
+            return None
+        cs, _ = cv2.findContours(self.mat, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        if not cs:
+            return None
+        return (max(cs, key=cv2.contourArea).astype(np.float32) * inv + [ox, oy]).astype(np.int32)
 
     # ------------------------------------------------------------------ detect
     def detect(self, frame) -> list[dict[str, Any]]:
@@ -137,8 +197,9 @@ class FigureDetector:
             if a < min_area:
                 continue
             x, y, w, h = cv2.boundingRect(c)
-            if x <= 1 or y <= 1 or x + w >= mw - 1 or y + h >= mh - 1:
-                # crosses the ROI edge: a hand or an arm coming in, or something outside the pen
+            at_mat_edge = self._mat_band is not None and bool(self._mat_band[c[:, 0, 1], c[:, 0, 0]].any())
+            if at_mat_edge or x <= 1 or y <= 1 or x + w >= mw - 1 or y + h >= mh - 1:
+                # crosses the mat's or the ROI's edge: a hand or an arm coming in, or something outside the pen
                 self.occluded = self.occluded or a > (2.5 * ref_work if ref_work else 0.03 * mh * mw)
                 continue
             if self.ref_color is not None and self._color_dist(c) > self.color_tol:

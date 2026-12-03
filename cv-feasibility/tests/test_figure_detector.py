@@ -138,3 +138,42 @@ def test_tracker_keeps_ids_while_figures_move_a_little():
     b = trk.update([{"box": [395, 110, 40, 40]}, {"box": [108, 96, 40, 40]}])
     assert {d["track_id"] for d in a} == {1, 2}
     assert b[0]["track_id"] == a[1]["track_id"] and b[1]["track_id"] == a[0]["track_id"]
+
+
+def mat_scene(hand=False, seed=0):
+    """The mat covers only part of the picture: a beige wall and a bright clip beside it."""
+    rng = np.random.default_rng(seed)
+    img = np.empty((H, W, 3), np.uint8)
+    img[:] = (170, 200, 215)                                             # wall
+    cv2.fillPoly(img, [np.array([[150, 120], [1100, 180], [1240, 330], [1270, 950], [10, 950], [40, 300]])],
+                 FLOOR)
+    img = np.clip(img.astype(np.int16) + rng.integers(-6, 7, img.shape), 0, 255).astype(np.uint8)
+    cv2.rectangle(img, (1150, 40 + int(rng.integers(0, 30))), (1279, 260), (140, 190, 200), -1)   # clutter, top-right
+    for c in SPREAD:
+        standing(img, c)
+    if hand:
+        cv2.ellipse(img, (1180, 620), (220, 80), 0, 0, 360, (120, 150, 200), -1)   # an arm reaching onto the mat
+    return img
+
+
+def test_things_beside_the_mat_are_not_a_hand():
+    det = FigureDetector(expected=5)
+    for seed in range(6):
+        dets = det.detect(mat_scene(seed=seed))
+        assert not det.occluded and len(dets) == 5
+    assert det.mat is not None and 0.5 < det.mat.mean() / 255 < 0.95
+
+
+def test_an_arm_reaching_onto_the_mat_is_still_a_hand():
+    det = FigureDetector(expected=5)
+    det.detect(mat_scene())
+    det.detect(mat_scene(hand=True, seed=1))
+    assert det.occluded
+
+
+def test_the_outline_follows_the_mat_after_the_camera_moves():
+    det = FigureDetector(expected=5, mat_every=4)
+    det.detect(scene(SPREAD))                        # mat fills the picture
+    for i in range(30):                              # camera moved: now the mat covers only part of it
+        det.detect(mat_scene(seed=i))
+    assert not det.occluded and len(det.detect(mat_scene(seed=99))) == 5

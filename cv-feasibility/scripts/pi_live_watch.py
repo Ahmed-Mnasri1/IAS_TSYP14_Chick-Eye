@@ -206,6 +206,37 @@ def vision_message_for_detections(detections: list[dict], width: int, height: in
     )
 
 
+POSES = ("standing", "side", "back")
+DEFAULT_POSE_MODEL = Path(__file__).resolve().parent.parent / "model" / "pose_cls.onnx"
+
+
+def save_crops(root: Path, frame, dets: list[dict]) -> int:
+    """Save each cleanly separated chicken (confidence 0.9: its own blob, not cut out of a group) under
+    root/<pose>/, the pose being the word in root/POSE. Returns how many were saved."""
+    import cv2
+
+    from pose_classifier import crop_box     # the same crop the classifier sees live
+
+    try:
+        pose = (root / "POSE").read_text().strip()
+    except OSError:
+        return 0
+    if pose not in POSES:
+        return 0
+    out = root / pose
+    out.mkdir(parents=True, exist_ok=True)
+    stamp = time.strftime("%H%M%S")
+    n = 0
+    for d in dets:
+        if d.get("conf", 0) < 0.85:
+            continue
+        crop = crop_box(frame, d["box"])
+        if crop.size:
+            cv2.imwrite(str(out / f"{stamp}_t{d.get('track_id')}.jpg"), crop, [cv2.IMWRITE_JPEG_QUALITY, 92])
+            n += 1
+    return n
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("weights", help="YOLO weights, or 'figures' for the printed-chicken colour detector")
@@ -244,6 +275,16 @@ def main() -> None:
                          "(valid for a camera looking at the pen at an angle; 0 turns it off for a camera straight overhead)")
     ap.add_argument("--min-hits", type=int, default=6, help="frames a track must have been seen before 'lost' can flag it")
     ap.add_argument("--log-every", type=float, default=2.0)
+    ap.add_argument("--save-crops", default=None,
+                    help="pose-photo collection: every --crop-every s, save each cleanly separated chicken to "
+                         "DIR/<pose>/, where <pose> is the word in DIR/POSE (standing, side, back; anything "
+                         "else or no file = paused). Nothing is saved while a hand is in view")
+    ap.add_argument("--crop-every", type=float, default=1.0)
+    ap.add_argument("--pose-model", default=str(DEFAULT_POSE_MODEL),
+                    help="figures detector: normal/flipped classifier (ONNX, with its .json beside it). When the "
+                         "file exists, a chicken is red only when the classifier sees it on its back; "
+                         "'none' keeps the shape rules")
+    ap.add_argument("--flip-threshold", type=float, default=0.7, help="smoothed probability that flags 'flipped'")
     a = ap.parse_args()
     if a.demo:
         if a.interval == 10.0:
@@ -294,13 +335,22 @@ def main() -> None:
 
         model = YOLO(a.weights, task="detect")
         model_name = Path(a.weights).stem
+    pose = None
+    if figures and a.pose_model != "none" and Path(a.pose_model).is_file():
+        from pose_classifier import PoseClassifier
+
+        pose = PoseClassifier(a.pose_model)
+        print(f"pose classifier {a.pose_model}: red = on its back (p >= {a.flip_threshold})", flush=True)
+    elif figures:
+        print("no pose classifier: shape rules", flush=True)
     # alerts leave once a minute per figure at most; the drawing follows `watch.flagged` live
     watch = PostureWatch(expected_birds=a.expected, sustain_s=a.sustain, shape_ratio=a.shape_ratio,
                          area_ratio=a.area_ratio, lost_sustain_s=a.sustain + 2, cooldown_s=60.0,
                          isolation_ratio=a.isolation_ratio, tilt_deg=(a.tilt_deg or None) if figures else None,
                          shape_needs_isolation=figures and a.demo,
                          isolation_alone_ratio=3.0 if figures and a.demo else None,
-                         flip_compact=(1.45, 1.35) if figures else None)
+                         flip_compact=(1.45, 1.35) if figures else None,
+                         flip_p_threshold=a.flip_threshold if pose else None)
     cam =Camera(a.width, a.height, a.fps, a.rotate) if a.source == "csi" else CvCamera(a.source, a.fps)
     hub = Hub()
     raw_hub = Hub()
@@ -312,7 +362,11 @@ def main() -> None:
     hits: dict[int, int] = {}               # track id -> frames detected
     announced: set[str] = set()             # red keys already printed
     seen, t_log, fps_ema, last = -1, 0.0, 0.0, time.monotonic()
-    next_publish = 0.0
+    next_publish = next_crop = 0.0
+    # On the demo pen, a figure vanishes whenever a hand covers it or the camera is nudged: 52 "lost"
+    # pushes in one evening of rehearsal (2026-12-03). The story needs flipped / isolated only, so
+    # "lost" stays a local red box and log line and is not sent to the edge (hence not to the phone).
+    quiet_lost = figures and a.demo
     previous_gray = None
     pending_alerts: dict[str, dict] = {}    # raised since the last MQTT report, by figure
     while True:
@@ -356,12 +410,20 @@ def main() -> None:
             pending_alerts.clear()
             next_publish = now + a.interval
 
+        if a.save_crops and figures and not occluded and now >= next_crop:
+            next_crop = now + a.crop_every
+            save_crops(Path(a.save_crops), frame, dets)
+
         for d in dets:
             if d["track_id"] is not None:
                 hits[d["track_id"]] = hits.get(d["track_id"], 0) + 1
+        if pose is not None and not occluded:
+            pose.update(frame, dets, now)
         # while a hand is in the picture nothing is judged: the timers start when it leaves
         alerts = watch.update(dets, frame, now, image_ok=not occluded)
         for al in alerts:
+            if al["_signal"] == "lost" and quiet_lost:
+                continue      # demo with printed figures: a hand or a nudge hides one, not a bird going down
             if al["_signal"] != "lost" or (al["track_id"] is not None and hits.get(al["track_id"], 0) >= a.min_hits):
                 pending_alerts[f"{al['type']}{al['track_id']}"] = al
         for al in alerts:
@@ -389,11 +451,17 @@ def main() -> None:
             parts = []
             for d in dets:
                 s = d.get("_shape") or watch.silhouette(frame, d["box"]) or (max(d["box"][2:]), min(d["box"][2:]), d["box"][2] * d["box"][3])
-                parts.append(f"#{d['track_id']}:short {s[1]:.0f} area {s[2]:.0f} conf {d['conf']:.2f}")
+                flip = f" flip {d['_flip_p']:.2f}" if "_flip_p" in d else ""
+                parts.append(f"#{d['track_id']}:short {s[1]:.0f} area {s[2]:.0f} conf {d['conf']:.2f}{flip}")
             log_line = " | ".join(parts)
 
         # draw
         cv2.rectangle(frame, (int(rx0 * fw), int(ry0 * fh)), (int(rx1 * fw) - 1, int(ry1 * fh) - 1), (90, 90, 90), 1)
+        if figures and detector.mat is not None:      # the mat outline the detector judges inside
+            mx0, my0, mx1, _ = detector._roi_px(fw, fh)
+            poly = detector.mat_polygon(max(1.0, (mx1 - mx0) / detector.work_width), mx0, my0)
+            if poly is not None:
+                cv2.polylines(frame, [poly], True, (0, 200, 255), 1)
         n_red = 0
         for d in dets:
             x, y, w, h = (int(v) for v in d["box"])
