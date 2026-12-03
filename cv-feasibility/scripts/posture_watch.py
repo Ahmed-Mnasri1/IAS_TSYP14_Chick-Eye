@@ -63,6 +63,10 @@ class PostureWatch:
     # away from the flock, which is how the demo shows it: take one out, lay it down.
     shape_needs_isolation: bool = False
     isolation_alone_ratio: float | None = None   # stricter ratio for the "isolated" alert alone; None = same
+    # Figures detector: a print on its back is a compact, wide blob from above (elongation 1.21-1.38,
+    # short side x1.48-1.78), unlike any standing print (>= 1.55, facing or side-on). That is "fallen"
+    # wherever it lies, in the flock or touching another figure. (max elongation, min short ratio)
+    flip_compact: tuple[float, float] | None = None
     flagged: dict = field(default_factory=dict)          # key -> alert, sustained now (for drawing)
     _iso_since: dict = field(default_factory=dict)
     _odd_since: dict = field(default_factory=dict)       # key -> first time seen odd
@@ -190,16 +194,19 @@ class PostureWatch:
             odd = (odd or tilted) and not self._touching(d, dets)   # touching figures make odd blobs: huddling
             if self.shape_needs_isolation:
                 odd = odd and i in apart
+            compact = (self.flip_compact is not None and r_short is not None and d.get("_elong") is not None
+                       and d["_elong"] < self.flip_compact[0] and r_short >= self.flip_compact[1])
+            odd = odd or compact
             soft = i in apart and dev >= math.log(self.combo_ratio)
             evidence = {"short_ratio": None if r_short is None else round(r_short, 2),
                         "area_ratio": None if r_area is None else round(r_area, 2), "isolated": i in apart,
-                        "tilt": d.get("_tilt")}
+                        "tilt": d.get("_tilt"), "elong": d.get("_elong")}
             if odd or soft:
                 odd_now.add(k)
                 since = self._odd_since.setdefault(k, now)
-                need = self.combo_sustain_s if soft else self.sustain_s
+                need = self.combo_sustain_s if (soft or compact) else self.sustain_s
                 if now - since >= need:
-                    a = self._alert(d, "isolated+shape" if soft else "shape",
+                    a = self._alert(d, "isolated+shape" if soft else ("flipped" if compact else "shape"),
                                     min(0.95, 0.6 + 0.3 * dev + (0.1 if soft else 0.0)), evidence)
                     self.flagged[k] = a
                     if self._can_alert(k, now):

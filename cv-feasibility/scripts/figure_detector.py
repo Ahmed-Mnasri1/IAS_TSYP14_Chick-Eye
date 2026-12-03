@@ -177,7 +177,7 @@ class FigureDetector:
                 (_, _), (s1, s2), _ = cv2.minAreaRect(c)
                 d = {"box": [ox + x * inv, oy + y * inv, w * inv, h * inv], "confidence": 0.9,
                      "_shape": (max(s1, s2) * inv * f, min(s1, s2) * inv * f, a * area_px),
-                     "_tilt": self._tilt(c)}
+                     "_tilt": self._tilt(c), "_elong": self._elong(c)}
                 if ref_info:
                     d["_ref"] = ref_info
                 dets.append(d)
@@ -215,6 +215,18 @@ class FigureDetector:
         import numpy as np
 
         return float(np.linalg.norm(self._blob_color(c) - np.asarray(self.ref_color)))
+
+    @staticmethod
+    def _elong(c) -> float:
+        """Long / short axis of the blob (second moments). Measured on the Pi: a print on its back or
+        upside down is compact, 1.21-1.38; standing it is 1.55-1.85 side-on and 1.98-2.43 facing."""
+        import cv2
+
+        mu = cv2.moments(c)
+        a, b, c11 = mu["mu20"], mu["mu02"], mu["mu11"]
+        root = math.sqrt(max(0.0, ((a - b) / 2) ** 2 + c11 ** 2))
+        lo, hi = (a + b) / 2 - root, (a + b) / 2 + root
+        return round(math.sqrt(hi / lo), 2) if lo > 0 else 99.0
 
     @staticmethod
     def _tilt(c) -> float | None:

@@ -60,7 +60,7 @@ def main() -> None:
                                   background=cv2.imread(a.background) if a.background else None)
         tracker = CentroidTracker()
         watch = PostureWatch(expected_birds=expected, isolation_ratio=2.0, tilt_deg=30.0, shape_needs_isolation=True,
-                             isolation_alone_ratio=3.0)
+                             isolation_alone_ratio=3.0, flip_compact=(1.45, 1.35))
     else:
         from ultralytics import YOLO
 

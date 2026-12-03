@@ -21,13 +21,19 @@ gets a stable id. Everything after it (huddling index, alerts, MQTT contract, ap
 it honestly if asked: *the barn model is YOLO; the table exhibit uses a colour detector because plastic
 chickens are not chickens*.
 
-The odd-chicken rule (`posture_watch.py`, demo mode): a figure **away from the flock**
-(nearest neighbour ≥ 2× further than the others' and ≥ 2.5 figure sizes) **and** with a changed
-silhouette (≥ 1.2× the learned standing size, or lying across the image) → "fallen" after 2 s. An odd
-shape **inside** the flock is never red: a print standing side-on to the angled camera looks as wide as
-one lying down (measured ×1.47 vs ×1.78). A figure standing far apart (≥ 3× the others' spacing) →
-"isolated" after 6 s. Nothing is judged while a hand is in view. **So on stage: stand the figures facing
-the camera at setup, and move the one you flip two hand-widths away from the others before laying it down.**
+The odd-chicken rule (`posture_watch.py`, demo mode), two ways to turn red:
+
+1. **Flipped, anywhere** (in the flock, touching another, or alone): from above a print on its back or
+   upside down is a compact, wide blob, elongation < 1.45 and short side ≥ 1.35× a standing print
+   (measured 1.21–1.38 / ×1.48–1.78), unlike any standing print (≥ 1.55 side-on, ≥ 1.98 facing the
+   camera) → "fallen" after 2 s.
+2. **Away from the flock and odd-shaped** (nearest neighbour ≥ 2× the others' spacing and ≥ 2.5
+   figure sizes; wider, larger or lying across the image) → "fallen" after 2 s. This catches a print
+   lying **on its side** along a diagonal, which stays long and thin like a standing one turned that way.
+
+A figure standing far apart (≥ 3× the others' spacing) → "isolated" after 6 s. Nothing is judged
+while a hand is in view. On stage: flip the figure onto its back for a sure red box; laid on its side,
+move it two hand-widths away from the others.
 
 ## Once: ESP32 with the SMS gateway
 

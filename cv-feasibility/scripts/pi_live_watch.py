@@ -299,7 +299,8 @@ def main() -> None:
                          area_ratio=a.area_ratio, lost_sustain_s=a.sustain + 2, cooldown_s=60.0,
                          isolation_ratio=a.isolation_ratio, tilt_deg=(a.tilt_deg or None) if figures else None,
                          shape_needs_isolation=figures and a.demo,
-                         isolation_alone_ratio=3.0 if figures and a.demo else None)
+                         isolation_alone_ratio=3.0 if figures and a.demo else None,
+                         flip_compact=(1.45, 1.35) if figures else None)
     cam =Camera(a.width, a.height, a.fps, a.rotate) if a.source == "csi" else CvCamera(a.source, a.fps)
     hub = Hub()
     raw_hub = Hub()
