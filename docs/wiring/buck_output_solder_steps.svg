@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" font-family="Segoe UI, Arial, sans-serif">
+<defs>
+  <pattern id="twist" width="14" height="20" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+    <rect width="14" height="20" fill="#c8793a"/><rect width="5" height="20" fill="#e9a668"/><rect x="9" width="2" height="20" fill="#8a4a1c"/>
+  </pattern>
+  <linearGradient id="solder" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9ca3af"/><stop offset=".45" stop-color="#f1f5f9"/><stop offset="1" stop-color="#94a3b8"/></linearGradient>
+  <linearGradient id="pcb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient>
+  <filter id="sh"><feDropShadow dx="3" dy="4" stdDeviation="3" flood-opacity=".35"/></filter>
+</defs>
+<rect width="1600" height="900" fill="#eef2f6"/>
+<rect width="1600" height="70" fill="#0f172a"/>
+<text x="30" y="45" font-size="26" font-weight="800" fill="#fff">Two jumpers into one hole of the buck (OUT+, then the same for OUT−)</text>
+
+<!-- panel frames -->
+<g fill="#fff" stroke="#cbd5e1" stroke-width="2">
+  <rect x="20" y="90" width="375" height="700" rx="14"/><rect x="415" y="90" width="375" height="700" rx="14"/>
+  <rect x="810" y="90" width="375" height="700" rx="14"/><rect x="1205" y="90" width="375" height="700" rx="14"/>
+</g>
+<g font-size="21" font-weight="800" fill="#0f172a">
+  <text x="40" y="128">1. Cut the male pin off, strip 1 cm</text>
+  <text x="435" y="128">2. Twist the two copper ends</text>
+  <text x="830" y="128">3. Push through the OUT+ hole</text>
+  <text x="1225" y="128">4. Solder underneath, trim</text>
+</g>
+
+<!-- ============ 1 ============ -->
+<g filter="url(#sh)">
+  <rect x="40" y="230" width="42" height="18" rx="2" fill="#111"/><rect x="40" y="300" width="42" height="18" rx="2" fill="#111"/>
+</g>
+<text x="61" y="218" font-size="13" fill="#475569" text-anchor="middle">female end</text>
+<text x="61" y="345" font-size="13" fill="#475569" text-anchor="middle">(keep it)</text>
+<path d="M82,239 C150,239 170,250 230,250" stroke="#f97316" stroke-width="10" fill="none" stroke-linecap="round"/>
+<path d="M82,309 C150,309 170,298 230,298" stroke="#f97316" stroke-width="10" fill="none" stroke-linecap="round"/>
+<g stroke="#c8793a" stroke-width="1.6">
+  <path d="M230,246 L280,244 M230,248 L281,248 M230,250 L282,251 M230,252 L280,254 M230,254 L279,257"/>
+  <path d="M230,294 L280,292 M230,296 L281,296 M230,298 L282,299 M230,300 L280,302 M230,302 L279,305"/>
+</g>
+<path d="M255,226 V236 M255,262 V286" stroke="#ef4444" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="258" y="222" font-size="13" fill="#b91c1c">1 cm bare copper</text>
+<!-- the cut male pins, lying aside -->
+<g transform="translate(300,380) rotate(-20)" opacity=".85">
+  <rect x="0" y="0" width="34" height="14" rx="2" fill="#111"/><rect x="34" y="5" width="22" height="4" fill="#cbd5e1"/>
+  <path d="M-30,7 H0" stroke="#f97316" stroke-width="9" stroke-linecap="round"/>
+</g>
+<text x="300" y="440" font-size="13" fill="#475569" text-anchor="middle">male ends: cut off, not used</text>
+<rect x="40" y="480" width="335" height="290" rx="10" fill="#f8fafc"/>
+<text x="56" y="512" font-size="16" fill="#0f172a">• One jumper → ESP32 <tspan font-weight="700">5V</tspan></text>
+<text x="56" y="540" font-size="16" fill="#0f172a">• One jumper → relay <tspan font-weight="700">VCC</tspan></text>
+<text x="56" y="580" font-size="15" fill="#334155">Strip with a stripper or a cutter:</text>
+<text x="56" y="602" font-size="15" fill="#334155">cut the plastic all round, pull it off.</text>
+<text x="56" y="624" font-size="15" fill="#334155">Don't cut the copper strands.</text>
+<text x="56" y="664" font-size="15" fill="#334155">Same thing later for OUT−:</text>
+<text x="56" y="686" font-size="15" fill="#334155">ESP32 GND + relay GND</text>
+<text x="56" y="708" font-size="15" fill="#334155">(use black jumpers if you have them).</text>
+
+<!-- ============ 2 ============ -->
+<g filter="url(#sh)">
+  <rect x="435" y="200" width="42" height="18" rx="2" fill="#111"/><rect x="435" y="330" width="42" height="18" rx="2" fill="#111"/>
+</g>
+<path d="M477,209 C560,209 590,258 640,268" stroke="#f97316" stroke-width="10" fill="none" stroke-linecap="round"/>
+<path d="M477,339 C560,339 590,290 640,280" stroke="#f97316" stroke-width="10" fill="none" stroke-linecap="round"/>
+<rect x="636" y="264" width="20" height="20" rx="4" fill="#f97316"/>
+<rect x="654" y="266" width="72" height="16" rx="7" fill="url(#twist)" stroke="#8a4a1c"/>
+<path d="M690,240 a24,24 0 1 1 -2,0" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+<path d="M688,240 l8,-6 l-1,10 z" fill="#0f172a"/>
+<text x="600" y="395" font-size="15" fill="#0f172a" text-anchor="middle">hold the two wires side by side,</text>
+<text x="600" y="417" font-size="15" fill="#0f172a" text-anchor="middle">pinch the bare ends and roll them</text>
+<text x="600" y="439" font-size="15" fill="#0f172a" text-anchor="middle">between your fingers, like a rope</text>
+<rect x="435" y="480" width="335" height="290" rx="10" fill="#f8fafc"/>
+<text x="451" y="512" font-size="16" font-weight="700" fill="#0f172a">Result: one thicker copper tip</text>
+<path d="M470,570 H560" stroke="#f97316" stroke-width="16" stroke-linecap="round"/>
+<rect x="560" y="561" width="110" height="18" rx="8" fill="url(#twist)" stroke="#8a4a1c"/>
+<text x="451" y="625" font-size="15" fill="#334155">No loose strand sticking out:</text>
+<text x="451" y="647" font-size="15" fill="#334155">a stray strand can touch the</text>
+<text x="451" y="669" font-size="15" fill="#334155">next pad (OUT− / IN+).</text>
+<text x="451" y="709" font-size="15" fill="#334155">Tip: a dab of solder on the twist</text>
+<text x="451" y="731" font-size="15" fill="#334155">(“tinning”) makes it stiff and easy</text>
+<text x="451" y="753" font-size="15" fill="#334155">to push through.</text>
+
+<!-- ============ 3 ============ -->
+<!-- top view of the buck corner -->
+<g filter="url(#sh)"><rect x="830" y="160" width="335" height="150" rx="6" fill="url(#pcb)"/></g>
+<circle cx="1110" cy="205" r="14" fill="#d1d5db"/><circle cx="1110" cy="205" r="6" fill="#0f172a"/>
+<text x="1110" y="243" font-size="15" fill="#fff" text-anchor="middle" font-weight="700">OUT+</text>
+<circle cx="1110" cy="275" r="14" fill="#d1d5db"/><circle cx="1110" cy="275" r="6" fill="#0f172a"/>
+<text x="1060" y="281" font-size="15" fill="#fff" text-anchor="end" font-weight="700">OUT−</text>
+<circle cx="900" cy="230" r="30" fill="#2d2d2d"/><circle cx="900" cy="230" r="20" fill="#b87333"/>
+<text x="850" y="298" font-size="12" fill="#bfdbfe">top of the buck (component side)</text>
+<path d="M1110,150 V182" stroke="#ef4444" stroke-width="3"/><path d="M1102,176 l8,10 l8,-10 z" fill="#ef4444"/>
+<text x="1125" y="160" font-size="13" fill="#b91c1c">here</text>
+<!-- side cut view -->
+<text x="997" y="355" font-size="14" fill="#475569" text-anchor="middle">seen from the side (cut through the hole):</text>
+<path d="M997,370 C997,420 997,440 997,512" stroke="#f97316" stroke-width="16" fill="none"/>
+<path d="M970,372 C980,420 990,440 991,512" stroke="#f97316" stroke-width="12" fill="none" opacity=".75"/>
+<rect x="988" y="512" width="18" height="96" rx="6" fill="url(#twist)" stroke="#8a4a1c"/>
+<rect x="850" y="540" width="130" height="30" fill="url(#pcb)"/><rect x="1014" y="540" width="130" height="30" fill="url(#pcb)"/>
+<rect x="960" y="534" width="22" height="8" fill="#d4a017"/><rect x="1012" y="534" width="22" height="8" fill="#d4a017"/>
+<rect x="960" y="568" width="22" height="8" fill="#d4a017"/><rect x="1012" y="568" width="22" height="8" fill="#d4a017"/>
+<text x="860" y="530" font-size="13" fill="#334155">top</text><text x="860" y="595" font-size="13" fill="#334155">bottom</text>
+<path d="M1040,505 H1160" stroke="#64748b" stroke-width="1.5"/><text x="1062" y="498" font-size="13" fill="#334155">plastic stops</text>
+<text x="1062" y="514" font-size="13" fill="#334155">just above the pad</text>
+<path d="M1040,602 H1160" stroke="#64748b" stroke-width="1.5"/><text x="1062" y="620" font-size="13" fill="#334155">2–3 mm of copper</text>
+<text x="1062" y="636" font-size="13" fill="#334155">comes out below</text>
+<rect x="830" y="660" width="335" height="110" rx="10" fill="#f8fafc"/>
+<text x="846" y="692" font-size="15" fill="#334155">Push the twisted tip <tspan font-weight="700">from the top</tspan></text>
+<text x="846" y="714" font-size="15" fill="#334155">down through the hole. Bend it a</text>
+<text x="846" y="736" font-size="15" fill="#334155">little underneath so it stays while</text>
+<text x="846" y="758" font-size="15" fill="#334155">you turn the board over.</text>
+
+<!-- ============ 4 ============ -->
+<path d="M1392,180 C1392,240 1392,280 1392,330" stroke="#f97316" stroke-width="16" fill="none"/>
+<path d="M1365,182 C1375,240 1385,280 1386,330" stroke="#f97316" stroke-width="12" fill="none" opacity=".75"/>
+<rect x="1245" y="356" width="130" height="30" fill="url(#pcb)"/><rect x="1409" y="356" width="130" height="30" fill="url(#pcb)"/>
+<rect x="1383" y="330" width="18" height="70" fill="url(#twist)"/>
+<rect x="1355" y="350" width="22" height="8" fill="#d4a017"/><rect x="1407" y="350" width="22" height="8" fill="#d4a017"/>
+<!-- solder cone underneath -->
+<path d="M1352,386 C1372,392 1380,404 1385,418 L1399,418 C1404,404 1412,392 1432,386 Z" fill="url(#solder)" stroke="#64748b"/>
+<path d="M1383,418 H1401" stroke="#c8793a" stroke-width="5"/>
+<!-- iron and solder wire -->
+<path d="M1500,500 L1420,430" stroke="#9ca3af" stroke-width="10" stroke-linecap="round"/>
+<path d="M1420,430 L1404,416" stroke="#6b7280" stroke-width="5" stroke-linecap="round"/>
+<path d="M1500,500 L1560,552" stroke="#1f2937" stroke-width="22" stroke-linecap="round"/>
+<text x="1505" y="580" font-size="13" fill="#334155">iron</text>
+<path d="M1290,500 C1320,470 1350,450 1372,420" stroke="#cbd5e1" stroke-width="4" fill="none"/>
+<text x="1240" y="520" font-size="13" fill="#334155">solder wire</text>
+<path d="M1440,440 L1470,412" stroke="#ef4444" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="1450" y="300" font-size="13" fill="#334155">top side</text><text x="1450" y="408" font-size="13" fill="#334155">bottom side</text>
+<rect x="1225" y="610" width="335" height="160" rx="10" fill="#f8fafc"/>
+<text x="1241" y="640" font-size="15" fill="#334155">Heat pad + copper 2 s, feed solder</text>
+<text x="1241" y="662" font-size="15" fill="#334155">until a shiny little cone fills the hole.</text>
+<text x="1241" y="684" font-size="15" fill="#334155">Cut what sticks out under the cone.</text>
+<text x="1241" y="716" font-size="15" font-weight="700" fill="#0f172a">Check:</text>
+<text x="1241" y="738" font-size="15" fill="#334155">• tug each wire: it must not move</text>
+<text x="1241" y="760" font-size="15" fill="#334155">• no solder between OUT+ and OUT−</text>
+
+<!-- bottom note -->
+<rect x="20" y="808" width="1560" height="74" rx="12" fill="#fef3c7" stroke="#f59e0b"/>
+<text x="40" y="838" font-size="17" fill="#78350f"><tspan font-weight="800">Before plugging the female ends into the ESP32:</tspan> power the buck from the pack, measure OUT+ to OUT− with a multimeter,</text>
+<text x="40" y="864" font-size="17" fill="#78350f">turn the blue screw to <tspan font-weight="800">5.0 V</tspan>. A new LM2596 can give up to 12 V and would burn the ESP32. Twist too thick for the hole? Solder it flat on top of the pad instead.</text>
+</svg>

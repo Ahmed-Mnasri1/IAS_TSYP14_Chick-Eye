@@ -21,9 +21,9 @@
   <!-- ============ POWER ============ -->
   <rect class="box" x="40" y="100" width="210" height="110"/>
   <text x="145" y="132" class="t" text-anchor="middle">3S 18650 pack</text>
-  <text x="145" y="153" class="s" text-anchor="middle">+ BMS · 12.6 V full</text>
-  <text x="236" y="128" class="p" text-anchor="end">P+</text>
-  <text x="236" y="195" class="p" text-anchor="end">P−</text>
+  <text x="145" y="153" class="s" text-anchor="middle">no BMS · 12.6 V full</text>
+  <text x="236" y="128" class="p" text-anchor="end">+</text>
+  <text x="236" y="195" class="p" text-anchor="end">−</text>
   <path class="w v12" d="M250,124 H300"/>
   <!-- fuse -->
   <rect x="300" y="112" width="70" height="24" rx="4" fill="#fff" stroke="#1e293b" stroke-width="2.5"/>
@@ -96,17 +96,12 @@
   <!-- ============ DHT22 ============ -->
   <rect class="box" x="230" y="430" width="140" height="150"/>
   <text x="300" y="470" class="t" text-anchor="middle">DHT22</text>
-  <text x="300" y="490" class="s" text-anchor="middle">T + RH probe</text>
+  <text x="300" y="490" class="s" text-anchor="middle">3-pin module</text>
   <text x="362" y="463" class="p" text-anchor="end">VCC</text>
   <text x="362" y="533" class="p" text-anchor="end">DATA</text>
   <text x="362" y="568" class="p" text-anchor="end">GND</text>
   <path class="w v3" d="M370,460 H600"/>
   <path class="w dat" d="M370,530 H540 V570 H600"/>
-  <!-- pull-up -->
-  <circle class="dot" cx="470" cy="460" r="5"/><circle class="dot" cx="470" cy="530" r="5"/>
-  <path class="w v3" d="M470,460 V476"/><path class="w dat" d="M470,514 V530"/>
-  <rect x="461" y="476" width="18" height="38" fill="#fff" stroke="#1e293b" stroke-width="2.5"/>
-  <text x="486" y="500" class="p">10 kΩ</text>
   <path class="w g" d="M370,565 H400 V585"/><use href="#gnd" x="400" y="585"/>
   <path class="w g" d="M600,500 H570 V520"/><use href="#gnd" x="570" y="520"/>
 
@@ -169,10 +164,10 @@
   <!-- ============ NOTES ============ -->
   <rect x="40" y="800" width="520" height="300" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
   <text x="56" y="828" class="t">Rules</text>
-  <text x="56" y="854" class="s">• One common ground: BMS P−, buck IN−, relay GND, fan −, ESP32 GND,</text>
-  <text x="68" y="872" class="s">Pi pin 14 (never the cells' B−).</text>
+  <text x="56" y="854" class="s">• One common ground: pack −, buck IN−, relay GND, fan −, ESP32 GND,</text>
+  <text x="68" y="872" class="s">Pi pin 14.</text>
   <text x="56" y="896" class="s">• DHT22 and screen on 3V3 only (ESP32 pins are not 5 V tolerant).</text>
-  <text x="56" y="920" class="s">• Fuse right after the BMS P+; everything 12 V is after it.</text>
+  <text x="56" y="920" class="s">• Fuse right at the pack +; everything 12 V is after it.</text>
   <text x="56" y="944" class="s">• The buck's 5 V never meets the Pi's power bank.</text>
   <text x="56" y="968" class="s">• Relay: 6 s on/off cycle replaces PWM (20 % = on 1.2 s of 6).</text>
   <text x="56" y="992" class="s">• Pi USB ports unused: UART on header pins 8 / 10 / 14.</text>
