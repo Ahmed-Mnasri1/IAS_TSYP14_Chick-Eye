@@ -148,7 +148,7 @@ def mat_scene(hand=False, seed=0):
     cv2.fillPoly(img, [np.array([[150, 120], [1100, 180], [1240, 330], [1270, 950], [10, 950], [40, 300]])],
                  FLOOR)
     img = np.clip(img.astype(np.int16) + rng.integers(-6, 7, img.shape), 0, 255).astype(np.uint8)
-    cv2.rectangle(img, (1150, 40 + int(rng.integers(0, 30))), (1279, 260), (140, 190, 200), -1)   # clutter, top-right
+    cv2.rectangle(img, (1185, 20 + int(rng.integers(0, 30))), (1279, 230), (140, 190, 200), -1)   # clutter beside the mat
     for c in SPREAD:
         standing(img, c)
     if hand:

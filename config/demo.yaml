@@ -26,13 +26,14 @@ agent:
     mode: active
     sustain_s: 10               # was 120
     huddling_sustain_s: 10      # was 300
-    huddling_on: 0.55
+    huddling_on: 0.48         # midway: spread ~0.33, touching figures ~0.60 (a 0.55 line flickered, 2026-12-03)
     observation_off_s: 30
     demo:
       enabled: true
       require_temperature: false
       huddle_stages: 5          # all the way to stage 0 = minimum ventilation
       base_stage_floor: 3       # 60 % while the flock looks normal
+      huddle_alert: true        # one push with photo + clip each time the flock starts huddling
 
 safety:
   sms:

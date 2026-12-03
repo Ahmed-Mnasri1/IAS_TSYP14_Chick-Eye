@@ -16,8 +16,9 @@ How it works, per frame:
    the figures stand apart (`ref_area`); a blob of about k times that area holds k figures, and the
    flock size (`expected`) settles the rounding. A blob holding several figures is split with
    k-means on its pixels, so a huddle of five still gives five boxes close together.
-4. Only the mat counts: its outline is found in the frame (largest floor-coloured region). A large
-   blob touching the mat's edge or the ROI border is a hand or an arm: it is ignored, and `occluded` is set.
+4. A blob touching the ROI border is ignored. When it is large and much of it lies on the mat (its
+   outline is found in the frame: largest floor-coloured region), it is a hand or an arm and
+   `occluded` is set; off the mat, it is the wall or boxes beside the pen.
 
 Each detection carries `_shape` (long side, short side, area of the single figure's blob) and `_ref`
 (the learned short side and area of one standing figure). posture_watch.py uses them: a figure laid
@@ -56,16 +57,16 @@ class FigureDetector:
     # perspective: a tilted camera sees near figures larger. sqrt(standing area) = a + b * y (frame px),
     # learned with the size; every area and short side is scaled to the ROI's middle row before use
     persp: Any = None               # (a, b) or None (camera straight down, or not learned yet)
-    # the mat's outline: only pixels on the mat count, and a blob reaching its edge is a hand. Found
-    # from the frame itself (largest floor-coloured region, convex hull), refreshed every mat_every
-    # frames, so a wall, boxes or a clip beside the mat never trip the hand check
+    # the mat's outline, found in the frame itself (largest floor-coloured region, convex hull) and
+    # refreshed every mat_every frames. It only decides what a large blob at the ROI border is: a hand
+    # when much of it lies on the mat, a wall, boxes or a clip beside the mat otherwise. It never hides
+    # pixels: lighting across the mat makes the outline cut corners, and a chicken there must stay seen
     mat_outline: bool = True
     mat_thresh: float = 10.0        # Lab distance to the floor colour still counted as mat
     mat_every: int = 100            # frames between refreshes of the outline (5x that while a hand is in)
     occluded: bool = False
     last_mask: Any = None
     mat: Any = None                 # work-size mask of the mat (255 inside), or None
-    _mat_band: Any = None
     _mat_age: int = 0
     _bg_lab: Any = None
     _last_lab: Any = None
@@ -134,8 +135,6 @@ class FigureDetector:
             due = self._mat_age >= (5 * self.mat_every if self.occluded else self.mat_every)
             if self.mat is None or self.mat.shape != m.shape or due:
                 self._find_mat(lab)
-            if self.mat is not None:
-                m = cv2.bitwise_and(m, self.mat)
         self.last_mask, self._last_lab = m, lab
         return m, 1.0 / scale, x0, y0
 
@@ -153,20 +152,34 @@ class FigureDetector:
                                 iterations=1)   # light: a heavier close pulls thin strips of wall in
         n, lbl, st, _ = cv2.connectedComponentsWithStats(like)
         if n < 2:
-            self.mat = self._mat_band = None
+            self.mat = None
             return
         big = 1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA]))
         if st[big, cv2.CC_STAT_AREA] < 0.2 * like.size:      # no dominant floor: keep the whole ROI
-            self.mat = self._mat_band = None
+            self.mat = None
             return
         comp = (lbl == big).astype(np.uint8) * 255
         hull = cv2.convexHull(cv2.findContours(comp, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0][0])
         mat = np.zeros_like(like)
         cv2.fillPoly(mat, [hull], 255)
         k3 = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))
-        mat = cv2.erode(mat, k3, iterations=3)
+        mat = cv2.erode(mat, k3, iterations=6)       # off the fuzzy edge, where a clip or wall can touch
         self.mat = mat
-        self._mat_band = cv2.subtract(mat, cv2.erode(mat, k3, iterations=2))
+
+    def _on_mat(self, m, c, box) -> tuple[float, float]:
+        """(mask pixels of blob c, those of them on the mat): its own connected pixels, not the figures
+        inside a hole it surrounds. All of them count as on the mat when no mat is known."""
+        import cv2
+        import numpy as np
+
+        x, y, w, h = box
+        _, lbl = cv2.connectedComponents(m[y:y + h, x:x + w])
+        px, py = c[0, 0]
+        blob = lbl == lbl[py - y, px - x]
+        own = float(np.count_nonzero(blob))
+        if self.mat is None:
+            return own, own
+        return own, float(np.count_nonzero(blob & (self.mat[y:y + h, x:x + w] > 0)))
 
     def mat_polygon(self, inv: float, ox: int, oy: int):
         """The mat's outline in frame pixels (for drawing), or None."""
@@ -187,7 +200,10 @@ class FigureDetector:
 
         m, inv, ox, oy = self.mask(frame)
         mh, mw = m.shape
-        contours, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        # outer outlines only, but also those inside another blob's hole (figures on a mat that the
+        # wall or boxes surround in the picture)
+        found, hier = cv2.findContours(m, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_SIMPLE)
+        contours = [c for c, h in zip(found, hier[0]) if h[3] < 0] if hier is not None else []
         area_px = inv * inv                                    # one mask pixel, in frame px^2
         ref_work = self.ref_area / area_px if self.ref_area else None
         min_area = max(self.min_area_frac * mh * mw, 0.35 * ref_work if ref_work else 0.0, 12.0)
@@ -197,10 +213,12 @@ class FigureDetector:
             if a < min_area:
                 continue
             x, y, w, h = cv2.boundingRect(c)
-            at_mat_edge = self._mat_band is not None and bool(self._mat_band[c[:, 0, 1], c[:, 0, 0]].any())
-            if at_mat_edge or x <= 1 or y <= 1 or x + w >= mw - 1 or y + h >= mh - 1:
-                # crosses the mat's or the ROI's edge: a hand or an arm coming in, or something outside the pen
-                self.occluded = self.occluded or a > (2.5 * ref_work if ref_work else 0.03 * mh * mw)
+            if x <= 1 or y <= 1 or x + w >= mw - 1 or y + h >= mh - 1:
+                # crosses the ROI edge: a hand or an arm coming in (mostly over the mat), or something
+                # beside the pen (a wall, boxes, a clip: mostly off it)
+                big = 2.5 * ref_work if ref_work else 0.03 * mh * mw
+                if not self.occluded and a > big:
+                    self.occluded = self._on_mat(m, c, (x, y, w, h))[1] > big
                 continue
             if self.ref_color is not None and self._color_dist(c) > self.color_tol:
                 continue

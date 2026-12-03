@@ -1580,6 +1580,12 @@ abstract class AppLocalizations {
   /// **'A chick is alone'**
   String get evChickIsolated;
 
+  /// No description provided for @evFlockHuddling.
+  ///
+  /// In en, this message translates to:
+  /// **'The flock is huddling'**
+  String get evFlockHuddling;
+
   /// No description provided for @evChickLame.
   ///
   /// In en, this message translates to:

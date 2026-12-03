@@ -243,7 +243,7 @@ def scale_detections(dets: list[dict], src_wh, dst_wh) -> list[dict]:
 
 def draw_overlay(jpeg: bytes, dets: list[dict], *, highlight: int | None = None, label: str | None = None,
                  width: int | None = None, quality: int = 75) -> bytes:
-    """Boxes and track ids over a frame. The highlighted track is red, the others green."""
+    """Boxes and track ids over a frame. The highlighted track (or a box marked "hot") is red, the others green."""
     img = Image.open(io.BytesIO(jpeg)).convert("RGB")
     src = img.size
     if width and img.width > width:
@@ -252,7 +252,7 @@ def draw_overlay(jpeg: bytes, dets: list[dict], *, highlight: int | None = None,
     d = ImageDraw.Draw(img)
     for det in dets:
         x, y, w, h = det["box"]
-        hot = highlight is not None and det.get("track_id") == highlight
+        hot = det.get("hot") or (highlight is not None and det.get("track_id") == highlight)
         color = (220, 38, 38) if hot else (34, 197, 94)
         d.rectangle((x, y, x + w, y + h), outline=color, width=4 if hot else 2)
         if det.get("track_id") is not None:
@@ -452,15 +452,20 @@ class CameraHub:
         frames = [f for f in frames if last.ts - CLIP_S < f.ts <= last.ts] or [last]
         dets, _ = self.detections(last)
         box = obs.get("bird_box")
-        if box and obs.get("frame_wh") and not any(d.get("track_id") == track for d in dets):
+        flock = obs.get("alert_type") == "huddling"      # the whole flock framed, not one bird
+        label = "FLOCK HUDDLING" if flock else None
+        extra = []
+        if box and obs.get("frame_wh") and (flock or not any(d.get("track_id") == track for d in dets)):
             scaled = scale_detections([{"box": box}], obs["frame_wh"], last.wh)[0]["box"]
-            dets = dets + [{"box": scaled, "track_id": track, "confidence": obs.get("confidence")}]
-        highlight = draw_overlay(last.jpeg, dets, highlight=track, width=640, quality=70)
+            extra = [{"box": scaled, "hot": True} if flock else
+                     {"box": scaled, "track_id": track, "confidence": obs.get("confidence")}]
+        highlight = draw_overlay(last.jpeg, dets + extra, highlight=track, label=label, width=640, quality=70)
         clip = []
         for f in frames:
             fd, _ = self.detections(f)
             clip.append({"ts": iso(f.ts), "jpeg_b64": base64.b64encode(
-                draw_overlay(f.jpeg, fd, highlight=track, width=320, quality=55)).decode()})
+                draw_overlay(f.jpeg, fd + (extra if flock else []), highlight=track, label=label,
+                             width=320, quality=55)).decode()})
         msg = {"ts": iso(last.ts), "zone": self.zone, "event_id": ev["id"], "track_id": track,
                "frame_wh": list(Image.open(io.BytesIO(highlight)).size),
                "frame_b64": base64.b64encode(highlight).decode(), "clip": clip,

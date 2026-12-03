@@ -285,6 +285,10 @@ def main() -> None:
                          "file exists, a chicken is red only when the classifier sees it on its back; "
                          "'none' keeps the shape rules")
     ap.add_argument("--flip-threshold", type=float, default=0.7, help="smoothed probability that flags 'flipped'")
+    # huddle check shown on the picture: the edge's own index and thresholds (config/demo.yaml)
+    ap.add_argument("--huddle-nn-frac", type=float, default=0.12, help="agent.vision.comfort_nn_frac")
+    ap.add_argument("--huddle-on", type=float, default=0.48, help="agent.l3.huddling_on")
+    ap.add_argument("--huddle-sustain", type=float, default=10.0, help="agent.l3.huddling_sustain_s")
     a = ap.parse_args()
     if a.demo:
         if a.interval == 10.0:
@@ -298,6 +302,7 @@ def main() -> None:
     import numpy as np
     from vision_publisher import image_quality
 
+    from huddle_watch import HuddleWatch
     from posture_watch import PostureWatch
 
     if a.zone < 1:
@@ -351,7 +356,9 @@ def main() -> None:
                          isolation_alone_ratio=3.0 if figures and a.demo else None,
                          flip_compact=(1.45, 1.35) if figures else None,
                          flip_p_threshold=a.flip_threshold if pose else None)
-    cam =Camera(a.width, a.height, a.fps, a.rotate) if a.source == "csi" else CvCamera(a.source, a.fps)
+    huddle = HuddleWatch(expected=a.expected, comfort_nn_frac=a.huddle_nn_frac, on=a.huddle_on,
+                         sustain_s=a.huddle_sustain)
+    cam = Camera(a.width, a.height, a.fps, a.rotate) if a.source == "csi" else CvCamera(a.source, a.fps)
     hub = Hub()
     raw_hub = Hub()
     threading.Thread(target=serve, args=(hub, raw_hub, a.port, a.bind), daemon=True).start()
@@ -421,6 +428,7 @@ def main() -> None:
             pose.update(frame, dets, now)
         # while a hand is in the picture nothing is judged: the timers start when it leaves
         alerts = watch.update(dets, frame, now, image_ok=not occluded)
+        huddle.update(dets, fw, fh, now, image_ok=not occluded)
         for al in alerts:
             if al["_signal"] == "lost" and quiet_lost:
                 continue      # demo with printed figures: a hand or a nudge hides one, not a bird going down
@@ -429,7 +437,9 @@ def main() -> None:
         for al in alerts:
             tid = al["track_id"]
             # a track seen only a few frames is a flicker, not a chicken that went down
-            if al["_signal"] == "lost" and tid is not None and hits.get(tid, 0) >= a.min_hits:
+            # (not in the figures demo: when a hand moves the figures their ids change, and every old id
+            # was drawn as a red "FLIPPED" box although the pose classifier saw nothing)
+            if al["_signal"] == "lost" and not quiet_lost and tid is not None and hits.get(tid, 0) >= a.min_hits:
                 lost_red[tid] = al["bird_box"]
         visible = {d["track_id"] for d in dets}
         for tid in list(lost_red):
@@ -457,11 +467,18 @@ def main() -> None:
 
         # draw
         cv2.rectangle(frame, (int(rx0 * fw), int(ry0 * fh)), (int(rx1 * fw) - 1, int(ry1 * fh) - 1), (90, 90, 90), 1)
-        if figures and detector.mat is not None:      # the mat outline the detector judges inside
-            mx0, my0, mx1, _ = detector._roi_px(fw, fh)
-            poly = detector.mat_polygon(max(1.0, (mx1 - mx0) / detector.work_width), mx0, my0)
-            if poly is not None:
-                cv2.polylines(frame, [poly], True, (0, 200, 255), 1)
+        flock = [d for d in dets if watch._key(d) not in watch.flagged]   # a flagged chicken is apart, in red
+        if huddle.huddled and len(flock) >= 3:        # the flock the edge sees huddling, outlined
+            pts = np.array([(d["box"][0] + d["box"][2] / 2, d["box"][1] + d["box"][3] / 2) for d in flock], np.float32)
+            hull = cv2.convexHull(pts)
+            cxy = pts.mean(axis=0)
+            pad = 0.6 * float(np.median([max(d["box"][2:]) for d in flock]))
+            grown = np.array([p + pad * (p - cxy) / max(1.0, float(np.linalg.norm(p - cxy))) for p in hull[:, 0]],
+                             np.int32)
+            cv2.polylines(frame, [grown], True, (255, 160, 0), 4)
+            top = grown[grown[:, 1].argmin()]
+            cv2.putText(frame, f"HUDDLING {huddle.index:.2f}", (int(top[0]) - 90, max(70, int(top[1]) - 12)),
+                        cv2.FONT_HERSHEY_SIMPLEX, 1.0, (255, 160, 0), 3)
         n_red = 0
         for d in dets:
             x, y, w, h = (int(v) for v in d["box"])
@@ -481,7 +498,7 @@ def main() -> None:
         dt = now - last
         last = now
         fps_ema = 0.8 * fps_ema + 0.2 * (1 / dt) if dt > 0 else fps_ema
-        hud = f"chickens {len(dets)}/{a.expected}   alert {n_red}   {fps_ema:.1f} fps" + ("   HAND" if occluded else "")
+        hud = f"chickens {len(dets)}/{a.expected}   alert {n_red}   {fps_ema:.1f} fps" + ("   HAND" if occluded else "")             + (f"   {huddle.label(now)}" if huddle.label(now) else "")
         cv2.rectangle(frame, (0, 0), (fw, 44), (0, 0, 0), -1)
         cv2.putText(frame, hud, (12, 31), cv2.FONT_HERSHEY_SIMPLEX, 0.95,
                     (0, 0, 255) if n_red else (255, 255, 255), 2)
@@ -490,7 +507,7 @@ def main() -> None:
             hub.put(enc.tobytes())
 
         if log_line is not None:
-            print(f"{time.strftime('%H:%M:%S')} n={len(dets)} fps={fps_ema:.1f} red={n_red} | {log_line}", flush=True)
+            print(f"{time.strftime('%H:%M:%S')} n={len(dets)} fps={fps_ema:.1f} red={n_red} huddle={huddle.index} {'HUDDLED' if huddle.huddled else 'spread'} | {log_line}", flush=True)
 
 
 if __name__ == "__main__":

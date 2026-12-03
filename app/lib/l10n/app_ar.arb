@@ -247,6 +247,7 @@
   "advBehaviourNotClimate": "تتصرف الكتاكيت بطريقة لا تفسّرها الحرارة. ألقِ نظرة على الحظيرة.",
   "evChickInactive": "كتكوت لا يتحرك",
   "evChickIsolated": "كتكوت منعزل",
+  "evFlockHuddling": "الكتاكيت متجمّعة",
   "evChickLame": "كتكوت يعرج",
   "evChickFallen": "كتكوت ساقط على الأرض",
   "evOther": "تنبيه",

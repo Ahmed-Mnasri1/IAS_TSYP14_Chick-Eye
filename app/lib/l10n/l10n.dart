@@ -104,6 +104,7 @@ extension SpgTexts on AppLocalizations {
       ? switch (e.alertType) {
           'inactive' => evChickInactive,
           'isolated' => evChickIsolated,
+          'huddling' => evFlockHuddling,
           'lame' => evChickLame,
           'fallen' => evChickFallen,
           _ => evHealthAlert,

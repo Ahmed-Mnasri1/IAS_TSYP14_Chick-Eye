@@ -504,6 +504,7 @@
   "advBehaviourNotClimate": "The chicks behave in a way the temperature does not explain. Look at the pen.",
   "evChickInactive": "A chick is not moving",
   "evChickIsolated": "A chick is alone",
+  "evFlockHuddling": "The flock is huddling",
   "evChickLame": "A chick is limping",
   "evChickFallen": "A chick is down",
   "evOther": "Alert",

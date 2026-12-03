@@ -189,7 +189,7 @@ def test_the_pi_camera_flipped_figure_alert_is_an_urgent_push_at_every_run(demo_
         assert ev["priority"] == "critical" and ev["observed"]["bird_box"] == [1000, 600, 90, 80]
         box.rt._handle(box.t.feedback(), {"event_id": ev["id"], "action": "ack", "user": "farmer"}, box.now)
         box.run(10, huddled=True)
-    pushes = [n for n in notes if "health_alert" in n["types"]]
+    pushes = [n for n in notes if "health_alert" in n["types"] and "huddling" not in n["body"]]
     assert len(pushes) == 4                           # never held back, never reopened silently
 
 
@@ -208,3 +208,45 @@ def test_thirteen_huddled_and_one_taken_away_keep_the_fan_at_minimum(demo_cfg):
             box.rt._handle(box.t.vision(1), m, box.now)
         box.rt.step(box.now)
     assert box.cmds[-1]["fan_pct"] == pytest.approx(20)
+
+
+def test_each_huddle_is_one_push_with_the_flock_framed_and_spreading_closes_it(demo_cfg):
+    box = Box(demo_cfg)
+    events, notes = [], []
+    box.broker.client("bridge").subscribe(box.t.events, lambda _t, m: events.append(m))
+    box.broker.client("bridge").subscribe(box.t.notify, lambda _t, m: notes.append(m))
+    box.run(20, huddled=False)
+    assert notes == []
+    box.run(6, huddled=True)                          # a short cluster: nothing
+    box.run(10, huddled=False)
+    assert notes == []
+    box.run(40, huddled=True)
+    ev = [e for e in events if e["type"] == "health_alert"][-1]
+    assert ev["key"] == "flock" and ev["observed"]["alert_type"] == "huddling" and ev["priority"] == "critical"
+    assert ev["observed"]["bird_box"] == [435, 395, 410, 110] and ev["observed"]["frame_wh"] == [W, H]
+    assert "huddling" in ev["diagnosis"]["text"] and errors("event", ev) == []
+    assert len(notes) == 1                            # once, not every report
+    assert any("fan stage 0" in a["action"] for a in ev["actions"]) or "20 %" in ev["diagnosis"]["text"]
+    box.run(25, huddled=False)
+    assert [e for e in events if e["id"] == ev["id"]][-1]["cleared_at"] is not None
+    box.run(30, huddled=True)                         # the next huddle is a new push
+    assert len(notes) == 2
+
+
+def test_huddle_alert_without_a_temperature_says_the_fan_was_not_touched(demo_cfg):
+    box = Box(demo_cfg)
+    events = []
+    box.broker.client("bridge").subscribe(box.t.events, lambda _t, m: events.append(m))
+    box.cmds.append({})                               # no temperature: the edge sends no fan command
+    box.run(30, huddled=True, t=None)
+    assert box.cmds == [{}]
+    ev = [e for e in events if e["type"] == "health_alert"][-1]
+    assert "no temperature reading" in ev["diagnosis"]["text"]
+
+
+def test_no_huddle_push_outside_the_demo():
+    box = Box(Config.load())
+    notes = []
+    box.broker.client("bridge").subscribe(box.t.notify, lambda _t, m: notes.append(m))
+    box.run(400, huddled=True)
+    assert not [n for n in notes if "huddling" in n.get("body", "")]

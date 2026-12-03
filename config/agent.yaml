@@ -113,6 +113,7 @@ l3:
     require_temperature: true   # false: huddling seen by the camera acts without the temperature's agreement
     huddle_stages: 1            # stages removed while the flock huddles (never below minimum ventilation)
     base_stage_floor: 0         # stage the fan holds while the flock looks normal
+    huddle_alert: false         # true: a push with the camera's photo and clip each time the flock starts huddling
 
 comparison:
   # A vs C trial (project note): modes alternate by half-day, the order is reversed every day,

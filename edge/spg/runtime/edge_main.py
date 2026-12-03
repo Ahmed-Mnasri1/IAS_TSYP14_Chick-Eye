@@ -21,6 +21,7 @@ import time
 
 from ..agent.monitor import ClimateMonitor
 from ..agent.l2 import make_agent, sqlite_loader
+from ..agent.huddle_alert import KEY as FLOCK_KEY, HuddleAlert
 from ..agent.l3 import BehaviourLayer
 from ..agent.vision_ingest import VisionIngest
 from ..agent.why import explain
@@ -56,6 +57,7 @@ class EdgeRuntime:
         self.vision_ingest = VisionIngest(cfg.agent["vision"], self.timing["vision_stale_s"],
                                           None if vision_any_count else expected_birds(cfg, zone))
         self.l3 = BehaviourLayer(cfg.agent, cfg.age_curve, mode=l3_mode)
+        self.huddle = HuddleAlert(cfg.agent["l3"])     # demo only: a push with the clip when the flock huddles
         self.em = EventManager(cfg.alarms, cfg.agent["recovery"]["window_s"])
         # A vs C trial schedule. Until L3 (Step 11) it only labels the decisions.
         self.schedule = schedule or ModeScheduler.from_config(cfg.agent.get("comparison"))
@@ -149,7 +151,8 @@ class EdgeRuntime:
                 prev_stage = self.agent.stage
                 dec, cmd = self.agent.step(tel, now)
                 dec.update(self.schedule.label(now))
-                behaviour = self.l3.step(dec, cmd, tel, self.vision_ingest.snapshot(now), self.agent, now)
+                snapshot = self.vision_ingest.snapshot(now)
+                behaviour = self.l3.step(dec, cmd, tel, snapshot, self.agent, now)
                 dec["why"] = explain(dec, self.agent, prev_stage)     # read-only: the app's "Why?"
                 self.bus.publish(self.t.decision(self.zone), dec)
                 if cmd:
@@ -160,11 +163,28 @@ class EdgeRuntime:
                                          cause=ch.cause, text=ch.text, onset=ch.onset)
                     else:
                         self.em.clear(self.zone, ch.type, now)
+                self._huddle_alert(snapshot, dec, tel, now)
                 if dec["changed"]:
                     self.em.add_action_all(self.zone, now, f"fan stage {dec['stage']} ({dec['fan_pct']:.0f} %)",
                                            ",".join(dec["reasons"]), CLIMATE_EVENT_TYPES)
+                    if self.huddle.active:
+                        self.em.add_action(self.zone, "health_alert", now,
+                                           f"fan stage {dec['stage']} ({dec['fan_pct']:.0f} %)",
+                                           ",".join(dec["reasons"]), key=FLOCK_KEY)
             self.em.tick(now)
             self._flush_events(now)
+
+    def _huddle_alert(self, snapshot: dict, dec: dict, tel: dict, now: float) -> None:
+        """Demo: the flock starts huddling -> one alert with the camera's photo and clip; spread -> closed."""
+        change = self.huddle.update(snapshot, now)
+        msg = self.vision_ingest.latest or {}
+        if change == "activated":
+            self.em.activate(self.zone, "health_alert", now, source="vision",
+                             observed=self.huddle.observed(msg, dec, tel), cause="huddling",
+                             text=self.huddle.text(msg, dec), key=FLOCK_KEY,
+                             media={"clip_url": None, "snapshot_url": None})
+        elif change == "cleared":
+            self.em.clear(self.zone, "health_alert", now, key=FLOCK_KEY)
 
     def _flush_events(self, now: float) -> None:
         updates, notes = self.em.drain()

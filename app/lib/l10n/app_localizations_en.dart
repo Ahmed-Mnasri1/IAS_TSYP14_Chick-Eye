@@ -905,6 +905,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get evChickIsolated => 'A chick is alone';
 
   @override
+  String get evFlockHuddling => 'The flock is huddling';
+
+  @override
   String get evChickLame => 'A chick is limping';
 
   @override
