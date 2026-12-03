@@ -278,6 +278,31 @@ def test_edge_learns_that_the_cloud_is_unreachable():
     assert edge.cloud_ok is True
 
 
+def test_an_internet_cut_is_noticed_in_seconds_even_with_nothing_to_write():
+    cfg = Config.load()
+    broker = LocalBroker()
+    edge = EdgeRuntime(broker.client("edge"), cfg, 1, sim_clock=False)
+    cloud = FakeCloud()
+    online = {"v": True}
+    br = FirebaseBridge(broker.client("bridge"), cloud, FakeMessenger(cloud), Outbox(), cfg,
+                        clock=lambda: 1000.0, reach=lambda: online["v"])
+    period = cfg.farm["cloud"]["reachability_check_s"]
+    assert 0 < period <= 5
+    br.step(1000.0)
+    assert edge.cloud_ok is True
+    online["v"] = False                                  # the Pi's internet is pulled
+    t = 1000.0
+    while edge.cloud_ok and t < 1060:
+        t += 1
+        br.step(t)
+    assert edge.cloud_ok is False and t - 1000.0 <= 2 * period + 1
+    online["v"] = True
+    while not edge.cloud_ok and t < 1120:
+        t += 1
+        br.step(t)
+    assert edge.cloud_ok is True
+
+
 # ----------------------------------------------------------------------------- commands
 def test_manual_round_trip_is_applied_only_when_telemetry_confirms():
     rig = Rig("warm_day_regulation")

@@ -110,9 +110,21 @@ def _epoch(v) -> float | None:
     return None
 
 
+def internet_reachable(host: str = "firestore.googleapis.com", port: int = 443, timeout_s: float = 3.0) -> bool:
+    """One TCP connection to Firestore: cheap (no Firestore read is counted) and quick to fail when
+    the Pi's internet is gone (no route, no DNS, or a timeout)."""
+    import socket
+
+    try:
+        with socket.create_connection((host, port), timeout=timeout_s):
+            return True
+    except OSError:
+        return False
+
+
 class FirebaseBridge:
     def __init__(self, bus: Bus, cloud: Cloud, messenger: Messenger, outbox: Outbox, cfg: Config,
-                 zone: int = 1, clock=time.time, edge_lan: dict | None = None):
+                 zone: int = 1, clock=time.time, edge_lan: dict | None = None, reach=None):
         c = cfg.farm["cloud"]
         self.bus, self.cloud, self.messenger, self.outbox, self.zone, self.clock = bus, cloud, messenger, outbox, zone, clock
         self.t = Topics(cfg.farm["farm_id"])
@@ -122,6 +134,13 @@ class FirebaseBridge:
         self.command_ttl = float(c["command_ttl_s"])
         self.confirm_s = float(c["command_confirm_s"])
         self.retry_s = float(c["retry_s"])
+        # The internet check: without it a lost connection is noticed only at the next failed write
+        # (up to state_period_s + timeouts). Two failed checks in a row = cloud unreachable, which the
+        # edge forwards to the ESP32 (internet_lost: SMS to the farmer).
+        self.reach = reach
+        self.reach_s = float(c.get("reachability_check_s", 0))
+        self._next_reach = -1e18
+        self._reach_fails = 0
         self.status_period = float(c["status_period_s"])
         self.tokens_ttl = float(c["tokens_cache_s"])
         self.snapshot_min_s = float(c.get("camera_snapshot_min_s", 240))
@@ -366,6 +385,17 @@ class FirebaseBridge:
                 if now - p.sent_at > self.confirm_s:
                     self._set_status(cmd_id, "unconfirmed", now, reason="no telemetry confirmation from the controller")
                     del self._pending[cmd_id]
+        if self.reach is not None and self.reach_s > 0 and now >= self._next_reach:
+            self._next_reach = now + self.reach_s
+            if self.reach():
+                self._reach_fails = 0
+            else:
+                self._reach_fails += 1
+                if self._reach_fails >= 2:
+                    log.warning("internet unreachable (%d checks)", self._reach_fails)
+                    self._next_try = now + self.retry_s
+                    self._set_cloud(False, now)
+                    return
         if self.cloud_ok is False and now < self._next_try:
             return
         try:

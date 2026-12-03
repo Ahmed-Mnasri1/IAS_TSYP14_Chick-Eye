@@ -1,19 +1,31 @@
-"""Live watch on the Pi Camera: detect + track the printed chickens, flag a flipped one in red,
-and serve the annotated video to a browser on the PC.
+"""Live watch on the Pi Camera: detect + track printed chickens, publish detections, and serve video.
 
     python pi_live_watch.py MODEL --expected 3 --roi 0.3,0.55,1,1
-    then open http://<pi>:8090/ on the PC
+    python pi_live_watch.py MODEL --mqtt-host 127.0.0.1 --mqtt-password "$SPG_VISION_PASSWORD"
+
+Jury demo with the 3D-printed chickens (MODEL = `figures`: colour detector, figure_detector.py):
+
+    python pi_live_watch.py figures --demo --expected 5 --roi 0.1,0.1,0.9,0.9 --mqtt-host 127.0.0.1
+
+`--demo` reports every 2 s and turns on the isolated / flipped rule: a figure taken away from the
+others and laid on its side turns red within ~2 s of the hand leaving the picture, and its alert
+("fallen" or "isolated", with its box) goes to the edge, which pushes it to the farmer's app.
+`--source 0` (or a video file) uses OpenCV instead of the CSI camera, to rehearse on a laptop.
 
 Capture is rpicam-vid MJPEG on stdout (OpenCV cannot open the CSI camera on Debian 13); a reader
-thread keeps only the newest frame, so the video never lags behind the detector. Boxes: green with
-the track id for a chicken, red "FLIPPED" when posture_watch.py says it is knocked over (odd
-silhouette against the other prints for --sustain s, or vanished where it stood with the spot still
-occupied). The red box stays until that chicken looks normal again. This is the demo rule calibrated
-on printed figures, not a validated detector of sick birds.
+thread keeps only the newest frame, so video never lags behind the detector. The annotated stream is
+for local debugging; /raw.mjpg is the clean feed for the edge API, which adds app-toggleable boxes
+from MQTT vision messages. The HTTP server binds to loopback by default.
+
+Boxes are green with a track id; red "FLIPPED" / "ISOLATED" is the demo posture rule, calibrated on
+printed figures and not a validated detector of sick birds.
 """
 from __future__ import annotations
 
 import argparse
+import json
+import math
+import os
 import subprocess
 import sys
 import threading
@@ -26,7 +38,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 PAGE = b"""<!doctype html><html><head><meta charset="utf-8"><title>Chick-Eye live</title>
 <style>body{margin:0;background:#111;color:#ddd;font:14px system-ui;display:flex;flex-direction:column;
 align-items:center}img{max-width:100vw;max-height:94vh}p{margin:6px}</style></head>
-<body><p>Chick-Eye &middot; Pi Camera live &middot; green = tracked chicken, red = flipped</p>
+<body><p>Chick-Eye &middot; Pi Camera live &middot; green = tracked chicken, red = flipped or isolated</p>
 <img src="/stream.mjpg"></body></html>"""
 
 
@@ -68,6 +80,45 @@ class Camera:
             return self.seq, self.latest
 
 
+class CvCamera:
+    """The same interface over OpenCV (USB camera index, video file or URL): rehearsal on a laptop."""
+
+    def __init__(self, source: str, fps: int):
+        import cv2
+
+        self.cap = cv2.VideoCapture(int(source) if source.isdigit() else source)
+        if not self.cap.isOpened():
+            raise SystemExit(f"cannot open --source {source}")
+        self.is_file = Path(source).is_file()
+        self.period = 1.0 / max(1, fps)
+        self.seq, self.latest, self.cond = 0, None, threading.Condition()
+        threading.Thread(target=self._read, daemon=True).start()
+
+    def _read(self) -> None:
+        import cv2
+
+        while True:
+            ok, frame = self.cap.read()
+            if not ok:
+                if self.is_file:                       # loop a rehearsal video
+                    self.cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
+                    continue
+                time.sleep(0.1)
+                continue
+            ok, enc = cv2.imencode(".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, 85])
+            if ok:
+                with self.cond:
+                    self.latest, self.seq = enc.tobytes(), self.seq + 1
+                    self.cond.notify_all()
+            if self.is_file:
+                time.sleep(self.period)
+
+    def wait(self, seen: int, timeout: float = 5.0) -> tuple[int, bytes | None]:
+        with self.cond:
+            self.cond.wait_for(lambda: self.seq != seen, timeout)
+            return self.seq, self.latest
+
+
 class Hub:
     """Latest annotated JPEG, handed to every browser client."""
 
@@ -87,10 +138,26 @@ class Hub:
             return self.seq, self.jpeg
 
 
-def serve(hub: Hub, port: int) -> None:
+def serve(hub: Hub, raw_hub: Hub, port: int, bind: str) -> None:
     class H(BaseHTTPRequestHandler):
         def log_message(self, *a):  # quiet
             pass
+
+        def stream(self, stream_hub: Hub):
+            self.send_response(200)
+            self.send_header("Content-Type", "multipart/x-mixed-replace; boundary=f")
+            self.send_header("Cache-Control", "no-cache")
+            self.end_headers()
+            seen = -1
+            try:
+                while True:
+                    seen, j = stream_hub.get(seen)
+                    if j is None:
+                        continue
+                    self.wfile.write(b"--f\r\nContent-Type: image/jpeg\r\nContent-Length: "
+                                     + str(len(j)).encode() + b"\r\n\r\n" + j + b"\r\n")
+            except (BrokenPipeError, ConnectionResetError):
+                pass
 
         def do_GET(self):
             if self.path in ("/", "/index.html"):
@@ -104,30 +171,54 @@ def serve(hub: Hub, port: int) -> None:
                 self.send_header("Content-Type", "image/jpeg")
                 self.end_headers()
                 self.wfile.write(j or b"")
+            elif self.path.startswith("/raw.mjpg"):
+                self.stream(raw_hub)
             elif self.path.startswith("/stream.mjpg"):
-                self.send_response(200)
-                self.send_header("Content-Type", "multipart/x-mixed-replace; boundary=f")
-                self.send_header("Cache-Control", "no-cache")
-                self.end_headers()
-                seen = -1
-                try:
-                    while True:
-                        seen, j = hub.get(seen)
-                        if j is None:
-                            continue
-                        self.wfile.write(b"--f\r\nContent-Type: image/jpeg\r\nContent-Length: "
-                                         + str(len(j)).encode() + b"\r\n\r\n" + j + b"\r\n")
-                except (BrokenPipeError, ConnectionResetError):
-                    pass
+                self.stream(hub)
             else:
                 self.send_error(404)
 
-    ThreadingHTTPServer(("0.0.0.0", port), H).serve_forever()
+    ThreadingHTTPServer((bind, port), H).serve_forever()
+
+
+def vision_message_for_detections(detections: list[dict], width: int, height: int,
+                                  model_name: str, zone: int, quality: dict,
+                                  health_alerts: list[dict] | None = None) -> dict:
+    from vision_publisher import vision_message
+
+    return vision_message(
+        zone=zone,
+        model=model_name,
+        frame_width=width,
+        frame_height=height,
+        detections=[
+            {"box": d["box"], "track_id": d["track_id"], "confidence": d["conf"]}
+            for d in detections
+        ],
+        quality=quality,
+        activity=None,
+        health_alerts=[
+            {"track_id": a.get("track_id"), "bird_box": [round(float(v), 1) for v in a["bird_box"]],
+             "type": a["type"], "confidence": round(float(a["confidence"]), 3),
+             "clip_url": None, "snapshot_url": None}
+            for a in (health_alerts or [])
+        ],
+    )
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("weights")
+    ap.add_argument("weights", help="YOLO weights, or 'figures' for the printed-chicken colour detector")
+    ap.add_argument("--source", default="csi", help="csi (rpicam-vid), or a camera index / video file / URL for OpenCV")
+    ap.add_argument("--demo", action="store_true",
+                    help="jury demo: report every 2 s, isolated / flipped rule on, alerts once a minute per figure")
+    ap.add_argument("--figure-calib", default=str(Path(__file__).resolve().parent.parent / "figures_calib.json"),
+                    help="where the figures detector keeps one figure's learned size and colour")
+    ap.add_argument("--figure-thresh", type=float, default=None,
+                    help="fixed Lab distance threshold for the figures detector (default: automatic)")
+    ap.add_argument("--background", default=None, help="photo of the empty pen, same framing (figures detector)")
+    ap.add_argument("--isolation-ratio", type=float, default=None,
+                    help="flag a figure this many times further from the others than they are from each other")
     ap.add_argument("--expected", type=int, default=3, help="chickens in view")
     ap.add_argument("--imgsz", type=int, default=640)
     ap.add_argument("--conf", type=float, default=0.2)
@@ -137,44 +228,106 @@ def main() -> None:
     ap.add_argument("--fps", type=int, default=8)
     ap.add_argument("--rotate", type=int, default=0, choices=[0, 180])
     ap.add_argument("--port", type=int, default=8090)
+    ap.add_argument("--bind", default="127.0.0.1", help="HTTP bind address; keep loopback for app integration")
+    ap.add_argument("--mqtt-host", default=None, help="MQTT broker; enables contract-v1 publishing")
+    ap.add_argument("--mqtt-port", type=int, default=1883)
+    ap.add_argument("--mqtt-user", default="vision")
+    ap.add_argument("--mqtt-password", default=os.environ.get("SPG_VISION_PASSWORD"))
+    ap.add_argument("--farm-id", default="zaghouan-01")
+    ap.add_argument("--zone", type=int, default=1)
+    ap.add_argument("--interval", type=float, default=10.0, help="seconds between MQTT reports")
     ap.add_argument("--sustain", type=float, default=3.0, help="seconds an odd shape must last before red")
     ap.add_argument("--shape-ratio", type=float, default=1.45)
     ap.add_argument("--area-ratio", type=float, default=1.6)
     ap.add_argument("--min-hits", type=int, default=6, help="frames a track must have been seen before 'lost' can flag it")
     ap.add_argument("--log-every", type=float, default=2.0)
     a = ap.parse_args()
+    if a.demo:
+        if a.interval == 10.0:
+            a.interval = 2.0
+        if a.isolation_ratio is None:
+            a.isolation_ratio = 3.0
 
     import cv2
     import numpy as np
-    from ultralytics import YOLO
+    from vision_publisher import image_quality
 
     from posture_watch import PostureWatch
 
+    if a.zone < 1:
+        raise SystemExit("--zone must be at least 1")
+    if not math.isfinite(a.interval) or a.interval <= 0:
+        raise SystemExit("--interval must be finite and greater than zero")
+    mqtt_client = None
+    topic = f"farm/{a.farm_id}/zone/{a.zone}/vision"
+    if a.mqtt_host:
+        if not a.mqtt_password:
+            raise SystemExit("set --mqtt-password or SPG_VISION_PASSWORD when --mqtt-host is used")
+        try:
+            from paho.mqtt import client as mqtt
+        except ImportError as exc:
+            raise SystemExit("paho-mqtt is required for MQTT publishing: pip install paho-mqtt") from exc
+        mqtt_client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="spg-pi-live-watch")
+        mqtt_client.username_pw_set(a.mqtt_user, a.mqtt_password)
+        mqtt_client.connect(a.mqtt_host, a.mqtt_port, keepalive=30)
+        mqtt_client.loop_start()
+
     rx0, ry0, rx1, ry1 = (float(v) for v in a.roi.split(","))
-    model = YOLO(a.weights, task="detect")
+    figures = a.weights == "figures"
+    if figures:
+        from figure_detector import CentroidTracker, FigureDetector
+
+        bg = cv2.imread(a.background) if a.background else None
+        detector = FigureDetector(expected=a.expected, roi=(rx0, ry0, rx1, ry1), thresh=a.figure_thresh,
+                                  background=bg, calib_path=a.figure_calib)
+        tracker = CentroidTracker()
+        model, model_name = None, "printed-figures-colour-v1"
+        print(f"figures detector; learned figure size {detector.ref_area or 'not yet (start with the figures apart)'}",
+              flush=True)
+    else:
+        from ultralytics import YOLO
+
+        model = YOLO(a.weights, task="detect")
+        model_name = Path(a.weights).stem
+    # alerts leave once a minute per figure at most; the drawing follows `watch.flagged` live
     watch = PostureWatch(expected_birds=a.expected, sustain_s=a.sustain, shape_ratio=a.shape_ratio,
-                         area_ratio=a.area_ratio, lost_sustain_s=a.sustain + 2, cooldown_s=0.0)
-    cam = Camera(a.width, a.height, a.fps, a.rotate)
+                         area_ratio=a.area_ratio, lost_sustain_s=a.sustain + 2, cooldown_s=60.0,
+                         isolation_ratio=a.isolation_ratio)
+    cam = Camera(a.width, a.height, a.fps, a.rotate) if a.source == "csi" else CvCamera(a.source, a.fps)
     hub = Hub()
-    threading.Thread(target=serve, args=(hub, a.port), daemon=True).start()
-    print(f"serving http://0.0.0.0:{a.port}/  expected {a.expected}  roi {a.roi}", flush=True)
+    raw_hub = Hub()
+    threading.Thread(target=serve, args=(hub, raw_hub, a.port, a.bind), daemon=True).start()
+    print(f"serving http://{a.bind}:{a.port}/  raw feed /raw.mjpg  expected {a.expected}  roi {a.roi}",
+          flush=True)
 
     lost_red: dict[int, list[float]] = {}   # track id -> box, held while the track stays missing
     hits: dict[int, int] = {}               # track id -> frames detected
     announced: set[str] = set()             # red keys already printed
     seen, t_log, fps_ema, last = -1, 0.0, 0.0, time.monotonic()
+    next_publish = 0.0
+    previous_gray = None
+    pending_alerts: dict[str, dict] = {}    # raised since the last MQTT report, by figure
     while True:
         seen, jpg = cam.wait(seen)
         if jpg is None:
             continue
+        raw_hub.put(jpg)
         frame = cv2.imdecode(np.frombuffer(jpg, np.uint8), cv2.IMREAD_COLOR)
         if frame is None:
             continue
         fh, fw = frame.shape[:2]
         now = time.monotonic()
-        r = model.track(frame, imgsz=a.imgsz, conf=a.conf, persist=True, tracker="bytetrack.yaml", verbose=False)[0]
         dets = []
-        if r.boxes is not None and len(r.boxes):
+        occluded = False
+        if figures:
+            for d in tracker.update(detector.detect(frame)):
+                d["conf"] = d.pop("confidence")
+                dets.append(d)
+            occluded = detector.occluded
+        else:
+            r = model.track(frame, imgsz=a.imgsz, conf=a.conf, persist=True, tracker="bytetrack.yaml",
+                            verbose=False)[0]
+        if not figures and r.boxes is not None and len(r.boxes):
             ids = r.boxes.id.tolist() if r.boxes.id is not None else [None] * len(r.boxes)
             for (x1, y1, x2, y2), c, tid in zip(r.boxes.xyxy.tolist(), r.boxes.conf.tolist(), ids):
                 cx, cy = (x1 + x2) / 2 / fw, (y1 + y2) / 2 / fh
@@ -183,10 +336,26 @@ def main() -> None:
                 dets.append({"box": [x1, y1, x2 - x1, y2 - y1], "conf": c,
                              "track_id": int(tid) if tid is not None else None})
 
+        if mqtt_client is not None and now >= next_publish:
+            gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+            quality = image_quality(previous_gray, gray)
+            previous_gray = gray
+            message = vision_message_for_detections(dets, fw, fh, model_name, a.zone, quality,
+                                                    health_alerts=list(pending_alerts.values()))
+            mqtt_client.publish(topic, json.dumps(message), qos=0)
+            for al in pending_alerts.values():
+                print(f"{time.strftime('%H:%M:%S')} SENT {al['type']} #{al['track_id']} to the edge", flush=True)
+            pending_alerts.clear()
+            next_publish = now + a.interval
+
         for d in dets:
             if d["track_id"] is not None:
                 hits[d["track_id"]] = hits.get(d["track_id"], 0) + 1
-        alerts = watch.update(dets, frame, now)
+        # while a hand is in the picture nothing is judged: the timers start when it leaves
+        alerts = watch.update(dets, frame, now, image_ok=not occluded)
+        for al in alerts:
+            if al["_signal"] != "lost" or (al["track_id"] is not None and hits.get(al["track_id"], 0) >= a.min_hits):
+                pending_alerts[f"{al['type']}{al['track_id']}"] = al
         for al in alerts:
             tid = al["track_id"]
             # a track seen only a few frames is a flicker, not a chicken that went down
@@ -196,11 +365,12 @@ def main() -> None:
         for tid in list(lost_red):
             if tid in visible or not watch.occupied(frame, lost_red[tid]):
                 del lost_red[tid]
-        odd_red = {k for k, since in watch._odd_since.items() if now - since >= a.sustain}
+        odd_red = set(watch.flagged)
         red_keys = odd_red | {f"t{t}" for t in lost_red}
         for k in red_keys - announced:
-            sig = "lost" if k in {f"t{t}" for t in lost_red} else "shape"
-            print(f"{time.strftime('%H:%M:%S')} ALERT flipped {k} via {sig}", flush=True)
+            sig = "lost" if k in {f"t{t}" for t in lost_red} else watch.flagged[k]["_signal"]
+            kind = "fallen" if k not in watch.flagged else watch.flagged[k]["type"]
+            print(f"{time.strftime('%H:%M:%S')} ALERT {kind} {k} via {sig}", flush=True)
         for k in announced - red_keys:
             print(f"{time.strftime('%H:%M:%S')} cleared {k}", flush=True)
         announced = red_keys
@@ -210,7 +380,7 @@ def main() -> None:
             t_log = now
             parts = []
             for d in dets:
-                s = watch.silhouette(frame, d["box"]) or (max(d["box"][2:]), min(d["box"][2:]), d["box"][2] * d["box"][3])
+                s = d.get("_shape") or watch.silhouette(frame, d["box"]) or (max(d["box"][2:]), min(d["box"][2:]), d["box"][2] * d["box"][3])
                 parts.append(f"#{d['track_id']}:short {s[1]:.0f} area {s[2]:.0f} conf {d['conf']:.2f}")
             log_line = " | ".join(parts)
 
@@ -222,7 +392,9 @@ def main() -> None:
             red = watch._key(d) in odd_red
             n_red += red
             col, th = ((0, 0, 255), 5) if red else ((60, 200, 60), 2)
-            label = (f"FLIPPED #{d['track_id']}" if red else f"#{d['track_id']} {d['conf']:.2f}")
+            kind = watch.flagged[watch._key(d)]["type"] if red else ""
+            label = (f"{'ISOLATED' if kind == 'isolated' else 'FLIPPED'} #{d['track_id']}" if red
+                     else f"#{d['track_id']} {d['conf']:.2f}")
             cv2.rectangle(frame, (x, y), (x + w, y + h), col, th)
             cv2.putText(frame, label, (x, max(20, y - 8)), cv2.FONT_HERSHEY_SIMPLEX, 0.8, col, 2)
         for tid, (x, y, w, h) in lost_red.items():
@@ -233,7 +405,7 @@ def main() -> None:
         dt = now - last
         last = now
         fps_ema = 0.8 * fps_ema + 0.2 * (1 / dt) if dt > 0 else fps_ema
-        hud = f"chickens {len(dets)}/{a.expected}   flipped {n_red}   {fps_ema:.1f} fps"
+        hud = f"chickens {len(dets)}/{a.expected}   alert {n_red}   {fps_ema:.1f} fps" + ("   HAND" if occluded else "")
         cv2.rectangle(frame, (0, 0), (fw, 44), (0, 0, 0), -1)
         cv2.putText(frame, hud, (12, 31), cv2.FONT_HERSHEY_SIMPLEX, 0.95,
                     (0, 0, 255) if n_red else (255, 255, 255), 2)

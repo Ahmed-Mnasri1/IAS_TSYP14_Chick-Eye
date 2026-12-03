@@ -6,6 +6,7 @@ from unittest.mock import MagicMock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
+from pi_live_watch import vision_message_for_detections
 from vision_publisher import main, vision_message
 
 
@@ -62,6 +63,26 @@ class VisionPublisherTests(unittest.TestCase):
                 quality=None,
                 activity=None,
             )
+
+    def test_pi_camera_detections_are_published_as_contract_v1_xywh(self):
+        message = vision_message_for_detections(
+            [{"box": [10.0, 20.0, 30.0, 40.0], "track_id": 7, "conf": 0.8}],
+            width=1280,
+            height=960,
+            model_name="printed-chickens",
+            zone=1,
+            quality={"ok": True, "reason": None},
+        )
+
+        self.assertEqual(message["contract"], "v1")
+        self.assertEqual(message["frame_wh"], [1280, 960])
+        self.assertEqual(message["bird_count"], 1)
+        self.assertEqual(message["tracked"], 1)
+        self.assertEqual(message["detections"][0], {
+            "box": [10.0, 20.0, 30.0, 40.0],
+            "track_id": 7,
+            "confidence": 0.8,
+        })
 
 
 if __name__ == "__main__":

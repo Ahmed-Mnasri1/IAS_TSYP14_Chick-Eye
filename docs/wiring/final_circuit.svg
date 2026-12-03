@@ -1,0 +1,192 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1700 1120" width="1700" height="1120" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <g id="gnd"><line x1="0" y1="0" x2="0" y2="12" stroke="#111" stroke-width="2.5"/><line x1="-14" y1="12" x2="14" y2="12" stroke="#111" stroke-width="2.5"/><line x1="-9" y1="17" x2="9" y2="17" stroke="#111" stroke-width="2.5"/><line x1="-4" y1="22" x2="4" y2="22" stroke="#111" stroke-width="2.5"/></g>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+  </defs>
+  <style>
+    .box{fill:#f8fafc;stroke:#1e293b;stroke-width:2.5;rx:10}
+    .t{font-size:17px;font-weight:700;fill:#0f172a}
+    .s{font-size:13.5px;fill:#334155}
+    .p{font-size:13px;fill:#0f172a;font-family:Consolas, monospace}
+    .w{fill:none;stroke-width:3.2;stroke-linejoin:round}
+    .v12{stroke:#dc2626}.v5{stroke:#ea580c}.v3{stroke:#db2777}.g{stroke:#111}
+    .dat{stroke:#16a34a}.sda{stroke:#2563eb}.scl{stroke:#ca8a04}.rel{stroke:#7c3aed}.tx{stroke:#0891b2}.rx{stroke:#0d9488}
+    .dot{fill:#111}
+    .wl{fill:none;stroke:#475569;stroke-width:2.2;stroke-dasharray:9 7}
+  </style>
+  <rect width="1700" height="1120" fill="#ffffff"/>
+  <text x="40" y="42" font-size="26" font-weight="800" fill="#0f172a">Chick-Eye — final circuit of the jury exhibit</text>
+  <text x="40" y="66" class="s">LilyGO ESP32 · 1 × DHT22 · 20×2 I²C screen · 2-wire 12 V fan on a relay module · 3 A fuse · 1N4007 · Pi 4 linked by jumper wires (UART, USB ports not used) · firmware env esp32dev_lilygo_2wire_demo</text>
+
+  <!-- ============ POWER ============ -->
+  <rect class="box" x="40" y="100" width="210" height="110"/>
+  <text x="145" y="132" class="t" text-anchor="middle">3S 18650 pack</text>
+  <text x="145" y="153" class="s" text-anchor="middle">+ BMS · 12.6 V full</text>
+  <text x="236" y="128" class="p" text-anchor="end">P+</text>
+  <text x="236" y="195" class="p" text-anchor="end">P−</text>
+  <path class="w v12" d="M250,124 H300"/>
+  <!-- fuse -->
+  <rect x="300" y="112" width="70" height="24" rx="4" fill="#fff" stroke="#1e293b" stroke-width="2.5"/>
+  <line x1="300" y1="124" x2="370" y2="124" stroke="#1e293b" stroke-width="1.5"/>
+  <text x="335" y="104" class="s" text-anchor="middle" font-weight="700">FUSE 3 A</text>
+  <!-- +12 V rail -->
+  <path class="w v12" d="M370,124 H1028"/>
+  <text x="640" y="116" class="p" fill="#dc2626">+12 V bus (after the fuse)</text>
+  <path class="w g" d="M250,190 H275 V215"/><use href="#gnd" x="275" y="215"/>
+
+  <!-- buck -->
+  <rect class="box" x="400" y="170" width="190" height="80"/>
+  <text x="495" y="200" class="t" text-anchor="middle">Buck 12 V → 5 V</text>
+  <text x="495" y="220" class="s" text-anchor="middle">set to 5.0 V before wiring</text>
+  <text x="412" y="243" class="p">IN−</text><text x="545" y="243" class="p">OUT+</text>
+  <path class="w v12" d="M440,124 V170"/><circle class="dot" cx="440" cy="124" r="5"/>
+  <text x="446" y="160" class="p">IN+</text>
+  <path class="w g" d="M425,250 V268"/><use href="#gnd" x="425" y="268"/>
+  <path class="w v5" d="M570,250 V320 H640 V400"/>
+  <circle class="dot" cx="640" cy="320" r="5"/>
+  <path class="w v5" d="M640,320 H945 V215 H960"/>
+
+  <!-- ============ RELAY + FAN ============ -->
+  <rect class="box" x="960" y="185" width="210" height="125"/>
+  <text x="1065" y="250" class="t" text-anchor="middle">Relay module</text>
+  <text x="1065" y="270" class="s" text-anchor="middle">5 V coil · input active HIGH</text>
+  <text x="968" y="219" class="p">VCC</text><text x="968" y="245" class="p">GND</text><text x="968" y="300" class="p">IN</text>
+  <text x="1012" y="203" class="p">COM</text><text x="1072" y="203" class="p">NO</text><text x="1122" y="203" class="p">NC</text>
+  <path class="w g" d="M960,240 H925 V256"/><use href="#gnd" x="925" y="256"/>
+  <path class="w v12" d="M1028,124 V185"/><circle class="dot" cx="1028" cy="124" r="5"/>
+  <path class="w v12" d="M1082,185 V160 H1400 V195"/>
+  <text x="1160" y="300" class="s" text-anchor="end">NC unused</text>
+  <!-- fan -->
+  <circle cx="1400" cy="245" r="48" fill="#fff" stroke="#1e293b" stroke-width="2.5"/>
+  <path d="M1400,245 q-6,-30 14,-38 q2,22 -14,38 M1400,245 q30,-4 36,16 q-22,4 -36,-16 M1400,245 q-22,22 -38,8 q12,-18 38,-8" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+  <text x="1340" y="236" class="t" text-anchor="end">Fan 12 V</text><text x="1340" y="256" class="s" text-anchor="end">2 wires</text>
+  <text x="1408" y="190" class="p">+</text>
+  <path class="w g" d="M1400,293 V330 H1400 V360"/><use href="#gnd" x="1400" y="360"/>
+  <text x="1408" y="350" class="p">−</text>
+  <!-- flyback diode across the fan -->
+  <path class="w v12" d="M1400,160 H1530 V205"/><circle class="dot" cx="1400" cy="160" r="5"/>
+  <polygon points="1514,265 1546,265 1530,235" fill="#fff" stroke="#1e293b" stroke-width="2.5"/>
+  <line x1="1512" y1="233" x2="1548" y2="233" stroke="#1e293b" stroke-width="4"/>
+  <path class="w g" d="M1530,205 V233 M1530,265 V330 H1400"/>
+  <circle class="dot" cx="1400" cy="330" r="5"/>
+  <text x="1556" y="240" class="t">1N4007</text>
+  <text x="1556" y="260" class="s">stripe on +12 V</text>
+  <text x="1556" y="278" class="s">(fan kick-back)</text>
+
+  <!-- ============ ESP32 ============ -->
+  <rect class="box" x="600" y="400" width="290" height="390" style="fill:#eef2ff"/>
+  <text x="745" y="478" class="t" text-anchor="middle" font-size="21">ESP32 (LilyGO)</text>
+  <text x="745" y="500" class="s" text-anchor="middle">safety controller</text>
+  <text x="745" y="520" class="s" text-anchor="middle">fan · DHT22 · screen · SMS</text>
+  <text x="628" y="420" class="p">5V</text><text x="700" y="420" class="p">GND</text>
+  <path class="w g" d="M715,400 V380"/><use href="#gnd" x="715" y="380" transform="rotate(180 715 380)"/>
+  <text x="608" y="465" class="p">3V3</text>
+  <text x="608" y="505" class="p">GND</text>
+  <text x="608" y="575" class="p">GPIO27</text>
+  <text x="608" y="655" class="p">GPIO25 SDA</text>
+  <text x="608" y="695" class="p">GPIO26 SCL</text>
+  <text x="882" y="485" class="p" text-anchor="end">GPIO32</text>
+  <text x="882" y="615" class="p" text-anchor="end">GPIO13 RX</text>
+  <text x="882" y="655" class="p" text-anchor="end">GPIO33 TX</text>
+  <text x="882" y="735" class="p" text-anchor="end">GND</text>
+  <text x="745" y="770" class="s" text-anchor="middle">USB: PC only, to flash</text>
+  <!-- relay IN from GPIO32 -->
+  <path class="w rel" d="M890,480 H905 V295 H960"/>
+
+  <!-- ============ DHT22 ============ -->
+  <rect class="box" x="230" y="430" width="140" height="150"/>
+  <text x="300" y="470" class="t" text-anchor="middle">DHT22</text>
+  <text x="300" y="490" class="s" text-anchor="middle">T + RH probe</text>
+  <text x="362" y="463" class="p" text-anchor="end">VCC</text>
+  <text x="362" y="533" class="p" text-anchor="end">DATA</text>
+  <text x="362" y="568" class="p" text-anchor="end">GND</text>
+  <path class="w v3" d="M370,460 H600"/>
+  <path class="w dat" d="M370,530 H540 V570 H600"/>
+  <!-- pull-up -->
+  <circle class="dot" cx="470" cy="460" r="5"/><circle class="dot" cx="470" cy="530" r="5"/>
+  <path class="w v3" d="M470,460 V476"/><path class="w dat" d="M470,514 V530"/>
+  <rect x="461" y="476" width="18" height="38" fill="#fff" stroke="#1e293b" stroke-width="2.5"/>
+  <text x="486" y="500" class="p">10 kΩ</text>
+  <path class="w g" d="M370,565 H400 V585"/><use href="#gnd" x="400" y="585"/>
+  <path class="w g" d="M600,500 H570 V520"/><use href="#gnd" x="570" y="520"/>
+
+  <!-- ============ LCD ============ -->
+  <rect class="box" x="170" y="630" width="230" height="120"/>
+  <text x="275" y="668" class="t" text-anchor="middle">LCD 20×2</text>
+  <text x="275" y="688" class="s" text-anchor="middle">I²C backpack PCF8574</text>
+  <text x="392" y="653" class="p" text-anchor="end">VCC</text>
+  <text x="392" y="683" class="p" text-anchor="end">GND</text>
+  <text x="392" y="713" class="p" text-anchor="end">SDA</text>
+  <text x="392" y="740" class="p" text-anchor="end">SCL</text>
+  <path class="w v3" d="M400,648 H440"/><text x="446" y="653" class="p" fill="#db2777">3V3</text>
+  <path class="w g" d="M400,678 H440"/><text x="446" y="683" class="p">GND</text>
+  <path class="w sda" d="M400,708 H520 V650 H600"/>
+  <path class="w scl" d="M400,735 H560 V690 H600"/>
+
+  <!-- ============ RASPBERRY PI ============ -->
+  <rect class="box" x="1150" y="440" width="300" height="330" style="fill:#fef2f2"/>
+  <text x="1300" y="520" class="t" text-anchor="middle" font-size="21">Raspberry Pi 4B</text>
+  <text x="1300" y="542" class="s" text-anchor="middle">vision · agent · Firebase bridge</text>
+  <text x="1300" y="562" class="s" text-anchor="middle">enable_uart=1, no serial console</text>
+  <text x="1160" y="615" class="p">pin 8  TXD GPIO14</text>
+  <text x="1160" y="655" class="p">pin 10 RXD GPIO15</text>
+  <text x="1160" y="735" class="p">pin 14 GND</text>
+  <path class="w tx" d="M1150,610 H890"/>
+  <path class="w rx" d="M890,650 H1150"/>
+  <path class="w g" d="M890,730 H1150"/>
+  <text x="1020" y="600" class="s" text-anchor="middle">Pi TX → ESP32 RX</text>
+  <text x="1020" y="672" class="s" text-anchor="middle">ESP32 TX → Pi RX</text>
+  <text x="1020" y="722" class="s" text-anchor="middle">common ground</text>
+  <text x="1020" y="760" class="s" text-anchor="middle" font-style="italic">3 jumper wires (3.3 V logic both sides)</text>
+  <!-- camera and power bank -->
+  <rect class="box" x="1510" y="440" width="160" height="80"/>
+  <text x="1590" y="472" class="t" text-anchor="middle">Pi Camera</text>
+  <text x="1590" y="494" class="s" text-anchor="middle">above the pen</text>
+  <path d="M1450,480 H1510" stroke="#94a3b8" stroke-width="10"/>
+  <text x="1480" y="470" class="s" text-anchor="middle">CSI</text>
+  <rect class="box" x="1510" y="650" width="160" height="80"/>
+  <text x="1590" y="682" class="t" text-anchor="middle">Power bank</text>
+  <text x="1590" y="704" class="s" text-anchor="middle">5 V 3 A, Pi only</text>
+  <path class="w v5" d="M1510,690 H1450"/>
+  <text x="1480" y="680" class="s" text-anchor="middle">USB-C</text>
+
+  <!-- ============ WIRELESS ============ -->
+  <rect class="box" x="600" y="890" width="250" height="95" style="fill:#f0fdf4"/>
+  <text x="725" y="922" class="t" text-anchor="middle">Gateway phone</text>
+  <text x="725" y="943" class="s" text-anchor="middle">SMS Gateway app + Wi-Fi hotspot</text>
+  <text x="725" y="962" class="s" text-anchor="middle">has a SIM with credit</text>
+  <path class="wl" d="M745,790 V890" marker-end="url(#arr)"/>
+  <text x="755" y="845" class="s">Wi-Fi: ESP32 posts the SMS (no internet needed)</text>
+  <rect class="box" x="1150" y="890" width="300" height="95" style="fill:#f0fdf4"/>
+  <text x="1300" y="922" class="t" text-anchor="middle">Farmer's phone</text>
+  <text x="1300" y="943" class="s" text-anchor="middle">Chick-Eye app (alerts, fan, camera)</text>
+  <text x="1300" y="962" class="s" text-anchor="middle">+ SMS when the farm box is offline</text>
+  <path class="wl" d="M850,950 H1150" marker-end="url(#arr)"/>
+  <text x="1000" y="940" class="s" text-anchor="middle">SMS (GSM network)</text>
+  <path class="wl" d="M1350,770 V890" marker-end="url(#arr)"/>
+  <text x="1360" y="835" class="s">internet → Firebase → app</text>
+
+  <!-- ============ NOTES ============ -->
+  <rect x="40" y="800" width="520" height="300" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+  <text x="56" y="828" class="t">Rules</text>
+  <text x="56" y="854" class="s">• One common ground: BMS P−, buck IN−, relay GND, fan −, ESP32 GND,</text>
+  <text x="68" y="872" class="s">Pi pin 14 (never the cells' B−).</text>
+  <text x="56" y="896" class="s">• DHT22 and screen on 3V3 only (ESP32 pins are not 5 V tolerant).</text>
+  <text x="56" y="920" class="s">• Fuse right after the BMS P+; everything 12 V is after it.</text>
+  <text x="56" y="944" class="s">• The buck's 5 V never meets the Pi's power bank.</text>
+  <text x="56" y="968" class="s">• Relay: 6 s on/off cycle replaces PWM (20 % = on 1.2 s of 6).</text>
+  <text x="56" y="992" class="s">• Pi USB ports unused: UART on header pins 8 / 10 / 14.</text>
+  <text x="56" y="1020" class="t" font-size="15">Wire colours</text>
+  <g font-size="13" font-family="Consolas, monospace">
+    <line x1="56" y1="1042" x2="86" y2="1042" stroke="#dc2626" stroke-width="4"/><text x="92" y="1047">+12 V</text>
+    <line x1="160" y1="1042" x2="190" y2="1042" stroke="#ea580c" stroke-width="4"/><text x="196" y="1047">5 V</text>
+    <line x1="250" y1="1042" x2="280" y2="1042" stroke="#db2777" stroke-width="4"/><text x="286" y="1047">3V3</text>
+    <line x1="340" y1="1042" x2="370" y2="1042" stroke="#111" stroke-width="4"/><text x="376" y="1047">GND</text>
+    <line x1="56" y1="1072" x2="86" y2="1072" stroke="#16a34a" stroke-width="4"/><text x="92" y="1077">DATA</text>
+    <line x1="160" y1="1072" x2="190" y2="1072" stroke="#2563eb" stroke-width="4"/><text x="196" y="1077">SDA</text>
+    <line x1="250" y1="1072" x2="280" y2="1072" stroke="#ca8a04" stroke-width="4"/><text x="286" y="1077">SCL</text>
+    <line x1="340" y1="1072" x2="370" y2="1072" stroke="#7c3aed" stroke-width="4"/><text x="376" y="1077">relay IN</text>
+    <line x1="460" y1="1042" x2="490" y2="1042" stroke="#0891b2" stroke-width="4"/><text x="496" y="1047">TX</text>
+    <line x1="460" y1="1072" x2="490" y2="1072" stroke="#0d9488" stroke-width="4"/><text x="496" y="1077">RX</text>
+  </g>
+</svg>

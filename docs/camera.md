@@ -1,8 +1,8 @@
 # Camera tab: what the vision sees, on the farm and away from it
 
 The app's **Camera** tab shows the pen as the vision sees it, with the boxes and track ids of the birds,
-the flock's behaviour, and the camera's health alerts. The camera is not bought yet (D4 open): today it
-runs on Ahmed's recording played as a fake live stream, or on a drawn pen (demo mode and tests).
+the flock's behaviour, and the camera's health alerts. The camera hub and app path are implemented;
+the Raspberry Pi CSI feed and detection of the printed chickens still need an on-device validation run.
 
 ```mermaid
 flowchart LR
@@ -32,6 +32,46 @@ Sources (`python -m edge_api.main --camera ...`):
 | `synthetic` | A drawn pen with the pilot's 5 chicks, which huddle, spread, or keep one still. Exact boxes and track ids |
 | `device:0` | A USB camera (UVC), on the Pi or the laptop |
 | `url:rtsp://...` or `url:http://laptop:8090/stream.mjpg` | A camera or stream on the machine that runs the vision (D4: the laptop) |
+| `url:http://127.0.0.1:8090/raw.mjpg` | The clean CSI feed from `cv-feasibility/scripts/pi_live_watch.py`; that process owns the camera and publishes its boxes over MQTT |
+
+## Raspberry Pi 4 CSI camera and printed-chicken demo
+
+`pi_live_watch.py` captures the CSI camera once through `rpicam-vid`, tracks detections, and can publish
+contract-v1 messages. Its raw MJPEG endpoint is loopback-only by default. The edge API reads that feed
+and serves it to the app with the standard camera token, so the browser/app does not open the CSI camera
+or need a second camera process.
+
+On the Pi, use the same MQTT broker as the edge API. Start the vision process with a model validated
+against the printed figures:
+
+```bash
+cd ~/chickeye/cv-feasibility
+export SPG_VISION_PASSWORD='<vision-user-password>'
+python scripts/pi_live_watch.py <model-weights> \
+  --mqtt-host 127.0.0.1 --mqtt-user vision --farm-id zaghouan-01 --zone 1 \
+  --expected 3 --interval 10
+```
+
+In another terminal on the Pi, start the edge API. Its MQTT credentials and API tokens must be set as
+for the normal edge deployment. Set `SPG_CAMERA_TOKEN` to a separate token of at least 16 characters.
+
+```bash
+cd ~/chickeye/backend
+SPG_API_TOKEN='<api-token>' SPG_CAMERA_TOKEN='<camera-token>' \
+  ../edge/.venv/bin/python -m edge_api.main --http-host 0.0.0.0 \
+  --camera url:http://127.0.0.1:8090/raw.mjpg
+```
+
+Set the bridge's `SPG_CAMERA_LAN_URL` to `http://<pi-lan-ip>:8080` and its `SPG_CAMERA_TOKEN` to the
+same camera token. Connect the phone to the same Wi-Fi and open the app's Camera tab. Port 8090 is
+intentionally bound to loopback; only the token-protected edge API is exposed to the farm network.
+
+The current detector was trained on real broiler-house footage, not 3D-printed models. First inspect
+a CSI still with `python scripts/pi_cam_snap_detect.py <model-weights>`. If it misses or adds false
+detections, collect and label images of the actual printed figures under the intended camera angle,
+lighting, and background, then fine-tune and evaluate on separate held-out images before using the
+count in the prototype. The posture/"FLIPPED" overlay is a separate demo heuristic, not a disease
+detector.
 
 The phone learns where the edge is from `farms/{farm}/private/edge_lan` (written by the bridge from
 `SPG_CAMERA_LAN_URL` and `SPG_CAMERA_TOKEN`), probes `/camera/status` every 5 s with a 2 s timeout, and

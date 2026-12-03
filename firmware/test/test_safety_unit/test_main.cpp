@@ -216,6 +216,39 @@ void test_silent_edge_box_sends_an_sms_at_the_timeout() {
     TEST_ASSERT_FALSE(has_alarm(o, "edge_silent"));
 }
 
+void test_pi_without_internet_texts_internet_lost_once() {
+    Rig r;
+    SafetyConfig& c = r.cfg;   // the controller reads it by reference
+    c.sms_alarm_types.push_back("internet_lost");
+    c.sms_internet_lost_after_s = 10;
+    double now = 0;
+    size_t sms = 0;
+    Outputs o;
+    while (now < 30) {                       // Pi alive, internet fine
+        r.ctl->on_edge_heartbeat(now, true);
+        o = r.ctl->tick(now += 5);
+        sms += o.sms.size();
+    }
+    double cut = now;
+    while (now < cut + 5) {                  // internet pulled: not yet
+        r.ctl->on_edge_heartbeat(now, false);
+        o = r.ctl->tick(now += 5);
+        sms += o.sms.size();
+    }
+    TEST_ASSERT_FALSE(has_alarm(o, "internet_lost"));
+    TEST_ASSERT_EQUAL(0, (int)sms);
+    while (now < cut + 60) {
+        r.ctl->on_edge_heartbeat(now, false);
+        o = r.ctl->tick(now += 5);
+        sms += o.sms.size();
+    }
+    TEST_ASSERT_TRUE(has_alarm(o, "internet_lost"));
+    TEST_ASSERT_EQUAL(1, (int)sms);          // at once, and only once
+    r.ctl->on_edge_heartbeat(now, true);
+    o = r.ctl->tick(now += 5);
+    TEST_ASSERT_FALSE(has_alarm(o, "internet_lost"));
+}
+
 void test_bad_config_is_refused() {
     SafetyConfig c;
     AgeCurve a;
@@ -230,7 +263,8 @@ void test_generated_farm_config_parses() {
     std::string err;
     TEST_ASSERT_TRUE_MESSAGE(parse_config(SPG_CONFIG_JSON, c, a, err), err.c_str());
     TEST_ASSERT_TRUE(a.points.size() >= 2);
-    TEST_ASSERT_EQUAL(7, (int)c.sms_alarm_types.size());   // + battery_critical
+    TEST_ASSERT_EQUAL(8, (int)c.sms_alarm_types.size());   // + battery_critical, internet_lost
+    TEST_ASSERT_DOUBLE_WITHIN(1e-12, 60.0, c.sms_internet_lost_after_s);
     TEST_ASSERT_TRUE(c.has_battery_cfg);
     TEST_ASSERT_DOUBLE_WITHIN(1e-12, 120.0, c.agent_command_ttl_s);
     TEST_ASSERT_DOUBLE_WITHIN(1e-12, 80.0, c.probe_hi_c);
@@ -410,6 +444,7 @@ int main(int, char**) {
     RUN_TEST(test_ds18b20_reset_value_is_rejected);
     RUN_TEST(test_stalled_tachometer_raises_fan_stopped);
     RUN_TEST(test_silent_edge_box_sends_an_sms_at_the_timeout);
+    RUN_TEST(test_pi_without_internet_texts_internet_lost_once);
     RUN_TEST(test_bad_config_is_refused);
     RUN_TEST(test_generated_farm_config_parses);
     RUN_TEST(test_unreachable_sms_raises_an_alarm_and_regulation_goes_on);

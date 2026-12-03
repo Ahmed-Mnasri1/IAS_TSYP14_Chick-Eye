@@ -17,7 +17,7 @@ from spg.runtime.bus import MqttBus
 from spg.runtime.topics import Topics
 
 from .cloud import FcmMessenger, FirestoreCloud, LogMessenger
-from .firebase_bridge import FirebaseBridge
+from .firebase_bridge import FirebaseBridge, internet_reachable
 from .outbox import Outbox
 
 
@@ -72,7 +72,8 @@ def main() -> None:
     lan = None
     if a.camera_lan_url and os.environ.get("SPG_CAMERA_TOKEN"):
         lan = {"base_url": a.camera_lan_url.rstrip("/"), "camera_token": os.environ["SPG_CAMERA_TOKEN"]}
-    bridge = FirebaseBridge(bus, cloud, messenger, Outbox(a.outbox), cfg, a.zone, edge_lan=lan)
+    bridge = FirebaseBridge(bus, cloud, messenger, Outbox(a.outbox), cfg, a.zone, edge_lan=lan,
+                            reach=internet_reachable)
     cloud.watch_commands(bridge.farm, bridge.handle_command)
     while True:
         bridge.step()

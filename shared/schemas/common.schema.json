@@ -10,7 +10,7 @@
     "priority": {"enum": ["critical", "high", "medium", "low"]},
     "event_type": {"enum": [
       "fan_stopped", "power_loss", "sensor_failure", "heat_emergency", "cold_emergency", "edge_silent",
-      "sms_unavailable", "battery_critical", "battery_low",
+      "sms_unavailable", "battery_critical", "battery_low", "internet_lost",
       "heat_stress", "cold_stress", "high_humidity", "low_humidity", "health_alert", "sensor_degraded",
       "fallback_mode", "fan_stuck_on", "behaviour_not_climate", "manual_override", "farmer_reported"
     ]}

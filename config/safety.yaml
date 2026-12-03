@@ -63,12 +63,13 @@ sms:
   # SMS goes out from the farm (phone gateway on the hotspot, D10; a GSM module later), so it works
   # with no internet.
   alarm_types: [fan_stopped, power_loss, sensor_failure, heat_emergency, cold_emergency, edge_silent,
-                battery_critical]
+                battery_critical, internet_lost]
   if_unacked_after_s: 120     # farmer did not acknowledge in the app
   if_app_unreachable_after_s: 30   # edge box down, or edge reports no internet: the app cannot be reached
   repeat_s: 1800
   unavailable_alarm_after_s: 60   # no SMS can leave this long (modem or phone gateway) -> sms_unavailable
   edge_timeout_s: 90          # silent this long -> edge_silent, with an SMS at once. The app cannot be told
+  internet_lost_after_s: 60   # the Pi alive but without internet this long -> internet_lost, SMS at once
   # How the ESP32 sends SMS (D10, decided 2026-11-12): phone_gateway = an Android phone running SMSGate in
   # local-server mode, the ESP32 on its Wi-Fi hotspot. Its settings (hotspot, passwords) and the real numbers
   # live in the git-ignored config/secrets.local.yaml, which may override this. sim800l is a later option only

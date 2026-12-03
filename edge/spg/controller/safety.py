@@ -137,6 +137,7 @@ class SafetyController:
         self.mains_off_at: float | None = None
         self.sms_down_since: float | None = None
         self.cloud_ok = True
+        self.cloud_down_since: float | None = None
         self.degraded_since: float | None = None
         self.mains_bad_since: float | None = None
         self.fan_low_since: float | None = None
@@ -177,6 +178,10 @@ class SafetyController:
         """The edge box reports itself alive and whether it can reach the cloud (and so the app)."""
         self.last_edge_ts = now
         self.cloud_ok = cloud_ok
+        if cloud_ok:
+            self.cloud_down_since = None
+        elif self.cloud_down_since is None:
+            self.cloud_down_since = now
 
     def on_alarm_ack(self, alarm_type: str, now: float) -> None:
         a = self.alarms.get(alarm_type)
@@ -294,6 +299,7 @@ class SafetyController:
         self._supervise_battery(battery_v, now)
         self._supervise_edge(mains_ok is not False, now)
         self._supervise_sms(now)
+        self._supervise_internet(now)
 
         # 5. SMS for critical alarms
         sms = self._sms(now, t_air, rh)
@@ -446,6 +452,19 @@ class SafetyController:
         self._set_alarm("sms_unavailable", active, now,
                         f"no SMS can be sent for {down:.0f} s" if active else "SMS available again")
 
+    def _supervise_internet(self, now: float) -> None:
+        """The Pi is alive but reports that the cloud cannot be reached: the farmer's app sees nothing
+        any more, so the ESP32 tells the farmer by SMS (the phone gateway needs no internet). A silent Pi
+        is edge_silent instead."""
+        cfg = self.cfg["sms"]
+        edge_alive = self.last_edge_ts is not None and now - self.last_edge_ts <= cfg["edge_timeout_s"]
+        down = 0.0 if self.cloud_down_since is None else now - self.cloud_down_since
+        active = (edge_alive and self.cloud_down_since is not None
+                  and down >= cfg.get("internet_lost_after_s", 60))
+        self._set_alarm("internet_lost", active, now,
+                        f"farm box offline for {down:.0f} s, the app cannot be reached: alerts come by SMS"
+                        if active else "internet back, the app is reachable again")
+
     def _set_alarm(self, name: str, active: bool, now: float, detail: str) -> None:
         a = self.alarms.setdefault(name, _Alarm())
         if active == a.active:
@@ -468,8 +487,9 @@ class SafetyController:
             if not a or not a.active or a.acked:
                 continue
             age = now - a.since
-            # edge_silent has already waited edge_timeout_s, and nobody can acknowledge it without the edge box
-            due = (name == "edge_silent" or age >= cfg["if_unacked_after_s"]
+            # edge_silent and internet_lost have already waited their delay, and nobody can acknowledge
+            # them in the app, which is exactly what they report
+            due = (name in ("edge_silent", "internet_lost") or age >= cfg["if_unacked_after_s"]
                    or (app_unreachable and age >= cfg["if_app_unreachable_after_s"]))
             if not due or (a.last_sms is not None and now - a.last_sms < cfg["repeat_s"]):
                 continue

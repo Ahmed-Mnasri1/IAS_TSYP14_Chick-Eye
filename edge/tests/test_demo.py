@@ -143,3 +143,67 @@ def test_a_fallen_bird_seen_by_the_camera_becomes_a_farmer_alert(demo_cfg):
     assert errors("event", ev[-1]) == []
     assert [n["types"] for n in notes] == [["health_alert"]]          # pushed to the phone
     assert "fallen" in notes[0]["body"]
+
+
+def _pi_live_watch():
+    import importlib.util
+    import sys
+    from pathlib import Path
+
+    scripts = Path(__file__).resolve().parents[2] / "cv-feasibility/scripts"
+    if not (scripts / "pi_live_watch.py").exists():
+        pytest.skip("cv-feasibility not in this checkout")
+    sys.path.insert(0, str(scripts))
+    spec = importlib.util.spec_from_file_location("pi_live_watch", scripts / "pi_live_watch.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _flipped_message(plw, now: float, track: int) -> dict:
+    dets = [{**d, "conf": d["confidence"]} for d in figures(huddled=True)[:4]]
+    dets.append({"box": [1000, 600, 90, 80], "track_id": track, "conf": 0.9, "_shape": (90, 75, 5000)})
+    alert = {"track_id": track, "bird_box": [1000, 600, 90, 80], "type": "fallen", "confidence": 0.88,
+             "_signal": "isolated+shape", "_evidence": {"isolated": True}}
+    m = plw.vision_message_for_detections(dets, W, H, "printed-figures-colour-v1", 1,
+                                          {"ok": True, "reason": None}, health_alerts=[alert])
+    m["ts"] = iso(now)
+    return m
+
+
+def test_the_pi_camera_flipped_figure_alert_is_an_urgent_push_at_every_run(demo_cfg):
+    plw = _pi_live_watch()
+    box = Box(demo_cfg)
+    events, notes = [], []
+    box.broker.client("bridge").subscribe(box.t.events, lambda _t, m: events.append(m))
+    box.broker.client("bridge").subscribe(box.t.notify, lambda _t, m: notes.append(m))
+    box.run(6, huddled=True)
+    for run in range(4):                              # three rehearsals, then the jury
+        msg = _flipped_message(plw, box.now + 1, track=10)
+        assert errors("vision", msg) == []
+        assert "_signal" not in msg["health_alerts"][0]
+        box.rt._handle(box.t.vision(1), msg, box.now + 1)
+        box.run(3, huddled=True)
+        ev = [e for e in events if e["type"] == "health_alert"][-1]
+        assert ev["priority"] == "critical" and ev["observed"]["bird_box"] == [1000, 600, 90, 80]
+        box.rt._handle(box.t.feedback(), {"event_id": ev["id"], "action": "ack", "user": "farmer"}, box.now)
+        box.run(10, huddled=True)
+    pushes = [n for n in notes if "health_alert" in n["types"]]
+    assert len(pushes) == 4                           # never held back, never reopened silently
+
+
+def test_four_huddled_and_one_taken_away_keep_the_fan_at_minimum(demo_cfg):
+    box = Box(demo_cfg)
+    box.run(30, huddled=True)
+    assert box.cmds[-1]["fan_pct"] == pytest.approx(20)
+    away = figures(huddled=True)[:4] + [{"box": [1000, 600, 60, 60], "track_id": 5, "confidence": 0.8}]
+    end = box.now + 30
+    while box.now < end:
+        box.now += 1
+        box.rt._handle(box.t.telemetry(1), tel(), box.now)
+        if int(box.now) % 2 == 0:
+            m = vision(box.now, huddled=True)
+            m["detections"] = away
+            box.rt._handle(box.t.vision(1), m, box.now)
+        box.rt.step(box.now)
+    assert box.cmds[-1]["fan_pct"] == pytest.approx(20)

@@ -108,6 +108,7 @@ private:
     std::optional<double> battery_v();
     void supervise_edge(bool mains_ok, double now);
     void supervise_sms(double now);
+    void supervise_internet(double now);
     void set_alarm(const std::string& name, bool active, double now, const std::string& detail);
     std::vector<SmsSent> send_sms(double now, std::optional<double> t_air, std::optional<double> rh);
     std::optional<double> probe(TempProbe* p);
@@ -129,6 +130,7 @@ private:
     int good_cmds_ = 0;
     size_t fb_stage_ = 0;
     bool cloud_ok_ = true;
+    std::optional<double> cloud_down_since_;   // first heartbeat of the current run saying "no internet"
     std::optional<double> degraded_since_, mains_bad_since_, fan_low_since_, fan_on_since_, mains_off_at_,
         sms_down_since_;
     std::map<std::string, double> batt_low_since_;

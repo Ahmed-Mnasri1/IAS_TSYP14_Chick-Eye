@@ -47,6 +47,7 @@ cloud:
   command_confirm_s: 30       # no telemetry confirmation by then -> "unconfirmed"
   retry_s: 5                  # delay between attempts while the cloud is unreachable
   status_period_s: 30         # bridge/status refresh for the edge
+  reachability_check_s: 5     # TCP check of Firestore: 2 failures in a row = no internet (ESP32 texts the farmer)
   tokens_cache_s: 600         # how long the members' FCM tokens are cached
   # Camera tab, remote view. Spark has no video streaming and no free Cloud Storage for new projects,
   # so a small JPEG (<= 480 px, ~25-45 kB) goes into Firestore as bytes: zones/{z}/camera/latest,

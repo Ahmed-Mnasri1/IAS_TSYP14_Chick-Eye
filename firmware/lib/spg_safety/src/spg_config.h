@@ -48,6 +48,8 @@ struct SafetyConfig {
     std::vector<std::string> sms_alarm_types;
     double sms_if_unacked_after_s = 120, sms_if_app_unreachable_after_s = 30, sms_repeat_s = 1800,
            sms_edge_timeout_s = 90, sms_unavailable_alarm_after_s = 60;
+    // the Pi keeps reporting no internet this long -> internet_lost, texted at once (the app is cut off)
+    double sms_internet_lost_after_s = 60;
     std::vector<std::string> sms_recipients;
     // KPI probes (DS18B20, proposed D8)
     double probe_lo_c = -40, probe_hi_c = 80;

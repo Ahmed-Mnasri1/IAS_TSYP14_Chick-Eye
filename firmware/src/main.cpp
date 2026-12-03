@@ -17,7 +17,14 @@
 #include "drivers.h"
 #include "node.h"
 #include "sms_drivers.h"
+#define STR2_(x) #x
+#define STR_(x) STR2_(x)
+
+#ifdef SPG_DEMO_CONFIG
+#include "spg_config_demo_json.h"   // config/demo.yaml merged in: jury delays (env *_demo)
+#else
 #include "spg_config_json.h"
+#endif
 #include "spg_hardware.h"
 #include "status_screen.h"
 #if __has_include("spg_secrets_local.h")
@@ -124,6 +131,13 @@ void setup() {
                   SPG_HW_MAINS_SENSE, SPG_HW_DS18B20, SPG_HW_BATTERY, SPG_HW_FAN_PWM_INVERTED,
                   SPG_LINK_UART2 ? "uart2" : "usb", SPG_LINK_UART2 ? SPG_LINK_RX_PIN : -1,
                   SPG_LINK_UART2 ? SPG_LINK_TX_PIN : -1);
+    Serial.printf("FAN: %s, config %s\n",
+                  SPG_FAN_RELAY_CYCLE_MS > 0 ? "relay on/off cycle " STR_(SPG_FAN_RELAY_CYCLE_MS) " ms" : "PWM",
+#ifdef SPG_DEMO_CONFIG
+                  "DEMO (config/demo.yaml)");
+#else
+                  "farm");
+#endif
 
     Wire.begin(SPG_I2C_SDA, SPG_I2C_SCL, 100000);
     Wire.setTimeOut(50);

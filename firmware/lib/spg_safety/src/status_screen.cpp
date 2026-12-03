@@ -96,6 +96,8 @@ ScreenLines StatusScreen::alarm_page(const std::string& name, const Outputs& o, 
         l2 = "Pi link LOST";
     else if (name == "sms_unavailable")
         l2 = sms_state(o, x, now);
+    else if (name == "internet_lost")
+        l2 = std::string("No internet  ") + (x.sms_enabled ? "SMS on" : "SMS off");
     else
         l2 = "T " + temp(o.t_air) + "   Fan " + pct(o.fan_pct);
     return {fit_line("!! " + name), fit_line(l2)};

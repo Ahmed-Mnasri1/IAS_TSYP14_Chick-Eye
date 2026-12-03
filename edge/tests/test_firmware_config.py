@@ -17,3 +17,11 @@ def test_firmware_config_header_is_current(cfg):
     assert tool.OUT.exists(), "run: python tools/export_firmware_config.py"
     assert tool.OUT.read_text(encoding="utf-8") == tool.render(cfg), \
         "config/*.yaml changed: run python tools/export_firmware_config.py"
+
+
+def test_firmware_demo_config_header_is_current():
+    tool = _tool()
+    assert tool.DEMO_OUT.exists(), "run: python tools/export_firmware_config.py"
+    text = tool.DEMO_OUT.read_text(encoding="utf-8")
+    assert text == tool.render_demo(), "config/*.yaml or demo.yaml changed: run python tools/export_firmware_config.py"
+    assert '"internet_lost_after_s":10' in text

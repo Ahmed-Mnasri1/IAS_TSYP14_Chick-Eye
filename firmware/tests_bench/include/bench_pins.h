@@ -58,6 +58,44 @@ constexpr int FAN_PWM_BITS = 8;
 #define SPG_HW_FAN_PWM_INVERTED 1   // NPN open-collector stage: see firmware/include/spg_hardware.h
 #endif
 
+// A fan switched by a relay module cannot follow PWM (a relay clicks at most a few times a second).
+// SPG_FAN_RELAY_CYCLE_MS > 0 replaces the PWM by a slow on/off cycle of that period: 20 % = on for
+// 20 % of each cycle (1.2 s out of 6 s), 100 % = always on, 0 % = off. Relay input active HIGH
+// (SPG_HW_FAN_PWM_INVERTED=0) or LOW (=1).
+#ifndef SPG_FAN_RELAY_CYCLE_MS
+#define SPG_FAN_RELAY_CYCLE_MS 0
+#endif
+
+#if SPG_FAN_RELAY_CYCLE_MS > 0
+#include <esp_timer.h>
+
+static volatile int g_fan_relay_pct = 0;
+
+static void fan_relay_tick(void*) {
+    static uint32_t phase_ms = 0;
+    phase_ms = (phase_ms + 100) % SPG_FAN_RELAY_CYCLE_MS;
+    int pct = g_fan_relay_pct;
+    bool on = pct >= 100 || (pct > 0 && phase_ms < static_cast<uint32_t>(pct) * SPG_FAN_RELAY_CYCLE_MS / 100);
+    digitalWrite(SPG_FAN_PWM_PIN, (on != static_cast<bool>(SPG_HW_FAN_PWM_INVERTED)) ? HIGH : LOW);
+}
+
+inline void fan_pwm_set_pct(int pct) {
+    if (pct < 0) pct = 0;
+    if (pct > 100) pct = 100;
+    g_fan_relay_pct = pct;
+}
+
+inline void fan_pwm_begin(int pct) {
+    fan_pwm_set_pct(pct);
+    digitalWrite(SPG_FAN_PWM_PIN, SPG_HW_FAN_PWM_INVERTED ? HIGH : LOW);   // relay open until the first tick
+    pinMode(SPG_FAN_PWM_PIN, OUTPUT);
+    esp_timer_create_args_t args = {};
+    args.callback = fan_relay_tick;
+    args.name = "fan_relay";
+    esp_timer_handle_t timer;
+    if (esp_timer_create(&args, &timer) == ESP_OK) esp_timer_start_periodic(timer, 100000);   // 100 ms
+}
+#else
 // pct = the duty the fan sees on its PWM pin. With the NPN stage the GPIO is the inverse.
 inline void fan_pwm_set_pct(int pct) {
     if (pct < 0) pct = 0;
@@ -71,3 +109,4 @@ inline void fan_pwm_begin(int pct) {
     fan_pwm_set_pct(pct);         // the duty first, then the pin: no full-speed pulse at start-up
     ledcAttachPin(SPG_FAN_PWM_PIN, FAN_PWM_CHANNEL);
 }
+#endif

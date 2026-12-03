@@ -14,8 +14,19 @@ tips it over is still judged. Two signals, each held for `sustain_s` before an a
    not count). The model was trained on real broilers standing or sitting; a figure on its side is
    often simply not detected, and this signal covers that case.
 
-The alert type is "fallen" in both cases (`signal` says which). This is a demo rule calibrated on
-printed figures, not a validated detector of sick or dead birds.
+3. **Isolated** (on when `isolation_ratio` is set): the bird stands far from all the others while
+   they keep close together: its nearest neighbour is `isolation_ratio` times further than the
+   others' and at least `isolation_min_gap` figure sizes away. A bird that keeps apart is a classic
+   sign of sickness. Alone, it is reported as "isolated" after `isolation_sustain_s`. Together with
+   even a mild change of silhouette (`combo_ratio`), it is reported as "fallen" after only
+   `combo_sustain_s`: the demo's "one chicken taken away and flipped".
+
+The alert type is "fallen" for 1 and 2 (`signal` says which). This is a demo rule calibrated on
+printed figures, not a validated detector of sick or dead birds. `flagged` holds what is red now.
+
+A detection may carry `_shape` (long, short, area of its own silhouette) and `_ref` (short side and
+area of one standing figure), as figure_detector.py gives them; they replace the measurement below
+and the flock median.
 """
 from __future__ import annotations
 
@@ -41,6 +52,13 @@ class PostureWatch:
     lost_memory_s: float = 60.0
     cooldown_s: float = 60.0
     min_reference: int = 2
+    isolation_ratio: float | None = None   # None: no isolation signal
+    isolation_min_gap: float = 2.5         # figure sizes
+    isolation_sustain_s: float = 6.0
+    combo_ratio: float = 1.2
+    combo_sustain_s: float = 2.0
+    flagged: dict = field(default_factory=dict)          # key -> alert, sustained now (for drawing)
+    _iso_since: dict = field(default_factory=dict)
     _odd_since: dict = field(default_factory=dict)       # key -> first time seen odd
     _tracks: dict = field(default_factory=dict)          # track id -> _Track
     _short_since: float | None = None
@@ -85,18 +103,36 @@ class PostureWatch:
         alerts: list[dict[str, Any]] = []
         if not image_ok:
             self._odd_since.clear()
+            self._iso_since.clear()
+            self.flagged.clear()
             self._short_since = None
             return alerts
         shapes = []
         for d in detections:
-            s = self.silhouette(frame, d["box"])
+            s = d.get("_shape") or self.silhouette(frame, d["box"])
             if s is None:
                 w, h = d["box"][2], d["box"][3]
                 s = (max(w, h), min(w, h), w * h)
-            shapes.append(s)
+            shapes.append(tuple(s))
+        self.flagged = {}
         alerts += self._odd_shapes(detections, shapes, now)
         alerts += self._lost(detections, frame, now)
         return alerts
+
+    def isolated(self, dets: list[dict]) -> set[int]:
+        """Indexes of the birds standing apart from a flock that keeps together."""
+        if not self.isolation_ratio or len(dets) < 3:
+            return set()
+        centres = [(d["box"][0] + d["box"][2] / 2, d["box"][1] + d["box"][3] / 2) for d in dets]
+        size = statistics.median(math.sqrt(max(1.0, d["box"][2] * d["box"][3])) for d in dets)
+        nn = [min(math.hypot(cx - ox, cy - oy) for j, (ox, oy) in enumerate(centres) if j != i)
+              for i, (cx, cy) in enumerate(centres)]
+        out = set()
+        for i, d in enumerate(nn):
+            others = statistics.median(x for j, x in enumerate(nn) if j != i)
+            if d >= self.isolation_min_gap * size and d >= self.isolation_ratio * max(others, 0.5 * size):
+                out.add(i)
+        return out
 
     @staticmethod
     def occupied(frame, box: list[float], min_share: float = 0.25) -> bool:
@@ -121,28 +157,53 @@ class PostureWatch:
         return f"p{int((x + w / 2) // 80)}_{int((y + h / 2) // 80)}"
 
     def _odd_shapes(self, dets: list[dict], shapes: list[tuple], now: float) -> list[dict]:
-        out, odd_now = [], set()
-        if len(dets) >= self.min_reference + 1:
-            for i, (d, (_, short, area)) in enumerate(zip(dets, shapes)):
+        out, odd_now, iso_now = [], set(), set()
+        apart = self.isolated(dets)
+        for i, (d, (_, short, area)) in enumerate(zip(dets, shapes)):
+            k = self._key(d)
+            r_short = r_area = None
+            if d.get("_ref"):
+                ref_short, ref_area = d["_ref"]
+            elif len(dets) >= self.min_reference + 1:
                 others = [s for j, s in enumerate(shapes) if j != i]
                 ref_short = statistics.median(s[1] for s in others)
                 ref_area = statistics.median(s[2] for s in others)
-                r_short = short / max(1e-6, ref_short)
-                r_area = area / max(1e-6, ref_area)
-                odd = (r_short >= self.shape_ratio or r_short <= 1 / self.shape_ratio
-                       or r_area >= self.area_ratio or r_area <= 1 / self.area_ratio)
-                if not odd or self._touching(d, dets):
-                    continue                # two touching figures can make one odd box: huddling, not a fall
-                k = self._key(d)
+            else:
+                ref_short = ref_area = None
+            if ref_short and ref_area:
+                r_short = max(1e-6, short) / max(1e-6, ref_short)
+                r_area = max(1e-6, area) / max(1e-6, ref_area)
+            dev = max(abs(math.log(r_short)), abs(math.log(r_area))) if r_short else 0.0
+            odd = r_short is not None and (r_short >= self.shape_ratio or r_short <= 1 / self.shape_ratio
+                                           or r_area >= self.area_ratio or r_area <= 1 / self.area_ratio)
+            odd = odd and not self._touching(d, dets)   # two touching figures can make one odd box: huddling
+            soft = i in apart and dev >= math.log(self.combo_ratio)
+            evidence = {"short_ratio": None if r_short is None else round(r_short, 2),
+                        "area_ratio": None if r_area is None else round(r_area, 2), "isolated": i in apart}
+            if odd or soft:
                 odd_now.add(k)
                 since = self._odd_since.setdefault(k, now)
-                if now - since >= self.sustain_s and self._can_alert(k, now):
-                    dev = max(abs(math.log(r_short)), abs(math.log(r_area)))
-                    out.append(self._alert(d, "shape", min(0.95, 0.6 + 0.3 * dev),
-                                           {"short_ratio": round(r_short, 2), "area_ratio": round(r_area, 2)}))
+                need = self.combo_sustain_s if soft else self.sustain_s
+                if now - since >= need:
+                    a = self._alert(d, "isolated+shape" if soft else "shape",
+                                    min(0.95, 0.6 + 0.3 * dev + (0.1 if soft else 0.0)), evidence)
+                    self.flagged[k] = a
+                    if self._can_alert(k, now):
+                        out.append(a)
+            elif i in apart:
+                iso_now.add(k)
+                since = self._iso_since.setdefault(k, now)
+                if now - since >= self.isolation_sustain_s:
+                    a = self._alert(d, "isolated", 0.7, evidence, kind="isolated")
+                    self.flagged[k] = a
+                    if self._can_alert(k, now):
+                        out.append(a)
         for k in list(self._odd_since):
             if k not in odd_now:
                 del self._odd_since[k]
+        for k in list(self._iso_since):
+            if k not in iso_now:
+                del self._iso_since[k]
         return out
 
     def _lost(self, dets: list[dict], frame, now: float) -> list[dict]:
@@ -196,7 +257,7 @@ class PostureWatch:
         return True
 
     @staticmethod
-    def _alert(d: dict, signal: str, confidence: float, evidence: dict) -> dict:
+    def _alert(d: dict, signal: str, confidence: float, evidence: dict, kind: str = "fallen") -> dict:
         return {"track_id": d.get("track_id"), "bird_box": [round(float(v), 1) for v in d["box"]],
-                "type": "fallen", "confidence": round(confidence, 3), "clip_url": None,
+                "type": kind, "confidence": round(confidence, 3), "clip_url": None,
                 "snapshot_url": None, "_signal": signal, "_evidence": evidence}

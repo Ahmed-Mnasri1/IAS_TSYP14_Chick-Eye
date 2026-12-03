@@ -106,6 +106,8 @@ void SafetyController::on_manual_command(int zone, const std::string& mode, std:
 void SafetyController::on_edge_heartbeat(double now, bool cloud_ok) {
     last_edge_ts_ = now;
     cloud_ok_ = cloud_ok;
+    if (cloud_ok) cloud_down_since_.reset();
+    else if (!cloud_down_since_) cloud_down_since_ = now;
 }
 
 void SafetyController::on_alarm_ack(const std::string& type) {
@@ -251,6 +253,7 @@ Outputs SafetyController::tick(double now) {
     supervise_battery(batt, now);
     supervise_edge(mains_ok.value_or(true), now);
     supervise_sms(now);
+    supervise_internet(now);
 
     // 5. SMS for critical alarms
     o.sms = send_sms(now, t_air, rh);
@@ -397,6 +400,18 @@ void SafetyController::supervise_sms(double now) {
     set_alarm("sms_unavailable", active, now, active ? "no SMS can be sent for " + fmt("%.0f", down) + " s" : "SMS available again");
 }
 
+// The Pi is alive but reports that the cloud cannot be reached: the farmer's app sees nothing any
+// more, so the ESP32 tells the farmer by SMS (it reaches the phone gateway without internet). A
+// silent Pi is edge_silent instead.
+void SafetyController::supervise_internet(double now) {
+    bool edge_alive = last_edge_ts_ && now - *last_edge_ts_ <= c_.sms_edge_timeout_s;
+    double down = cloud_down_since_ ? now - *cloud_down_since_ : 0.0;
+    bool active = edge_alive && cloud_down_since_ && down >= c_.sms_internet_lost_after_s;
+    set_alarm("internet_lost", active, now,
+              active ? "farm box offline for " + fmt("%.0f", down) + " s, the app cannot be reached: alerts come by SMS"
+                     : "internet back, the app is reachable again");
+}
+
 void SafetyController::set_alarm(const std::string& name, bool active, double now, const std::string& detail) {
     Alarm& a = alarms_[name];
     if (active == a.active) return;
@@ -429,8 +444,9 @@ std::vector<SmsSent> SafetyController::send_sms(double now, std::optional<double
         if (it == alarms_.end() || !it->second.active || it->second.acked) continue;
         Alarm& a = it->second;
         double age = now - a.since;
-        // edge_silent has already waited the timeout, and nobody can acknowledge it without the edge box
-        bool due = name == "edge_silent" || age >= c_.sms_if_unacked_after_s ||
+        // edge_silent and internet_lost have already waited their delay, and nobody can acknowledge
+        // them in the app, which is exactly what they report
+        bool due = name == "edge_silent" || name == "internet_lost" || age >= c_.sms_if_unacked_after_s ||
                    (app_unreachable && age >= c_.sms_if_app_unreachable_after_s);
         if (!due || (a.last_sms && now - *a.last_sms < c_.sms_repeat_s)) continue;
         std::string text = "SPG zone " + std::to_string(zone_) + " CRITICAL " + name + ": " + a.detail +

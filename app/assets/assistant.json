@@ -9,6 +9,7 @@
     "edge_silent": "critical",
     "battery_critical": "critical",
     "sms_unavailable": "high",
+    "internet_lost": "high",
     "heat_stress": "high",
     "battery_low": "high",
     "cold_stress": "high",
@@ -176,6 +177,16 @@
       "ar": [
         "صندوق المزرعة لا يرسل شيئًا: يحافظ المتحكم على تشغيل المروحة وحده.",
         "تحقّق من تغذية صندوق المزرعة ومن سلكه إلى المتحكم."
+      ]
+    },
+    "internet_lost": {
+      "en": [
+        "The farm box lost its internet: the controller keeps the fan running and alerts come by SMS.",
+        "Check the farm's router or hotspot, and its credit."
+      ],
+      "ar": [
+        "فقد صندوق المزرعة اتصاله بالإنترنت: يحافظ المتحكم على تشغيل المروحة وتصل التنبيهات برسائل نصية.",
+        "تحقّق من موجّه المزرعة أو نقطة الاتصال، ومن الرصيد."
       ]
     },
     "sms_unavailable": {

@@ -2,6 +2,8 @@
 
 - firmware/include/spg_config_json.h (committed): safety, age curve and farm timing. Its SMS
   recipients are the placeholders of config/safety.yaml; the tool refuses to write anything else.
+- firmware/include/spg_config_demo_json.h (committed): the same with config/demo.yaml merged over
+  it (shorter delays for the jury, e.g. internet_lost after 10 s). Only the *_demo envs flash it.
 - firmware/include/spg_secrets_local.h (git-ignored): the real SMS numbers from
   config/secrets.local.yaml, and how to send them (`sms.backend`: the phone gateway's Wi-Fi and
   login, or the SIM800L). Written only when that file exists, and deleted when it does not, so a
@@ -29,7 +31,16 @@ from spg.config import (Config, check_placeholder_recipients, load_sms_recipient
 from spg.timeutil import epoch_of  # noqa: E402
 
 OUT = ROOT.parent / "firmware" / "include" / "spg_config_json.h"
+DEMO_OUT = ROOT.parent / "firmware" / "include" / "spg_config_demo_json.h"
 SECRETS_OUT = ROOT.parent / "firmware" / "include" / "spg_secrets_local.h"
+
+
+def demo_config() -> Config:
+    return Config.load().with_overlay(Config.load().config_dir / "demo.yaml")
+
+
+def render_demo() -> str:
+    return render(demo_config()).replace("from config/*.yaml.", "from config/*.yaml + demo.yaml.", 1)
 
 
 def render(cfg: Config) -> str:
@@ -91,6 +102,8 @@ def main() -> None:
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(render(cfg), encoding="utf-8", newline="\n")
     print(f"wrote {OUT}")
+    DEMO_OUT.write_text(render_demo(), encoding="utf-8", newline="\n")
+    print(f"wrote {DEMO_OUT}")
     numbers = load_sms_recipients(cfg.config_dir)
     if numbers is None:
         if SECRETS_OUT.exists():

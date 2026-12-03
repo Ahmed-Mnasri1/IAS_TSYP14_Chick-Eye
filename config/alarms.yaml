@@ -10,6 +10,7 @@ priorities:            # critical > high > medium > low
   edge_silent: critical
   battery_critical: critical  # 12 V pack nearly empty: everything stops at the BMS cut-off
   sms_unavailable: high       # pushed to the app: an SMS cannot report that SMS are down
+  internet_lost: high         # the farm box lost internet: texted by the ESP32, logged when it is back
   heat_stress: high
   battery_low: high
   cold_stress: high
