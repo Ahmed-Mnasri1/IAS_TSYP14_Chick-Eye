@@ -42,10 +42,23 @@ silhouette (≥ 1.2× the learned standing size) → "fallen" after 2 s. A clear
    `FAN: relay on/off cycle 6000 ms, config DEMO`. If the screen shows `sms_unavailable`, the ESP32 is not
    on the hotspot or the gateway app is closed.
 
+## Every time: the battery pack (3 × 18650 in series, no BMS)
+
+Nothing in the pack protects each cell, and the three cells are not a matched set. So:
+
+- Charge **each cell alone** in a single-cell charger (4.1–4.2 V). Never charge the pack through its two wires.
+- Before and after each rehearsal, measure each cell: recharge any cell under **3.3 V**; stop when the pack is under **10.5 V**.
+- The 3 A fuse sits right on the pack's + wire, before anything else. Tape any torn cell wrapper (the metal can is −).
+- Don't leave it powered without someone watching it. The 2S BMS board (HX-2S-D20) must **not** be fitted to these 3 cells.
+
 ## Once: the pen
 
-- Camera straight above the pen, figures fully in view. A **dark mat** under the figures is the safest
-  floor; the light wood works (tested on the Pi photos) if nothing else is inside the ROI.
+- Tested setup (2026-12-03): **14 figures on a dark mat**, Pi Camera fixed at an angle above the pen,
+  ROI `0.1,0.18,0.95,0.98`. The light plywood alone does **not** work: the cream PLA is the same colour.
+  The camera must not move once the ROI is set (tape or clamp it).
+- An angled camera is fine: sizes are corrected for perspective, and a figure on its side is caught by
+  its tilt (standing 1–7° from vertical in the image, lying 50–60°; `--tilt-deg 30`). For a camera
+  straight overhead pass `--tilt-deg 0`, since standing figures then face any direction.
 - ROI = the floor only, as frame fractions `x0,y0,x1,y1`. No cable, wall edge or paper inside it.
 - Even light, no direct sun patch moving across the floor.
 
@@ -56,18 +69,18 @@ cd ~/chickeye
 python -m spg.runtime.serial_link --port /dev/serial0 --mqtt-port 1883 --password "$ESP_MQTT_PASSWORD"
 python -m spg.runtime.edge_main --demo --port 1883 --password "$EDGE_MQTT_PASSWORD"
 python -m bridge.main --host 127.0.0.1 --port 1883 --key "$SPG_FIREBASE_KEY" --password "$SPG_BRIDGE_PASSWORD"
-python cv-feasibility/scripts/pi_live_watch.py figures --demo --expected 5 --roi 0.1,0.1,0.9,0.9 \
+python cv-feasibility/scripts/pi_live_watch.py figures --demo --expected 14 --roi 0.1,0.18,0.95,0.98 \
     --mqtt-host 127.0.0.1 --mqtt-password "$SPG_VISION_PASSWORD" --bind 0.0.0.0
 ```
 
 (`edge_main` and `bridge.main` from `edge/` and `backend/` as in [demo live.md](../demo%20live.md); for
 the phone's live picture also start `edge_api.main --camera url:http://127.0.0.1:8090/raw.mjpg`.)
 
-`--expected` must be the number of figures in the pen (the edge expects `bird_count: 5` from `config/farm.yaml`, ±2).
+`--expected` must be the number of figures in the pen (the edge expects `agent.vision.expected_birds: 14` from `config/demo.yaml`, ±2; `farm.yaml` keeps 5 for the simulator).
 
-**Start with the figures standing apart for 3 s**: the detector learns one figure's size and colour
-(`figures_calib.json`, kept for the next start). The console then prints
-`n=5 … | #1:short 44 area 2500 …` every 2 s.
+**Start with the figures standing apart for 3 s**, none touching: the detector learns one figure's size,
+colour and the perspective (`figures_calib.json`, kept for the next start; delete it if the camera
+moves). The console then prints `n=14 … | #1:short 55 area 4900 …` every 2 s.
 
 Live view for the jury: `http://<pi-ip>:8090/` (green boxes, red **FLIPPED** / **ISOLATED**).
 `--bind 0.0.0.0` opens it on the LAN without a token: use it only on the demo network.
@@ -77,14 +90,16 @@ Live view for the jury: `http://<pi-ip>:8090/` (green boxes, red **FLIPPED** / *
 On a laptop, with the Pi's feed (`ssh -L 8090:127.0.0.1:8090 pi@<pi-ip>` if bound to loopback):
 
 ```powershell
-cv-feasibility\.venv\Scripts\python cv-feasibility\scripts\demo_calibrate.py figures http://127.0.0.1:8090/raw.mjpg --roi 0.1,0.1,0.9,0.9 --save calib.jpg --save-mask mask.png
+cv-feasibility\.venv\Scripts\python cv-feasibility\scripts\demo_calibrate.py figures http://127.0.0.1:8090/raw.mjpg --roi 0.1,0.18,0.95,0.98 --save calib.jpg --save-mask mask.png
 ```
 
 It prints exactly what the edge computes: `huddling 0.0 spread` → `huddling 0.8 HUDDLED` (threshold
 0.55), each figure's `short/area` ratio, `isolated [id]`, `HAND IN VIEW`. Check:
 
-- spread: 5/5, huddling well under 0.55; huddled: still 5/5 (or ≥3), well over 0.55;
-- the flipped figure: ratios ≥ 1.2 and `isolated` → red within ~2 s on the live view;
+- spread: 14/14, huddling well under 0.55 (measured 0.33); huddled: still 14/14 (≥12), over 0.55
+  (measured 0.66, `comfort_nn_frac: 0.12` in `config/demo.yaml`);
+- the flipped figure, apart from the others: red within ~3 s on the live view (a figure lying
+  against another reads as huddling, by design);
 - `mask.png`: white figures on black, no floor texture. If the floor shows through, raise
   `--figure-thresh` (e.g. 20); if a figure is missing pieces, lower it (e.g. 10).
 

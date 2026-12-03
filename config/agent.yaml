@@ -90,6 +90,7 @@ vision:
   comfort_nn_frac: 0.2          # nearest-neighbour distance of comfortable birds, as a fraction of the image diagonal
   activity_full_scale: 1.0      # optical flow (px per frame pair) that counts as activity 1.0
   count_tolerance: 1            # birds; a bigger difference with the flock size means the picture is wrong
+  expected_birds: null          # birds the camera should count; null = the zone's bird_count (farm.yaml)
 
 l3:
   # Behaviour correction around the base agent (design_system.md 5.3). Provisional (D9), fixed before the trials.

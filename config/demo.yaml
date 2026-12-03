@@ -3,7 +3,7 @@ description: >
   farm.yaml and agent.yaml. Never use it on a farm: the camera acts on the fan without the
   temperature's agreement, and every delay is cut from minutes to seconds so the jury can see it.
 
-  Story: while the five figures are spread out, the fan holds stage 3 (60 %). When the camera sees
+  Story: while the 14 figures are spread out, the fan holds stage 3 (60 %). When the camera sees
   them huddle for 10 s, the agent drops ventilation to minimum (20 %, never lower: air quality).
   When they spread again for 10 s, the fan goes back to 60 %. The ESP32 applies each command and
   its tachometer shows the change in RPM.
@@ -19,8 +19,9 @@ agent:
     min_dwell_s: 10             # was 180
   vision:
     # Calibrate both on the exhibit (cv-feasibility/scripts/demo_calibrate.py prints the live index).
-    comfort_nn_frac: 0.25       # spread figures ~25 % of the image diagonal apart read as huddling 0
-    count_tolerance: 2           # touching figures can merge into one box: 3 of 5 still counts
+    comfort_nn_frac: 0.12       # 14 figures on the mat, angled Pi camera (2026-12-03): spread 0.33, huddled 0.66
+    count_tolerance: 2           # touching figures can merge into one box: 12 of 14 still counts
+    expected_birds: 14          # 14 printed figures in the box; farm.yaml keeps 5 for the simulator
   l3:
     mode: active
     sustain_s: 10               # was 120

@@ -35,6 +35,13 @@ from .topics import Topics
 CLIMATE_EVENT_TYPES = ("heat_stress", "cold_stress", "high_humidity")
 
 
+def expected_birds(cfg: Config, zone: int) -> int:
+    """Birds the camera should count: agent.vision.expected_birds when set (the demo box's printed
+    figures), else the zone's bird_count, which also sizes the simulated flock."""
+    n = cfg.agent["vision"].get("expected_birds")
+    return int(n) if n is not None else int(cfg.zone(zone)["bird_count"])
+
+
 class EdgeRuntime:
     def __init__(self, bus: Bus, cfg: Config, zone: int = 1, sim_clock: bool = False,
                  schedule: ModeScheduler | None = None, db_path: str | None = None,
@@ -47,7 +54,7 @@ class EdgeRuntime:
                                 sqlite_loader(db_path, zone) if db_path else None)
         self.monitor = ClimateMonitor(cfg.agent, cfg.age_curve, self.stress)
         self.vision_ingest = VisionIngest(cfg.agent["vision"], self.timing["vision_stale_s"],
-                                          None if vision_any_count else int(cfg.zone(zone)["bird_count"]))
+                                          None if vision_any_count else expected_birds(cfg, zone))
         self.l3 = BehaviourLayer(cfg.agent, cfg.age_curve, mode=l3_mode)
         self.em = EventManager(cfg.alarms, cfg.agent["recovery"]["window_s"])
         # A vs C trial schedule. Until L3 (Step 11) it only labels the decisions.

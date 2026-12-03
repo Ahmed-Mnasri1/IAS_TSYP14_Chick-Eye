@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import json
 import math
+import statistics
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -51,11 +52,15 @@ class FigureDetector:
     ref_short: float | None = None  # its short side, full-frame px
     ref_color: Any = None           # the figures' mean Lab colour (brightness weighted), learned with the size
     color_tol: float = 22.0         # a blob further than this from ref_color is not a figure (a pen, a cable)
+    # perspective: a tilted camera sees near figures larger. sqrt(standing area) = a + b * y (frame px),
+    # learned with the size; every area and short side is scaled to the ROI's middle row before use
+    persp: Any = None               # (a, b) or None (camera straight down, or not learned yet)
     occluded: bool = False
     last_mask: Any = None
     _bg_lab: Any = None
     _last_lab: Any = None
     _learn_n: int = 0
+    _y_mid: float = 0.0
 
     def __post_init__(self) -> None:
         if self.calib_path and Path(self.calib_path).is_file():
@@ -63,6 +68,7 @@ class FigureDetector:
                 c = json.loads(Path(self.calib_path).read_text())
                 self.ref_area, self.ref_short = float(c["ref_area"]), float(c["ref_short"])
                 self.ref_color = c.get("ref_color")
+                self.persp = c.get("persp")
                 self._learn_n = 30            # trusted: adapt slowly
             except (ValueError, KeyError, TypeError):
                 pass
@@ -147,19 +153,31 @@ class FigureDetector:
         if not blobs:
             return []
 
+        # perspective: scale each blob to the ROI's middle row (the learned model, or a tentative fit
+        # on this frame until then; Theil-Sen shrugs off a merged pair or a figure lying down, and
+        # without it a tilted camera never sees figures of similar size, so nothing is ever learned)
+        self._y_mid = oy + mh * inv / 2
+        ys = [oy + (cv2.boundingRect(c)[1] + cv2.boundingRect(c)[3] / 2) * inv for c, _ in blobs]
+        persp = self.persp
+        if persp is None and not self.occluded and len(blobs) >= 5:
+            persp = self._fit_persp(ys, [math.sqrt(a * area_px) for _, a in blobs])
+        fs = [self._factor(persp, y) for y in ys]
+        blobs = [(c, a * f * f) for (c, a), f in zip(blobs, fs)]
+
         areas = [a for _, a in blobs]
-        self._learn(blobs, area_px, inv)
+        self._learn(blobs, area_px, inv, fs, persp)
         ref = self.ref_area / area_px if self.ref_area else sorted(areas)[len(areas) // 2]
         counts = self._allocate([a / max(ref, 1e-6) for a in areas])
 
         dets: list[dict[str, Any]] = []
         ref_info = [round(self.ref_short, 1), round(self.ref_area, 1)] if self.ref_area and self.ref_short else None
-        for (c, a), k in zip(blobs, counts):
+        for (c, a), k, f in zip(blobs, counts, fs):
             if k <= 1:
                 x, y, w, h = cv2.boundingRect(c)
                 (_, _), (s1, s2), _ = cv2.minAreaRect(c)
                 d = {"box": [ox + x * inv, oy + y * inv, w * inv, h * inv], "confidence": 0.9,
-                     "_shape": (max(s1, s2) * inv, min(s1, s2) * inv, a * area_px)}
+                     "_shape": (max(s1, s2) * inv * f, min(s1, s2) * inv * f, a * area_px),
+                     "_tilt": self._tilt(c)}
                 if ref_info:
                     d["_ref"] = ref_info
                 dets.append(d)
@@ -198,9 +216,47 @@ class FigureDetector:
 
         return float(np.linalg.norm(self._blob_color(c) - np.asarray(self.ref_color)))
 
-    def _learn(self, blobs, area_px: float, inv: float) -> None:
+    @staticmethod
+    def _tilt(c) -> float | None:
+        """Degrees between the blob's long axis and the image vertical (moments). Seen by a tilted
+        camera a standing figure is upright in the image (measured 1-7 deg on the Pi); one on its
+        side lies across it (50-60 deg). None for a round blob, whose axis means nothing."""
+        import cv2
+
+        mu = cv2.moments(c)
+        a, b, c11 = mu["mu20"], mu["mu02"], mu["mu11"]
+        root = math.sqrt(max(0.0, ((a - b) / 2) ** 2 + c11 ** 2))
+        lo, hi = (a + b) / 2 - root, (a + b) / 2 + root
+        if lo <= 0 or hi / lo < 1.3 ** 2:
+            return None
+        ang = 0.5 * math.degrees(math.atan2(2 * c11, a - b))      # long axis vs horizontal
+        return round(90.0 - abs(ang), 1)
+
+    @staticmethod
+    def _fit_persp(ys: list[float], roots: list[float]) -> list[float] | None:
+        """Theil-Sen line root(area) = a + b * y: robust to a figure or two lying down."""
+        slopes = [(roots[j] - roots[i]) / (ys[j] - ys[i])
+                  for i in range(len(ys)) for j in range(i + 1, len(ys)) if abs(ys[j] - ys[i]) > 20]
+        if len(slopes) < 3:
+            return None
+        b = statistics.median(slopes)
+        a = statistics.median(r - b * y for r, y in zip(roots, ys))
+        return [a, b]
+
+    def _factor(self, persp, y: float) -> float:
+        """Linear scale that brings a figure at row y to the ROI's middle row."""
+        if not persp:
+            return 1.0
+        a, b = persp
+        mid, here = a + b * self._y_mid, a + b * y
+        if mid <= 0 or here <= 0:
+            return 1.0
+        return min(2.5, max(0.4, mid / here))
+
+    def _learn(self, blobs, area_px: float, inv: float, fs: list[float], persp) -> None:
         """One figure's size, from frames where every figure stands apart (as many blobs as figures,
-        similar areas). Kept in calib_path so a restart with huddled figures still splits them."""
+        similar areas once scaled for perspective). Kept in calib_path so a restart with huddled
+        figures still splits them."""
         import cv2
         import numpy as np
 
@@ -210,7 +266,7 @@ class FigureDetector:
         if areas[-1] > 2.2 * areas[0]:
             return
         med_area = areas[len(areas) // 2] * area_px
-        shorts = sorted(min(cv2.minAreaRect(c)[1]) * inv for c, _ in blobs)
+        shorts = sorted(min(cv2.minAreaRect(c)[1]) * inv * f for (c, _), f in zip(blobs, fs))
         med_short = shorts[len(shorts) // 2]
         colors = np.array([self._blob_color(c) for c, _ in blobs])
         if np.linalg.norm(colors - np.median(colors, axis=0), axis=1).max() > self.color_tol:
@@ -221,11 +277,14 @@ class FigureDetector:
         self.ref_short = med_short if self.ref_short is None else (1 - alpha) * self.ref_short + alpha * med_short
         self.ref_color = (med_color if self.ref_color is None
                           else (1 - alpha) * np.asarray(self.ref_color) + alpha * med_color).tolist()
+        if persp is not None and self.persp is None and self._learn_n >= 4:
+            self.persp = list(persp)                 # fixed after a few agreeing frames
         self._learn_n += 1
         if self.calib_path and (self._learn_n in (5, 30) or self._learn_n % 300 == 0):
-            Path(self.calib_path).write_text(json.dumps({"ref_area": round(self.ref_area, 1),
-                                                         "ref_short": round(self.ref_short, 1),
-                                                         "ref_color": [round(v, 1) for v in self.ref_color]}))
+            Path(self.calib_path).write_text(json.dumps({
+                "ref_area": round(self.ref_area, 1), "ref_short": round(self.ref_short, 1),
+                "ref_color": [round(v, 1) for v in self.ref_color],
+                "persp": None if self.persp is None else [round(v, 4) for v in self.persp]}))
 
     def _allocate(self, ratios: list[float]) -> list[int]:
         """Figures per blob: the nearest whole number of figure areas, adjusted so the total is the
@@ -240,7 +299,9 @@ class FigureDetector:
                     key=lambda i: cost(ratios[i], k[i] - 1) - cost(ratios[i], k[i]))
             k[i] -= 1
         while sum(k) < self.expected:
-            ok = [i for i, r in enumerate(ratios) if r / (k[i] + 1) >= 0.55]
+            # a lone figure is split only when clearly double: one lying down is up to ~1.5x a standing
+            # one, and splitting it would hide its shape from the fallen-bird rule (the pile gets it)
+            ok = [i for i, r in enumerate(ratios) if r / (k[i] + 1) >= 0.55 and (k[i] > 1 or r >= 1.6)]
             if not ok:
                 break
             i = min(ok, key=lambda i: cost(ratios[i], k[i] + 1) - cost(ratios[i], k[i]))

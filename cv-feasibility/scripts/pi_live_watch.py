@@ -239,6 +239,9 @@ def main() -> None:
     ap.add_argument("--sustain", type=float, default=3.0, help="seconds an odd shape must last before red")
     ap.add_argument("--shape-ratio", type=float, default=1.45)
     ap.add_argument("--area-ratio", type=float, default=1.6)
+    ap.add_argument("--tilt-deg", type=float, default=30.0,
+                    help="figures: a figure whose long axis leans this far from the image vertical is down "
+                         "(valid for a camera looking at the pen at an angle; 0 turns it off for a camera straight overhead)")
     ap.add_argument("--min-hits", type=int, default=6, help="frames a track must have been seen before 'lost' can flag it")
     ap.add_argument("--log-every", type=float, default=2.0)
     a = ap.parse_args()
@@ -292,8 +295,8 @@ def main() -> None:
     # alerts leave once a minute per figure at most; the drawing follows `watch.flagged` live
     watch = PostureWatch(expected_birds=a.expected, sustain_s=a.sustain, shape_ratio=a.shape_ratio,
                          area_ratio=a.area_ratio, lost_sustain_s=a.sustain + 2, cooldown_s=60.0,
-                         isolation_ratio=a.isolation_ratio)
-    cam = Camera(a.width, a.height, a.fps, a.rotate) if a.source == "csi" else CvCamera(a.source, a.fps)
+                         isolation_ratio=a.isolation_ratio, tilt_deg=(a.tilt_deg or None) if figures else None)
+    cam =Camera(a.width, a.height, a.fps, a.rotate) if a.source == "csi" else CvCamera(a.source, a.fps)
     hub = Hub()
     raw_hub = Hub()
     threading.Thread(target=serve, args=(hub, raw_hub, a.port, a.bind), daemon=True).start()

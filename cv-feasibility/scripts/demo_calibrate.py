@@ -47,7 +47,8 @@ def main() -> None:
     from spg.config import Config
 
     cfg = Config.load().with_overlay(ROOT / "config" / "demo.yaml")
-    expected = int(cfg.zone(1)["bird_count"])
+    from spg.runtime.edge_main import expected_birds
+    expected = expected_birds(cfg, 1)
     on = cfg.agent["l3"]["huddling_on"]
     ingest = VisionIngest(cfg.agent["vision"], 1e9, expected)
     figures = a.weights == "figures"

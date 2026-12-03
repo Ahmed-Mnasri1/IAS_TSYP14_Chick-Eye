@@ -57,6 +57,7 @@ class PostureWatch:
     isolation_sustain_s: float = 6.0
     combo_ratio: float = 1.2
     combo_sustain_s: float = 2.0
+    tilt_deg: float | None = None          # figures detector on a tilted camera: lying across the image
     flagged: dict = field(default_factory=dict)          # key -> alert, sustained now (for drawing)
     _iso_since: dict = field(default_factory=dict)
     _odd_since: dict = field(default_factory=dict)       # key -> first time seen odd
@@ -176,10 +177,12 @@ class PostureWatch:
             dev = max(abs(math.log(r_short)), abs(math.log(r_area))) if r_short else 0.0
             odd = r_short is not None and (r_short >= self.shape_ratio or r_short <= 1 / self.shape_ratio
                                            or r_area >= self.area_ratio or r_area <= 1 / self.area_ratio)
-            odd = odd and not self._touching(d, dets)   # two touching figures can make one odd box: huddling
+            tilted = bool(self.tilt_deg) and (d.get("_tilt") or 0.0) >= self.tilt_deg
+            odd = (odd or tilted) and not self._touching(d, dets)   # touching figures make odd blobs: huddling
             soft = i in apart and dev >= math.log(self.combo_ratio)
             evidence = {"short_ratio": None if r_short is None else round(r_short, 2),
-                        "area_ratio": None if r_area is None else round(r_area, 2), "isolated": i in apart}
+                        "area_ratio": None if r_area is None else round(r_area, 2), "isolated": i in apart,
+                        "tilt": d.get("_tilt")}
             if odd or soft:
                 odd_now.add(k)
                 since = self._odd_since.setdefault(k, now)
@@ -239,14 +242,22 @@ class PostureWatch:
 
     @staticmethod
     def _touching(d: dict, dets: list[dict]) -> bool:
-        """True when another box's centre is within 0.6 x (sum of the two box diagonals)."""
+        """True when another box's centre is within 0.6 x (sum of the two box diagonals). The figures
+        detector's boxes are tight silhouettes, so for them it means the boxes meet (a gap under 15 %
+        of the smaller figure): on a spread-out pen the old rule excused a fallen figure 1.5 figures
+        away from its neighbour."""
         x, y, w, h = d["box"]
         cx, cy, diag = x + w / 2, y + h / 2, math.hypot(w, h)
+        tight = "_shape" in d
         for o in dets:
             if o is d:
                 continue
             ox, oy, ow, oh = o["box"]
-            if math.hypot(cx - ox - ow / 2, cy - oy - oh / 2) < 0.6 * (diag + math.hypot(ow, oh)):
+            if tight:
+                gap = max(ox - (x + w), x - (ox + ow), oy - (y + h), y - (oy + oh))
+                if gap < 0.15 * min(math.sqrt(w * h), math.sqrt(ow * oh)):
+                    return True
+            elif math.hypot(cx - ox - ow / 2, cy - oy - oh / 2) < 0.6 * (diag + math.hypot(ow, oh)):
                 return True
         return False
 

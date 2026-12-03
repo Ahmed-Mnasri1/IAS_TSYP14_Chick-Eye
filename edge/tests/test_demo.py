@@ -11,7 +11,7 @@ from spg.schemas import errors
 from spg.timeutil import iso
 
 T0 = 1_796_000_000.0
-W, H = 1280, 720
+W, H = 1280, 960                                   # the Pi Camera's live-watch frame
 
 
 @pytest.fixture
@@ -24,12 +24,13 @@ def tel(t=20.0, mode="AUTO", age=26.0):
 
 
 def figures(huddled: bool) -> list[dict]:
-    """Five printed chickens, 60 px boxes: spread over the pen, or touching in its middle."""
+    """The box's 14 printed chickens, 50 px boxes: spread over the mat (~150 px apart, as measured on
+    the Pi: 129 px median) or packed in its middle (~60 px apart, measured 66 px)."""
     if huddled:
-        centres = [(600, 330), (660, 330), (630, 380), (570, 380), (690, 380)]
+        centres = [(460 + 60 * c, 420 + 60 * r) for r in range(2) for c in range(7)]
     else:
-        centres = [(250, 180), (1030, 180), (640, 360), (250, 540), (1030, 540)]
-    return [{"box": [x - 30, y - 30, 60, 60], "track_id": i + 1, "confidence": 0.8}
+        centres = [(250 + 150 * c, 200 + 150 * r) for r in range(4) for c in range(4)][:14]
+    return [{"box": [x - 25, y - 25, 50, 50], "track_id": i + 1, "confidence": 0.8}
             for i, (x, y) in enumerate(centres)]
 
 
@@ -161,7 +162,7 @@ def _pi_live_watch():
 
 
 def _flipped_message(plw, now: float, track: int) -> dict:
-    dets = [{**d, "conf": d["confidence"]} for d in figures(huddled=True)[:4]]
+    dets = [{**d, "conf": d["confidence"]} for d in figures(huddled=True)[:13]]
     dets.append({"box": [1000, 600, 90, 80], "track_id": track, "conf": 0.9, "_shape": (90, 75, 5000)})
     alert = {"track_id": track, "bird_box": [1000, 600, 90, 80], "type": "fallen", "confidence": 0.88,
              "_signal": "isolated+shape", "_evidence": {"isolated": True}}
@@ -192,11 +193,11 @@ def test_the_pi_camera_flipped_figure_alert_is_an_urgent_push_at_every_run(demo_
     assert len(pushes) == 4                           # never held back, never reopened silently
 
 
-def test_four_huddled_and_one_taken_away_keep_the_fan_at_minimum(demo_cfg):
+def test_thirteen_huddled_and_one_taken_away_keep_the_fan_at_minimum(demo_cfg):
     box = Box(demo_cfg)
     box.run(30, huddled=True)
     assert box.cmds[-1]["fan_pct"] == pytest.approx(20)
-    away = figures(huddled=True)[:4] + [{"box": [1000, 600, 60, 60], "track_id": 5, "confidence": 0.8}]
+    away = figures(huddled=True)[:13] + [{"box": [1000, 750, 50, 50], "track_id": 14, "confidence": 0.8}]
     end = box.now + 30
     while box.now < end:
         box.now += 1
