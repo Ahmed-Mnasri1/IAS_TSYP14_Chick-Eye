@@ -21,10 +21,13 @@ gets a stable id. Everything after it (huddling index, alerts, MQTT contract, ap
 it honestly if asked: *the barn model is YOLO; the table exhibit uses a colour detector because plastic
 chickens are not chickens*.
 
-The odd-chicken rule (`posture_watch.py`): a figure **isolated** from a flock that stays together
-(nearest neighbour ≥ 3× further than the others' and ≥ 2.5 figure sizes) **and** with a changed
-silhouette (≥ 1.2× the learned standing size) → "fallen" after 2 s. A clearly larger silhouette alone (1.45× / 1.6×) →
-"fallen" after 3 s. Isolated alone → "isolated" after 6 s. Nothing is judged while a hand is in view.
+The odd-chicken rule (`posture_watch.py`, demo mode): a figure **away from the flock**
+(nearest neighbour ≥ 2× further than the others' and ≥ 2.5 figure sizes) **and** with a changed
+silhouette (≥ 1.2× the learned standing size, or lying across the image) → "fallen" after 2 s. An odd
+shape **inside** the flock is never red: a print standing side-on to the angled camera looks as wide as
+one lying down (measured ×1.47 vs ×1.78). A figure standing far apart (≥ 3× the others' spacing) →
+"isolated" after 6 s. Nothing is judged while a hand is in view. **So on stage: stand the figures facing
+the camera at setup, and move the one you flip two hand-widths away from the others before laying it down.**
 
 ## Once: ESP32 with the SMS gateway
 

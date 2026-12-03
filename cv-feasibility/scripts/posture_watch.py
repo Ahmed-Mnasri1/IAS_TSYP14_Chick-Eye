@@ -58,6 +58,11 @@ class PostureWatch:
     combo_ratio: float = 1.2
     combo_sustain_s: float = 2.0
     tilt_deg: float | None = None          # figures detector on a tilted camera: lying across the image
+    # A print standing side-on to an angled camera looks as wide and as tilted as one lying down
+    # (measured on the Pi: x1.47 / 72 deg vs x1.78 lying). With this on, an odd shape is "fallen" only
+    # away from the flock, which is how the demo shows it: take one out, lay it down.
+    shape_needs_isolation: bool = False
+    isolation_alone_ratio: float | None = None   # stricter ratio for the "isolated" alert alone; None = same
     flagged: dict = field(default_factory=dict)          # key -> alert, sustained now (for drawing)
     _iso_since: dict = field(default_factory=dict)
     _odd_since: dict = field(default_factory=dict)       # key -> first time seen odd
@@ -120,9 +125,10 @@ class PostureWatch:
         alerts += self._lost(detections, frame, now)
         return alerts
 
-    def isolated(self, dets: list[dict]) -> set[int]:
+    def isolated(self, dets: list[dict], ratio: float | None = None) -> set[int]:
         """Indexes of the birds standing apart from a flock that keeps together."""
-        if not self.isolation_ratio or len(dets) < 3:
+        ratio = ratio or self.isolation_ratio
+        if not ratio or len(dets) < 3:
             return set()
         centres = [(d["box"][0] + d["box"][2] / 2, d["box"][1] + d["box"][3] / 2) for d in dets]
         size = statistics.median(math.sqrt(max(1.0, d["box"][2] * d["box"][3])) for d in dets)
@@ -131,7 +137,7 @@ class PostureWatch:
         out = set()
         for i, d in enumerate(nn):
             others = statistics.median(x for j, x in enumerate(nn) if j != i)
-            if d >= self.isolation_min_gap * size and d >= self.isolation_ratio * max(others, 0.5 * size):
+            if d >= self.isolation_min_gap * size and d >= ratio * max(others, 0.5 * size):
                 out.add(i)
         return out
 
@@ -160,6 +166,9 @@ class PostureWatch:
     def _odd_shapes(self, dets: list[dict], shapes: list[tuple], now: float) -> list[dict]:
         out, odd_now, iso_now = [], set(), set()
         apart = self.isolated(dets)
+        # "isolated" on its own (a standing bird apart) asks for a clearer gap than "isolated and
+        # fallen": a spread flock has a figure or two a little apart, which is not news
+        alone = self.isolated(dets, self.isolation_alone_ratio) if self.isolation_alone_ratio else apart
         for i, (d, (_, short, area)) in enumerate(zip(dets, shapes)):
             k = self._key(d)
             r_short = r_area = None
@@ -179,6 +188,8 @@ class PostureWatch:
                                            or r_area >= self.area_ratio or r_area <= 1 / self.area_ratio)
             tilted = bool(self.tilt_deg) and (d.get("_tilt") or 0.0) >= self.tilt_deg
             odd = (odd or tilted) and not self._touching(d, dets)   # touching figures make odd blobs: huddling
+            if self.shape_needs_isolation:
+                odd = odd and i in apart
             soft = i in apart and dev >= math.log(self.combo_ratio)
             evidence = {"short_ratio": None if r_short is None else round(r_short, 2),
                         "area_ratio": None if r_area is None else round(r_area, 2), "isolated": i in apart,
@@ -193,7 +204,7 @@ class PostureWatch:
                     self.flagged[k] = a
                     if self._can_alert(k, now):
                         out.append(a)
-            elif i in apart:
+            elif i in alone:
                 iso_now.add(k)
                 since = self._iso_since.setdefault(k, now)
                 if now - since >= self.isolation_sustain_s:

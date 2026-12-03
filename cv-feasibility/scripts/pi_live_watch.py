@@ -249,7 +249,9 @@ def main() -> None:
         if a.interval == 10.0:
             a.interval = 2.0
         if a.isolation_ratio is None:
-            a.isolation_ratio = 3.0
+            # 2x the usual spacing (and >= 2.5 figure sizes): a figure moved two hand-widths out of a
+            # spread flock counts as away (measured 240 px vs 97 px spacing on the Pi)
+            a.isolation_ratio = 2.0 if a.weights == "figures" else 3.0
 
     import cv2
     import numpy as np
@@ -295,7 +297,9 @@ def main() -> None:
     # alerts leave once a minute per figure at most; the drawing follows `watch.flagged` live
     watch = PostureWatch(expected_birds=a.expected, sustain_s=a.sustain, shape_ratio=a.shape_ratio,
                          area_ratio=a.area_ratio, lost_sustain_s=a.sustain + 2, cooldown_s=60.0,
-                         isolation_ratio=a.isolation_ratio, tilt_deg=(a.tilt_deg or None) if figures else None)
+                         isolation_ratio=a.isolation_ratio, tilt_deg=(a.tilt_deg or None) if figures else None,
+                         shape_needs_isolation=figures and a.demo,
+                         isolation_alone_ratio=3.0 if figures and a.demo else None)
     cam =Camera(a.width, a.height, a.fps, a.rotate) if a.source == "csi" else CvCamera(a.source, a.fps)
     hub = Hub()
     raw_hub = Hub()

@@ -59,7 +59,8 @@ def main() -> None:
         detector = FigureDetector(expected=expected, roi=roi, calib_path=a.figure_calib,
                                   background=cv2.imread(a.background) if a.background else None)
         tracker = CentroidTracker()
-        watch = PostureWatch(expected_birds=expected, isolation_ratio=3.0)
+        watch = PostureWatch(expected_birds=expected, isolation_ratio=2.0, tilt_deg=30.0, shape_needs_isolation=True,
+                             isolation_alone_ratio=3.0)
     else:
         from ultralytics import YOLO
 
