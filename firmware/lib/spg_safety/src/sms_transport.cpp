@@ -16,11 +16,25 @@ std::string gateway_message_json(const std::string& to, const std::string& text)
 bool gateway_send_ok(int http_code) { return http_code >= 200 && http_code < 300; }
 
 bool gateway_health_ok(int http_code, const std::string& body) {
-    if (http_code != 200) return false;
+    // the app answers 200 when healthy and 500 when a check fails
+    if (http_code != 200 && http_code != 500) return false;
     JsonDocument doc;
     if (deserializeJson(doc, body)) return false;
-    const char* status = doc["status"] | "";
-    return std::string(status) == "pass" || std::string(status) == "warn";
+    std::string status = doc["status"] | "";
+    if (status == "pass" || status == "warn") return true;
+    if (status != "fail") return false;
+    // a low phone battery fails the app's health but SMS still leave: only the other checks count
+    JsonObject checks = doc["checks"].as<JsonObject>();
+    if (checks.isNull()) return false;
+    bool battery_failed = false;
+    for (JsonPair kv : checks) {
+        std::string name = kv.key().c_str();
+        std::string st = kv.value()["status"] | "";
+        if (st != "fail") continue;
+        if (name.rfind("battery:", 0) != 0) return false;
+        battery_failed = true;
+    }
+    return battery_failed;
 }
 
 bool sim800l_registered(const std::string& reply) {

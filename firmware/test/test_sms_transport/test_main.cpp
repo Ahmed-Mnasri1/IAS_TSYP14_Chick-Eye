@@ -36,6 +36,11 @@ void test_gateway_health() {
     TEST_ASSERT_FALSE(gateway_health_ok(200, "not json"));
     TEST_ASSERT_FALSE(gateway_health_ok(503, R"({"status":"pass"})"));
     TEST_ASSERT_FALSE(gateway_health_ok(-1, ""));
+    // phone battery low: the app says fail (HTTP 500) but SMS still leave
+    TEST_ASSERT_TRUE(gateway_health_ok(500, R"({"status":"fail","checks":{"battery:level":{"status":"fail"},"connection:status":{"status":"pass"}}})"));
+    TEST_ASSERT_FALSE(gateway_health_ok(500, R"({"status":"fail","checks":{"battery:level":{"status":"fail"},"connection:cellular":{"status":"fail"}}})"));
+    TEST_ASSERT_FALSE(gateway_health_ok(500, R"({"status":"fail","checks":{"messages:failed":{"status":"fail"}}})"));
+    TEST_ASSERT_FALSE(gateway_health_ok(500, R"({"status":"fail"})"));
 }
 
 void test_sim800l_registration() {
