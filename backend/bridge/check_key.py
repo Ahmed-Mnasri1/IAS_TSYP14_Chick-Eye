@@ -25,7 +25,10 @@ def problems(key: Path, project: str) -> list[str]:
     if not key.is_file():
         return [f"no file at {key}"]
     found: list[str] = []
-    ignored = subprocess.run(["git", "check-ignore", "-q", str(key.resolve())], cwd=ROOT).returncode == 0
+    # only in a git checkout (on the Pi the files are copied, there is no repository to leak from)
+    in_repo = subprocess.run(["git", "rev-parse", "--git-dir"], cwd=ROOT, capture_output=True).returncode == 0
+    ignored = not in_repo or subprocess.run(["git", "check-ignore", "-q", str(key.resolve())],
+                                            cwd=ROOT).returncode == 0
     if not ignored:
         found.append("git does NOT ignore this file: move it to secrets/ before doing anything else")
     try:

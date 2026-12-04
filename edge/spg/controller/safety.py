@@ -87,12 +87,15 @@ class SensorValidator:
         return self.last_fault or "stale"
 
 
+SMS_RETRY_S = 60.0   # a failed SMS attempt is tried again after this (mirrors kSmsRetryS)
+
 @dataclass
 class _Alarm:
     active: bool = False
     since: float | None = None
     acked: bool = False
     last_sms: float | None = None
+    last_sms_ok: bool = True      # False: no recipient got it, try again after SMS_RETRY_S
     detail: str = ""
 
 
@@ -137,6 +140,7 @@ class SafetyController:
         self.mains_off_at: float | None = None
         self.sms_down_since: float | None = None
         self.cloud_ok = True
+        self.bird_down = False
         self.cloud_down_since: float | None = None
         self.degraded_since: float | None = None
         self.mains_bad_since: float | None = None
@@ -174,9 +178,11 @@ class SafetyController:
             self.good_cmds = 0
             self._set_alarm("manual_override", False, now, f"back to automatic by {cmd['user']}")
 
-    def on_edge_heartbeat(self, now: float, cloud_ok: bool = True) -> None:
-        """The edge box reports itself alive and whether it can reach the cloud (and so the app)."""
+    def on_edge_heartbeat(self, now: float, cloud_ok: bool = True, bird_down: bool = False) -> None:
+        """The edge box reports itself alive, whether it can reach the cloud (and so the app), and whether
+        the camera saw a chick down that the farmer has not acknowledged yet."""
         self.last_edge_ts = now
+        self.bird_down = bird_down
         self.cloud_ok = cloud_ok
         if cloud_ok:
             self.cloud_down_since = None
@@ -300,6 +306,7 @@ class SafetyController:
         self._supervise_edge(mains_ok is not False, now)
         self._supervise_sms(now)
         self._supervise_internet(now)
+        self._supervise_bird(now)
 
         # 5. SMS for critical alarms
         sms = self._sms(now, t_air, rh)
@@ -465,13 +472,21 @@ class SafetyController:
                         f"farm box offline for {down:.0f} s, the app cannot be reached: alerts come by SMS"
                         if active else "internet back, the app is reachable again")
 
+    def _supervise_bird(self, now: float) -> None:
+        """The camera saw a chick down (flipped), unacknowledged in the app: the edge says so in its
+        heartbeat. Texted like any SMS alarm (unacked, or app unreachable). Acknowledged = flag cleared."""
+        edge_alive = self.last_edge_ts is not None and now - self.last_edge_ts <= self.cfg["sms"]["edge_timeout_s"]
+        self._set_alarm("bird_down", self.bird_down and edge_alive, now,
+                        "chick down (flipped) seen by the camera, check the pen" if self.bird_down
+                        else "chick alert acknowledged")
+
     def _set_alarm(self, name: str, active: bool, now: float, detail: str) -> None:
         a = self.alarms.setdefault(name, _Alarm())
         if active == a.active:
             return
         a.active, a.detail = active, detail
         if active:
-            a.since, a.acked, a.last_sms = now, False, None
+            a.since, a.acked, a.last_sms, a.last_sms_ok = now, False, None, True
         self._out_alarms.append({"ts": iso(now), "zone": self.zone, "type": name, "active": active, "detail": detail})
 
     def _sensor_detail(self, now: float) -> str:
@@ -491,14 +506,18 @@ class SafetyController:
             # them in the app, which is exactly what they report
             due = (name in ("edge_silent", "internet_lost") or age >= cfg["if_unacked_after_s"]
                    or (app_unreachable and age >= cfg["if_app_unreachable_after_s"]))
-            if not due or (a.last_sms is not None and now - a.last_sms < cfg["repeat_s"]):
+            # a failed attempt (phone gateway not reachable yet) is retried soon, not after repeat_s
+            wait = cfg["repeat_s"] if a.last_sms_ok else SMS_RETRY_S
+            if not due or (a.last_sms is not None and now - a.last_sms < wait):
                 continue
             t_txt = "n/a" if t_air is None else f"{t_air:.1f}C"
             rh_txt = "n/a" if rh is None else f"{rh:.0f}%"
             text = f"SPG zone {self.zone} CRITICAL {name}: {a.detail}. T={t_txt} RH={rh_txt}"
+            any_ok = False
             for to in cfg["recipients"]:
                 ok = self.hal.sms.send(to, text)
+                any_ok = any_ok or ok
                 sent.append({"ts": iso(now), "to": to, "alarm": name, "text": text, "ok": ok,
                              "reason": "edge_down" if edge_down else ("no_internet" if not self.cloud_ok else "unacked")})
-            a.last_sms = now
+            a.last_sms, a.last_sms_ok = now, any_ok
         return sent

@@ -20,10 +20,11 @@ scp -q edge/spg/events.py "$PI":spg/edge/spg/
 scp -q edge/spg/runtime/edge_main.py "$PI":spg/edge/spg/runtime/
 scp -q edge/spg/agent/{huddle_alert,l3,vision_ingest}.py "$PI":spg/edge/spg/agent/
 echo "cloud bridge + camera service (~/spg/backend)"
-scp -q backend/bridge/{outbox,firebase_bridge,push_text}.py "$PI":spg/backend/bridge/
+scp -q backend/bridge/{outbox,firebase_bridge,push_text,check_key,add_member}.py "$PI":spg/backend/bridge/
 scp -q backend/edge_api/camera.py "$PI":spg/backend/edge_api/
 echo "config + stack script"
-scp -q config/{agent,demo}.yaml "$PI":spg/config/
+scp -q config/{agent,demo,safety}.yaml "$PI":spg/config/
+scp -q shared/schemas/{common,edge_heartbeat}.schema.json "$PI":spg/shared/schemas/
 scp -q tools/demo_stack.sh "$PI":spg/tools/
 ssh "$PI" "sed -i 's/\r$//' ~/spg/tools/demo_stack.sh"     # Windows line endings break bash
 

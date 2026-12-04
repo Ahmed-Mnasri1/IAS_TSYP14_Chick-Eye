@@ -107,12 +107,12 @@ class Rig:
         self.ctl.on_agent_command({"zone": 1, "seq": self.seq, "fan_pct": pct, "stage": stage,
                                    "ttl_s": 120, "decision_id": f"d{self.seq}", "ts": "x"}, self.now)
 
-    def run(self, seconds, dt=5.0, agent_pct=None, heartbeat=True, cloud_ok=True):
+    def run(self, seconds, dt=5.0, agent_pct=None, heartbeat=True, cloud_ok=True, bird_down=False):
         end = self.now + seconds
         while self.now < end:
             self.now += dt
             if heartbeat:
-                self.ctl.on_edge_heartbeat(self.now, cloud_ok=cloud_ok)
+                self.ctl.on_edge_heartbeat(self.now, cloud_ok=cloud_ok, bird_down=bird_down)
             if agent_pct is not None and int(self.now) % 30 == 0:
                 self.agent_cmd(agent_pct)
             out = self.ctl.tick(self.now)

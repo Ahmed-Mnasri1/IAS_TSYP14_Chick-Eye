@@ -8,9 +8,12 @@ Three moments, all automatic:
 |---|---|---|---|
 | Huddle | Push the figures together in the middle of the pen, hand out of view | Fan drops to minimum (relay: on 1.2 s of every 6 s instead of 3.6 s), the app's fan % and **Why?** change | ~10–20 s |
 | Odd chicken | Take one figure away from the others and lay it on its side, hand out | Red box **FLIPPED** on the live view, urgent push "A chick is down" with the frame (bird boxed in red) in **Alerts** | ~2 s after the hand leaves, + 2 s report, + cloud |
+| Phone offline | Turn the farmer phone's **mobile data and Wi-Fi off** (keep the SIM on: no airplane mode), flip a chicken | No push can arrive, so nobody acknowledges it: the ESP32 texts `SPG zone 1 CRITICAL bird_down: chick down (flipped) …`. Acknowledged in the app within 20 s = no SMS | 2 s + 20 s + gateway ≈ **25 s** |
 | Internet cut | `bash tools/demo_internet.sh off` on the Pi | The ESP32 texts every number in `secrets.local.yaml`: `SPG zone 1 CRITICAL internet_lost: farm box offline …`, the screen shows `!! internet_lost / No internet SMS on` | ~10 s (bridge) + ≤10 s (heartbeat) + 10 s = **20–30 s** |
 
-Restore with `bash tools/demo_internet.sh on`. Acknowledge the bird alert in the app after each rehearsal.
+Restore with `bash tools/demo_internet.sh on`. A chick flipped while the Pi has no internet is texted after 5 s.
+
+The room temperature is shown on the ESP32 screen only: in the demo build it never moves the fan (no cold lockout, no heat/cold emergency) and the app logs temperature alerts without pushing them. Only two alerts are texted: `bird_down` and `internet_lost`. Acknowledge the bird alert in the app after each rehearsal.
 
 ## Why a new detector for the prints
 

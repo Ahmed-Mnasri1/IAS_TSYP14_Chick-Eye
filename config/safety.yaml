@@ -63,7 +63,7 @@ sms:
   # SMS goes out from the farm (phone gateway on the hotspot, D10; a GSM module later), so it works
   # with no internet.
   alarm_types: [fan_stopped, power_loss, sensor_failure, heat_emergency, cold_emergency, edge_silent,
-                battery_critical, internet_lost]
+                battery_critical, internet_lost, bird_down]
   if_unacked_after_s: 120     # farmer did not acknowledge in the app
   if_app_unreachable_after_s: 30   # edge box down, or edge reports no internet: the app cannot be reached
   repeat_s: 1800

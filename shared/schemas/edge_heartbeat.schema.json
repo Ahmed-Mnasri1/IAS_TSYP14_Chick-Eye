@@ -9,6 +9,7 @@
     "ts": {"$ref": "common.schema.json#/$defs/ts"},
     "alive": {"type": "boolean"},
     "cloud_ok": {"type": "boolean"},
-    "agent_level": {"type": "string"}
+    "agent_level": {"type": "string"},
+    "bird_down": {"type": "boolean", "description": "The camera saw a chick down (flipped) that the farmer has not acknowledged: the ESP32 texts it (alarm bird_down)."}
   }
 }

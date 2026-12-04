@@ -97,7 +97,7 @@ void Node::on_line(const std::string& line, double mono) {
         if (!m["alive"].as<bool>()) return;
         if (m["ts"].is<const char*>())
             if (auto w = parse_iso_utc(m["ts"].as<const char*>())) clock_offset_ = *w - mono;
-        ctl_.on_edge_heartbeat(mono, m["cloud_ok"] | true);
+        ctl_.on_edge_heartbeat(mono, m["cloud_ok"] | true, m["bird_down"] | false);
         edge_seen_ = mono;
     } else if (t == "cmd/agent") {
         ctl_.on_agent_command({m["zone"].as<int>(), m["seq"].as<long>(), num(m["fan_pct"]), m["stage"].as<int>(),

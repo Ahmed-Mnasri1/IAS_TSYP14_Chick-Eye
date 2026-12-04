@@ -13,6 +13,8 @@
 
 namespace spg {
 
+constexpr double kSmsRetryS = 60.0;   // a failed SMS attempt is tried again after this
+
 enum class Mode { AUTO, MANUAL, FALLBACK };
 const char* mode_name(Mode m);
 
@@ -39,6 +41,7 @@ struct Alarm {
     double since = 0;
     bool acked = false;
     std::optional<double> last_sms;
+    bool last_sms_ok = true;   // false: no recipient got it, try again after kSmsRetryS
     std::string detail;
 };
 
@@ -89,7 +92,7 @@ public:
     void on_agent_command(const AgentCommand& cmd, double now);
     void on_manual_command(int zone, const std::string& mode, std::optional<double> fan_pct,
                            const std::string& user, double now);
-    void on_edge_heartbeat(double now, bool cloud_ok);
+    void on_edge_heartbeat(double now, bool cloud_ok, bool bird_down = false);
     void on_alarm_ack(const std::string& type);
 
     Outputs tick(double now);
@@ -109,6 +112,7 @@ private:
     void supervise_edge(bool mains_ok, double now);
     void supervise_sms(double now);
     void supervise_internet(double now);
+    void supervise_bird(double now);
     void set_alarm(const std::string& name, bool active, double now, const std::string& detail);
     std::vector<SmsSent> send_sms(double now, std::optional<double> t_air, std::optional<double> rh);
     std::optional<double> probe(TempProbe* p);
@@ -130,6 +134,7 @@ private:
     int good_cmds_ = 0;
     size_t fb_stage_ = 0;
     bool cloud_ok_ = true;
+    bool bird_down_ = false;   // edge heartbeat: an unacknowledged chick-down alert
     std::optional<double> cloud_down_since_;   // first heartbeat of the current run saying "no internet"
     std::optional<double> degraded_since_, mains_bad_since_, fan_low_since_, fan_on_since_, mains_off_at_,
         sms_down_since_;

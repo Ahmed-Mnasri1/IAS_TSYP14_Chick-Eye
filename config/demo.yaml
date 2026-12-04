@@ -36,9 +36,24 @@ agent:
       huddle_alert: true        # one push with photo + clip each time the flock starts huddling
 
 safety:
+  # Flashed only by the firmware's demo build (env *_demo).
+  limits:
+    # The exhibit has no chicks: the room temperature is shown on the screen but never moves the fan
+    # (no cold lockout, no heat/cold emergency). Only the camera (huddling) and the agent drive it.
+    cold_lockout_margin_c: 50
+    cold_emergency_margin_c: 50
+    heat_emergency_margin_c: 50
+    absolute_max_air_c: 60
+    slew_pct_per_min: 600       # 60 % -> 20 % within seconds, not 80 s
   sms:
-    # Pull the Pi's internet on stage: the ESP32 texts the farmer about 10 s after the Pi notices
-    # (the bridge checks every 5 s). Flashed only by the firmware's demo build (env *_demo).
+    # Two texts in the demo, nothing else (no edge_silent while the Pi boots, no temperature alarms):
+    #  - bird_down: a chick flipped and the alert is not acknowledged in the app within 20 s
+    #    (the phone has no internet), or within 5 s when the Pi itself has no internet;
+    #  - internet_lost: pull the Pi's internet, the ESP32 texts about 10 s after the Pi notices
+    #    (the bridge checks every 5 s).
+    alarm_types: [bird_down, internet_lost]
+    if_unacked_after_s: 20
+    if_app_unreachable_after_s: 5
     internet_lost_after_s: 10
 
 alarms:
@@ -47,6 +62,11 @@ alarms:
   # alert with a new push instead of reopening the old one silently.
   priorities:
     health_alert: critical
+    # the table's room temperature means nothing: logged in the app, never pushed
+    heat_stress: low
+    cold_stress: low
+    high_humidity: low
+    low_humidity: low
   flood:
     window_s: 60
     max_push_per_zone: 20

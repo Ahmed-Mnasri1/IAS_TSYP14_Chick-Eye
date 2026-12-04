@@ -103,7 +103,8 @@ void SafetyController::on_manual_command(int zone, const std::string& mode, std:
     }
 }
 
-void SafetyController::on_edge_heartbeat(double now, bool cloud_ok) {
+void SafetyController::on_edge_heartbeat(double now, bool cloud_ok, bool bird_down) {
+    bird_down_ = bird_down;
     last_edge_ts_ = now;
     cloud_ok_ = cloud_ok;
     if (cloud_ok) cloud_down_since_.reset();
@@ -254,6 +255,7 @@ Outputs SafetyController::tick(double now) {
     supervise_edge(mains_ok.value_or(true), now);
     supervise_sms(now);
     supervise_internet(now);
+    supervise_bird(now);
 
     // 5. SMS for critical alarms
     o.sms = send_sms(now, t_air, rh);
@@ -412,6 +414,15 @@ void SafetyController::supervise_internet(double now) {
                      : "internet back, the app is reachable again");
 }
 
+// The camera saw a chick down (flipped) and the farmer has not acknowledged it in the app: the edge says
+// so in its heartbeat. Texted like any SMS alarm: at once if listed and the app is unreachable after
+// if_app_unreachable_after_s, otherwise after if_unacked_after_s. Acknowledged in the app = flag cleared.
+void SafetyController::supervise_bird(double now) {
+    bool edge_alive = last_edge_ts_ && now - *last_edge_ts_ <= c_.sms_edge_timeout_s;
+    set_alarm("bird_down", bird_down_ && edge_alive, now,
+              bird_down_ ? "chick down (flipped) seen by the camera, check the pen" : "chick alert acknowledged");
+}
+
 void SafetyController::set_alarm(const std::string& name, bool active, double now, const std::string& detail) {
     Alarm& a = alarms_[name];
     if (active == a.active) return;
@@ -421,6 +432,7 @@ void SafetyController::set_alarm(const std::string& name, bool active, double no
         a.since = now;
         a.acked = false;
         a.last_sms.reset();
+        a.last_sms_ok = true;
     }
     out_alarms_.push_back({name, active, detail, now});
 }
@@ -448,16 +460,21 @@ std::vector<SmsSent> SafetyController::send_sms(double now, std::optional<double
         // them in the app, which is exactly what they report
         bool due = name == "edge_silent" || name == "internet_lost" || age >= c_.sms_if_unacked_after_s ||
                    (app_unreachable && age >= c_.sms_if_app_unreachable_after_s);
-        if (!due || (a.last_sms && now - *a.last_sms < c_.sms_repeat_s)) continue;
+        // a failed attempt (phone gateway not reachable yet) is retried soon, not after repeat_s
+        double wait = a.last_sms_ok ? c_.sms_repeat_s : kSmsRetryS;
+        if (!due || (a.last_sms && now - *a.last_sms < wait)) continue;
         std::string text = "SPG zone " + std::to_string(zone_) + " CRITICAL " + name + ": " + a.detail +
                            ". T=" + (t_air ? fmt("%.1f", *t_air) + "C" : "n/a") +
                            " RH=" + (rh ? fmt("%.0f", *rh) + "%" : "n/a");
         const char* reason = edge_down ? "edge_down" : (!cloud_ok_ ? "no_internet" : "unacked");
+        bool any_ok = false;
         for (const std::string& to : c_.sms_recipients) {
             bool ok = hal_.sms && hal_.sms->send(to, text);
+            any_ok = any_ok || ok;
             sent.push_back({to, name, text, reason, ok, now});
         }
         a.last_sms = now;
+        a.last_sms_ok = any_ok;
     }
     return sent;
 }

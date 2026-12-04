@@ -66,6 +66,7 @@ class EdgeRuntime:
         self.last_agent = self.last_hb = -1e18
         # Unknown until the bridge reports: assume unreachable, so SMS escalation starts early (safe side).
         self.cloud_ok = sim_clock
+        self.bird_down = False     # an unacknowledged "fallen" alert: sent to the ESP32 in the heartbeat
         self.sim_clock = sim_clock
         self._inbox: list[tuple[str, dict]] = []
         self._lock = threading.RLock()
@@ -101,6 +102,8 @@ class EdgeRuntime:
             self._on_feedback(msg, now)
 
     def _on_alarm(self, a: dict, now: float) -> None:
+        if a["type"] == "bird_down":
+            return    # the ESP32's echo of our own chick-down flag: the app already has the health alert
         tel = self.tel or {}
         if a["active"]:
             self.em.activate(self.zone, a["type"], now, source="controller",
@@ -127,6 +130,8 @@ class EdgeRuntime:
                              key=f"track{ha.get('track_id')}",
                              media={"clip_url": ha.get("clip_url"),
                                     "snapshot_url": ha.get("snapshot_url")})
+            if ha["type"] == "fallen" and not self.bird_down:
+                self.bird_down, self.last_hb = True, float("-inf")   # tell the ESP32 now: SMS if not acked
         if msg.get("health_alerts"):
             self._flush_events(now)       # the push leaves now, not at the next loop
 
@@ -139,6 +144,8 @@ class EdgeRuntime:
                                   "user": fb.get("user", "farmer")}, qos=1)
             if ev["type"] == "health_alert":
                 self.em.clear(ev["zone"], "health_alert", now, key=ev["key"])
+                if (ev.get("diagnosis") or {}).get("cause") == "fallen" and self.bird_down:
+                    self.bird_down, self.last_hb = False, float("-inf")   # acked: no SMS
 
     # ------------------------------------------------------------------ one step
     def step(self, now: float, *, agent_alive: bool = True) -> None:
@@ -146,6 +153,7 @@ class EdgeRuntime:
             if now - self.last_hb >= self.heartbeat_s:
                 self.last_hb = now
                 self.bus.publish(self.t.heartbeat, {"ts": iso(now), "alive": True, "cloud_ok": self.cloud_ok,
+                                                    "bird_down": self.bird_down,
                                                     "agent_level": self.agent.LEVEL.split("-")[0]}, qos=1, retain=True)
             tel = self.tel
             if agent_alive and tel is not None and now - self.last_agent >= self.timing["agent_period_s"]:

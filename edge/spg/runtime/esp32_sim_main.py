@@ -79,7 +79,8 @@ class Esp32Node:
             elif topic == self.t.alarm_ack(self.zone):
                 self.ctl.on_alarm_ack(msg["type"], now)
             elif topic == self.t.heartbeat and msg.get("alive"):
-                self.ctl.on_edge_heartbeat(now, cloud_ok=msg.get("cloud_ok", True))
+                self.ctl.on_edge_heartbeat(now, cloud_ok=msg.get("cloud_ok", True),
+                                           bird_down=msg.get("bird_down", False))
                 self.edge_seen_at = now
 
     def tick(self, now: float, publish_telemetry: bool):
