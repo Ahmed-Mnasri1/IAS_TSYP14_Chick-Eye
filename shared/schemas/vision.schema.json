@@ -39,7 +39,8 @@
         "box": {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4,
                 "description": "[x, y, w, h] in pixels"},
         "track_id": {"type": ["integer", "null"]},
-        "confidence": {"type": ["number", "null"], "minimum": 0, "maximum": 1}}}},
+        "confidence": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "hot": {"type": "boolean", "description": "flagged now (flipped, isolated): drawn red until acknowledged"}}}},
     "panting_fraction": {"type": ["number", "null"], "minimum": 0, "maximum": 1,
                          "description": "share of visible birds panting; null until the model can measure it"},
     "health_alerts": {"type": "array", "items": {

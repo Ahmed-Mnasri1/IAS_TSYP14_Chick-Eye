@@ -81,20 +81,20 @@ def test_huddling_on_camera_drops_the_fan_to_minimum_and_spreading_brings_it_bac
     assert box.run(25, huddled=False)["fan_pct"] == 60
 
 
-def test_the_demo_reacts_within_about_twenty_seconds(demo_cfg):
+def test_the_demo_reacts_within_about_ten_seconds(demo_cfg):
     box = Box(demo_cfg)
     box.run(20, huddled=False)
     start = box.now
     while box.cmds[-1]["fan_pct"] != 20:
         box.run(1, huddled=True)
-        assert box.now - start <= 25
-    assert box.now - start >= 10                                # a brief cluster does not count
+        assert box.now - start <= 12                            # jury time is short (2026-12-04)
+    assert box.now - start >= 4                                 # a brief cluster does not count
 
 
 def test_a_short_cluster_does_not_move_the_fan(demo_cfg):
     box = Box(demo_cfg)
     box.run(20, huddled=False)
-    box.run(6, huddled=True)
+    box.run(2, huddled=True)
     assert box.run(10, huddled=False)["fan_pct"] == 60
 
 

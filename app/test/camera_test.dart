@@ -476,4 +476,12 @@ void main() {
       await tester.pump(const Duration(seconds: 3));
     });
   });
+
+  test('a box flagged by the camera (hot) is read, unflagged boxes are not', () {
+    final dets = Detection.listFrom([
+      {'box': [1, 2, 3, 4], 'track_id': 5, 'confidence': 0.9, 'hot': true},
+      {'box': [5, 6, 7, 8], 'track_id': 6, 'confidence': 0.9},
+    ]);
+    expect(dets.map((d) => d.hot).toList(), [true, false]);
+  });
 }

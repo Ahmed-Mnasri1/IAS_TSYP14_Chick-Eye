@@ -72,6 +72,10 @@ class PostureWatch:
     # normal; the shape, tilt and isolation rules above are off. Flagged at or above this probability.
     flip_p_threshold: float | None = None
     rearm_s: float = 5.0                                 # pose classifier: normal this long before a new alert
+    # Pose classifier: a single-figure blob this much bigger than the median single figure of the same
+    # frame is two touching figures the detector could not split (stale size reference after the camera
+    # moved): the classifier sees an odd crop there, so no "flipped" verdict for it.
+    merged_area_ratio: float = 1.8      # on its back a print is up to ~1.6x wider; two merged ~2x
     flagged: dict = field(default_factory=dict)          # key -> alert, sustained now (for drawing)
     _episode_sent: set = field(default_factory=set)      # keys whose current flip was already sent
     _normal_since: dict = field(default_factory=dict)
@@ -179,10 +183,20 @@ class PostureWatch:
         One alert per episode: a chicken that stays flipped is not re-sent every `cooldown_s`; it can
         alert again once it has looked normal for `rearm_s` (stood back up, then flipped again)."""
         out, odd_now = [], set()
+        # figures detector: a figure standing on its own has conf 0.9; a box cut out of a huddle (several
+        # touching figures split by k-means) has 0.7 and crops parts of its neighbours, which the
+        # classifier reads as flipped (seen on the Pi, 2026-12-04). Only figures on their own are judged.
+        def piece(d: dict) -> bool:
+            return d.get("conf", d.get("confidence", 1.0)) < 0.85
+
+        singles = sorted(d["_shape"][2] for d in dets if d.get("_shape") and not piece(d))
+        median = singles[len(singles) // 2] if len(singles) >= 3 else None
         for d in dets:
             p = d.get("_flip_p")
-            if p is None or p < self.flip_p_threshold:
+            if p is None or p < self.flip_p_threshold or piece(d):
                 continue
+            if median and d.get("_shape") and d["_shape"][2] > self.merged_area_ratio * median:
+                continue                                 # two figures in one box, not one on its back
             k = self._key(d)
             odd_now.add(k)
             self._normal_since.pop(k, None)

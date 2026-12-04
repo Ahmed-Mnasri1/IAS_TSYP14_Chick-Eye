@@ -360,9 +360,11 @@ class FigureDetector:
         shorts = sorted(min(cv2.minAreaRect(c)[1]) * inv * f for (c, _), f in zip(blobs, fs))
         med_short = shorts[len(shorts) // 2]
         colors = np.array([self._blob_color(c) for c, _ in blobs])
-        if np.linalg.norm(colors - np.median(colors, axis=0), axis=1).max() > self.color_tol:
+        far = np.linalg.norm(colors - np.median(colors, axis=0), axis=1) > self.color_tol
+        if far.sum() > 1:
             return                                   # not all the same print: something else is in view
-        med_color = np.median(colors, axis=0)
+        # one odd blob is tolerated (seen on the Pi: a figure in the mat's shadow, lightness 102 vs 135)
+        med_color = np.median(colors[~far], axis=0)
         alpha = 1.0 if self._learn_n == 0 else (0.3 if self._learn_n < 10 else 0.05)
         self.ref_area = med_area if self.ref_area is None else (1 - alpha) * self.ref_area + alpha * med_area
         self.ref_short = med_short if self.ref_short is None else (1 - alpha) * self.ref_short + alpha * med_short

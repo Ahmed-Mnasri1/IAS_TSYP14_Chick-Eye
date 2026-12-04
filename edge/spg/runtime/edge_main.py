@@ -68,6 +68,12 @@ class EdgeRuntime:
         self.cloud_ok = sim_clock
         self.bird_down = False     # an unacknowledged "fallen" alert: sent to the ESP32 in the heartbeat
         self.sim_clock = sim_clock
+        if not sim_clock and hasattr(self.agent, "seq"):
+            # the ESP32 drops a command whose seq is not above the last one it took (replays). Counting
+            # from the clock keeps seq rising across a restart of this process; from 0 the ESP32 would
+            # ignore it, in fallback, until the count caught up (seen on the Pi, 2026-12-04). One command
+            # per agent period (>= 1 s) never overtakes the clock; fits the ESP32's 32-bit long to 2038.
+            self.agent.seq = max(self.agent.seq, int(time.time()))
         self._inbox: list[tuple[str, dict]] = []
         self._lock = threading.RLock()
 

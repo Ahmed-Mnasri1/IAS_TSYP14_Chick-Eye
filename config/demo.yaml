@@ -4,7 +4,7 @@ description: >
   temperature's agreement, and every delay is cut from minutes to seconds so the jury can see it.
 
   Story: while the 14 figures are spread out, the fan holds stage 3 (60 %). When the camera sees
-  them huddle for 10 s, the agent drops ventilation to minimum (20 %, never lower: air quality).
+  them huddle for 4 s, the agent drops ventilation to minimum (20 %, never lower: air quality).
   When they spread again for 10 s, the fan goes back to 60 %. The ESP32 applies each command and
   its tachometer shows the change in RPM.
 
@@ -25,7 +25,7 @@ agent:
   l3:
     mode: active
     sustain_s: 10               # was 120
-    huddling_sustain_s: 10      # was 300
+    huddling_sustain_s: 4       # was 300; 10 until 2026-12-04 (jury time is short: spread 0.35 vs huddled 0.66, no flicker)
     huddling_on: 0.48         # midway: spread ~0.33, touching figures ~0.60 (a 0.55 line flickered, 2026-12-03)
     observation_off_s: 30
     demo:

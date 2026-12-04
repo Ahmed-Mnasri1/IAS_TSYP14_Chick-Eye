@@ -26,11 +26,14 @@ Uint8List? bytesOf(Object? v) => switch (v) {
 
 /// One bird box of the vision contract v1: x, y, w, h in pixels of the frame.
 class Detection {
-  const Detection(this.box, {this.trackId, this.confidence});
+  const Detection(this.box, {this.trackId, this.confidence, this.hot = false});
 
   final List<double> box;
   final int? trackId;
   final double? confidence;
+
+  /// Flagged by the camera (flipped, isolated) and not yet acknowledged in the app: drawn red.
+  final bool hot;
 
   static List<Detection> listFrom(Object? v) => [
         if (v is List)
@@ -40,6 +43,7 @@ class Detection {
                 (d['box'] as List).map((e) => (e as num).toDouble()).toList(),
                 trackId: d['track_id'] is int ? d['track_id'] as int : null,
                 confidence: _num(d['confidence']),
+                hot: d['hot'] == true,
               ),
       ];
 }

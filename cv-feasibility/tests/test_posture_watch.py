@@ -163,3 +163,29 @@ def test_classifier_mode_sends_one_alert_per_flip_episode():
     assert [n(0, .9), n(2.1, .9), n(70, .9), n(130, .9)] == [0, 1, 0, 0]   # left flipped: sent once
     assert [n(131, .1), n(134, .9), n(136.5, .9)] == [0, 0, 0]             # up for 3 s only: same episode
     assert [n(140, .1), n(146, .1), n(147, .9), n(149.5, .9)] == [0, 0, 0, 1]  # up 6 s, flipped again: new alert
+
+
+def test_classifier_mode_ignores_two_figures_merged_into_one_box():
+    """Seen on the Pi (2026-12-04): two touching standing prints counted as one blob of 2.2x the
+    median figure; the classifier called that crop flipped. No alert for such a box; a real flip,
+    up to ~1.6x wider than a standing print, still alerts."""
+    w = PostureWatch(5, flip_p_threshold=0.7, combo_sustain_s=2.0)
+    dets = _flip_dets([0.05, 0.05, 0.05, 0.9, 0.9])
+    for d, a in zip(dets, [4400, 4500, 4700, 9600, 7000]):
+        d["_shape"] = (90, 55, a)
+    w.update(dets, None, 0.0)
+    alerts = w.update(dets, None, 2.1)
+    assert [a["track_id"] for a in alerts] == [5]          # 7000 = 1.5x: a real flip; 9600: merged
+
+
+def test_classifier_mode_ignores_boxes_cut_out_of_a_huddle():
+    """Figures detector: pieces of a huddle split by k-means (conf 0.7) crop parts of neighbours and
+    must not raise "flipped". A figure on its own (conf 0.9) still does."""
+    w = PostureWatch(5, flip_p_threshold=0.7, combo_sustain_s=2.0)
+    dets = _flip_dets([0.05, 0.05, 0.05, 0.9, 0.9])
+    for d in dets:
+        d["_shape"], d["conf"] = (90, 55, 4600), 0.9
+    dets[3]["conf"] = 0.7
+    w.update(dets, None, 0.0)
+    alerts = w.update(dets, None, 2.1)
+    assert [a["track_id"] for a in alerts] == [5]          # #4 is a huddle piece, #5 stands alone

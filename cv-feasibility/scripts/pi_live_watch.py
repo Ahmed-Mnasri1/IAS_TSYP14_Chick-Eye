@@ -183,7 +183,9 @@ def serve(hub: Hub, raw_hub: Hub, port: int, bind: str) -> None:
 
 def vision_message_for_detections(detections: list[dict], width: int, height: int,
                                   model_name: str, zone: int, quality: dict,
-                                  health_alerts: list[dict] | None = None) -> dict:
+                                  health_alerts: list[dict] | None = None,
+                                  hot_ids: set | None = None) -> dict:
+    """hot_ids: tracks flagged right now (flipped, isolated): the app draws their box red."""
     from vision_publisher import vision_message
 
     return vision_message(
@@ -192,7 +194,8 @@ def vision_message_for_detections(detections: list[dict], width: int, height: in
         frame_width=width,
         frame_height=height,
         detections=[
-            {"box": d["box"], "track_id": d["track_id"], "confidence": d["conf"]}
+            {"box": d["box"], "track_id": d["track_id"], "confidence": d["conf"],
+             **({"hot": True} if hot_ids and d["track_id"] in hot_ids else {})}
             for d in detections
         ],
         quality=quality,
@@ -410,8 +413,10 @@ def main() -> None:
             gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
             quality = image_quality(previous_gray, gray)
             previous_gray = gray
+            hot = {int(k[1:]) for k in watch.flagged if k.startswith("t") and k[1:].isdigit()}
             message = vision_message_for_detections(dets, fw, fh, model_name, a.zone, quality,
-                                                    health_alerts=list(pending_alerts.values()))
+                                                    health_alerts=list(pending_alerts.values()),
+                                                    hot_ids=hot)
             mqtt_client.publish(topic, json.dumps(message), qos=0)
             for al in pending_alerts.values():
                 print(f"{time.strftime('%H:%M:%S')} SENT {al['type']} #{al['track_id']} to the edge", flush=True)

@@ -352,3 +352,25 @@ def test_blobs_converts_nested_base64():
     out = _blobs({"a_b64": base64.b64encode(b"xy").decode(), "clip": [{"jpeg_b64": base64.b64encode(b"z").decode()}],
                   "n": 1})
     assert out == {"a": b"xy", "clip": [{"jpeg": b"z"}], "n": 1}
+
+
+def test_a_flagged_bird_is_red_until_the_farmer_acknowledges_then_red_again_if_flagged_anew(clock):
+    """Demo (2026-12-04): the flipped chick is a red box in the app's live view; acknowledged in the
+    app, it turns green; stood up and flipped again, red again."""
+    h = CameraHub(NoBoxes(), clock=clock, publish=lambda leaf, m: None)
+    h.tick()
+
+    def hot_of(track):
+        return next(d.get("hot", False) for d in h.detections(h.frame)[0] if d["track_id"] == track)
+
+    flagged = vision_msg(clock.now, boxes=((100, 100, 40, 40, 5), (300, 100, 40, 40, 6)))
+    flagged["detections"][0]["hot"] = True
+    h.on_vision("t", flagged)
+    assert hot_of(5) is True and hot_of(6) is False
+    h.on_event("t", {**health_event("ev9", track=5), "state": "ACTIVE_ACK"})
+    assert hot_of(5) is False                                   # the farmer has seen it
+    h.on_vision("t", flagged)
+    assert hot_of(5) is False                                   # still flipped, still acknowledged
+    h.on_vision("t", vision_msg(clock.now, boxes=((100, 100, 40, 40, 5),)))   # stood up
+    h.on_vision("t", flagged)                                   # flipped again
+    assert hot_of(5) is True

@@ -299,6 +299,7 @@ class CameraHub:
     _last_snapshot: float = -1e18
     _media_done: set = field(default_factory=set)
     media: dict = field(default_factory=dict)   # event id -> alert media, the last 20, for the LAN
+    acked_tracks: set = field(default_factory=set)   # flagged birds the farmer acknowledged: drawn green
     _stop: threading.Event = field(default_factory=threading.Event)
     _lock: threading.Lock = field(default_factory=threading.Lock)
     errors: list = field(default_factory=list)
@@ -309,10 +310,20 @@ class CameraHub:
             return
         with self._lock:
             self.vision = VisionState(msg, self.clock())
+            # a bird no longer flagged is forgotten: flagged again later (flipped again), it is red again
+            hot = {d.get("track_id") for d in msg.get("detections") or [] if d.get("hot")}
+            self.acked_tracks &= hot
 
     def on_event(self, _topic: str, ev: dict) -> None:
-        """A health alert from the vision: send its frame and clip once."""
-        if ev.get("type") != "health_alert" or ev.get("zone") != self.zone or ev["id"] in self._media_done:
+        """A health alert from the vision: send its frame and clip once. Acknowledged: its bird is
+        drawn green again in the live view (the farmer has seen it)."""
+        if ev.get("type") != "health_alert" or ev.get("zone") != self.zone:
+            return
+        track = (ev.get("observed") or {}).get("track_id")
+        if ev.get("state") in ("ACTIVE_ACK", "CLOSED") and track is not None:
+            with self._lock:
+                self.acked_tracks.add(track)
+        if ev["id"] in self._media_done:
             return
         if ev.get("state") not in ("ACTIVE_UNACK", "ACTIVE_ACK"):
             return
@@ -366,7 +377,9 @@ class CameraHub:
         # its boxes do not belong on this camera's picture.
         on_floor = (v or {}).get("geometry", {}) and v["geometry"].get("frame") == "floor_cm"
         if v and v.get("detections") and v.get("frame_wh") and not on_floor and not self._vision_stale():
-            return scale_detections(v["detections"][:MAX_DETECTIONS], v["frame_wh"], f.wh), "vision"
+            dets = [{**d, "hot": False} if d.get("hot") and d.get("track_id") in self.acked_tracks else d
+                    for d in v["detections"][:MAX_DETECTIONS]]
+            return scale_detections(dets, v["frame_wh"], f.wh), "vision"
         return [], None
 
     def _vision_stale(self) -> bool:

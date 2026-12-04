@@ -113,6 +113,28 @@ moves). The console then prints `n=14 … | #1:short 55 area 4900 …` every 2 s
 Live view for the jury: `http://<pi-ip>:8090/` (green boxes, red **FLIPPED** / **ISOLATED**).
 `--bind 0.0.0.0` opens it on the LAN without a token: use it only on the demo network.
 
+## The three-step story, with no PC (rehearsed 2026-12-04)
+
+Power: phone hotspot "OPPO Reno5" on with SMS Gateway open, then the Pi (power bank) and the circuit.
+The Pi starts the stack by itself (`@reboot` crontab, about 30 s) and joins the hotspot; the app shows
+data after about 1.5 min. The Ethernet cable is SSH only (no gateway on eth0).
+
+1. **Huddle.** Start with the 14 figures spread (fan 60 %), then push them into one tight group in the
+   middle. After 4 s of huddling (`huddling_sustain_s`): a huddling push with photo, and the fan drops
+   to 20 % (measured about 10-15 s from huddle to slow fan).
+2. **Flipped chick.** Take one figure out, put it on its back a hand's width away from the group. Within
+   about 2 s: "chick down" push, red box in the app's camera screen. Acknowledge in the app: the box
+   turns green and no SMS leaves. A flip inside a tight huddle is not judged (the crops hold
+   neighbours: false alarms).
+3. **No internet.** Turn off mobile data (hotspot stays on): "internet lost" SMS within about 20 s.
+   Stand the flipped chick up for 5 s and flip it again: "chick down" SMS about 5 s after the alert,
+   since the app cannot be reached.
+
+Camera rules: do not move it once calibrated (`~/chickeye/figures_calib.json`, one figure about
+5,000 px). Moved: spread the 14 figures, none touching, all inside the grey frame, for about 20 s; it
+learns again. Keep figures out of the dark bottom strip of the mat (a figure in shadow is not seen).
+Check from the phone on the hotspot: `http://<pi>:8090` shows the boxes and "chickens 14/14".
+
 ## Rehearse (3 times in a row)
 
 On a laptop, with the Pi's feed (`ssh -L 8090:127.0.0.1:8090 pi@<pi-ip>` if bound to loopback):

@@ -119,7 +119,7 @@ class BoxesPainter extends CustomPainter {
     if (frame.width == 0 || frame.height == 0) return;
     final sx = size.width / frame.width, sy = size.height / frame.height;
     for (final d in detections) {
-      final isHot = highlight != null && d.trackId == highlight;
+      final isHot = d.hot || (highlight != null && d.trackId == highlight);
       final color = isHot ? hot : ok;
       final r = Rect.fromLTWH(d.box[0] * sx, d.box[1] * sy, d.box[2] * sx, d.box[3] * sy);
       canvas.drawRRect(
