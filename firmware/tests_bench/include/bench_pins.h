@@ -96,10 +96,19 @@ inline void fan_pwm_begin(int pct) {
     if (esp_timer_create(&args, &timer) == ESP_OK) esp_timer_start_periodic(timer, 100000);   // 100 ms
 }
 #else
+// A 2-wire fan driven through a power stage (IBT-2 / BTS7960, MOSFET module) stalls below some duty.
+// SPG_FAN_MIN_DUTY > 0 maps every request above 0 % onto [SPG_FAN_MIN_DUTY, 100] %, so the safety
+// layer's 20 % minimum ventilation still turns the fan; 0 % stays off. Find the value with the
+// fan_pwm bench sketch (the lowest duty where the fan still starts from standstill).
+#ifndef SPG_FAN_MIN_DUTY
+#define SPG_FAN_MIN_DUTY 0
+#endif
+
 // pct = the duty the fan sees on its PWM pin. With the NPN stage the GPIO is the inverse.
 inline void fan_pwm_set_pct(int pct) {
     if (pct < 0) pct = 0;
     if (pct > 100) pct = 100;
+    if (pct > 0 && SPG_FAN_MIN_DUTY > 0) pct = SPG_FAN_MIN_DUTY + (pct * (100 - SPG_FAN_MIN_DUTY) + 50) / 100;
     int gpio_pct = SPG_HW_FAN_PWM_INVERTED ? 100 - pct : pct;
     ledcWrite(FAN_PWM_CHANNEL, (gpio_pct * ((1 << FAN_PWM_BITS) - 1)) / 100);
 }
