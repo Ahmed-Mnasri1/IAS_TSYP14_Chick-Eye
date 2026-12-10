@@ -147,6 +147,15 @@ def test_classifier_mode_flags_only_the_flipped_bird_after_the_sustain():
     assert list(w.flagged) == ["t1"]
 
 
+def test_a_short_flip_hold_turns_the_box_red_sooner():
+    """flip_sustain_s (pi_live_watch --flip-hold) replaces combo_sustain_s for the pose classifier only."""
+    w = PostureWatch(3, flip_p_threshold=0.7, combo_sustain_s=2.0, flip_sustain_s=0.5)
+    assert w.update(_flip_dets([0.9, 0.1, 0.2]), None, 0.0) == []
+    assert w.update(_flip_dets([0.9, 0.1, 0.2]), None, 0.4) == []
+    alerts = w.update(_flip_dets([0.9, 0.1, 0.2]), None, 0.6)
+    assert [(a["track_id"], a["_signal"]) for a in alerts] == [(1, "flipped")]
+
+
 def test_classifier_mode_ignores_shape_tilt_and_isolation():
     """A normal bird far from the others, wide and tilted, stays green: only the classifier decides."""
     w = PostureWatch(3, flip_p_threshold=0.7, isolation_ratio=2.0, tilt_deg=30.0, combo_sustain_s=2.0)

@@ -922,6 +922,20 @@ class AppLocalizationsAr extends AppLocalizations {
       'تتصرف الكتاكيت بطريقة لا تفسّرها الحرارة. ألقِ نظرة على الحظيرة.';
 
   @override
+  String get evCameraBlocked => 'الكاميرا محجوبة';
+
+  @override
+  String get advCameraBlocked =>
+      'لا رؤية حاليًا: أزل ما يغطي العدسة أو نظّفها. وحتى تعود الرؤية، افحص الطيور بنفسك.';
+
+  @override
+  String get evInternetLost => 'انقطع الإنترنت عن صندوق المزرعة';
+
+  @override
+  String get advInternetLost =>
+      'فقد صندوق المزرعة اتصاله بالإنترنت: تصل التنبيهات برسائل نصية. تحقّق من الموجّه أو نقطة الاتصال.';
+
+  @override
   String get evChickInactive => 'كتكوت لا يتحرك';
 
   @override

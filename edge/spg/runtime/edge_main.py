@@ -41,9 +41,9 @@ log = logging.getLogger(__name__)
 CLIMATE_EVENT_TYPES = ("heat_stress", "cold_stress", "high_humidity")
 
 # What a blocked camera means for the farmer (cv-feasibility/scripts/lens_watch.py reasons).
-LENS_TEXT = {"covered": ("camera covered or in the dark", "NO VISION: covered"),
-             "dusty": ("camera lens dusty or blurred: clean it", "NO VISION: dusty"),
-             "frozen": ("camera picture frozen: check the camera", "NO VISION: frozen")}
+LENS_TEXT = {"covered": ("covered or in the dark", "CAMERA BLOCKED"),       # (cause in the alert, LCD line 1)
+             "dusty": ("lens dusty or blurred", "CAMERA BLOCKED"),
+             "frozen": ("picture frozen", "CAMERA BLOCKED")}
 REMIND_S = 12.0        # a lasting state (no vision, backup server) comes back on the LCD this often
 PI_BACK_S = 8.0        # backup: no telemetry / vision this long -> the Pi is in charge again
 
@@ -110,6 +110,8 @@ class EdgeRuntime:
         # Unknown until the bridge reports: assume unreachable, so SMS escalation starts early (safe side).
         self.cloud_ok = sim_clock
         self.bird_down = False     # an unacknowledged "fallen" alert: sent to the ESP32 in the heartbeat
+        self.bird_open = False     # a "fallen" alert not acknowledged yet (bird_down while the bird is red)
+        self.chick_on_lcd = False  # a chick message is on the LCD: taken off once no bird is red or on ack
         self.sim_clock = sim_clock
         if not sim_clock and hasattr(self.agent, "seq"):
             # the ESP32 drops a command whose seq is not above the last one it took (replays). Counting
@@ -224,12 +226,33 @@ class EdgeRuntime:
                              key=f"track{ha.get('track_id')}",
                              media={"clip_url": ha.get("clip_url"),
                                     "snapshot_url": ha.get("snapshot_url")})
-            if ha["type"] == "fallen" and not self.bird_down:
-                self.bird_down, self.last_hb = True, float("-inf")   # tell the ESP32 now: SMS if not acked
+            if ha["type"] == "fallen":
+                self.bird_open = True
             if ha["type"] in ("fallen", "isolated"):
                 self.lcd("CHICK DOWN!" if ha["type"] == "fallen" else "CHICK ISOLATED", "see the app now", 10)
+                self.chick_on_lcd = True
+        # a bird is red in this report (the camera sends one as soon as that changes); a report with an
+        # alert but no boxes counts as red
+        red = any(d.get("hot") for d in msg.get("detections") or []) or bool(msg.get("health_alerts"))
+        if red and self.bird_open and not self.bird_down:
+            if not msg.get("health_alerts"):
+                self.lcd("CHICK DOWN!", "see the app now", 10)   # red again (after a hand), still not acked
+                self.chick_on_lcd = True
+        self._set_bird_down(red and self.bird_open)
+        if not red:
+            self._clear_chick_lcd()        # the birds look normal again: the LCD's usual pages come back
         if msg.get("health_alerts"):
             self._flush_events(now)       # the push leaves now, not at the next loop
+
+    def _set_bird_down(self, down: bool) -> None:
+        """The heartbeat's chick-down flag (the ESP32's bird_down alarm, LCD page and SMS): sent at once."""
+        if down != self.bird_down:
+            self.bird_down, self.last_hb = down, float("-inf")
+
+    def _clear_chick_lcd(self) -> None:
+        if self.chick_on_lcd:
+            self.chick_on_lcd = False
+            self.lcd("", "", 0.0)          # a 0 s message ends the one on screen
 
     # ------------------------------------------------------------------ status LCD, camera, takeover
     def lcd(self, l1: str, l2: str = "", ttl_s: float = 8) -> None:
@@ -240,7 +263,7 @@ class EdgeRuntime:
         """States that last are shown again every REMIND_S, for half of it: the usual pages show between."""
         due = []
         if self.lens:
-            due.append(("lens", LENS_TEXT[self.lens][1], "clean / check camera"))
+            due.append(("lens", LENS_TEXT[self.lens][1], "no vision for now"))
         if self.role == "backup" and self.takeover_since is not None:
             due.append(("backup", "BACKUP SERVER ON", "Pi edge offline"))
         for key, l1, l2 in due:
@@ -256,8 +279,8 @@ class EdgeRuntime:
         self.lens = reason
         if reason:
             self.em.activate(self.zone, "camera_blocked", now, source="vision", observed={"reason": reason},
-                             cause=reason, text=f"No vision: {LENS_TEXT[reason][0]}. Birds are not watched "
-                                                "until the camera sees again.")
+                             cause=reason, text=f"Camera blocked, no vision for now ({LENS_TEXT[reason][0]}). "
+                                                "Uncover or clean the lens.")
             self._remind.pop("lens", None)
             self._reminders(now)
         else:
@@ -302,8 +325,10 @@ class EdgeRuntime:
                                   "user": fb.get("user", "farmer")}, qos=1)
             if ev["type"] == "health_alert":
                 self.em.clear(ev["zone"], "health_alert", now, key=ev["key"])
-                if (ev.get("diagnosis") or {}).get("cause") == "fallen" and self.bird_down:
-                    self.bird_down, self.last_hb = False, float("-inf")   # acked: no SMS
+                if (ev.get("diagnosis") or {}).get("cause") == "fallen":
+                    self.bird_open = False
+                    self._set_bird_down(False)                 # acked: no SMS
+                self._clear_chick_lcd()                        # and the LCD's usual pages come back
 
     # ------------------------------------------------------------------ one step
     def step(self, now: float, *, agent_alive: bool = True) -> None:

@@ -104,3 +104,50 @@ def test_edge_flags_a_fallen_chick_in_its_heartbeat_until_acked(tmp_path):
     assert not edge.bird_down
     edge.step(1005.5)
     assert [m for t, m in bus.out if t == edge.t.heartbeat][-1]["bird_down"] is False
+
+
+def _edge(tmp_path):
+    bus = _Bus()
+    edge = EdgeRuntime(bus, demo_cfg(), zone=1, db_path=str(tmp_path / "e.db"))
+    edge.vision_ingest.update = lambda msg, now: True
+    return bus, edge
+
+
+def _report(red: bool, alerts=()):
+    return {"detections": [{"box": [0.4, 0.4, 0.1, 0.1], "track_id": 7, "confidence": 0.9,
+                            **({"hot": True} if red else {})}], "health_alerts": list(alerts)}
+
+
+def _lcd(bus, edge):
+    return [m for t, m in bus.out if t == edge.t.display(edge.zone)]
+
+
+def test_lcd_and_chick_down_clear_as_soon_as_the_bird_looks_normal(tmp_path):
+    bus, edge = _edge(tmp_path)
+    edge._on_vision(_report(True, [_fallen()]), 1000.0)
+    assert edge.bird_down and _lcd(bus, edge)[-1]["l1"] == "CHICK DOWN!"
+    edge._on_vision(_report(True), 1001.0)
+    assert edge.bird_down and len(_lcd(bus, edge)) == 1          # still red: nothing new on the LCD
+    edge._on_vision(_report(False), 1002.0)                       # stood back up
+    assert not edge.bird_down and _lcd(bus, edge)[-1]["ttl_s"] == 0
+    edge.step(1002.5)
+    assert [m for t, m in bus.out if t == edge.t.heartbeat][-1]["bird_down"] is False
+
+
+def test_lcd_clears_on_ack_while_the_bird_is_still_down(tmp_path):
+    bus, edge = _edge(tmp_path)
+    edge._on_vision(_report(True, [_fallen()]), 1000.0)
+    ev = next(e for e in edge.em.events.values() if e["type"] == "health_alert")
+    edge._on_feedback({"event_id": ev["id"], "action": "ack", "user": "farmer"}, 1003.0)
+    assert not edge.bird_down and _lcd(bus, edge)[-1]["ttl_s"] == 0
+    edge._on_vision(_report(True), 1004.0)                        # still red, but acknowledged
+    assert not edge.bird_down and _lcd(bus, edge)[-1]["ttl_s"] == 0
+
+
+def test_a_hand_over_an_unacked_bird_clears_then_shows_it_again(tmp_path):
+    bus, edge = _edge(tmp_path)
+    edge._on_vision(_report(True, [_fallen()]), 1000.0)
+    edge._on_vision(_report(False), 1001.0)                       # a hand in the pen: nothing judged
+    assert not edge.bird_down
+    edge._on_vision(_report(True), 1003.0)                        # still on its back, still not acked
+    assert edge.bird_down and _lcd(bus, edge)[-1]["l1"] == "CHICK DOWN!"

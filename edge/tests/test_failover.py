@@ -166,10 +166,11 @@ def test_camera_blocked_alert_lcd_and_clear(demo_cfg):
     b.rt._handle(b.t.vision(1), vision(b.now, {"ok": False, "reason": "dusty"}), b.now)
     [n] = b.pushed("camera_blocked")
     assert n["priority"] == "high" and "dusty" in n["body"]
-    assert b.lcd[-1]["l1"] == "NO VISION: dusty"
+    assert n["title"].endswith("camera blocked, no vision for now")
+    assert b.lcd[-1]["l1"] == "CAMERA BLOCKED" and b.lcd[-1]["l2"] == "no vision for now"
     b.run(30, every=lambda now: b.rt._handle(b.t.vision(1), vision(now, {"ok": False, "reason": "dusty"}), now))
     assert len(b.pushed("camera_blocked")) == 1                # one alert, reminders on the LCD only
-    assert sum(m["l1"] == "NO VISION: dusty" for m in b.lcd) >= 2
+    assert sum(m["l1"] == "CAMERA BLOCKED" for m in b.lcd) >= 2
     b.rt._handle(b.t.vision(1), vision(b.now), b.now)
     assert b.lcd[-1]["l1"] == "Camera sees again"
     ev = [e for e in b.rt.em.events.values() if e["type"] == "camera_blocked"][0]

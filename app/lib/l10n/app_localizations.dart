@@ -1568,6 +1568,30 @@ abstract class AppLocalizations {
   /// **'The chicks behave in a way the temperature does not explain. Look at the pen.'**
   String get advBehaviourNotClimate;
 
+  /// No description provided for @evCameraBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera blocked'**
+  String get evCameraBlocked;
+
+  /// No description provided for @advCameraBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'No vision for now: uncover or clean the lens. Until it sees again, check the birds yourself.'**
+  String get advCameraBlocked;
+
+  /// No description provided for @evInternetLost.
+  ///
+  /// In en, this message translates to:
+  /// **'Farm box offline (no internet)'**
+  String get evInternetLost;
+
+  /// No description provided for @advInternetLost.
+  ///
+  /// In en, this message translates to:
+  /// **'The farm box lost the internet. The fan keeps running on its own; alerts go by SMS until it is back.'**
+  String get advInternetLost;
+
   /// No description provided for @evChickInactive.
   ///
   /// In en, this message translates to:

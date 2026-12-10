@@ -132,6 +132,8 @@ extension SpgTexts on AppLocalizations {
         'manual_override' => evManualOverride,
         'health_alert' => evHealthAlert,
         'behaviour_not_climate' => evBehaviourNotClimate,
+        'camera_blocked' => evCameraBlocked,
+        'internet_lost' => evInternetLost,
         _ when isArabic || type.isEmpty => evOther,
         _ => type[0].toUpperCase() + type.substring(1).replaceAll('_', ' '),
       };
@@ -157,6 +159,8 @@ extension SpgTexts on AppLocalizations {
         'manual_override' => advManualOverride,
         'health_alert' => advHealthAlert,
         'behaviour_not_climate' => advBehaviourNotClimate,
+        'camera_blocked' => advCameraBlocked,
+        'internet_lost' => advInternetLost,
         _ => advOther,
       };
 

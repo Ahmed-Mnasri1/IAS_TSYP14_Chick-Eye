@@ -21,7 +21,7 @@
 SPG=$HOME/spg
 CAM=$HOME/chickeye
 LOGS=$SPG/logs
-ROI=${DEMO_ROI:-0.03,0.1,0.97,0.97}
+ROI=${DEMO_ROI:-0.12,0.38,0.82,0.99}   # the mat around the figures (2026-12-10 camera position)
 EXPECTED=${DEMO_EXPECTED:-14}
 BACKUP_HOST=${BACKUP_HOST-192.168.137.1}
 BACKUP_PORT=${BACKUP_PORT:-1884}     # the PC's own Mosquitto service keeps 1883
@@ -46,7 +46,7 @@ broker|$SPG/edge/mosquitto|mosquitto -c mosquitto.conf|/usr/sbin/mosquitto -c mo
 serial|$SPG|spg.runtime.serial_link|$SPG/venv/bin/python -m spg.runtime.serial_link --port /dev/serial0 --mqtt-port 1883 --password $SPG_ESP_PW $LINK_BACKUP
 edge|$SPG|spg.runtime.edge_main|$SPG/venv/bin/python -m spg.runtime.edge_main --demo --port 1883 --password $SPG_EDGE_PW
 bridge|$SPG|bridge.main|env PYTHONPATH=$SPG/backend $SPG/venv/bin/python -m bridge.main --host 127.0.0.1 --port 1883 --key $SPG/secrets/firebase-key.json --password $SPG_BRIDGE_PW
-camera|$CAM|scripts/pi_live_watch.py|$CAM/venv/bin/python scripts/pi_live_watch.py figures --demo --expected $EXPECTED --roi $ROI --mqtt-host 127.0.0.1 --mqtt-password $SPG_VISION_PW --bind 0.0.0.0 $CAM_BACKUP $DEMO_CAMERA_ARGS
+camera|$CAM|scripts/pi_live_watch.py|$CAM/venv/bin/python scripts/pi_live_watch.py figures --demo --expected $EXPECTED --roi $ROI --mqtt-host 127.0.0.1 --mqtt-password $SPG_VISION_PW --bind 0.0.0.0 --flip-hold 0.5 --pose-period 0.25 --pose-smooth 0.3 $CAM_BACKUP $DEMO_CAMERA_ARGS
 api|$SPG|edge_api.main|env PYTHONPATH=$SPG/backend $SPG/venv/bin/python -m edge_api.main --db $SPG/data/spg.sqlite --edge-password $SPG_EDGE_PW --bridge-password $SPG_BRIDGE_PW --http-host 0.0.0.0 --camera url:http://127.0.0.1:8090/raw.mjpg --camera-fps 8
 EOF
 }

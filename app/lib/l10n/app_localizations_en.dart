@@ -899,6 +899,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'The chicks behave in a way the temperature does not explain. Look at the pen.';
 
   @override
+  String get evCameraBlocked => 'Camera blocked';
+
+  @override
+  String get advCameraBlocked =>
+      'No vision for now: uncover or clean the lens. Until it sees again, check the birds yourself.';
+
+  @override
+  String get evInternetLost => 'Farm box offline (no internet)';
+
+  @override
+  String get advInternetLost =>
+      'The farm box lost the internet. The fan keeps running on its own; alerts go by SMS until it is back.';
+
+  @override
   String get evChickInactive => 'A chick is not moving';
 
   @override

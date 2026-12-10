@@ -50,6 +50,14 @@ Map<String, dynamic> withBehaviour(Map<String, dynamic> state, Map<String, dynam
       },
     };
 
+/// A farm-network client whose status check can fail for a while.
+class FlakyClient extends FakeClient {
+  bool up = true;
+
+  @override
+  Future<CameraStatus?> status() async => up ? super.status() : null;
+}
+
 /// The farm-network client, without a network.
 class FakeClient extends CameraClient {
   FakeClient({this.online = true, this.reachable = true})
@@ -266,7 +274,7 @@ void main() {
           state: ZoneState.fromMap(
               withBehaviour(stateDoc(seenAt: t0), {'status': 'bad_quality', 'reason': 'dark'})));
       expect(find.byKey(const Key('vision_quality')), findsOneWidget);
-      expect(find.textContaining('Too dark'), findsOneWidget);
+      expect(find.textContaining('TOO DARK'), findsOneWidget);          // bold capitals: seen at a glance
     });
 
     testWidgets('the behaviour panel and the L3 mode', (tester) async {
@@ -293,6 +301,23 @@ void main() {
       expect(find.byKey(const Key('live_badge')), findsOneWidget);
       expect(find.byKey(const Key('camera_boxes')), findsOneWidget);
       expect(find.textContaining('1 bird seen'), findsOneWidget);
+      await client.frames$.close();
+    });
+
+    testWidgets('one missed status check does not swap the live view for the latest photo', (tester) async {
+      final client = FlakyClient();
+      await pumpCamera(tester, LanRepo(db), client: (_) => client);
+      client.frames$.add(CameraFrame(ts: t0, size: const Size(640, 480), jpeg: jpeg1, detections: const []));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('live_badge')), findsOneWidget);
+      client.up = false;                                   // a slow answer on the hotspot
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pump();
+      expect(find.byKey(const Key('live_badge')), findsOneWidget);
+      client.up = true;
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pump();
+      expect(find.byKey(const Key('live_badge')), findsOneWidget);
       await client.frames$.close();
     });
 

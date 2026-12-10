@@ -71,6 +71,7 @@ class PostureWatch:
     # lying on its back) is the only odd-shape signal. Every pose on the base, side-on or turned, is
     # normal; the shape, tilt and isolation rules above are off. Flagged at or above this probability.
     flip_p_threshold: float | None = None
+    flip_sustain_s: float | None = None                 # pose classifier: hold before red (None = combo_sustain_s)
     rearm_s: float = 5.0                                 # pose classifier: normal this long before a new alert
     # Pose classifier: a single-figure blob this much bigger than the median single figure of the same
     # frame is two touching figures the detector could not split (stale size reference after the camera
@@ -201,7 +202,8 @@ class PostureWatch:
             odd_now.add(k)
             self._normal_since.pop(k, None)
             since = self._odd_since.setdefault(k, now)
-            if now - since >= self.combo_sustain_s:
+            hold = self.combo_sustain_s if self.flip_sustain_s is None else self.flip_sustain_s
+            if now - since >= hold:
                 a = self._alert(d, "flipped", round(min(0.99, p), 2), {"flip_p": round(p, 2)})
                 self.flagged[k] = a
                 if k not in self._episode_sent:

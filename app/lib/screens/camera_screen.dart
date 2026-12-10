@@ -64,6 +64,7 @@ class _CameraScreenState extends State<CameraScreen> {
   CameraMode? _chosen;
   bool _visible = true;
   bool _lanReachable = false;
+  int _probeMisses = 0;
   List<HistoryPoint> _trend = const [];
 
   bool get _demo => widget.repo.isDemo;
@@ -105,6 +106,7 @@ class _CameraScreenState extends State<CameraScreen> {
 
   void _onLan(EdgeLan? lan) {
     _client?.close();
+    _probeMisses = 0;
     _client = lan == null ? null : (widget.clientFor ?? CameraClient.new)(lan);
     _probeNow();
     _probe?.cancel();
@@ -116,8 +118,20 @@ class _CameraScreenState extends State<CameraScreen> {
     if (c == null) return _set(() => _lanReachable = false);
     final s = await c.status();
     _set(() {
-      _status = s;
-      _lanReachable = s != null;
+      if (s != null) {
+        _status = s;
+        _probeMisses = 0;
+        _lanReachable = true;
+        return;
+      }
+      // One slow answer on a busy hotspot is not "away from the farm": the live view stays while
+      // frames still arrive, and falls back to the latest photo only after 3 misses in a row (15 s).
+      _probeMisses++;
+      final flowing = _frameAt != null && DateTime.now().difference(_frameAt!) < const Duration(seconds: 5);
+      if (_probeMisses >= 3 && !flowing) {
+        _status = null;
+        _lanReachable = false;
+      }
     });
     if (s != null && _live == null) _startLive();
   }
@@ -341,6 +355,7 @@ class _CameraScreenState extends State<CameraScreen> {
           severity: Severity.warning,
           icon: Icons.light_mode_outlined,
           text: l.qualityIgnored(reason),
+          loud: true,
         ),
       ],
     ];
@@ -527,8 +542,10 @@ class _OfflineCard extends StatelessWidget {
 }
 
 class _Banner extends StatelessWidget {
-  const _Banner({super.key, required this.severity, required this.icon, required this.text});
+  const _Banner({super.key, required this.severity, required this.icon, required this.text, this.loud = false});
 
+  /// Bold capitals: for a state the farmer must see at a glance (the camera cannot see).
+  final bool loud;
   final Severity severity;
   final IconData icon;
   final String text;
@@ -544,7 +561,10 @@ class _Banner extends StatelessWidget {
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Icon(icon, color: tone.onContainer),
           const SizedBox(width: Insets.m),
-          Expanded(child: Text(text, style: TextStyle(color: tone.onContainer, fontWeight: FontWeight.w600))),
+          Expanded(
+            child: Text(loud ? text.toUpperCase() : text,
+                style: TextStyle(color: tone.onContainer, fontWeight: loud ? FontWeight.w900 : FontWeight.w600)),
+          ),
         ]),
       ),
     );

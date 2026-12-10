@@ -310,6 +310,11 @@ def main() -> None:
                          "file exists, a chicken is red only when the classifier sees it on its back; "
                          "'none' keeps the shape rules")
     ap.add_argument("--flip-threshold", type=float, default=0.7, help="smoothed probability that flags 'flipped'")
+    ap.add_argument("--flip-hold", type=float, default=2.0,
+                    help="seconds a chicken must stay on its back before its box turns red (pose classifier)")
+    ap.add_argument("--pose-period", type=float, default=0.5, help="seconds between two pose classifications")
+    ap.add_argument("--pose-smooth", type=float, default=0.5,
+                    help="weight of the previous flip probability (0 = no smoothing, faster and noisier)")
     # huddle check shown on the picture: the edge's own index and thresholds (config/demo.yaml)
     ap.add_argument("--huddle-nn-frac", type=float, default=0.12, help="agent.vision.comfort_nn_frac")
     ap.add_argument("--huddle-on", type=float, default=0.48, help="agent.l3.huddling_on")
@@ -372,8 +377,9 @@ def main() -> None:
     if figures and a.pose_model != "none" and Path(a.pose_model).is_file():
         from pose_classifier import PoseClassifier
 
-        pose = PoseClassifier(a.pose_model)
-        print(f"pose classifier {a.pose_model}: red = on its back (p >= {a.flip_threshold})", flush=True)
+        pose = PoseClassifier(a.pose_model, period_s=a.pose_period, smooth=a.pose_smooth)
+        print(f"pose classifier {a.pose_model}: red = on its back (p >= {a.flip_threshold}, every {a.pose_period} s, "
+              f"held {a.flip_hold} s)", flush=True)
     elif figures:
         print("no pose classifier: shape rules", flush=True)
     # alerts leave once a minute per figure at most; the drawing follows `watch.flagged` live
@@ -383,7 +389,7 @@ def main() -> None:
                          shape_needs_isolation=figures and a.demo,
                          isolation_alone_ratio=3.0 if figures and a.demo else None,
                          flip_compact=(1.45, 1.35) if figures else None,
-                         flip_p_threshold=a.flip_threshold if pose else None)
+                         flip_p_threshold=a.flip_threshold if pose else None, flip_sustain_s=a.flip_hold)
     huddle = HuddleWatch(expected=a.expected, comfort_nn_frac=a.huddle_nn_frac, on=a.huddle_on,
                          sustain_s=a.huddle_sustain)
     cam = Camera(a.width, a.height, a.fps, a.rotate) if a.source == "csi" else CvCamera(a.source, a.fps)
@@ -408,6 +414,7 @@ def main() -> None:
 
     lens = LensWatch(after_s=a.lens_after) if a.lens_after > 0 else None
     lens_state = None
+    published_hot: set = set()
     while True:
         seen, jpg = cam.wait(seen)
         if jpg is None:
@@ -445,10 +452,13 @@ def main() -> None:
                 print(f"{time.strftime('%H:%M:%S')} LENS {REASONS.get(st, 'view ok again')}", flush=True)
                 lens_state, lens_changed = st, True
         # an alert does not wait for the next report: it leaves with the next frame (~0.2 s)
-        if mqtt_client is not None and (now >= next_publish or pending_alerts or lens_changed):
+        # a box turning red or back to green is reported at once too: the edge clears the LCD with it
+        hot = {int(k[1:]) for k in watch.flagged if k.startswith("t") and k[1:].isdigit()}
+        if mqtt_client is not None and (now >= next_publish or pending_alerts or lens_changed
+                                        or hot != published_hot):
+            published_hot = hot
             quality = (lens.quality() if lens is not None else None) or image_quality(previous_gray, gray)
             previous_gray = gray
-            hot = {int(k[1:]) for k in watch.flagged if k.startswith("t") and k[1:].isdigit()}
             message = vision_message_for_detections(dets, fw, fh, model_name, a.zone, quality,
                                                     health_alerts=list(pending_alerts.values()),
                                                     hot_ids=hot)

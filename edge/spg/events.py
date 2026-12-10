@@ -171,6 +171,8 @@ class EventManager:
         if ev["type"] == "health_alert":     # say what the camera saw: "chick flipped", "flock huddling"
             seen = (ev.get("observed") or {}).get("alert_type")
             what = {"huddling": "flock huddling"}.get(seen, f"chick {seen}" if seen else what)
+        elif ev["type"] == "camera_blocked":
+            what = "camera blocked, no vision for now"
         title = {"alert": "", "escalation": "NOT RECOVERED: "}.get(kind, "") + \
             f"Zone {ev['zone']} {ev['priority'].upper()}: {what}"
         self._emit_push(ev["zone"], now, kind=kind, event_ids=[ev["id"]], priority=ev["priority"],
