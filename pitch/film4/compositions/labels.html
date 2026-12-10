@@ -1,0 +1,95 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; pointer-events: none; color: #e6efe9; }
+    #l-vig { position: absolute; inset: 0; background: radial-gradient(ellipse at 55% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,.6) 100%); }
+    #l-brand { position: absolute; left: 96px; top: 70px; display: flex; align-items: center; gap: 18px;
+      font-family: "JB Mono", monospace; font-size: 22px; letter-spacing: .2em; text-transform: uppercase; color: #a7b7ae; }
+    #l-brand svg { width: 56px; height: 56px; }
+    #l-brand b { color: #e6efe9; font-weight: 500; }
+    #l-brand i { font-style: normal; color: #5ad8ff; }
+    .tag { position: absolute; left: 0; top: 0; padding: 12px 20px; border-radius: 4px; font-family: "JB Mono", monospace; font-size: 22px;
+      letter-spacing: .2em; text-transform: uppercase; white-space: nowrap; background: rgba(2,8,10,.78); }
+    #l-real { color: #e9dcc3; border: 1px solid rgba(233,220,195,.5); }
+    #l-twin { color: #5ad8ff; border: 1px solid rgba(90,216,255,.7); box-shadow: 0 0 30px rgba(90,216,255,.25); display: flex; gap: 12px; align-items: center; }
+    #l-twin span { width: 12px; height: 12px; border-radius: 50%; background: #5ad8ff; box-shadow: 0 0 14px #5ad8ff; }
+    .call { position: absolute; left: 0; top: 0; padding: 14px 20px 16px; background: linear-gradient(180deg, rgba(4,18,24,.9), rgba(2,8,12,.9));
+      border: 1px solid rgba(90,216,255,.5); box-shadow: 0 0 34px rgba(90,216,255,.16); white-space: nowrap; }
+    .call .k { display: block; font-family: "JB Mono", monospace; font-size: 20px; letter-spacing: .24em; color: #5ad8ff; margin-bottom: 6px; }
+    .call b { display: block; font-family: "Archivo X", sans-serif; font-stretch: 112%; font-weight: 720; font-size: 31px; }
+    .call.g { border-color: rgba(62,224,143,.55); } .call.g .k { color: #3ee08f; }
+    .call.o .k { color: #ff9a3c; } .call.o { border-color: rgba(255,154,60,.55); }
+    .call.a { border-color: rgba(255,181,71,.85); box-shadow: 0 0 40px rgba(255,181,71,.28); } .call.a .k { color: #ffb547; }
+    .call.a b em { font-style: normal; color: #ffb547; }
+    .call.r { border-color: rgba(255,91,74,.85); box-shadow: 0 0 40px rgba(255,91,74,.3); } .call.r .k { color: #ff5b4a; }
+    #l-lines { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+    #l-lines line { stroke-width: 2; }
+    #l-lines circle { stroke: none; }
+  </style>
+  <div id="root" data-composition-id="labels" data-width="1920" data-height="1080">
+    <div id="l-vig"></div>
+    <svg id="l-lines" viewBox="0 0 1920 1080">
+      <line id="ln-see" stroke="#3ee08f" /><circle id="dt-see" r="6" fill="#3ee08f" />
+      <line id="ln-lis" stroke="#3ee08f" /><circle id="dt-lis" r="6" fill="#3ee08f" />
+      <line id="ln-trk" stroke="#ff9a3c" /><circle id="dt-trk" r="6" fill="#ff9a3c" />
+      <line id="ln-pre" stroke="#ff5b4a" /><circle id="dt-pre" r="7" fill="#ff5b4a" />
+      <line id="ln-fan" stroke="#ffb547" /><circle id="dt-fan" r="7" fill="#ffb547" />
+    </svg>
+    <div id="l-brand">
+      <svg viewBox="0 0 48 48" aria-label="Chick-Eye logo"><circle cx="18" cy="12.5" r="4" fill="#ff5b4a" /><circle cx="24.5" cy="9.5" r="4.6" fill="#ff5b4a" /><circle cx="31" cy="12.5" r="4" fill="#ff5b4a" /><path d="M6 27c5-8 11-12 18-12s13 4 18 12c-5 8-11 12-18 12S11 35 6 27z" fill="#040706" stroke="#e6efe9" stroke-width="2.6" /><circle cx="24" cy="27" r="6" fill="#3ee08f" /><circle cx="26.2" cy="24.8" r="1.7" fill="#040706" /></svg>
+      <span><b>Chick-Eye</b> // <i>digital twin</i></span>
+    </div>
+    <div id="l-real" class="tag">Real house</div>
+    <div id="l-twin" class="tag"><span></span>Digital twin · live</div>
+    <div id="c-see" class="call g"><span class="k">SEES</span><b>4 cameras, one floor map</b></div>
+    <div id="c-lis" class="call g"><span class="k">LISTENS</span><b>T · RH · fan speed</b></div>
+    <div id="c-fan" class="call a"><span class="k">PREDICTS</span><b>Fan B fails → <em>13 min</em></b></div>
+    <div id="c-trk" class="call o"><span class="k">TRACKS</span><b>Every bird, its own normal</b></div>
+    <div id="c-pre" class="call r"><span class="k">PI DOWN</span><b>Backup server in charge</b></div>
+  </div>
+  <script>
+    (() => {
+      // Tags and callouts follow their 3D anchors every frame (positions come from assets/xray.js).
+      const X = window.XRay;
+      const $ = (id) => document.getElementById(id);
+      const place = (el, x, y) => { el.style.transform = `translate(${x}px, ${y}px)`; };
+      const line = (id, a, b) => { const l = $(id); l.setAttribute("x1", a.x); l.setAttribute("y1", a.y); l.setAttribute("x2", b.x); l.setAttribute("y2", b.y); };
+      const dot = (id, a) => { $(id).setAttribute("cx", a.x); $(id).setAttribute("cy", a.y); };
+      // callout: a fixed screen slot for the box (its left-middle, or right-middle when side is "r"), and a
+      // leader line from that slot to the moving 3D anchor
+      const call = (box, ln, dt, a, sx, sy, side) => {
+        const el = $(box), w = el.offsetWidth, h = el.offsetHeight;
+        place(el, side === "r" ? sx - w : sx, sy - h / 2);
+        line(ln, a, { x: sx, y: sy }); dot(dt, a);
+      };
+      // a callout is shown in proportion to how much its shot is on screen (sharpened so it is gone mid-move)
+      const show = (ids, v) => ids.forEach((id) => ($(id).style.opacity = Math.max(0, Math.min(1, (v - 0.55) / 0.35))));
+      function frame(t) {
+        const w = X.shotW(t);
+        const r = X.project("r", [0, 0, 3.4], t), tw = X.project("t", [0, 0, 3.4], t);
+        place($("l-real"), r.x - $("l-real").offsetWidth / 2, r.y + 26);
+        place($("l-twin"), tw.x - $("l-twin").offsetWidth / 2, tw.y + 26);
+        show(["l-real", "l-twin"], w.wide);
+        // wide: tracking
+        const b = X.birdAt(X.PICK, t);
+        call("c-trk", "ln-trk", "dt-trk", X.project("t", [b.x, 0.22, b.z], t), 760, 930, "l");
+        show(["c-trk", "ln-trk", "dt-trk"], w.wide);
+        // real house cameras
+        call("c-see", "ln-see", "dt-see", X.project("r", [X.CAMX[1], X.CAMY, 0], t), 120, 190, "l");
+        show(["c-see", "ln-see", "dt-see"], w.cams);
+        // twin sensor cabinet: listens, and the Pi goes down while we are here
+        call("c-lis", "ln-lis", "dt-lis", X.project("t", X.DHT, t), 120, 190, "l");
+        show(["c-lis", "ln-lis", "dt-lis"], w.cab);
+        call("c-pre", "ln-pre", "dt-pre", X.project("t", X.CAB, t), 120, 900, "l");
+        show(["c-pre", "ln-pre", "dt-pre"], X.piDown(t) ? Math.max(w.cab, w.wide) : 0);
+        // twin fan B: the prediction
+        call("c-fan", "ln-fan", "dt-fan", X.project("t", X.FAN[1], t), 120, 900, "l");
+        show(["c-fan", "ln-fan", "dt-fan"], w.fan);
+      }
+      const tl = gsap.timeline({ paused: true });
+      const clock = { t: 0 };
+      tl.to(clock, { t: 12, duration: 12, ease: "none", onUpdate: () => frame(clock.t) }, 0);
+      frame(0);
+      window.__timelines["labels"] = tl;
+    })();
+  </script>
+</template>

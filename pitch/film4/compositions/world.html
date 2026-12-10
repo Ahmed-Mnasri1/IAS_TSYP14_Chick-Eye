@@ -1,0 +1,21 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    #x-stage { position: absolute; inset: 0; }
+    #x-stage canvas { width: 1920px; height: 1080px; display: block; }
+  </style>
+  <div id="root" data-composition-id="world" data-width="1920" data-height="1080">
+    <div id="x-stage" data-layout-allow-overflow></div>
+  </div>
+  <script>
+    (() => {
+      // The 3D scene, drawn from the film time by a clock tween (assets/xray.js).
+      window.XRay.init(document.getElementById("x-stage"));
+      const tl = gsap.timeline({ paused: true });
+      const clock = { t: 0 };
+      tl.to(clock, { t: 12, duration: 12, ease: "none", onUpdate: () => window.XRay.draw(clock.t) }, 0);
+      window.XRay.draw(0);
+      window.__timelines["world"] = tl;
+    })();
+  </script>
+</template>

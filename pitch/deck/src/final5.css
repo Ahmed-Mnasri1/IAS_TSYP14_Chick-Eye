@@ -241,3 +241,88 @@ section.present.s-gtm .m::before { animation: f5-dot .5s ease-out forwards; anim
 .s-twin5 .num.green { color: var(--green); }
 .s-twin5 .num small { font-size: 26px; color: var(--ink-2); }
 .s-twin5 .st p { margin: 0; font-size: 20px; line-height: 1.35; color: var(--ink-2); }
+
+/* ---------- Edits of 10 December (after rehearsal) ---------- */
+/* No section label bottom left; the slide counter bottom right is white and larger. */
+.hud .section { display: none; }
+.hud .meta { color: #fff; font-size: clamp(13px, 0.95vw, 20px); font-weight: 600; letter-spacing: 0.14em; }
+.hud .meta span + span::before { display: none; }
+
+/* 10 · Pi crash: the step label is a coloured pill, the node captions are readable. */
+.s-crash5 .nd span { color: var(--ink); font-size: 15px; }
+.s-crash5 .st .k { min-width: 0; padding: 10px 18px; border-radius: 12px; font-size: 19px; font-weight: 600; letter-spacing: .12em; color: #fff;
+  background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.25); }
+.s-crash5 .st .k.red { color: #fff; background: rgba(255, 91, 74, 0.22); border-color: var(--red); }
+.s-crash5 .st .k.green { color: #fff; background: rgba(62, 224, 143, 0.18); border-color: var(--green); }
+.s-crash5 .st .k.blue { color: #fff; background: rgba(90, 168, 255, 0.2); border-color: var(--blue); }
+.s-crash5 .st .k.amber { color: #fff; background: rgba(255, 181, 71, 0.2); border-color: var(--amber); }
+.s-crash5 .st { font-size: 27px; color: #fff; }
+
+/* 02b · Contents */
+.s-toc5 .toc5 { position: absolute; left: 140px; right: 140px; top: 400px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 26px; }
+.s-toc5 .it { display: flex; flex-direction: column; gap: 26px; padding: 34px 32px 38px; min-height: 380px; border: 1px solid var(--hair-2); border-radius: 26px;
+  background: linear-gradient(180deg, rgba(62, 224, 143, 0.07), rgba(8, 14, 12, 0.75) 55%); }
+.s-toc5 .n { font-family: var(--f-display); font-stretch: 125%; font-weight: 300; font-size: 104px; line-height: 1; color: var(--green); }
+.s-toc5 .it b { display: block; font-family: var(--f-display); font-stretch: 112%; font-size: 36px; font-weight: 740; color: #fff; line-height: 1.1; }
+.s-toc5 .it p { margin: 16px 0 0; font-size: 22px; line-height: 1.45; color: var(--ink); }
+.s-toc5 .it:nth-child(3) { border-color: rgba(62, 224, 143, 0.55); box-shadow: 0 0 50px rgba(62, 224, 143, 0.12); }
+
+/* 10b · Time to danger: the X-ray twin film (with its own charts) is the slide */
+.s-twin5 .frame { padding-top: 112px; }
+.s-twin5 .frame .eyebrow { display: none; }
+.s-twin5 .frame h2.display { font-size: 60px; }
+.s-twin5 .twv { position: absolute; left: 284px; top: 240px; width: 1352px; aspect-ratio: 16 / 9; border-radius: 20px; overflow: hidden;
+  border: 1px solid rgba(90, 216, 255, 0.45); box-shadow: 0 0 80px rgba(90, 216, 255, 0.16); background: #010304; }
+.s-twin5 .twv video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hud .bottom { justify-content: flex-end; }
+
+/* Cover: the Chick-Eye logo above the title (as in the 1 December final) */
+.s-cover .cmark { position: absolute; left: -6px; top: -150px; width: 124px; height: 124px; filter: drop-shadow(0 0 28px #3ee08f40); }
+
+/* Part II · Inside the edge: Pi pipeline, the three agent layers, the ESP32 safety layer, Pi time per frame */
+.s-edge5 .lane { position: absolute; left: 140px; right: 140px; display: flex; align-items: stretch; gap: 0; }
+.s-edge5 .l1 { top: 330px; }
+.s-edge5 .box { position: relative; border: 1px solid rgba(62,224,143,.35); border-radius: 18px; background: rgba(6,16,12,.72); padding: 26px 26px 24px; box-sizing: border-box; }
+.s-edge5 .box .hd { font-family: var(--f-mono); font-size: 16px; letter-spacing: .18em; text-transform: uppercase; color: var(--green); margin-bottom: 18px; }
+.s-edge5 .pi { flex: 1 1 auto; }
+.s-edge5 .esp { flex: 0 0 400px; border-color: rgba(255,181,71,.55); }
+.s-edge5 .esp .hd { color: var(--amber); }
+.s-edge5 .steps { display: flex; gap: 26px; }
+.s-edge5 .st { position: relative; min-height: 196px; }
+.s-edge5 .st + .st::before { content: "›"; position: absolute; left: -21px; top: 50%; transform: translateY(-50%); font-size: 30px; color: var(--green); }
+.s-edge5 .st { flex: 1; border-radius: 12px; border: 1px solid rgba(230,239,233,.14); background: rgba(255,255,255,.03); padding: 16px 16px 18px; }
+.s-edge5 .st i { display: block; font-style: normal; font-family: var(--f-mono); font-size: 14px; letter-spacing: .14em; color: var(--ink-3); margin-bottom: 8px; }
+.s-edge5 .st b { display: block; font-size: 27px; font-weight: 650; color: var(--ink); }
+.s-edge5 .st p { margin: 10px 0 0; font-size: 19px; line-height: 1.35; color: var(--ink-2); }
+.s-edge5 .arr { flex: 0 0 120px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: var(--f-mono); font-size: 14px; letter-spacing: .14em; color: var(--ink-3); }
+.s-edge5 .arr svg { width: 100px; height: 24px; margin: 8px 0; }
+.s-edge5 .esp ul { list-style: none; margin: 0; padding: 0; }
+.s-edge5 .esp li { font-size: 21px; line-height: 1.3; color: var(--ink); padding: 9px 0; border-top: 1px solid rgba(230,239,233,.1); }
+.s-edge5 .esp li:first-child { border-top: 0; padding-top: 0; }
+.s-edge5 .esp li span { color: var(--ink-2); font-size: 18px; }
+.s-edge5 .wins { position: absolute; top: -15px; right: 22px; background: var(--amber); color: #120c02; font-family: var(--f-mono); font-size: 14px; letter-spacing: .12em; padding: 5px 12px; border-radius: 4px; font-weight: 700; }
+.s-edge5 .l1 { top: 312px; }
+.s-edge5 .st em, .s-edge5 .ag em, .s-edge5 .esp li em { font-style: normal; }
+.s-edge5 .gi { color: var(--green); filter: drop-shadow(0 0 10px rgba(62,224,143,.55)); }
+.s-edge5 .st em .gi { font-size: 48px !important; color: var(--green); margin: 0; letter-spacing: 0; filter: drop-shadow(0 0 12px rgba(62,224,143,.6)); }
+.s-edge5 .ag em .gi { font-size: 44px !important; }
+.s-edge5 .box .hd .gi { font-size: 24px; margin-right: 12px; vertical-align: -4px; }
+.s-edge5 .esp .hd .gi { color: var(--amber); filter: drop-shadow(0 0 10px rgba(255,181,71,.55)); }
+.s-edge5 .st em { position: absolute; right: 16px; top: 16px; font-size: 44px; line-height: 1; }
+.s-edge5 .st { min-height: 150px !important; padding-top: 22px !important; }
+.s-edge5 .ag-hd { margin: 22px 0 12px; font-family: var(--f-mono); font-size: 15px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+.s-edge5 .ag-hd span { color: var(--green); margin-right: 10px; }
+.s-edge5 .agents { display: flex; gap: 14px; }
+.s-edge5 .ag { flex: 1; display: flex; gap: 14px; align-items: flex-start; border-radius: 12px; border: 1px solid rgba(62,224,143,.3); background: rgba(62,224,143,.06); padding: 16px 16px 18px; }
+.s-edge5 .ag em { font-size: 42px; line-height: 1; }
+.s-edge5 .ag i { display: block; font-style: normal; font-family: var(--f-mono); font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: var(--green); margin-bottom: 6px; }
+.s-edge5 .ag b { display: block; font-size: 22px; font-weight: 650; color: var(--ink); }
+.s-edge5 .ag p { margin: 6px 0 0; font-size: 17px; line-height: 1.35; color: var(--ink-2); }
+.s-edge5 .esp li em { font-size: 26px; margin-right: 12px; vertical-align: -4px; }
+.s-edge5 .l2 { top: 846px; flex-direction: column; }
+.s-edge5 .bar-hd { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--f-mono); font-size: 16px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 14px; }
+.s-edge5 .bar-hd b { font-family: var(--f-display, inherit); font-size: 22px; letter-spacing: 0; text-transform: none; color: var(--ink); font-weight: 600; }
+.s-edge5 .bar { display: flex; height: 56px; border-radius: 10px; overflow: hidden; }
+.s-edge5 .bar div { display: flex; align-items: center; padding-left: 18px; font-size: 21px; font-weight: 600; color: #04100a; white-space: nowrap; }
+.s-edge5 .bar .d { flex: 26; background: #5aa8ff; } .s-edge5 .bar .n { flex: 41; background: #3ee08f; }
+.s-edge5 .bar .t { flex: 27; background: #ffb547; } .s-edge5 .bar .o { flex: 6; background: #33443b; color: var(--ink-2); padding-left: 10px; font-size: 16px; }

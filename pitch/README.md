@@ -1,6 +1,6 @@
 # 🎤 Chick-Eye · final pitch (Phase 3)
 
-The final is **5 minutes of pitch + 5 minutes of Q&A**. The deck is `deck/final5.html`, with 15 slides in
+The final is **5 minutes of pitch + 5 minutes of Q&A**. The deck is `deck/final5.html`, with 18 slides in
 four parts. Speaker notes on every slide give the words to say, the timing and the source of each number.
 
 ## ▶️ Present it
@@ -19,19 +19,25 @@ One offline file to share (images and videos inlined):
 cd pitch/deck; npx vite build --config vite.final5.config.js; python tools/embed_media.py dist_final5/final5.html ../share/Chick-Eye_final5.html
 ```
 
-## 🗂️ The 15 slides
+## 🗂️ The 19 slides
 
 | # | Slide | What it shows |
 |---:|---|---|
 | 1–2 | Cover · Hook | The demo box; a farmer cannot watch thousands of birds |
-| 3–4 | Industrial relevance · Problem and gap | Why air temperature alone fails the birds |
-| 5–7 | Solution loop · Architecture · Key results | See → explain → act → check; measured numbers |
-| 8–9 | Phase 3 · Built on the bench | ESP32 safety layer, Pi ↔ ESP32 link, SMS with no internet, fallen chick |
-| 10 | **The Pi crashes** | A cheap backup PC takes over in seconds (measured on the bench) |
-| 11 | **Time to danger** | The house's digital twin: minutes left if the fan, heater or power failed now (simulation, tested in E7) |
-| 12 | Proposed enhancements | Water meter, weight from camera, air quality, night vision, pilot |
-| 13–14 | Business · Impact | Kit + subscription, payback, energy and welfare |
-| 15 | Thank you + Q&A loop | The demo video loops behind the questions |
+| 3 | Contents | The four parts of the talk |
+| 4–5 | Industrial relevance · Problem and gap | Why air temperature alone fails the birds |
+| 6–7 | Solution loop · Architecture | See → explain → act → check |
+| 8 | **Inside the edge** | Pi pipeline (decode, detect, track, fuse), the three agent layers L1 / L2 / L3, the ESP32 safety layer, Pi time per frame |
+| 9 | Key results | Measured numbers |
+| 10–11 | What Phase 3 improved · Built on the bench | ESP32 safety layer, Pi ↔ ESP32 link, SMS with no internet, fallen chick |
+| 12–13 | **Live demo · Video demo** | The box in front of the jury (3 scenarios); real barn footage at 1.2× (`media/demo_fast_final.mp4`), bird #026 on the phone |
+| 14 | **The Pi crashes** | A cheap backup PC takes over in seconds (measured on the bench) |
+| 15 | **A digital twin that sees failures coming** | A 12 s X-ray loop with a camera tour (cameras, sensor cabinet, fan B) and three charts: temperature forecast, twin check, Pi heartbeat. Film: `film4/` → `media/twin_xray.mp4` |
+| 16 | Proposed enhancements | Water meter, weight from camera, air quality, night vision, pilot |
+| 17–18 | Business · Impact | Kit + subscription, payback, energy and welfare |
+| 19 | Thank you + Q&A loop | The demo video loops behind the questions |
+
+The live demo and video demo add about a minute: the timings in the speaker notes are those of the 15-slide version.
 
 Every number carries its label: **Real** (hardware or farm data), **Sim** (our code on a house model not yet
 fitted to a real house) or **Est** (estimate).
@@ -46,6 +52,9 @@ fitted to a real house) or **Est** (estimate).
   detections, the fused floor map and a 3D twin of the flock. Render it with
   `cd pitch/video; npx hyperframes@0.9.16 render -o renders/chickeye_multicam_demo.mp4 -w 2`.
 * **Q&A loop:** the video behind the Q&A, in `qna_loop/`.
+* **X-ray twin loop (slide 14):** `film4/`, 12 s, seamless. Render it with
+  `cd pitch/film4; npx hyperframes@0.9.16 render -o renders/chickeye_xray_twin_loop.mp4 -w 2`, then copy it to
+  `deck/public/media/twin_xray.mp4`.
 
 `deck/index.html` and `deck/deck29.html` are the earlier, longer decks (34 and 29 slides). They are kept
 for the Q&A, when a jury member asks for detail.

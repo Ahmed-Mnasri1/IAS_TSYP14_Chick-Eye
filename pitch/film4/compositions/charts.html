@@ -1,0 +1,126 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; pointer-events: none; color: #e6efe9; }
+    .pn { position: absolute; left: 1262px; width: 618px; height: 300px; padding: 18px 22px 0; background: linear-gradient(180deg, rgba(4,16,22,.92), rgba(2,8,12,.92));
+      border: 1px solid rgba(90,216,255,.42); box-shadow: 0 0 40px rgba(90,216,255,.10); }
+    .pn::before, .pn::after { content: ""; position: absolute; width: 18px; height: 18px; border: 0 solid #5ad8ff; }
+    .pn::before { left: -1px; top: -1px; border-top-width: 2px; border-left-width: 2px; }
+    .pn::after { right: -1px; bottom: -1px; border-bottom-width: 2px; border-right-width: 2px; }
+    #p-temp { top: 70px; } #p-res { top: 390px; } #p-hb { top: 710px; }
+    .pn .hd { display: flex; justify-content: space-between; align-items: baseline; font-family: "JB Mono", monospace; font-size: 22px; letter-spacing: .16em; text-transform: uppercase; color: #8fb3c2; }
+    .pn .hd b { font-weight: 500; color: #5ad8ff; }
+    .pn canvas { position: absolute; left: 22px; top: 58px; width: 574px; height: 150px; }
+    .pn .ft { position: absolute; left: 22px; right: 22px; bottom: 16px; display: flex; align-items: baseline; gap: 16px; white-space: nowrap; }
+    .pn .ft .v { font-family: "Archivo X", sans-serif; font-stretch: 112%; font-weight: 800; font-size: 56px; line-height: 1; }
+    .pn .ft .c { font-family: "Geist V", sans-serif; font-size: 27px; line-height: 1.2; color: #e6efe9; }
+    .pn .ft .tg { margin-left: auto; font-family: "JB Mono", monospace; font-size: 15px; letter-spacing: .12em; padding: 4px 8px; border: 1px solid; border-radius: 3px; opacity: .8; }
+    .amb { color: #ffb547; } .grn { color: #3ee08f; } .red { color: #ff5b4a; } .blu { color: #5aa8ff; }
+    #hb-state { font-weight: 500; }
+  </style>
+  <div id="root" data-composition-id="charts" data-width="1920" data-height="1080">
+    <div id="p-temp" class="pn">
+      <div class="hd"><span><b>Temperature forecast</b></span></div>
+      <canvas id="cv-temp" width="574" height="150"></canvas>
+      <div class="ft"><span class="v amb">13 min</span><span class="c">to heat stress</span><span class="tg amb">SIM</span></div>
+    </div>
+    <div id="p-res" class="pn">
+      <div class="hd"><span><b>Twin check</b></span></div>
+      <canvas id="cv-res" width="574" height="150"></canvas>
+      <div class="ft"><span class="v grn">8 / 10</span><span class="c">faults caught</span><span class="tg amb">SIM</span></div>
+    </div>
+    <div id="p-hb" class="pn">
+      <div class="hd"><span><b>Pi heartbeat</b></span><span id="hb-state" class="grn">Alive</span></div>
+      <canvas id="cv-hb" width="574" height="150"></canvas>
+      <div class="ft"><span class="v blu">0.3 s</span><span class="c">to switch to backup</span><span class="tg grn">REAL</span></div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      // Three scrolling charts, each a pure function of t; every signal repeats every 12 s, so the loop is seamless.
+      const TAU = Math.PI * 2, P = 12;
+      const $ = (id) => document.getElementById(id);
+      const cx = { temp: $("cv-temp").getContext("2d"), res: $("cv-res").getContext("2d"), hb: $("cv-hb").getContext("2d") };
+      const CW = 574, CH = 150;
+      // measured air temperature (°C) at time tau: periodic with period 12 s
+      const meas = (u) => 21.2 + 0.35 * Math.sin(TAU * u / 12) + 0.18 * Math.sin(TAU * u / 4 + 1.1) + 0.08 * Math.sin(TAU * u / 1.5);
+      const twin = (u) => 21.2 + 0.33 * Math.sin(TAU * u / 12 + 0.06) + 0.14 * Math.sin(TAU * u / 4 + 1.2);
+      const piDown = (t) => { const m = ((t % P) + P) % P; return m >= 5.5 && m < 7.6; };
+      function grid(g, rows) {
+        g.strokeStyle = "rgba(90,216,255,.12)"; g.lineWidth = 1;
+        for (let k = 1; k < rows; k++) { const y = Math.round(k * CH / rows) + 0.5; g.beginPath(); g.moveTo(0, y); g.lineTo(CW, y); g.stroke(); }
+      }
+      function drawTemp(t) {
+        const g = cx.temp; g.clearRect(0, 0, CW, CH); grid(g, 4);
+        const NOW = 300, Y0 = 19.5, Y1 = 29.5, y = (v) => CH - (v - Y0) / (Y1 - Y0) * CH;
+        const SP = NOW / 10;                      // 10 s of history
+        const HS = 27.5;                          // heat-stress line
+        g.setLineDash([8, 6]); g.strokeStyle = "rgba(255,91,74,.8)"; g.lineWidth = 2; g.beginPath(); g.moveTo(0, y(HS)); g.lineTo(CW, y(HS)); g.stroke(); g.setLineDash([]);
+        g.font = "500 15px 'JB Mono', monospace"; g.fillStyle = "#ff5b4a"; g.fillText("HEAT STRESS", 8, y(HS) - 8);
+        // history: measured (green) and twin (cyan dashed)
+        g.lineWidth = 3; g.strokeStyle = "#3ee08f"; g.beginPath();
+        for (let x = 0; x <= NOW; x += 2) { const v = meas(t - (NOW - x) / SP); x ? g.lineTo(x, y(v)) : g.moveTo(x, y(v)); } g.stroke();
+        g.setLineDash([6, 5]); g.lineWidth = 2; g.strokeStyle = "#5ad8ff"; g.beginPath();
+        for (let x = 0; x <= NOW; x += 2) { const v = twin(t - (NOW - x) / SP); x ? g.lineTo(x, y(v)) : g.moveTo(x, y(v)); } g.stroke(); g.setLineDash([]);
+        // forecast from now: +0..+30 min over the right part
+        const f0 = meas(t), FM = (CW - NOW) / 30;
+        g.fillStyle = "rgba(90,216,255,.07)"; g.fillRect(NOW, 0, CW - NOW, CH);
+        g.setLineDash([6, 5]); g.strokeStyle = "#5ad8ff"; g.lineWidth = 2; g.beginPath(); g.moveTo(NOW, y(f0));
+        for (let s = 0; s <= 30; s += 1) g.lineTo(NOW + s * FM, y(f0 + 0.35 * (1 - Math.exp(-s / 8)))); g.stroke(); g.setLineDash([]);
+        g.strokeStyle = "#ffb547"; g.lineWidth = 3.5; g.beginPath(); g.moveTo(NOW, y(f0));
+        for (let s = 0; s <= 30; s += 0.5) g.lineTo(NOW + s * FM, y(f0 + (HS - f0) * Math.pow(s / 13, 0.8))); g.stroke();
+        // crossing marker at +13 min, pulsing
+        const xc = NOW + 13 * FM, pu = 0.5 + 0.5 * Math.sin(TAU * t / 1.5);
+        g.fillStyle = "rgba(255,91,74," + (0.25 + 0.3 * pu) + ")"; g.beginPath(); g.arc(xc, y(HS), 12 + 6 * pu, 0, TAU); g.fill();
+        g.fillStyle = "#ff5b4a"; g.beginPath(); g.arc(xc, y(HS), 6, 0, TAU); g.fill();
+        // now cursor
+        g.strokeStyle = "rgba(230,239,233,.7)"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(NOW + 0.5, 0); g.lineTo(NOW + 0.5, CH); g.stroke();
+        g.fillStyle = "#e6efe9"; g.fillText("NOW", NOW + 6, CH - 8);
+        g.fillStyle = "#ffb547"; g.textAlign = "right"; g.fillText("FAN B FAILS →", NOW - 10, y(HS) + 34); g.textAlign = "left";
+      }
+      function drawRes(t) {
+        const g = cx.res; g.clearRect(0, 0, CW, CH);
+        const Y = 1.2, y = (v) => CH / 2 - v / Y * (CH / 2), SP = CW / 12;
+        g.fillStyle = "rgba(62,224,143,.10)"; g.fillRect(0, y(0.6), CW, y(-0.6) - y(0.6));
+        g.setLineDash([6, 5]); g.strokeStyle = "rgba(255,181,71,.7)"; g.lineWidth = 1.5;
+        for (const b of [0.6, -0.6]) { g.beginPath(); g.moveTo(0, y(b)); g.lineTo(CW, y(b)); g.stroke(); }
+        g.setLineDash([]);
+        g.strokeStyle = "rgba(230,239,233,.25)"; g.beginPath(); g.moveTo(0, y(0)); g.lineTo(CW, y(0)); g.stroke();
+        g.strokeStyle = "#3ee08f"; g.lineWidth = 3; g.beginPath();
+        for (let x = 0; x <= CW; x += 2) { const u = t - (CW - x) / SP; const v = meas(u) - twin(u); x ? g.lineTo(x, y(v)) : g.moveTo(x, y(v)); } g.stroke();
+        const yv = y(meas(t) - twin(t));
+        g.fillStyle = "#3ee08f"; g.beginPath(); g.arc(CW - 4, yv, 6, 0, TAU); g.fill();
+        g.font = "500 15px 'JB Mono', monospace"; g.fillStyle = "#ffb547"; g.fillText("ALARM BAND", 8, y(0.6) - 8);
+
+      }
+      function drawHb(t) {
+        const g = cx.hb; g.clearRect(0, 0, CW, CH); grid(g, 3);
+        const NOW = CW - 40, SP = NOW / 10, base = CH * 0.72;
+        g.strokeStyle = "rgba(230,239,233,.5)"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(NOW + 0.5, 0); g.lineTo(NOW + 0.5, CH); g.stroke();
+        // shade the silent stretches
+        for (let x = 0; x <= NOW; x += 2) { const u = t - (NOW - x) / SP; if (piDown(u)) { g.fillStyle = "rgba(255,91,74,.16)"; g.fillRect(x, 0, 2, CH); } }
+        g.lineWidth = 3; g.strokeStyle = "#3ee08f"; g.beginPath(); g.moveTo(0, base);
+        for (let x = 0; x <= NOW; x += 1) {
+          const u = t - (NOW - x) / SP, ph = ((u % 1) + 1) % 1;
+          const beat = piDown(u) ? 0 : (ph < 0.08 ? Math.sin(ph / 0.08 * Math.PI) : 0) - (ph >= 0.08 && ph < 0.14 ? 0.35 * Math.sin((ph - 0.08) / 0.06 * Math.PI) : 0);
+          g.lineTo(x, base - beat * CH * 0.6);
+        }
+        g.stroke();
+        g.font = "500 15px 'JB Mono', monospace";
+        const down = piDown(t);
+        g.fillStyle = down ? "#ff5b4a" : "#3ee08f"; g.beginPath(); g.arc(NOW, base, 7, 0, TAU); g.fill();
+        const st = $("hb-state");
+        if (down) { st.textContent = ((t % P) - 5.5) < 0.3 ? "Pi down" : "Backup on"; st.className = ((t % P) - 5.5) < 0.3 ? "red" : "blu"; }
+        else { st.textContent = "Alive"; st.className = "grn"; }
+        g.fillStyle = "#ff5b4a";
+        const u0 = 5.5 + P * Math.floor((t - 5.5) / P), xd = NOW - (t - u0) * SP;
+        if (xd >= 0) g.fillText("PI DOWN", xd + 6, 18);
+      }
+      function frame(t) { drawTemp(t); drawRes(t); drawHb(t); }
+      const tl = gsap.timeline({ paused: true });
+      const clock = { t: 0 };
+      tl.to(clock, { t: 12, duration: 12, ease: "none", onUpdate: () => frame(clock.t) }, 0);
+      frame(0);
+      window.__timelines["charts"] = tl;
+    })();
+  </script>
+</template>

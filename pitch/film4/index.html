@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <!-- Local copies: the render needs no network. -->
+    <script src="assets/lib/gsap.min.js"></script>
+    <script src="assets/lib/three.iife.js"></script>
+    <script src="assets/chicken_geo.js"></script>
+    <script src="assets/twin_data.js"></script>
+    <script src="assets/xray.js"></script>
+    <style>
+      @font-face { font-family: "Archivo X"; src: url("assets/fonts/archivo.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; }
+      @font-face { font-family: "JB Mono"; src: url("assets/fonts/jbmono-500.woff2") format("woff2"); font-weight: 500; }
+      @font-face { font-family: "Geist V"; src: url("assets/fonts/geist.woff2") format("woff2"); font-weight: 100 900; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #010304; }
+      #root { position: relative; width: 100%; height: 100%; color: #e6efe9; font-family: "Geist V", sans-serif; }
+    </style>
+  </head>
+  <body>
+    <!--
+      Chick-Eye · X-ray twin loop (film 4). 12 s, silent, seamless loop for the "Time to danger" slide.
+      The real house section (solid) and its digital twin (X-ray hologram) side by side; the twin sees, listens,
+      tracks and predicts. Flock = real MVBroTrack tracks; "heat in 13 min" = the edge code's output for the
+      slide's reading (pitch/deck/final5.html, slide "Time to danger").
+    -->
+    <div id="root" data-composition-id="main" data-start="0" data-duration="12" data-width="1920" data-height="1080">
+      <div id="world" class="clip" data-composition-id="world" data-composition-src="compositions/world.html"
+        data-start="0" data-duration="12" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="labels" class="clip" data-composition-id="labels" data-composition-src="compositions/labels.html" style="z-index: 2"
+        data-start="0" data-duration="12" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="charts" class="clip" data-composition-id="charts" data-composition-src="compositions/charts.html" style="z-index: 3"
+        data-start="0" data-duration="12" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    </div>
+    <script>
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

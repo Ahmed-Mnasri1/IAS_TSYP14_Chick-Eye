@@ -10,10 +10,9 @@
      the Phase 3 slides use src/final5.css and src/final5.js. Draft 1, 9 December 2026. -->
 <body data-deck="29">
   <svg width="0" height="0" style="position:absolute">
+    <!-- Chick-Eye logo: an eye wearing a hen's comb (from the 1 December final). -->
     <symbol id="mark" viewBox="0 0 48 48">
-      <path d="M4 15V4h11M33 4h11v11M44 33v11H33M15 44H4V33" fill="none" stroke="#3ee08f" stroke-width="2.6" />
-      <path d="M9 24c4.6-7.4 9.6-11 15-11s10.4 3.6 15 11c-4.6 7.4-9.6 11-15 11S13.6 31.4 9 24z" fill="none" stroke="#e6efe9" stroke-width="2.2" />
-      <circle cx="24" cy="24" r="5.6" fill="#3ee08f" />
+      <circle cx="18" cy="12.5" r="4" fill="#ff5b4a" /><circle cx="24.5" cy="9.5" r="4.6" fill="#ff5b4a" /><circle cx="31" cy="12.5" r="4" fill="#ff5b4a" /><path d="M6 27c5-8 11-12 18-12s13 4 18 12c-5 8-11 12-18 12S11 35 6 27z" fill="#040706" stroke="#e6efe9" stroke-width="2.6" /><circle cx="24" cy="27" r="6" fill="#3ee08f" /><circle cx="26.2" cy="24.8" r="1.7" fill="#040706" />
     </symbol>
   </svg>
 
@@ -43,6 +42,7 @@
   <div class="scan" id="cover-scan" style="left:1060px;top:462px;right:auto"><div class="br b1"></div><div class="br b2"></div><div class="br b3"></div><div class="br b4"></div>
     <div class="lbl" data-scramble>Flock · 24 birds · calm</div></div>
   <div class="left">
+    <svg class="cmark" data-in aria-label="Chick-Eye logo"><use href="#mark" /></svg>
     <div class="eyebrow" data-in data-scramble>TSYP14 · IAS Challenge · Final</div>
     <div class="word"><span class="mask"><span>Chick<span class="eye">-</span>Eye</span></span></div>
     <div class="logos"><img src="media/logos/supcom_ieee_sb.png" alt="SUP'COM IEEE Student Branch" /><img src="media/logos/ias_supcom.png" alt="IEEE IAS Sup'Com Student Branch Chapter" /></div>
@@ -64,6 +64,21 @@
         <div class="sub"><span class="chip g">Smart Poultry Guardian — by Chick-Eye</span></div>
         <aside class="notes">[0:08–0:23] "Pen B, 2:47 in the morning. Nobody is in the barn. A chicken can't call a doctor, can't send a notification, can't tell anyone it feels unwell." (click) "But a camera can notice for it."</aside>
       </section>
+
+<!-- 02b · Contents ································································ -->
+      <section class="s-x s-toc5" data-section="Contents" data-cam="div1">
+  <div class="frame">
+    <div class="eyebrow" data-in data-scramble>Contents</div>
+    <h2 class="display d-m" data-in>Five minutes, <em>four parts.</em></h2>
+  </div>
+  <div class="toc5">
+    <div class="it" data-in><span class="n">01</span><div><b>The problem</b><p>Why poultry matters · what nobody watches · the gap</p></div></div>
+    <div class="it" data-in><span class="n">02</span><div><b>Our solution</b><p>The loop · the architecture · inside the edge · measured results</p></div></div>
+    <div class="it" data-in><span class="n">03</span><div><b>Phase 3 upgrades</b><p>From simulation to real hardware · live demo · surviving a Pi crash · a digital twin that predicts failures</p></div></div>
+    <div class="it" data-in><span class="n">04</span><div><b>Business and impact</b><p>Kit and subscription · payback · energy and welfare</p></div></div>
+  </div>
+  <aside class="notes">"In five minutes: the problem, our solution, what we built in Phase 3 with a live demo, then the business and the impact."</aside>
+</section>
 
 <!-- 03 · Industrial relevance (from deck29, animated) ···················· 0:23–0:40 -->
       <section class="s-x s-ind" data-section="Part I — Why it matters" data-cam="div1">
@@ -158,6 +173,48 @@
 </section>
 
 <!-- 07 · Key technical results ··········································· 2:10–2:35 -->
+      <section data-k="edge" class="s-x s-edge5" data-section="Part II — Inside the edge" data-cam="flow">
+  <div class="frame">
+    <div class="eyebrow" data-in data-scramble>Part II · Inside the edge</div>
+    <h2 class="display d-m" data-in>From pixels <em>to a fan decision.</em></h2>
+  </div>
+  <div class="lane l1" data-in>
+    <div class="box pi">
+      <div class="hd"><i class="ph-light ph-cpu gi"></i>Raspberry Pi 4 · vision and decisions</div>
+      <div class="steps">
+        <div class="st"><em><i class="ph-light ph-video-camera gi"></i></em><b>Decode</b><p>720p camera stream, 12.5 fps</p></div>
+        <div class="st"><em><i class="ph-light ph-magnifying-glass gi"></i></em><b>Detect</b><p>YOLO11n at 320 px finds every bird</p></div>
+        <div class="st"><em><i class="ph-light ph-tag gi"></i></em><b>Track</b><p>Each bird keeps its own ID</p></div>
+        <div class="st"><em><i class="ph-light ph-map-trifold gi"></i></em><b>Fuse</b><p>4 cameras, one floor map</p></div>
+      </div>
+      <div class="ag-hd"><span>Decide · 3 agent layers</span></div>
+      <div class="agents">
+        <div class="ag"><em><i class="ph-light ph-ruler gi"></i></em><div><i>L1 · Rules</i><b>Keeps felt temp in band</b><p>Hysteresis, dwell time, step limits</p></div></div>
+        <div class="ag"><em><i class="ph-light ph-trend-up gi"></i></em><div><i>L2 · Predicts</i><b>Acts a few minutes early</b><p>House model fitted from its own log</p></div></div>
+        <div class="ag"><em><i class="ph-light ph-bird gi"></i></em><div><i>L3 · Behaviour</i><b>Listens to the flock</b><p>±1 fan stage, only if temperature agrees</p></div></div>
+      </div>
+    </div>
+    <div class="arr">MQTT<svg viewBox="0 0 100 24"><path d="M2 12h88M80 4l10 8-10 8" fill="none" stroke="#66776e" stroke-width="2.5"/></svg></div>
+    <div class="box esp">
+      <span class="wins">ALWAYS WINS</span>
+      <div class="hd"><i class="ph-light ph-shield-check gi"></i>ESP32 · safety</div>
+      <ul>
+        <li><em><i class="ph-light ph-thermometer gi"></i></em>Checks the T · RH probes</li>
+        <li><em><i class="ph-light ph-gauge gi"></i></em>Hard limits on heat and cold</li>
+        <li><em><i class="ph-light ph-fan gi"></i></em>Checks the fan turns</li>
+        <li><em><i class="ph-light ph-arrows-clockwise gi"></i></em>Pi silent → thermostat</li>
+        <li><em><i class="ph-light ph-chat-text gi"></i></em>Critical alarm → SMS</li>
+        <li><em><i class="ph-light ph-wifi-slash gi"></i></em>Runs with no Pi, no internet</li>
+      </ul>
+    </div>
+  </div>
+  <div class="lane l2" data-in>
+    <div class="bar-hd"><span>Pi time per frame</span><b>3.98 fps with tracking · no accelerator</b></div>
+    <div class="bar"><div class="d">Decode 26 %</div><div class="n">Detect 41 %</div><div class="t">Track 27 %</div><div class="o"></div></div>
+  </div>
+  <aside class="notes">[~2:10] "Inside the box: the Pi decodes the camera stream, finds every bird with a small YOLO model, follows each one, fuses four cameras into one floor map, and decides the fan speed from the flock and the felt temperature. Deciding has three layers: L1 rules keep the felt temperature in its band; L2 predicts a few minutes ahead with a house model fitted from its own log; L3 lets the flock's behaviour move the fan one stage, only when the temperature agrees. That command goes to an ESP32 that always has the last word: it checks the sensors, applies hard limits, and if the Pi goes silent it falls back to a plain thermostat."
+    Sources: Pi stage timing 29 Nov (cooled Pi 4B, 320 px): inference 41 %, tracking 27 %, decode 26 %; 3.98 fps = key results slide; safety = edge/spg/controller/safety.py, ported to firmware; agents = edge/spg/agent/rules.py (L1), l2.py + l2_model.py (L2), l3.py (L3).</aside>
+</section>
       <section data-k="tech" class="s-x s-tech5" data-section="Part II — Key results" data-cam="models">
   <div class="frame">
     <div class="eyebrow" data-in data-scramble>Part II · What the technical approach delivers</div>
@@ -179,8 +236,8 @@
       <section class="s-div" data-section="Part III — Phase 3" data-cam="div5">
   <div class="num-o" data-in>03</div>
   <div class="inner"><div class="part" data-scramble>Part III · From simulation to hardware</div>
-    <h2><span class="mask"><span>Phase 3</span></span></h2></div>
-  <aside class="notes">[2:35–2:38] "What changed in Phase 3."</aside>
+    <h2><span class="mask"><span>What Phase 3 <br>improved</span></span></h2></div>
+  <aside class="notes">[2:35–2:38] "What Phase 3 improved: from simulation to real hardware."</aside>
 </section>
 
 <!-- 09 · What we built in Phase 3 ········································ 2:38–3:08 -->
@@ -202,6 +259,59 @@
     Honest: the flipped-chick classifier is trained on 3D-printed figures, not live birds. Behaviour model macro AP 0.514 on unseen videos, 0.24 on an unseen camera setup; panting keeps its own model.</aside>
 </section>
 
+<!-- 09b · Live demo and video demo (from deck29) ············································ -->
+      <section data-k="demo" class="s-live s-demo" data-section="Part III — Live demo" data-cam="live" data-dim>
+  <div class="left">
+    <div class="live" data-in><i></i>Live</div>
+    <h2 class="display d-m" data-in>The box<br>in front of you.</h2>
+    <p class="lede" data-in>Real cameras, a real fan, 3D-printed chicks.</p>
+    <div class="table">
+      <div class="r fragment fx" data-fx="fault"><span class="led"></span><div class="fault">The chickens gather in the centre<small>Huddled: they feel cold</small></div><div class="resp">The running fan slows down; the app shows it.</div><div class="tagc"><span class="chip g">Fan slows</span></div></div>
+      <div class="r fragment fx" data-fx="fault"><span class="led"></span><div class="fault">One chicken shows discomfort<small>Apart, not moving</small></div><div class="resp">The system flags it in the farmer's app.</div><div class="tagc"><span class="chip b">App alert</span></div></div>
+      <div class="r fragment fx" data-fx="fault"><span class="led"></span><div class="fault">No internet connection<small>Rural network down</small></div><div class="resp">The alert goes out by SMS instead.</div><div class="tagc"><span class="chip a">SMS sent</span></div></div>
+    </div>
+  </div>
+  <div class="stage3d" id="box3d"></div>
+  <aside class="notes">Three clicks, one scenario each (the fault goes red, then the response turns it green, blue or amber).
+    01 "The fan is already running. Now the chickens gather in the centre: huddling means they feel cold. The cameras see it, the fan slows down within about 15 seconds, and the phone shows the new speed. When they spread out again, the fan comes back up."
+    02 "One chicken stays apart and still. The system does not act on the climate: it flags that bird in the farmer's app."
+    03 "We cut the internet. The alert still reaches the farmer, by SMS."
+    Why the fan slows: a centre huddle is a cold sign, so the agent cuts ventilation to the minimum (20 %, never lower). In demo mode (edge_main --demo, config/demo.yaml) the camera acts on huddling alone and the delays are seconds; on a farm the thermometer must agree and the behaviour must last 5 minutes.</aside>
+</section>
+
+      <section data-k="video" class="s-video s-vid2" data-section="Part III — Video demo" data-cam="video" data-dim>
+  <div class="head">
+    <div class="eyebrow blue" style="margin:0">Part III · Watch it in action</div>
+    <span class="small-mono">Real barn footage · MVBroTrack</span>
+  </div>
+  <div class="player vf">
+    <video id="demo-video" src="media/demo_fast_final.mp4" muted playsinline preload="auto"></video>
+    <div class="ending">
+      <div class="say">
+        <span class="small-mono red">Seconds later</span>
+        <h3>Bird #026 is on the <em>farmer's phone.</em></h3>
+        <p>Red box, short clip, and why: still for 28 s while the others move.</p>
+      </div>
+      <div class="phone"><div class="scr"><div class="island"></div>
+        <div class="sb"><span>15:10</span><span><i class="ph-light ph-cell-signal-full"></i> <i class="ph-light ph-battery-high"></i></span></div>
+        <div class="push"><div class="ic"><i class="ph-light ph-video-camera"></i></div><div><b>Chick-Eye · now</b><span>Bird #026 is not moving. Clip attached.</span></div></div>
+        <div class="bar"><i class="ph-light ph-arrow-left"></i>Alert</div>
+        <div class="body">
+          <span class="chip-app warn">CAMERA · HEALTH</span>
+          <h5>A chick is not moving</h5>
+          <div class="media"><img src="media/bird026.jpg" alt="Bird 026 highlighted in red" /><span class="play">Bird #026 · 10 s clip</span></div>
+          <div class="card"><div class="ic" style="background:#4a3207;color:#fde68a"><i class="ph-light ph-pause"></i></div><div><b>Still 28 s</b><span>while the others move</span></div></div>
+          <div class="card"><div class="ic" style="background:#16305c;color:#bfdbfe"><i class="ph-light ph-activity"></i></div><div><b>Activity −78 %</b><span>compared with the flock</span></div></div>
+        </div>
+        <div class="tabs"><span><i class="ph-light ph-pulse"></i>Live</span><span><i class="ph-light ph-sliders-horizontal"></i>Control</span><span><i class="ph-light ph-video-camera"></i>Camera</span><span class="on"><i class="ph-light ph-bell"></i>Alerts</span><span><i class="ph-light ph-chat-circle"></i>Assistant</span></div>
+      </div></div>
+    </div>
+  </div>
+  <aside class="notes">The video starts by itself (about 21 s, 1.44× speed, silent). When it ends, the farmer's phone slides in with the alert for bird #026.
+    Beats: 0–6.3 the cameras, detection switches on · 6.3–10.8 fusion, 197 boxes → 104 birds · 10.8–16.3 digital twin, bird #026 flagged · 16.3–21.3 bird #026's twin card (walk vs the flock, spacing, 78 % concept check score) · end: the alert on the phone.
+    Video: media/demo_fast.mp4, cut from demo.mp4 at 3.5–34 s, 1.2× speed, without the title card and the end card. It ends on bird #026's twin card: distance walked against the flock's middle half (3 cm vs 13 cm median in 28.6 s, from the dataset's tracks), distance to the nearest bird (0.71 m vs 0.28 m), and a 78 % concept check score, labelled as a concept, not a diagnosis. The phone screen is built like our app's screens (22/34); the bird figures (−78 %, 28 s) are the video's concept preview, not a farm measurement.</aside>
+</section>
+
 <!-- 10 · When the Pi crashes (4 clicks) ··································· 3:08–3:43 -->
       <section data-k="crash" class="s-x s-crash5" data-section="Part III — When the Pi crashes" data-cam="lim" data-dim>
   <div class="frame">
@@ -220,11 +330,11 @@
   <div class="nd n-esp"><div class="ic"><i class="ph-light ph-fan"></i></div><b>ESP32</b><span>Safety layer, drives the fan</span></div>
   <div class="nd n-ph"><div class="ic"><i class="ph-light ph-device-mobile"></i></div><b>Farmer</b><span>App + SMS</span></div>
   <div class="steps">
-    <div class="st" data-s="0"><span class="k">Normal</span>The Pi decides; the ESP32 runs the fan; the server relays alerts to the app.</div>
-    <div class="st" data-s="1"><span class="k red">01 · Pi down</span>The Pi's brain stops: its camera and ESP32 link notice in 0.3 s. <span class="chip g">Real · Pi bench</span></div>
-    <div class="st" data-s="2"><span class="k green">02 · Local floor</span>If no server answers, the ESP32 keeps minimum ventilation and its own thermostat. <span class="chip a">Sim · 20 / 20 runs · ≤ 129 s</span></div>
-    <div class="st" data-s="3"><span class="k blue">03 · Remote takeover</span>Camera and ESP32 switch to the backup server: same agent, same alerts, live video in the app. <span class="chip g">Real · push in 8 s</span></div>
-    <div class="st" data-s="4"><span class="k amber">04 · Farmer told</span>A push "backup in charge", and an SMS from the ESP32 when there is no internet. <span class="chip g">SMS proven on the bench</span></div>
+    <div class="st" data-s="0"><span class="k green">00 · Normal</span>The Pi decides; the ESP32 runs the fan; the server relays alerts to the app.</div>
+    <div class="st" data-s="1"><span class="k red">01 · Pi down</span>The Pi's brain stops: its camera and ESP32 link notice in 0.3 s.</div>
+    <div class="st" data-s="2"><span class="k green">02 · Local floor</span>If no server answers, the ESP32 keeps minimum ventilation and its own thermostat.</div>
+    <div class="st" data-s="3"><span class="k blue">03 · Remote takeover</span>Camera and ESP32 switch to the backup server: same agent, same alerts, live video in the app.</div>
+    <div class="st" data-s="4"><span class="k amber">04 · Farmer told</span>A push "backup in charge", and an SMS from the ESP32 when there is no internet.</div>
   </div>
   <span class="fragment fx" data-fx="crash"></span>
   <span class="fragment fx" data-fx="crash"></span>
@@ -243,30 +353,14 @@
       <section data-k="twin" class="s-x s-twin5" data-section="Part III — Time to danger" data-cam="models">
   <div class="frame">
     <div class="eyebrow" data-in data-scramble>Part III · Digital twin of the house</div>
-    <h2 class="display d-m" data-in>Before it fails: <em>how many minutes left?</em></h2>
+    <h2 class="display d-m" data-in>A digital twin <em>that sees failures coming.</em></h2>
   </div>
-  <div class="tw">
-    <div class="ask" data-in>
-      <div class="q"><i class="ph-light ph-clock-countdown"></i><span>Every minute, the twin replays the house from the live reading</span></div>
-      <div class="read">21 °C · 66 % RH · fan 40 % · birds 26 days · 19 °C outside (forecast)</div>
-      <div class="row"><span>If the fan fails</span><b class="soon">heat in 13 min</b></div>
-      <div class="row"><span>If the power is cut</span><b class="soon">heat in 13 min</b></div>
-      <div class="row"><span>If the heater fails</span><b class="safe">safe for 2 h</b></div>
-      <div class="row"><span>If nothing changes</span><b class="safe">safe for 2 h</b></div>
-      <div class="alarm"><i class="ph-light ph-bell-ringing"></i>A real fan alarm then says: <em>"heat stress in about 13 min if not fixed."</em></div>
-    </div>
-    <div class="proof fragment">
-      <span class="chip a">Sim · 900 failures · house ±30 % wrong</span>
-      <div class="st"><span class="num green">85–89 <small>%</small></span><p>of the failures that would harm the birds are seen coming</p></div>
-      <div class="st"><span class="num">±2 <small>min</small></span><p>median timing error, on countdowns of about 12 min</p></div>
-      <div class="st"><span class="num">100 <small>%</small></span><p>heat vs cold called right</p></div>
-    </div>
-  </div>
-  <aside class="notes">[3:43–4:03] One click for the proof.
+  <div class="twv" data-in><video src="media/twin_xray.mp4" data-autoplay autoplay muted loop playsinline preload="auto"></video></div>
+  <aside class="notes">[3:43–4:03] No clicks: the film loops by itself (12 s). Point at the three charts on its right.
     "The Pi doesn't only survive failures, it sees them coming. Every minute, a digital twin of the house replays the next two hours from the live reading: what if the fan failed now, the heater, the power? Here, a fan failure would put the birds in heat stress in 13 minutes. So when a real fan alarm comes, it says how long the farmer has."
-    (click) "We tested it on 900 simulated failures, with a twin that gets the house wrong by up to 30 percent and an outside air that drifts from the forecast. It still saw 85 to 89 percent of the dangerous failures coming, with a median error of about 2 minutes."
+    "The twin also checks the house against itself: while the gap stays in the band, the house behaves as predicted. And it listens to the Pi's heartbeat: a third of a second after it stops, the backup takes over." "We tested the countdown on 900 simulated failures, with a twin that gets the house wrong by up to 30 percent and an outside air that drifts from the forecast. It still saw 85 to 89 percent of the dangerous failures coming, with a median error of about 2 minutes."
     Honest: SIM vs SIM (experiments E7, results/e7_time_to_danger). The pen's house model is not fitted to a real house yet; the pilot gives the data. Short countdowns are the pilot pen (0.24 m3, a few birds); a 10,000-bird house is slower. The screen rows are a real output of the edge code for that reading.
-    Timing: this slide adds ~20 s; if short on time, skip the click.</aside>
+    Film: pitch/film4 (12 s loop). Charts: 13 min and 85–89 % = E7 SIM; 8 / 10 faults caught, 0 false alarms in 16 days = SIM (film 3 script); heartbeat 0.3 s and push in 8 s = REAL, Pi + PC bench, 10 Dec.</aside>
 </section>
 
 <!-- 11 · Proposed enhancements ··········································· 3:43–4:08 -->
