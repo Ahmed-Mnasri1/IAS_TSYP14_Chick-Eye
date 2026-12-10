@@ -4,7 +4,7 @@
 > **Superseded brainstorm (2026-11-17).** Every idea below was built and tested on 2026-11-28 in [`experiments/`](experiments/REPORT.md). Several numbers here are **not** supported by those tests: thermal discomfort −45 % (measured: equal comfort), fault detection in 8–10 min (measured: 81–127 min, with zero false alarms), energy 12–18 % (measured in simulation: 36–39 %), "SIL-1" (no certification was done), and the score table in section 2, which uses an invented rubric, not the official one. Quote [`experiments/SCORECARD.md`](experiments/SCORECARD.md) and [`ERRATA.md`](ERRATA.md), never this page.
 
 > 📅 **Target:** IEEE TSYP14 IAS Challenge | **Partner Farm:** Zaghouan Broiler Facility  
-> 🔗 **Companions:** [overview.md](overview.md) · [problem.md](problem.md) · [architecture.md](architecture.md) · [anomaly-detection-plan.md](anomaly-detection-plan.md)
+> 🔗 **Companions:** overview.md · problem.md · [architecture.md](architecture.md) · anomaly-detection-plan.md
 
 ---
 

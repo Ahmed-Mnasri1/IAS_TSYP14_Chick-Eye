@@ -12,7 +12,7 @@ This list is for the **demo box**. The pilot pen with 5 real chicks keeps its ow
 
 | # | Question | Options | Proposal |
 |---|---|---|---|
-| **P1** | Does the box heat? | **A.** Fan only, as decided for the pilot ([ROADMAP.md](ROADMAP.md): "one fan only, no heater"). In the cold, the system keeps minimum ventilation and alerts the farmer. <br>**B.** Add a 12 V PTC heater on the second relay channel. | Buy the heater (cheap), and start the demo with **A**, which the current code already does. Move to **B** only if there is time: today the HAL accepts only fans (`ACTUATOR_KINDS = ("fan",)` in `edge/spg/controller/hal.py`), so a heater needs safety rules in `controller/safety.py`, firmware and agent support first. |
+| **P1** | Does the box heat? | **A.** Fan only, as decided for the pilot (team roadmap: "one fan only, no heater"). In the cold, the system keeps minimum ventilation and alerts the farmer. <br>**B.** Add a 12 V PTC heater on the second relay channel. | Buy the heater (cheap), and start the demo with **A**, which the current code already does. Move to **B** only if there is time: today the HAL accepts only fans (`ACTUATOR_KINDS = ("fan",)` in `edge/spg/controller/hal.py`), so a heater needs safety rules in `controller/safety.py`, firmware and agent support first. |
 | **P2** | Where does vision run? | Pi (benchmarked: about 1 to 2 fps) or a laptop (D4, provisional) | **Pi.** The "chicks" are large in the image, so 320 to 480 px is enough (about 2 fps on the Pi 4). |
 | **P3** | How many cameras? | 1 to 3 | **2 USB webcams** in opposite top corners. Two is the minimum to demo the cross-check and "one camera lost, the system keeps going". |
 

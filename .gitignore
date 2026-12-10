@@ -52,3 +52,54 @@ cv-feasibility/figures_calib.json
 
 # backup server on the PC (tools/backup_server.py): broker passwords, logs, local databases
 data/backup_server/
+
+# ---- Kept on our machines, not in the published repo (2026-12-10 clean-up) ----
+# Team working notes, superseded plans and drafts
+/urgent.md
+/TASKS.md
+/ROADMAP.md
+/newideas.html
+/problem.md
+/overview.md
+/anomaly-detection-plan.md
+/scenario.md
+/demo live.md
+/Smart-Poultry-Guardian-Pitch.pptx
+/ias_submission_phase2_report.pdf
+/docs/AUDIT_MAIN.md
+/docs/EXPLICATION_COMPLETE.md
+/docs/challenge/
+# AI-assistant tooling
+/.agents/
+/.claude/
+/skills-lock.json
+/.graphifyignore
+**/AGENTS.md
+**/CLAUDE.md
+# Pitch rehearsal material, old decks and video projects (large renders)
+/pitch/SCRIPT_*.md
+/pitch/QNA_*.md
+/pitch/QNA_*.pdf
+/pitch/qna/
+/pitch/final/
+/pitch/slides_v2/
+/pitch/demo3d/
+/pitch/film2/
+/pitch/film3/
+/pitch/twin_video/
+/pitch/deck/enhanced.html
+/pitch/deck/technical.html
+/pitch/deck/first10.html
+/pitch/deck/slides/
+/pitch/deck/tools/assemble*.py
+/pitch/deck/vite.enhanced.config.js
+/pitch/deck/vite.technical.config.js
+# Report drafts (the submitted rapport_phase2.pdf and its LaTeX source stay)
+/livrable 2/rapport_phase2_v2.pdf
+/livrable 2/rapport_phase2.docx
+/livrable 2/rapport_v2/
+# Poster template and working copies (the submitted poster/final.pdf stays)
+/poster/IAS_Challenge_TSYP14_Poster_Template-REV-1-1.pdf.pptx
+/poster/qrcode_*.png
+/poster/Smart climate control*.pdf
+/poster/R*gulation intelligente*.pdf

@@ -60,4 +60,4 @@ as in the published study; separately, putting the fans on variable speed saves 
 electricity, 3,000 to 4,000 dinars and 4 tonnes of CO2 a year in our simulation."
 
 Sources: `experiments/REPORT.md` (E2), `experiments/results/e2_energy/e2_results.json`,
-`overview.md` (mortality estimate), poster ref [11].
+our project overview notes (mortality estimate), poster ref [11].

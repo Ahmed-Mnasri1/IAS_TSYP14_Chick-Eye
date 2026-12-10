@@ -8,7 +8,7 @@ points to a file. Anything that is a design proposal and not yet in the reposito
 mortality gain is claimed anywhere.
 
 **📚 Sources read for this document**
-- Problem framing: `problem.md`, `overview.md`, `anomaly-detection-plan.md`.
+- Problem framing: `poster/final.pdf` and the Phase 2 report (`livrable 2/rapport_phase2.pdf`).
 - Posters: `poster/final.pdf`, plus the French project note in
   `poster/Régulation intelligente du climat d'un poulailler notre idée et notre projet.pdf`.
 - Existing docs: `docs/architecture.md`, `docs/vision-contract.md`.
@@ -26,7 +26,7 @@ mortality gain is claimed anywhere.
 | **Missing** | Required by the brief, the poster or this architecture, but neither coded nor planned in any repository file. |
 
 > [!NOTE]
-> 🕰️ The statuses in this document are as of **5 Nov 2026**. Many parts marked *planned* here were built and tested by 9 Nov (MQTT runtime, edge API, Firebase bridge, firmware, Flutter app, L2, L3). [ROADMAP.md](ROADMAP.md) §0–1 has the current state.
+> 🕰️ The statuses in this document are as of **5 Nov 2026**. Many parts marked *planned* here were built and tested by 9 Nov (MQTT runtime, edge API, Firebase bridge, firmware, Flutter app, L2, L3). the team roadmap §0–1 has the current state.
 
 ---
 
@@ -36,7 +36,7 @@ mortality gain is claimed anywhere.
 
 | Component | Owner | Status | Proof (paths) | Notes |
 |---|---|---|---|---|
-| Problem, AS-IS, state of the art, alternatives | Team | Implemented (docs) | `problem.md`, `overview.md`, `anomaly-detection-plan.md`, `poster/final.pdf` | The poster selects "Approach C built on A" (behaviour-in-the-loop on top of age-curve control). |
+| Problem, AS-IS, state of the art, alternatives | Team | Implemented (docs) | `poster/final.pdf` | The poster selects "Approach C built on A" (behaviour-in-the-loop on top of age-curve control). |
 | Project note: scope, modes A/C, validation gates, KPIs | Ala | Implemented (doc) | `poster/Régulation intelligente du climat d'un poulailler notre idée et notre projet.pdf` | Defines the A vs C comparison, the 3 gates and the "never deprive chicks of heat" rule. |
 | Software architecture (previous version) | Ala | Implemented (doc) | `docs/architecture.md` | This file extends it; it does not replace it. |
 | Vision ↔ control interface | Ala + Ahmed | Planned (draft contract) | `docs/vision-contract.md`, `shared/schemas/vision.schema.json` | Not yet agreed with Ahmed; 5 open questions. |
@@ -90,8 +90,8 @@ mortality gain is claimed anywhere.
 | Publisher in the contract format (`farm/{farm}/zone/{z}/vision`) | Ahmed | **Missing** | none | The script writes CSV, MP4 and JSON files only. |
 | `thermal_behaviour` indices (huddling, at_walls, panting, normalised activity) | Ahmed or Ala | **Missing** | Open question 1 in `docs/vision-contract.md` | The CSV has raw `activity_z1..3` and `count_z1..3`, not the contract fields. |
 | `health_alerts` with `track_id` and `clip_url` | Ahmed | **Missing** | none | The immobility flag exists but is not baselined (the README shows it flagging resting birds). |
-| Panting detection | Ahmed | **Missing** | Poster §5 and §8 list panting | `anomaly-detection-plan.md` §4.1 rates it "optional, needs a close camera". |
-| Zaghouan dataset, local fine-tune, day-split evaluation | Ahmed + Ala | Planned | `anomaly-detection-plan.md` §5–6 | Needs filming consent. |
+| Panting detection | Ahmed | **Missing** | Poster §5 and §8 list panting | Our early vision plan rated it "optional, needs a close camera". |
+| Zaghouan dataset, local fine-tune, day-split evaluation | Ahmed + Ala | Planned | early vision plan | Needs filming consent. |
 | Edge-board deployment (Raspberry Pi) | Ahmed | **Partial** | Raspberry Pi 4B 8 GB benchmarked on 12 Nov 2026 (`cv-feasibility/results/pi4_benchmark/`), plus 10-minute replays and a two-camera soak test (`cv-feasibility/results/latest_replay_report.md`) | Flock indices fit: 1.12 fps at 640 px with tracking, 570–770 MB of RAM. Per-bird tracking (about 5 fps) does not. Needs active cooling. The Pi is not yet set up as the permanent farm box (services at boot). |
 | Image-quality gate (lighting jumps → suppress behaviour alarms) | Ahmed | **Missing** (recommended) | `cv-feasibility/README.md` ("Data-quality gating is required") | |
 
@@ -112,7 +112,7 @@ day, and the thermostat reads air temperature, not the birds' response.
 
 **Selected approach (poster §7).** Approach C (behaviour-in-the-loop) built on Approach A (age-curve
 climate control):
-- **"AI proposes, the controller disposes"** (`anomaly-detection-plan.md` §2.1).
+- **"AI proposes, the controller disposes"** (our early vision plan).
 - Mode A runs inside C, both as the fallback and as the test baseline.
 
 **Hard constraint for this architecture.** The farm has **one actuator: one ventilation fan**. It
@@ -216,7 +216,7 @@ flowchart TB
 
 **Ownership note.**
 - The repository and the poster do not name Ahmed. The poster lists R. Touati, A. Jouili and two
-  placeholders, and `anomaly-detection-plan.md` §6 assigns "vision" to Ala.
+  placeholders, and the early vision plan assigned "vision" to Ala.
 - The split above comes from the project brief, and it should be written into the repository
   (§4.3, D10).
 
@@ -344,7 +344,7 @@ the project note.
 | T/RH | 2 × SHT31 (preferred) or DHT22 at bird height | Two probes allow fusion and disagreement checks (`max_disagreement_c` 2.0). |
 | Reference T | Independent thermometer (project note) | Used for KPIs only. Missing from the schemas. |
 | Fan driver | 12 V 4-wire PWM fan, relay on its 12 V line | Single fan (D3, decided 2026-11-12: 4-pin PWM with tach, 80 or 92 mm; model to be recorded when bought). |
-| Fan feedback | Fan tachometer | The "relay on" signal proves nothing (`overview.md` §7). |
+| Fan feedback | Fan tachometer | The "relay on" signal proves nothing (project overview, §7). |
 | Mains sense | Opto-isolated mains detector | |
 | GSM | SIM800L or A7670 | Needs its own 2 A supply. Coverage at the farm is unverified. |
 | Controller UPS | Small battery for the ESP32 and the modem | Otherwise the power-cut SMS cannot leave (project note). Not sized yet. |
@@ -748,7 +748,7 @@ are added here.
 ### 📋 4.1 Prioritised roadmap
 
 The dates follow `config/farm.yaml` (placement 2026-11-16, provisional) and the challenge calendar
-in `overview.md` (final on 12 Dec 2026). The project note's gate 1 ("safety tested before the
+in the project overview (final on 12 Dec 2026). The project note's gate 1 ("safety tested before the
 chicks arrive: backup thermostat, power-cut alert") drives priorities P0–P3.
 
 | Priority | Work | Done when | Depends on |
@@ -790,7 +790,7 @@ chicks arrive: backup thermostat, power-cut alert") drives priorities P0–P3.
 | D2 | How chicks are kept warm when the project has no heater | Partner's existing brooder or thermostat (outside our control), or the project adds a heater later (§3.0) | Partner | Cold safety, scenarios |
 | D3 | Fan type | **Decided 2026-11-12**: one 12 V DC 4-wire PWM fan with tachometer (80 or 92 mm), relay on its 12 V line. Model to be recorded when bought | Ala | Firmware, min-vent logic |
 | D4 | Edge board | Board: **Raspberry Pi 4B 8 GB** (owned and benchmarked; a 1 GB Raspberry Pi 5 lacks RAM for the full stack). Still open: vision on the same board or on the laptop | Ala + Ahmed | P1, P7 |
-| D5 | Connectivity | Farm Wi-Fi or 4G router. Pilot SMS: **decided 2026-11-12**, an Android phone as SMS gateway (SMSGate, local server, ESP32 on its hotspot), no GSM module; SIM800L or A7670E later (D10 in `ROADMAP.md`) | Partner | SMS, app |
+| D5 | Connectivity | Farm Wi-Fi or 4G router. Pilot SMS: **decided 2026-11-12**, an Android phone as SMS gateway (SMSGate, local server, ESP32 on its hotspot), no GSM module; SIM800L or A7670E later (D10 in the team roadmap) | Partner | SMS, app |
 | D6 | Farm-offline detection | App-side banner only / Blaze plan / external scheduler | Ala | P4 |
 | D7 | Firebase role model | owner / operator / viewer; who may use manual control | Ala + partner | Rules, app |
 | D8 | Flutter state management and app languages | e.g. Provider vs Riverpod vs Bloc; FR/AR/EN | Ala | P5 |

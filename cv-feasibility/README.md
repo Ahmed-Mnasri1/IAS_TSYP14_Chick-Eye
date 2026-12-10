@@ -1,6 +1,6 @@
 # 👁️🐔 Computer-vision feasibility test: broiler detection on a laptop
 
-This folder backs up the claim in [../anomaly-detection-plan.md](../anomaly-detection-plan.md) §4.3: **real-time flock analytics is feasible on low-cost hardware once the detector is fine-tuned on poultry images**. Use these numbers in the Phase 1 poster's "preliminary validation" panel.
+This folder backs up the claim on our poster ([`../poster/final.pdf`](../poster/final.pdf)): **real-time flock analytics is feasible on low-cost hardware once the detector is fine-tuned on poultry images**. Use these numbers in the Phase 1 poster's "preliminary validation" panel.
 
 > [!TIP]
 > 📖 New to the code? [explainer.md](explainer.md) walks through every script with diagrams. Tracking experiments are in [tracking-experiments-report.md](tracking-experiments-report.md). Multi-source retraining results are in [multisource-retraining-report.md](multisource-retraining-report.md).

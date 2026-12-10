@@ -228,6 +228,79 @@
           "type": "boolean"
         }
       }
+    },
+    "outlook": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Time to danger (spg/agent/outlook.py): the house twin replays each failure from this reading. SIM: house parameters not fitted to a real house. Read-only: never used for control.",
+      "required": [
+        "ts",
+        "horizon_min",
+        "cases",
+        "text"
+      ],
+      "properties": {
+        "ts": {
+          "type": "string"
+        },
+        "horizon_min": {
+          "type": "number"
+        },
+        "t_out_c": {
+          "type": "number"
+        },
+        "t_out_source": {
+          "type": "string"
+        },
+        "rh_out_pct": {
+          "type": "number"
+        },
+        "model": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "cases": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "scenario",
+              "minutes",
+              "kind"
+            ],
+            "properties": {
+              "scenario": {
+                "enum": [
+                  "as_is",
+                  "fan_fails",
+                  "heater_fails",
+                  "power_cut"
+                ]
+              },
+              "minutes": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "kind": {
+                "enum": [
+                  "heat",
+                  "cold",
+                  null
+                ]
+              },
+              "felt_error_c": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

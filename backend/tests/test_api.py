@@ -62,6 +62,14 @@ def done():
 
 
 # ----------------------------------------------------------------------------- auth + validation
+def test_jury_page_is_open_but_holds_no_data(done):
+    r = done.http.get("/jury")
+    assert r.status_code == 200 and r.headers["content-type"].startswith("text/html")
+    assert "Bearer" in r.text and "telemetry" in r.text          # it asks the secured routes itself
+    assert "t_air_c\":" not in r.text                             # and carries no reading
+    assert done.http.get("/zones/1/state").status_code == 401     # the data stays behind the token
+
+
 def test_health_is_open_and_counts_rows(done):
     r = done.http.get("/health")
     assert r.status_code == 200

@@ -13,11 +13,12 @@ from __future__ import annotations
 
 import secrets
 import time
+from pathlib import Path
 from typing import Callable, Literal
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import Response, StreamingResponse
+from fastapi.responses import HTMLResponse, Response, StreamingResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field, model_validator
 
@@ -105,6 +106,14 @@ def create_app(store: Store, bus: Bus, cfg: Config, token: str,
                            expose_headers=["X-SPG-Ts", "X-SPG-Frame", "X-SPG-Detections", "X-SPG-Boxes-From"])
     secured = [Depends(auth)]
     cam_secured = [Depends(camera_auth)]
+
+    jury_page = (Path(__file__).with_name("jury.html")).read_text(encoding="utf-8")
+
+    @app.get("/jury", response_class=HTMLResponse)
+    def jury():
+        """The big screen for a room (camera with boxes, fan, felt temperature, alerts, who is in charge).
+        The page holds no data: it asks the secured routes with the token given in its URL fragment."""
+        return HTMLResponse(jury_page, headers={"Cache-Control": "no-store"})
 
     @app.get("/health")
     def health():

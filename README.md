@@ -1,119 +1,152 @@
-# Smart Poultry Guardian
+<div align="center">
 
-**Team Chick-Eye · IEEE TSYP14 IAS Technical Challenge · partner farm: Zaghouan, Tunisia**
+# 🐣 Chick-Eye · Smart Poultry Guardian
 
-A broiler house's thermostat looks at air temperature only, and nobody watches the birds between farmer
-rounds. Smart Poultry Guardian closes that loop:
+**The birds tell us when they are too hot or too cold. We listen, and we act on the air.**
 
-1. **A camera watches the flock**: huddling (cold), birds at the walls and panting (heat), activity, and a
-   single bird acting strangely.
-2. **Temperature and humidity explain why**: at 2.5 °C above target, birds feel +2.5 °C at 40 % humidity but
-   +8 °C at 85 %, so the system regulates the *felt* temperature, not the air temperature.
-3. **The system acts on ventilation**: a Raspberry Pi edge agent sets the fan speed, and the same camera
-   checks that the birds recover.
-4. **A separate safety layer never trusts the Pi**: an ESP32 keeps minimum ventilation, takes over with a
-   plain thermostat if the Pi goes silent, and texts the farmer through a phone gateway, with no internet.
-5. **The farmer gets an app in Arabic and English**: alerts, a red box and a short clip for an odd bird,
-   confirm or reject, and manual control. The system never names a disease.
+*Team Chick-Eye · IEEE TSYP14 IAS Technical Challenge · partner farm: Zaghouan, Tunisia 🇹🇳*
 
-## Status (8 December 2026)
+<img src="pitch/deck/public/media/hero_box.png" alt="The Chick-Eye demo box: a pen with chicks, a camera on top, and the Raspberry Pi, ESP32 and fan on the side" width="720" />
 
-| Part | State |
-|---|---|
-| Vision (YOLO11n + ByteTrack, multi-camera fusion) | trained and tested on public farm data; measured on a cooled Raspberry Pi 4 (8.9 h run, no crash, no leak) |
-| Per-bird behaviour model (10 classes) | trained (macro AP 0.514 on unseen videos); loses half its skill on an unseen camera setup, so panting keeps its own model |
-| Edge agent, safety controller, simulator | built, 424 automated tests |
-| ESP32 firmware | its C++ matches the Python reference tick by tick (51 native tests); **runs on the bench board** (LilyGO ESP32, DHT22, LCD, relay fan), linked to the Pi over UART |
-| SMS without internet | **proven on hardware**: the ESP32 texts the farmer's phone through an Android SMS gateway for a bird down and for an internet cut |
-| Farmer app (Flutter, EN/AR) and cloud bridge | built, 176 + 86 tests; live pushes with photo and clip, red box until the farmer acknowledges |
-| Jury demo (Pi camera, 14 3D-printed chicks) | **rehearsed end to end with no PC**: huddle → fan slows + push; flipped chick → red box + push + SMS; internet cut → SMS. See [`docs/DEMO_RUNBOOK.md`](docs/DEMO_RUNBOOK.md) |
-| Camera on real chicks, closed loop on a farm | **not yet run**: the demo uses printed figures, not live birds |
+</div>
 
-## What changed since the Phase 2 report (28 Nov → 8 Dec)
+---
 
-**Hardware and safety layer**
-* The ESP32 safety controller now runs on a real board (LilyGO ESP32) wired to a DHT22, a 16×2 LCD and a
-  relay-switched 12 V fan, powered by a 3S pack through a buck converter. Final circuit:
-  [`docs/wiring/final_circuit.png`](docs/wiring/final_circuit.png).
-* Pi ↔ ESP32 link over the GPIO UART (the Pi's USB ports are unusable): 42 frames, 0 bad, 12/12 commands
-  acknowledged, 9 ms round trip.
-* New `internet_lost` alarm: the bridge checks reachability every 5 s and the ESP32 texts the farmer
-  (60 s on the farm, 10 s in the demo).
-* New `bird_down` alarm: a fallen-bird camera alert travels in the edge heartbeat; the ESP32 texts it if
-  the farmer has not acknowledged it in the app, or at once if the app is unreachable.
-* A failed SMS is retried after 60 s instead of 30 min; a low phone battery no longer marks the SMS
-  gateway as unavailable.
-* After an edge restart, command numbering starts from the clock, so the ESP32 no longer ignores the edge.
+## 🌡️ The problem
 
-**Vision on the Pi**
-* Cooled Pi 4 (heatsinks + fan): 1.86 / 2.74 / 3.98 fps at 640 / 480 / 320 px with tracking, never
-  throttled. Stage timing at 320 px: inference 41 %, tracking 27 %, decoding 26 %.
-* Long run as a boot service: 8.9 h, 0.96 samples/s, no crash, memory flat (596–613 MiB), and the camera
-  reconnected by itself after a 34 min network outage. Power-cut and camera-fault tests added.
-* Recommended pilot stream: 1280×720 at 12.5 fps (decoding 1080p eats the CPU).
-* Per-bird behaviour model (eat, drink, rest, walk, preen, forage, pant, peck, dust bathing, other):
-  MobileNetV3-small distilled from EfficientNet-B0, 5.9 MB, macro AP 0.514. Report:
-  [`cv-feasibility/results/behaviour_v1_report.md`](cv-feasibility/results/behaviour_v1_report.md).
+A broiler house's thermostat reads **air temperature only**, and nobody watches thousands of birds between
+the farmer's rounds. But birds feel humidity too. At 2.5 °C above target, they feel +2.5 °C in dry air and
+**+8 °C at 85 % humidity**. By the time a farmer sees panting or a pile of chicks, the flock has already
+lost weight, or birds have died.
 
-**Jury demo on printed chicks**
-* YOLO is trained on real broilers and misses 3D prints, so the exhibit uses a colour detector with
-  perspective correction, size learning (a huddle still counts every bird) and mat detection.
-* Flipped-chick detection: a pose classifier (MobileNetV3-small ONNX, run with OpenCV on the Pi) trained
-  on 1,516 Pi crops, 100 % on held-out arrangements; live 14/14 figures tracked at about 8 fps.
-* Huddle check on the camera drives the fan down and sends one push with photo and clip per episode.
-* Faster alerts: the camera sends an alert with the next frame, the edge pushes it at once, the bridge
-  sends pushes before uploads, and push titles say what was seen ("chick flipped", "flock huddling").
-* The flagged bird stays red in the app's live view until acknowledged.
-* `tools/demo_stack.sh` starts the whole Pi stack (broker, serial link, edge, bridge, camera, edge API)
-  and runs at boot; `tools/deploy_to_pi.sh` deploys in one command.
+## 💡 Our answer: a loop that watches the birds
 
-**Pitch and documents**
-* Phase 2 report (`livrable 2/`), 32-slide final deck with a Q&A loop video, 7-minute script, and Q&A
-  preparation in [`pitch/QNA_PREP.md`](pitch/QNA_PREP.md).
+```mermaid
+flowchart LR
+    A["👁️ SEE<br/>camera watches the flock"] --> B["🧠 EXPLAIN<br/>temperature + humidity<br/>= felt temperature"]
+    B --> C["🌀 ACT<br/>Pi sets the fan speed"]
+    C --> D["✅ CHECK<br/>camera confirms the birds recover"]
+    D --> A
+    B -. "anything odd" .-> E["📱 TELL<br/>app push · SMS with no internet"]
+```
 
-What is measured, simulated or estimated is labelled everywhere: **REAL** (farm data or hardware),
-**SIM** (our control code on a house model not yet calibrated on the farm), **EST** (estimate).
+1. 👁️ **See.** A camera tracks every bird. It flags huddling (cold), birds at the walls and panting (heat),
+   and a single bird acting strangely, such as one fallen on its back.
+2. 🧠 **Explain.** Temperature and humidity give the *felt* temperature, the one the birds live in.
+3. 🌀 **Act.** A Raspberry Pi agent sets the fan speed. The camera then checks that the birds settle.
+4. 🛡️ **Stay safe.** A separate ESP32 safety layer never trusts the Pi. It keeps minimum ventilation, runs
+   its own thermostat if the Pi goes silent, and texts the farmer through a phone, even with no internet.
+5. 📱 **Tell the farmer.** An app in Arabic and English shows alerts, a red box on the odd bird with a short
+   clip, and manual control. It never names a disease. It says *"please check"*.
 
-## Key numbers
+## 🏗️ How it is built
 
-The one table to quote is [`experiments/SCORECARD.md`](experiments/SCORECARD.md): each claim, its
-measurement and a computed verdict. Corrections to the submitted poster and report are in
-[`ERRATA.md`](ERRATA.md); the money in [`docs/economics.md`](docs/economics.md).
+```mermaid
+flowchart TB
+    subgraph FARM["🏠 On the farm"]
+        CAM["📷 Camera"] --> PI["🍓 Raspberry Pi 4<br/>vision · agent · digital twin"]
+        PI <-->|"UART, 9 ms"| ESP["🔌 ESP32 safety layer<br/>sensor · fan · LCD"]
+        ESP --> FAN["🌀 Fan"]
+    end
+    PC["🖥️ Backup PC<br/>same agent, takes over"] -.->|"if the Pi stops"| ESP
+    CAM -.-> PC
+    PI --> CLOUD["☁️ Firebase<br/>alerts · photos · clips"]
+    PC -.-> CLOUD
+    CLOUD --> APP["📱 Farmer app<br/>Flutter · AR / EN"]
+    ESP -->|"SMS, no internet needed"| PHONE["📞 Farmer's phone"]
+```
+
+| Layer | Runs on | Its job | If it fails |
+|---|---|---|---|
+| 👁️ **Vision** | Raspberry Pi 4 | Detects and tracks birds and reads flock behaviour | The edge marks the camera "no vision" and keeps controlling on temperature |
+| 🧠 **Edge agent** | Raspberry Pi 4 | Felt-temperature control, behaviour rules, alerts, the house twin | The backup PC takes over; otherwise the ESP32 runs its own thermostat |
+| 🛡️ **Safety layer** | ESP32 | Minimum ventilation, hard limits, SMS | A hardware watchdog restarts it within 10 s |
+| ☁️ **Cloud + app** | Firebase + Android | Push alerts with photo and clip, history, manual control | Alerts still go by SMS |
+
+All parts talk through MQTT messages with JSON contracts ([`shared/schemas/`](shared/schemas/)). The
+thresholds live in one place ([`config/`](config/)), shared by the Python edge and the C++ firmware.
+
+## 🆕 What is new in Phase 3
+
+<table>
+<tr>
+<td width="50%"><img src="docs/demo_frames/flip1.jpg" alt="Live camera view: 14 printed chicks tracked, one red box on a flipped chick, a blue outline around the huddle" /></td>
+<td>
+
+**🔩 From simulation to hardware**
+* ESP32 safety layer on a real board: DHT22 sensor, LCD and PWM fan. Its C++ matches the Python reference
+  tick by tick.
+* Pi ↔ ESP32 serial link: 0 bad frames, 9 ms round trip.
+* 📵 **SMS with no internet**, proven on the bench for a fallen bird and an internet cut.
+* 🐥 **A fallen chick in seconds**: red box, push and SMS. It stays red until the farmer acknowledges it.
+
+</td>
+</tr>
+</table>
+
+* 🖥️ **The Pi crashes, the birds never notice.** A cheap PC runs the same agent and takes over. Measured on
+  the bench: the camera and ESP32 switch **0.3 s** after the Pi stops, the farmer gets a
+  *"backup in charge"* push in **8 s**, and everything returns to the Pi by itself.
+  → [`tools/backup_server.py`](tools/backup_server.py)
+* ⏱️ **Time to danger: a digital twin of the house.** Every minute, the edge replays the house model from
+  the live reading: *what if the fan, the heater or the power failed now?* A real fan alarm then says
+  *"heat stress in about 13 min if not fixed"*. Tested on 900 simulated failures in a house the twin
+  gets wrong by up to ±30 %: it saw **85–89 %** of the dangerous ones coming, with a median timing error
+  of **2 min** (SIM). → [`edge/spg/agent/outlook.py`](edge/spg/agent/outlook.py),
+  [E7 results](experiments/results/e7_time_to_danger/README.md)
+* 🙈 **Camera covered or dusty?** "No vision" alert in 8 s on the app and the LCD, cleared when the lens
+  is clean.
+* 📺 **Jury screen** at `/jury`: live video, fan, felt temperature, the twin's countdown and who is in
+  charge (Pi or backup), on one big page.
+* ✅ **Preflight**: `bash tools/demo_stack.sh check` tests the broker, camera, ESP32, cloud and backup
+  server, then says READY.
+
+## 📊 Key numbers
+
+Every number carries a label. **🟢 REAL** = hardware or farm data. **🟡 SIM** = our code on a house model
+not yet fitted to a real farm. **🔵 EST** = estimate. The full table, with each claim and its check, is
+[`experiments/SCORECARD.md`](experiments/SCORECARD.md).
 
 | | Result | Label |
-|---|---|---|
-| Bird detection | mAP50 0.888 on 329 leakage-free validation images; 0.970 on an unseen house | REAL |
-| Pi 4 speed (heatsinks + fan) | 1.86 fps at 640 px, 3.98 at 320 px with tracking on ~225 birds; the five-bird pilot twin runs 1.35x real time, 1 h soak never throttled | REAL |
-| Pi long run | 8.9 h as a boot service, no crash, memory flat, camera reconnected by itself | REAL |
-| Behaviour model (10 classes) | macro AP 0.514 on unseen videos; 0.24 on an unseen camera setup | REAL |
-| Flipped printed chick (demo) | pose classifier 100 % on held-out arrangements; 14/14 figures at ~8 fps on the Pi | REAL (printed figures) |
-| SMS with no internet | bird down and internet cut texted to the farmer's phone by the ESP32 | REAL (bench) |
-| Multi-camera fusion (4 cameras, 130 birds) | 94 % precision, 7 cm mean position error | REAL |
-| Naive "still for 30 s" rule | flags 64 % of healthy birds, so single-bird alerts compare each bird with its flock | REAL |
-| Pi crash | ESP32 in charge in ≤ 129 s, fan never below minimum (20/20 runs), SMS in ~91 s | SIM |
-| Fan energy, variable speed vs on/off thermostat | −36 % at equal comfort; 3,000–4,100 TND and 4.1 t CO2 per 10,000-bird house per year | SIM + stated assumptions |
-| Evidence clip (5 s, 640 px) | 2 MB RAM, 0.9 MB per alert | REAL video |
+|---|---|:---:|
+| 🎯 Bird detection | mAP50 **0.97** on a barn never seen in training (YOLO11n, 5.3 MB) | 🟢 REAL |
+| ⚡ Pi 4 speed | **3.98 fps** detection + tracking on ~225 birds at 320 px, no accelerator | 🟢 REAL |
+| 🎥 Multi-camera fusion | **94 %** precision, 7 cm mean position error (4 cameras, 130 birds) | 🟢 REAL |
+| 🕗 Unattended run | **8.9 h** as a boot service, no crash, memory flat, camera back alone after a 34 min outage | 🟢 REAL |
+| 🐥 Fallen printed chick | 100 % on held-out layouts; 14/14 figures tracked at ~8 fps on the Pi | 🟢 REAL (printed) |
+| 🖥️ Backup takeover | switch 0.3 s, push 8.4 s, back to the Pi ~10 s after it returns | 🟢 REAL (bench) |
+| 📵 SMS with no internet | fallen bird and internet cut texted by the ESP32 | 🟢 REAL (bench) |
+| ⏱️ Time to danger | 85–89 % of dangerous failures foreseen, ±2 min median error | 🟡 SIM |
+| 🛡️ Pi crash, ESP32 alone | in charge in ≤ 129 s, fan never below minimum (20/20 runs) | 🟡 SIM |
+| 💸 Fan energy | **−36 %** vs an on/off thermostat at equal comfort | 🟡 SIM |
+| 🧪 Automated tests | about 780: edge 454, firmware 51, app 176, backend 95 | code |
 
-## Repository map
+Corrections to the submitted poster and report: [`ERRATA.md`](ERRATA.md). Costs and payback:
+[`docs/economics.md`](docs/economics.md).
+
+## 🗺️ Repository map
 
 | Folder | What is inside | Start here |
 |---|---|---|
-| `cv-feasibility/` | vision: training, evaluation, Pi benchmarks, publisher, digital twin | [`cv-feasibility/README.md`](cv-feasibility/README.md) |
-| `edge/` | edge agent, safety controller (Python reference), simulator, scenarios | [`edge/README.md`](edge/README.md) |
-| `firmware/` | ESP32 safety controller (C++, PlatformIO) and bench tests | [`firmware/README.md`](firmware/README.md) |
-| `app/` | Flutter farmer app (English, Arabic) | [`app/README.md`](app/README.md) |
-| `backend/`, `firebase/` | edge API, cloud bridge, push, Firestore rules | [`backend/README.md`](backend/README.md) |
-| `experiments/` | the newideas.md ideas tested: closed loop, energy, psychrometrics, twin, failover, clips | [`experiments/REPORT.md`](experiments/REPORT.md) |
-| `config/` | farm, age curve, agent, safety, alarms (one source for edge and firmware) | |
-| `shared/schemas/` | JSON contracts between vision, edge, ESP32 and app | [`docs/vision-contract.md`](docs/vision-contract.md) |
-| `docs/` | architecture, wiring, bench tests, camera, economics, user manual, demo runbook | [`docs/architecture.md`](docs/architecture.md) |
-| `tools/` | Pi deploy, demo stack, internet-cut demo | [`docs/DEMO_RUNBOOK.md`](docs/DEMO_RUNBOOK.md) |
-| `poster/`, `livrable 2/`, `pitch/` | Phase 1 poster, Phase 2 report and deck, final pitch deck and video | |
+| 👁️ [`cv-feasibility/`](cv-feasibility/) | Vision: training, evaluation, Pi benchmarks, camera publisher | [README](cv-feasibility/README.md) |
+| 🧠 [`edge/`](edge/) | Edge agent, digital twin, safety reference, house simulator, scenarios | [README](edge/README.md) |
+| 🔌 [`firmware/`](firmware/) | ESP32 safety controller (C++, PlatformIO) and bench tests | [README](firmware/README.md) |
+| 📱 [`app/`](app/) | Flutter farmer app (Arabic, English) | [README](app/README.md) |
+| ☁️ [`backend/`](backend/), [`firebase/`](firebase/) | Edge API, cloud bridge, push, Firestore rules, jury screen | [README](backend/README.md) |
+| 🧪 [`experiments/`](experiments/) | E1–E7: closed loop, energy, psychrometrics, twins, failover, time to danger | [REPORT](experiments/REPORT.md) |
+| ⚙️ [`config/`](config/) | Farm, age curve, agent, safety, alarms, demo: one source for edge and firmware | |
+| 📜 [`shared/schemas/`](shared/schemas/) | JSON contracts between vision, edge, ESP32 and app | [vision contract](docs/vision-contract.md) |
+| 📚 [`docs/`](docs/) | Architecture, wiring, camera, economics, user manual, demo runbook | [system overview](docs/system-overview.md) |
+| 🧰 [`tools/`](tools/) | Pi deploy, demo stack, backup server, preflight | [demo runbook](docs/DEMO_RUNBOOK.md) |
+| 🎤 [`pitch/`](pitch/), [`poster/`](poster/), [`livrable 2/`](livrable%202/) | Final deck, Phase 1 poster, Phase 2 report | [pitch](pitch/README.md) |
 
-## Run it
+Design documents: [`architecture.md`](architecture.md) (the full system design),
+[`design_system.md`](design_system.md) (the pilot pen, in French) and
+[`docs/architecture.md`](docs/architecture.md) (MQTT topics and schemas).
 
-Full instructions (install, test, run, deploy, demo): [`docs/HANDOVER.md`](docs/HANDOVER.md).
-Fastest look, no hardware:
+## 🚀 Run it
+
+**No hardware, in two minutes:**
 
 ```powershell
 cd edge; .venv\Scripts\python -m spg.sim.run scenarios\fan_failure.yaml
@@ -123,23 +156,34 @@ cd edge; .venv\Scripts\python -m spg.sim.run scenarios\fan_failure.yaml
 cd app; flutter run -d chrome --dart-define=SPG_DEMO=true
 ```
 
-On the Pi, the whole demo stack (Git Bash on the PC):
+**On the Raspberry Pi** (from Git Bash on the PC): deploy, then check before going on stage.
 
 ```bash
 bash tools/deploy_to_pi.sh
+ssh <pi> 'bash ~/spg/tools/demo_stack.sh check'
 ```
 
-**For the jury demo:** [`docs/DEMO_RUNBOOK.md`](docs/DEMO_RUNBOOK.md).
-**For the farmer:** [`docs/USER_MANUAL.md`](docs/USER_MANUAL.md) (English and Arabic).
+* 🔧 Full install, test and deploy guide: [`docs/HANDOVER.md`](docs/HANDOVER.md)
+* 🎬 Jury demo, step by step: [`docs/DEMO_RUNBOOK.md`](docs/DEMO_RUNBOOK.md)
+* 👨‍🌾 Farmer's manual, in English and Arabic: [`docs/USER_MANUAL.md`](docs/USER_MANUAL.md)
+* 🪛 Wiring: [`docs/wiring/guide.md`](docs/wiring/guide.md)
 
-## Scope and limits
+## ⚖️ Scope and honest limits
 
-* The system manages climate through ventilation. Heating stays on the farm's own thermostat;
-  evaporative cooling, ammonia and CO2 sensing are out of scope for the pilot.
-* Single-bird alerts say "acting strangely, please check". They never name a disease.
-* The house model is not yet calibrated on the Zaghouan farm, and no farm data has been logged yet.
-  Every SIM number will be rerun once the pilot logs exist.
-* The live demo runs on 3D-printed chicks with a colour detector and a pose classifier trained on those
-  prints. It shows the full alert and safety chain, not the accuracy of the vision on real birds.
-* The behaviour model is weak for panting (AP 0.10) and on camera setups it has not seen; the dedicated
-  panting model stays in charge of heat stress.
+* 🌀 The system manages climate **through ventilation**. Heating stays on the farm's own thermostat.
+  Evaporative cooling, ammonia and CO2 are out of scope for the pilot.
+* 🩺 Single-bird alerts say *"acting strangely, please check"*. They never name a disease.
+* 🏠 The house model is **not yet fitted to the Zaghouan farm**. Every 🟡 SIM number, including the twin's
+  countdowns, will be measured again with the pilot's logs.
+* 🐥 The live demo runs on **3D-printed chicks** with a colour detector and a pose classifier trained on
+  those prints. It shows the whole alert and safety chain, not the vision's accuracy on live birds.
+* 🐔 The 10-behaviour model is weak for panting (AP 0.10) and on camera setups it has not seen, so the
+  dedicated panting model stays in charge of heat stress.
+
+---
+
+<div align="center">
+
+🐣 **Team Chick-Eye** · IEEE IAS SUP'COM Student Branch Chapter · TSYP14
+
+</div>

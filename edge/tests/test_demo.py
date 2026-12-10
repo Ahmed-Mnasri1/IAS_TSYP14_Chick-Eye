@@ -26,7 +26,9 @@ def tel(t=20.0, mode="AUTO", age=26.0):
 def figures(huddled: bool) -> list[dict]:
     """The box's 14 printed chickens, 50 px boxes: spread over the mat (~150 px apart, as measured on
     the Pi: 129 px median) or packed in its middle (~60 px apart, measured 66 px)."""
-    if huddled:
+    if huddled == "walls":        # pushed against the mat's edges (pen outline 0.03-0.97 x 0.1-0.97)
+        centres = [(120 + 160 * c, 140) for c in range(7)] + [(120 + 160 * c, 890) for c in range(7)]
+    elif huddled:
         centres = [(460 + 60 * c, 420 + 60 * r) for r in range(2) for c in range(7)]
     else:
         centres = [(250 + 150 * c, 200 + 150 * r) for r in range(4) for c in range(4)][:14]
@@ -270,3 +272,31 @@ def test_the_huddle_push_title_says_flock_huddling(demo_cfg):
     box.broker.client("bridge").subscribe(box.t.notify, lambda _t, m: notes.append(m))
     box.run(30, huddled=True)
     assert notes and notes[0]["title"].endswith("flock huddling")
+
+
+# ---------------------------------------------------------------------------------- cooling direction
+def test_birds_against_the_walls_put_the_fan_to_full_and_spreading_brings_it_back(demo_cfg):
+    """The other half of the closed loop: birds escaping heat press against the walls."""
+    box = Box(demo_cfg)
+    assert box.run(20, huddled=False)["fan_pct"] == 60
+    assert box.decisions[-1]["inputs"]["behaviour"]["at_walls_ratio"] < 0.3   # spread over the mat: not at walls
+    cmd = box.run(16, huddled="walls")                           # 4 s sustain + the 10 s dwell, with margin
+    assert cmd["fan_pct"] == 100
+    dec = box.decisions[-1]
+    assert "L3_SPREAD_SEEN" in dec["reasons"] and "walls" in dec["explanation"]
+    assert errors("decision", dec) == []
+    assert box.run(15, huddled=False)["fan_pct"] == 60          # back on the mat: the baseline again
+
+
+def test_the_walls_never_drive_the_fan_alone_outside_the_demo():
+    box = Box(Config.load())
+    box.run(60, huddled="walls")
+    assert all("L3_SPREAD_SEEN" not in d["reasons"] for d in box.decisions)
+
+
+def test_the_lcd_names_the_camera_reason():
+    from spg.runtime.edge_main import _reason_words
+
+    assert _reason_words({"reasons": ["COLD_MIN_VENT", "DEMO_BASELINE", "L3_HUDDLING_SEEN"]}) == "flock huddling"
+    assert _reason_words({"reasons": ["DEMO_BASELINE", "L3_SPREAD_SEEN"]}) == "birds at the walls"
+    assert _reason_words({"reasons": ["COLD_MIN_VENT", "DEMO_BASELINE"]}) == "flock normal"

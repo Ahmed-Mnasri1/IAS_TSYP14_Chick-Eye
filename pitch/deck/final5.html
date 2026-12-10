@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Chick-Eye — Smart Poultry Guardian · Final (5 min)</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><rect width='48' height='48' rx='10' fill='%23040706'/><circle cx='24' cy='24' r='7' fill='%233ee08f'/></svg>" />
+</head>
+<!-- Final, 5 minutes. Same theme and engine as deck29.html (main.js, first10.css, deck29.css, deck29.js);
+     the Phase 3 slides use src/final5.css and src/final5.js. Draft 1, 9 December 2026. -->
+<body data-deck="29">
+  <svg width="0" height="0" style="position:absolute">
+    <symbol id="mark" viewBox="0 0 48 48">
+      <path d="M4 15V4h11M33 4h11v11M44 33v11H33M15 44H4V33" fill="none" stroke="#3ee08f" stroke-width="2.6" />
+      <path d="M9 24c4.6-7.4 9.6-11 15-11s10.4 3.6 15 11c-4.6 7.4-9.6 11-15 11S13.6 31.4 9 24z" fill="none" stroke="#e6efe9" stroke-width="2.2" />
+      <circle cx="24" cy="24" r="5.6" fill="#3ee08f" />
+    </symbol>
+  </svg>
+
+  <canvas id="bg3d"></canvas>
+  <div class="vignette"></div>
+  <div class="scanline"></div>
+  <div class="grain"></div>
+
+  <div class="hud" aria-hidden="true">
+    <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+    <div class="row top">
+      <div class="brand"><svg><use href="#mark" /></svg><b>Chick-Eye</b><span>/ Smart Poultry Guardian</span></div>
+      <div class="rec"><i></i><span>Final · Phase 3</span></div>
+    </div>
+    <div class="row bottom">
+      <div class="section" id="hud-section">Chick-Eye</div>
+      <div class="meta"><span>TSYP14 · IAS Challenge</span><span id="hud-count">01 / 14</span></div>
+    </div>
+  </div>
+
+  <div class="reveal">
+    <div class="slides">
+
+<!-- 01 · Cover (from deck29) ············································ 0:00–0:08 -->
+      <section class="s-cover" data-section="Chick-Eye" data-cam="cover" data-static>
+  <div class="hero" data-in><img src="media/hero_box.png" alt="The Chick-Eye demo box, rendered in Blender" /></div>
+  <div class="scan" id="cover-scan" style="left:1060px;top:462px;right:auto"><div class="br b1"></div><div class="br b2"></div><div class="br b3"></div><div class="br b4"></div>
+    <div class="lbl" data-scramble>Flock · 24 birds · calm</div></div>
+  <div class="left">
+    <div class="eyebrow" data-in data-scramble>TSYP14 · IAS Challenge · Final</div>
+    <div class="word"><span class="mask"><span>Chick<span class="eye">-</span>Eye</span></span></div>
+    <div class="logos"><img src="media/logos/supcom_ieee_sb.png" alt="SUP'COM IEEE Student Branch" /><img src="media/logos/ias_supcom.png" alt="IEEE IAS Sup'Com Student Branch Chapter" /></div>
+  </div>
+  <div class="meta" data-in><span class="chip g"><span class="dot"></span>Vision</span><span class="chip b"><span class="dot"></span>IoT &amp; edge</span><span class="chip a"><span class="dot"></span>Safe control</span><span class="chip"><span class="dot"></span>Farmer app</span></div>
+  <aside class="notes">[0:00–0:08] "Respected jury, we are Team Chick-Eye, from the IEEE IAS SUP'COM Student Branch Chapter, and this is Smart Poultry Guardian."</aside>
+</section>
+
+<!-- 02 · Hook (from deck29, one click) ·································· 0:08–0:23 -->
+      <section class="s-hook" data-section="Prologue — Hook" data-cam="hook" data-k="hook">
+        <div class="img"><img src="media/pen_overhead.jpg" alt="Overhead view of broiler chickens in a pen" /></div>
+        <div class="lock" id="lock"><div class="br b1"></div><div class="br b2"></div><div class="br b3"></div><div class="br b4"></div>
+          <div class="tag" id="lock-tag">TRACK #05 · STILL 00:00</div></div>
+        <div class="lines">
+          <div class="eyebrow mono" data-in data-scramble>Cam 03 · Pen B · 02:47 AM</div>
+          <div class="trio"><p class="line">A chicken can't call a doctor.</p><p class="line">It can't send a notification.</p><p class="line">It can't tell anyone it feels unwell.</p></div>
+          <p class="line big fragment fx" data-fx="hook29">But a camera can <em>notice</em> for it.</p>
+        </div>
+        <div class="sub"><span class="chip g">Smart Poultry Guardian — by Chick-Eye</span></div>
+        <aside class="notes">[0:08–0:23] "Pen B, 2:47 in the morning. Nobody is in the barn. A chicken can't call a doctor, can't send a notification, can't tell anyone it feels unwell." (click) "But a camera can notice for it."</aside>
+      </section>
+
+<!-- 03 · Industrial relevance (from deck29, animated) ···················· 0:23–0:40 -->
+      <section class="s-x s-ind" data-section="Part I — Why it matters" data-cam="div1">
+        <div class="frame">
+          <div class="eyebrow" data-in data-scramble>Part I · Industrial relevance</div>
+          <h2 class="display d-m" data-in>Poultry is a national industry.<br><span class="muted">Its flocks are still</span> <em>watched by hand.</em></h2>
+        </div>
+        <div class="kpis4">
+          <div class="shell" data-in><div class="core"><span class="chip b">Production</span><span class="num big"><span class="count" data-to="132000" data-sep="1">132,000</span> t</span><p>of broiler meat produced in Tunisia in 2020.</p></div></div>
+          <div class="shell" data-in><div class="core"><span class="chip b">Weight</span><span class="num big"><span class="count" data-to="63">63</span> %</span><p>of all Tunisian poultry meat comes from broilers.</p></div></div>
+          <div class="shell" data-in><div class="core"><span class="chip r">Summer 2026</span><span class="num big red">≈ <span class="count" data-to="13">13</span> %</span><p>of national poultry output lost in the heat waves.</p></div></div>
+          <div class="shell" data-in><div class="core"><span class="chip r">Worst case</span><span class="num big red"><span class="count" data-to="100">100</span> %</span><p>mortality in some units in Nabeul and Zaghouan.</p></div></div>
+        </div>
+        <aside class="notes">[0:23–0:40] "Broilers are 63 % of Tunisia's poultry meat. This summer's heat waves cost about 13 % of national output, and some units in Zaghouan and Nabeul lost every bird. Yet the flock is still watched by hand."</aside>
+</section>
+
+<!-- 04 · Problem + research gap, condensed (one click) ························· 0:40–1:15 -->
+      <section data-k="pg" class="s-x s-res s-pg5" data-section="Part I — Problem and gap" data-cam="signals">
+  <div class="frame">
+    <div class="eyebrow" data-in data-scramble>Part I · Problem, research and the gap</div>
+    <h2 class="display d-m" data-in>Unseen<em>.</em> Unheard<em>.</em> <span class="muted">Unconnected.</span></h2>
+  </div>
+  <div class="before">
+    <div class="probs">
+      <div class="p" data-in><span class="num">0</span><span>checks at night</span></div>
+      <div class="p" data-in><span class="num">2–6 h</span><span>before anyone reacts</span></div>
+      <div class="p" data-in><span class="num">5</span><span>behaviour signs nobody reads</span></div>
+      <div class="p" data-in><span class="num">82</span><span>YOLO studies, still on lab rigs</span></div>
+    </div>
+    <div class="gm4" data-in>
+      <div class="h"></div><div class="h">Sees the birds</div><div class="h">Reads T + RH</div><div class="h">Acts on the fans</div><div class="h">Checks they recovered</div>
+      <div class="who"><b>Research papers</b></div><div class="y">✓</div><div class="n">✗</div><div class="n">✗</div><div class="n">✗</div>
+      <div class="who"><b>Climate controllers</b></div><div class="n">✗</div><div class="y">✓</div><div class="y">✓</div><div class="n">✗</div>
+      <div class="who"><b>The farmer</b></div><div class="m">~ by day</div><div class="m">~ one thermometer</div><div class="y">✓ by hand</div><div class="m">~ next round</div>
+    </div>
+  </div>
+  <div class="gapshow fragment fx" data-fx="gap29">
+    <div class="ghead">
+      <span class="warn"><i class="ph-light ph-warning"></i></span>
+      <h3 class="gtitle"><span>The gap</span></h3>
+      <span class="warn"><i class="ph-light ph-warning"></i></span>
+    </div>
+    <p class="gtext">Papers stop at a label <q>“huddling”,</q> <q>“panting”.</q> <b>None turns that label into a climate action, then checks the birds got better.</b></p>
+  </div>
+  <aside class="notes">[0:40–1:15] "Why? Not negligence, blindness. Nobody checks at night, two to six hours pass before anyone reacts, and the birds' own warning signs go unread. Research has 82 YOLO studies, but they stay on lab rigs; controllers read only the air; the farmer checks by hand." (click: the table wipes, the gap appears) "Papers stop at a label. None turns it into a climate action and checks the birds recovered. That is our gap."
+    Sources: narrative review of 82 YOLO studies (2026); farmer interviews (2–4 rounds a day, none at night).</aside>
+</section>
+
+<!-- 05 · Solution loop (from deck29) ····································· 1:15–1:30 -->
+      <section class="s-intro s-loop2" data-section="Part II — Our solution" data-cam="intro" data-k="loop">
+        <div class="title">
+          <h1 class="display d-l" data-in>Smart Poultry <em>Guardian</em></h1>
+          <p class="lede" data-in>Computer vision, climate sensors, safe decisions and a farmer app, in one closed loop.</p>
+        </div>
+        <div class="loop" id="loop">
+          <svg viewBox="0 0 840 840">
+            <circle cx="420" cy="400" r="280" fill="none" stroke="rgba(150,255,200,.12)" stroke-width="1.5" />
+            <circle cx="420" cy="400" r="280" fill="none" stroke="rgba(150,255,200,.10)" stroke-width="1" stroke-dasharray="2 10" transform="rotate(10 420 400)" />
+            <path id="loop-arc" d="M420 120 A280 280 0 1 1 419.9 120" fill="none" stroke="#3ee08f" stroke-width="2.5" stroke-linecap="round" />
+            <circle id="loop-comet" r="7" fill="#3ee08f" />
+          </svg>
+          <div class="center-label sys"><span>System</span><span>in a loop</span></div>
+          <div class="node" style="left:255px;top:78px;text-align:center"><div class="ico" style="margin:0 auto 14px"><i class="ph-light ph-eye"></i></div><h4>Observe</h4></div>
+          <div class="node" style="left:535px;top:358px;text-align:center"><div class="ico" style="margin:0 auto 14px"><i class="ph-light ph-brain"></i></div><h4>Understand</h4></div>
+          <div class="node" style="left:255px;top:638px;text-align:center"><div class="ico" style="margin:0 auto 14px"><i class="ph-light ph-sliders-horizontal"></i></div><h4>Respond</h4></div>
+          <div class="node" style="left:-25px;top:358px;text-align:center"><div class="ico" style="margin:0 auto 14px"><i class="ph-light ph-device-mobile"></i></div><h4>Inform</h4></div>
+        </div>
+        <aside class="notes">[1:15–1:30] "Smart Poultry Guardian closes that loop: it observes the birds, understands them with temperature and humidity, responds on the ventilation, and informs the farmer. Then the camera checks the birds actually recovered."</aside>
+      </section>
+
+<!-- 06 · Architecture diagram, 4 clicks (from deck29) ······················ 1:30–2:10 -->
+      <section class="s-net" data-section="Part II — Architecture" data-cam="net" data-dim data-k="net">
+  <div class="frame">
+    <div class="eyebrow" data-in data-scramble>Part II · Technical approach</div>
+    <h2 class="display d-m"><span class="mask"><span>Many eyes, <em>one decision.</em></span></span></h2>
+  </div>
+  <div class="legend" data-in><span class="chip b"><span class="dot"></span>Camera data</span><span class="chip a"><span class="dot"></span>Sensors</span><span class="chip g"><span class="dot"></span>Control</span><span class="chip r"><span class="dot"></span>Farmer alerts</span></div>
+  <div class="stage" id="net3d"></div>
+  <div class="netcap">
+    <p class="on">Several cameras watch the pen, with overlapping views.</p>
+    <p><b>1</b>Each camera's video goes to YOLO11n, which finds every bird.</p>
+    <p><b>2</b>ByteTrack keeps each bird's ID; the Pi joins the views into one map.</p>
+    <p><b>3</b>The ESP32 reads T and RH, the agent on the Pi decides, the ESP32 runs the fan.</p>
+    <p><b>4</b>A clip goes to the farmer's app; with no answer, the ESP32 sends SMS.</p>
+  </div>
+  <span class="fragment fx" data-fx="net" data-stage="1"></span>
+  <span class="fragment fx" data-fx="net" data-stage="2"></span>
+  <span class="fragment fx" data-fx="net" data-stage="3"></span>
+  <span class="fragment fx" data-fx="net" data-stage="4"></span>
+  <aside class="notes">[1:30–2:10] Four quick clicks, one sentence each.
+    1 "Each camera's video goes to a small YOLO11n detector." 2 "ByteTrack keeps each bird's identity, and the Pi fuses the views into one floor map, so a bird seen twice counts once." 3 "The ESP32 reads temperature and humidity; the agent on the Pi regulates the temperature the birds feel, not the air temperature, and the ESP32 drives the fan inside hard limits." 4 "One odd bird goes to the farmer's app with a red box and a clip; if nobody answers, the ESP32 texts the farmer, with no internet needed."</aside>
+</section>
+
+<!-- 07 · Key technical results ··········································· 2:10–2:35 -->
+      <section data-k="tech" class="s-x s-tech5" data-section="Part II — Key results" data-cam="models">
+  <div class="frame">
+    <div class="eyebrow" data-in data-scramble>Part II · What the technical approach delivers</div>
+    <h2 class="display d-m" data-in>Measured, <em>not promised.</em></h2>
+  </div>
+  <div class="tgrid">
+    <div class="shell" data-in><div class="core"><span class="chip g">Real · held-out barn</span><span class="num green">0.97</span><b>mAP50, bird detection</b><p>YOLO11n, 5.3 MB, on a house it never saw in training.</p></div></div>
+    <div class="shell" data-in><div class="core"><span class="chip g">Real · Raspberry Pi 4</span><span class="num">3.98 <small>fps</small></span><b>Detection + tracking</b><p>About 225 birds per frame, 320 px, no accelerator.</p></div></div>
+    <div class="shell" data-in><div class="core"><span class="chip g">Real · 4 cameras</span><span class="num">0.94</span><b>Fusion precision</b><p>130 birds, one floor map, 7 cm mean position error.</p></div></div>
+    <div class="shell" data-in><div class="core"><span class="chip g">Real · Raspberry Pi 4</span><span class="num">8.9 <small>h</small></span><b>Unattended run</b><p>Boot service, no crash, memory flat, camera back alone after a 34-min outage.</p></div></div>
+    <div class="shell" data-in><div class="core"><span class="chip a">Sim · our control code</span><span class="num">−36 <small>%</small></span><b>Fan energy</b><p>Variable speed on felt temperature vs an on/off thermostat, same comfort.</p></div></div>
+    <div class="shell" data-in><div class="core"><span class="chip b">Code</span><span class="num"><span class="count" data-to="737">737</span></span><b>Automated tests</b><p>Edge 424 · ESP32 firmware 51 · app 176 · cloud bridge 86.</p></div></div>
+  </div>
+  <aside class="notes">[2:10–2:35] "In numbers: 0.97 mAP50 on a barn the detector never saw; about four frames a second with tracking on a plain Raspberry Pi 4; 94 % precision when we fuse four cameras; nearly nine hours unattended without a crash. In simulation, controlling on felt temperature saves about a third of the fan electricity. And 737 automated tests hold it together."
+    Labels: REAL = farm data or hardware; SIM = our control code on a house model not yet calibrated on the farm. Sources: experiments/SCORECARD.md, cv-feasibility/results/pi4_cooled_report.md, multicam fusion summary, README status (8 Dec).</aside>
+</section>
+
+<!-- 08 · Divider: Phase 3 ················································ 2:35–2:38 -->
+      <section class="s-div" data-section="Part III — Phase 3" data-cam="div5">
+  <div class="num-o" data-in>03</div>
+  <div class="inner"><div class="part" data-scramble>Part III · From simulation to hardware</div>
+    <h2><span class="mask"><span>Phase 3</span></span></h2></div>
+  <aside class="notes">[2:35–2:38] "What changed in Phase 3."</aside>
+</section>
+
+<!-- 09 · What we built in Phase 3 ········································ 2:38–3:08 -->
+      <section data-k="built" class="s-x s-built5" data-section="Part III — Built in Phase 3" data-cam="honest">
+  <div class="frame">
+    <div class="eyebrow" data-in data-scramble>Part III · Built and proven on the bench</div>
+    <h2 class="display d-m" data-in>Simulated before. <em>Running now.</em></h2>
+  </div>
+  <div class="bgrid">
+    <div class="bc fragment"><div class="top"><i class="ph-light ph-cpu"></i><span class="chip g">Real</span></div><b>ESP32 safety layer on a real board</b><p>DHT22, LCD and PWM fan. Its C++ matches the Python reference tick by tick (51 tests).</p></div>
+    <div class="bc fragment"><div class="top"><i class="ph-light ph-plugs-connected"></i><span class="chip g">Real</span></div><b>Pi ↔ ESP32 link</b><p>UART, 0 bad frames, 12 / 12 commands acknowledged, <span class="hl">9 ms</span> round trip.</p></div>
+    <div class="bc fragment"><div class="top"><i class="ph-light ph-chat-text"></i><span class="chip g">Real</span></div><b>SMS with no internet</b><p>The ESP32 texts the farmer through a phone gateway: <span class="hl">bird down</span> and <span class="hl">internet cut</span>.</p></div>
+    <div class="bc fragment"><div class="top"><i class="ph-light ph-bird"></i><span class="chip g">Real · printed chicks</span></div><b>A fallen chick, in seconds</b><p>Pose classifier on 1,516 Pi crops: 100 % on held-out layouts, 14 / 14 chicks tracked at ~8 fps.</p></div>
+    <div class="bc fragment"><div class="top"><i class="ph-light ph-bell-ringing"></i><span class="chip g">Real</span></div><b>Faster alerts</b><p>Pushed on the next frame, before the upload. Red box stays until the farmer acknowledges.</p></div>
+    <div class="bc fragment"><div class="top"><i class="ph-light ph-person-simple-walk"></i><span class="chip b">Model</span></div><b>10 behaviours per bird</b><p>Eat, drink, rest, preen, pant… MobileNetV3, 5.9 MB, distilled for the Pi.</p></div>
+  </div>
+  <aside class="notes">[2:38–3:08] One click per card, keep the rhythm.
+    "In Phase 3 we moved from simulation to hardware. The ESP32 safety layer runs on a real board with its sensor, screen and fan, and its C++ matches our Python reference tick by tick. The Pi talks to it over a serial link in 9 milliseconds. With no internet at all, the ESP32 texts the farmer: we proved it for a fallen bird and for an internet cut. On the demo box, a chick that falls is flagged in seconds and stays red until the farmer acknowledges it. And a 10-behaviour model per bird now runs on the Pi."
+    Honest: the flipped-chick classifier is trained on 3D-printed figures, not live birds. Behaviour model macro AP 0.514 on unseen videos, 0.24 on an unseen camera setup; panting keeps its own model.</aside>
+</section>
+
+<!-- 10 · When the Pi crashes (4 clicks) ··································· 3:08–3:43 -->
+      <section data-k="crash" class="s-x s-crash5" data-section="Part III — When the Pi crashes" data-cam="lim" data-dim>
+  <div class="frame">
+    <div class="eyebrow red" data-in data-scramble>Part III · Resilience</div>
+    <h2 class="display d-m" data-in>The Pi crashes. <em>The birds never notice.</em></h2>
+  </div>
+  <svg class="wires" viewBox="0 0 1920 1080" aria-hidden="true">
+    <path id="w-pi-esp" class="w pi" d="M470 610 C 640 610, 700 790, 830 790" />
+    <path id="w-pi-srv" class="w pi" d="M470 590 C 640 590, 700 450, 830 450" />
+    <path id="w-srv-ph" class="w srv" d="M1090 450 C 1260 450, 1320 600, 1440 600" />
+    <path id="w-esp-srv" class="w take" d="M960 735 L 960 505" />
+    <path id="w-esp-ph" class="w sms" d="M1090 790 C 1260 790, 1320 640, 1440 640" />
+  </svg>
+  <div class="nd n-pi"><div class="ic"><i class="ph-light ph-cpu"></i><i class="ph-bold ph-x xx"></i></div><b>Raspberry Pi</b><span>Vision + agent, on the farm</span></div>
+  <div class="nd n-srv"><div class="ic"><i class="ph-light ph-desktop-tower"></i></div><b>Backup server</b><span>A cheap PC, same agent</span></div>
+  <div class="nd n-esp"><div class="ic"><i class="ph-light ph-fan"></i></div><b>ESP32</b><span>Safety layer, drives the fan</span></div>
+  <div class="nd n-ph"><div class="ic"><i class="ph-light ph-device-mobile"></i></div><b>Farmer</b><span>App + SMS</span></div>
+  <div class="steps">
+    <div class="st" data-s="0"><span class="k">Normal</span>The Pi decides; the ESP32 runs the fan; the server relays alerts to the app.</div>
+    <div class="st" data-s="1"><span class="k red">01 · Pi down</span>The Pi's brain stops: its camera and ESP32 link notice in 0.3 s. <span class="chip g">Real · Pi bench</span></div>
+    <div class="st" data-s="2"><span class="k green">02 · Local floor</span>If no server answers, the ESP32 keeps minimum ventilation and its own thermostat. <span class="chip a">Sim · 20 / 20 runs · ≤ 129 s</span></div>
+    <div class="st" data-s="3"><span class="k blue">03 · Remote takeover</span>Camera and ESP32 switch to the backup server: same agent, same alerts, live video in the app. <span class="chip g">Real · push in 8 s</span></div>
+    <div class="st" data-s="4"><span class="k amber">04 · Farmer told</span>A push "backup in charge", and an SMS from the ESP32 when there is no internet. <span class="chip g">SMS proven on the bench</span></div>
+  </div>
+  <span class="fragment fx" data-fx="crash"></span>
+  <span class="fragment fx" data-fx="crash"></span>
+  <span class="fragment fx" data-fx="crash"></span>
+  <span class="fragment fx" data-fx="crash"></span>
+  <aside class="notes">[3:08–3:43] Four clicks.
+    (start) "Normally the Pi decides, the ESP32 runs the fan, and the server relays alerts to the app."
+    1 "Now the Pi's brain crashes. The camera and the link to the ESP32 notice in a third of a second."
+    2 "If nothing answers at all, the birds still stay safe: the ESP32 never lets the fan drop below minimum ventilation and falls back to its own thermostat. In 20 out of 20 simulated crashes, it was in charge within 129 seconds."
+    3 "New in Phase 3, and tested on our bench: a cheap backup server takes over. The camera and the ESP32 switch to it, it runs the same agent and the same alerts, and the app plays the live video from it. When the Pi comes back, everything returns to it by itself."
+    4 "And the farmer knows: a push 'backup in charge' about 8 seconds after the crash, and an SMS from the ESP32 itself if there is no internet."
+    Measured 2026-12-10 on the Pi + PC bench (tools/backup_server.py, brain-down): switch 0.3 s, takeover push +8.4 s, back to the Pi ~10 s after brain-up. The ESP32 local floor (step 2) is still SIM.</aside>
+</section>
+
+<!-- 10b · Time to danger: the house twin (one click) ······················ 3:43–4:03 -->
+      <section data-k="twin" class="s-x s-twin5" data-section="Part III — Time to danger" data-cam="models">
+  <div class="frame">
+    <div class="eyebrow" data-in data-scramble>Part III · Digital twin of the house</div>
+    <h2 class="display d-m" data-in>Before it fails: <em>how many minutes left?</em></h2>
+  </div>
+  <div class="tw">
+    <div class="ask" data-in>
+      <div class="q"><i class="ph-light ph-clock-countdown"></i><span>Every minute, the twin replays the house from the live reading</span></div>
+      <div class="read">21 °C · 66 % RH · fan 40 % · birds 26 days · 19 °C outside (forecast)</div>
+      <div class="row"><span>If the fan fails</span><b class="soon">heat in 13 min</b></div>
+      <div class="row"><span>If the power is cut</span><b class="soon">heat in 13 min</b></div>
+      <div class="row"><span>If the heater fails</span><b class="safe">safe for 2 h</b></div>
+      <div class="row"><span>If nothing changes</span><b class="safe">safe for 2 h</b></div>
+      <div class="alarm"><i class="ph-light ph-bell-ringing"></i>A real fan alarm then says: <em>"heat stress in about 13 min if not fixed."</em></div>
+    </div>
+    <div class="proof fragment">
+      <span class="chip a">Sim · 900 failures · house ±30 % wrong</span>
+      <div class="st"><span class="num green">85–89 <small>%</small></span><p>of the failures that would harm the birds are seen coming</p></div>
+      <div class="st"><span class="num">±2 <small>min</small></span><p>median timing error, on countdowns of about 12 min</p></div>
+      <div class="st"><span class="num">100 <small>%</small></span><p>heat vs cold called right</p></div>
+    </div>
+  </div>
+  <aside class="notes">[3:43–4:03] One click for the proof.
+    "The Pi doesn't only survive failures, it sees them coming. Every minute, a digital twin of the house replays the next two hours from the live reading: what if the fan failed now, the heater, the power? Here, a fan failure would put the birds in heat stress in 13 minutes. So when a real fan alarm comes, it says how long the farmer has."
+    (click) "We tested it on 900 simulated failures, with a twin that gets the house wrong by up to 30 percent and an outside air that drifts from the forecast. It still saw 85 to 89 percent of the dangerous failures coming, with a median error of about 2 minutes."
+    Honest: SIM vs SIM (experiments E7, results/e7_time_to_danger). The pen's house model is not fitted to a real house yet; the pilot gives the data. Short countdowns are the pilot pen (0.24 m3, a few birds); a 10,000-bird house is slower. The screen rows are a real output of the edge code for that reading.
+    Timing: this slide adds ~20 s; if short on time, skip the click.</aside>
+</section>
+
+<!-- 11 · Proposed enhancements ··········································· 3:43–4:08 -->
+      <section data-k="next5" class="s-x s-next5" data-section="Part III — What comes next" data-cam="road">
+  <div class="frame">
+    <div class="eyebrow" data-in data-scramble>Part III · Proposed enhancements</div>
+    <h2 class="display d-m" data-in>Next: <em>more signals, same loop.</em></h2>
+  </div>
+  <div class="ngrid">
+    <div class="c fragment"><i class="ph-light ph-thermometer-hot"></i><div><b>Felt temperature, live</b><p>Warm or breathe on the sensor: humid air drives the fan harder than dry air.</p></div><span class="chip g">Days</span></div>
+    <div class="c fragment"><i class="ph-light ph-drop"></i><div><b>Water-flow meter</b><p>Birds drink less a day or two before illness shows. One cheap sensor on the ESP32.</p></div><span class="chip g">Low cost</span></div>
+    <div class="c fragment"><i class="ph-light ph-scales"></i><div><b>Weight from the camera</b><p>Bird size from the boxes we already detect: the farmer knows when to sell.</p></div><span class="chip b">Reuses vision</span></div>
+    <div class="c fragment"><i class="ph-light ph-wind"></i><div><b>Ammonia and CO2</b><p>Minimum ventilation set by air quality, not only by temperature.</p></div><span class="chip b">New sensors</span></div>
+    <div class="c fragment"><i class="ph-light ph-moon-stars"></i><div><b>Night and speed</b><p>Infrared cameras; a Hailo accelerator to track every bird in real time.</p></div><span class="chip a">Hardware</span></div>
+    <div class="c fragment"><i class="ph-light ph-barn"></i><div><b>Zaghouan pilot</b><p>Real birds, a calibrated house model, every simulated number measured again.</p></div><span class="chip a">2027</span></div>
+  </div>
+  <aside class="notes">[3:43–4:08] Click through quickly, one line each.
+    "Next, more signals into the same loop: felt temperature demonstrated live; a water meter, because birds drink less before they look sick; weight from the camera, so the farmer knows when to sell; ammonia and CO2 for minimum ventilation; infrared and an accelerator for nights and full-rate tracking; and the pilot in Zaghouan, where every simulated number gets measured again."</aside>
+</section>
+
+<!-- 12 · Business: cost and payback (from deck29, chart) ·························· 4:08–4:33 -->
+      <section class="s-cost" data-section="Part IV — Business" data-cam="cost">
+        <div class="frame">
+          <div class="eyebrow" data-in data-scramble>Part IV · Business</div>
+          <h2 class="display d-m" data-in>A kit, then a subscription.<br><em>Pays back in about six months.</em></h2>
+        </div>
+        <div class="grid">
+          <div class="donut" data-in><canvas id="cost-chart" width="520" height="520"></canvas>
+            <div class="c"><div><span class="small-mono">Prototype</span><span class="num">≈ <span class="count" data-to="810">810</span></span><span class="small-mono">TND · estimate</span></div></div></div>
+          <div>
+            <div class="legend" id="cost-legend" data-in></div>
+            <div class="payback">
+              <div class="shell fragment"><div class="core"><span class="small-mono">Kit for a 10,000-bird house</span><span class="num">≈ 2.3k <small style="font-size:24px">TND</small></span></div></div>
+              <div class="shell fragment"><div class="core"><span class="small-mono">Losses avoided / yr</span><span class="num green">≈ 4.4k <small style="font-size:24px">TND</small></span></div></div>
+              <div class="shell fragment"><div class="core"><span class="small-mono">Payback, if deaths fall 16.5 %</span><span class="num">≈ 6 <small style="font-size:24px">months</small></span></div></div>
+              <div class="shell fragment"><div class="core"><span class="small-mono">Then, per house</span><span class="num green">Monthly <small style="font-size:24px">subscription</small></span></div></div>
+            </div>
+          </div>
+        </div>
+        <aside class="notes">[4:08–4:33] "The prototype costs about 810 dinars in parts; a kit for a 10,000-bird house about 2,300. If deaths fall by 16.5 %, as in the published study, that is about 4,400 dinars a year, so it pays back in about six months. We sell or lease the kit, then a monthly subscription per house for the app, alerts and reports. Our first customers are the 1,000-to-5,000-bird farms."
+          Say it: 16.5 % is a literature transfer (Daniel et al. 2024), not our measurement. Prices are retail estimates. docs/economics.md.</aside>
+      </section>
+
+<!-- 13 · Impact ·································································· 4:33–4:55 -->
+      <section data-k="impact" class="s-x s-impact5" data-section="Part IV — Impact" data-cam="close">
+  <div class="frame">
+    <div class="eyebrow" data-in data-scramble>Part IV · Impact</div>
+    <h2 class="display d-m" data-in>Fewer losses. <em>Less energy.</em></h2>
+  </div>
+  <div class="igrid">
+    <div class="shell" data-in><div class="core"><span class="chip r">Animal welfare</span><span class="num">24 / 7</span><p>Eyes on the flock, nights included. An alert reaches the farmer even with no internet.</p></div></div>
+    <div class="shell" data-in><div class="core"><span class="chip g">Food security · est.</span><span class="num">≈ <span class="count" data-to="825">825</span> <small>kg</small></span><p>of live weight not lost per 10,000-bird house per year.</p></div></div>
+    <div class="shell" data-in><div class="core"><span class="chip a">Energy · sim</span><span class="num">3.0–4.1k <small>TND</small></span><p>of fan electricity saved per house per year.</p></div></div>
+    <div class="shell" data-in><div class="core"><span class="chip a">Climate · sim</span><span class="num">4.1 <small>t CO₂</small></span><p>avoided per house per year.</p></div></div>
+  </div>
+  <div class="vision" data-in>
+    <span class="chip g"><span class="dot"></span>Scale</span>
+    <p><b>78 %</b> of Tunisian farms: under 10,000 birds, not automated yet.</p>
+    <div class="sdg"><span>SDG 2</span><span>SDG 7</span><span>SDG 9</span><span>SDG 13</span></div>
+  </div>
+  <aside class="notes">[4:33–4:55] "The impact: eyes on the flock day and night; about 825 kilograms of meat not lost per house per year; and in simulation, three to four thousand dinars and four tonnes of CO2 saved per house per year on fans. And 78 % of Tunisian farms are the small and medium ones nobody automates yet."
+    Labels: 825 kg = literature transfer (16.5 % fewer deaths, ERRATA item 4: live weight not lost). Energy and CO2 = E2 simulation, two tariffs, 0.467 kg CO2/kWh (docs/economics.md).
+    SDGs: 2 zero hunger, 7 clean energy, 9 industry and innovation, 13 climate action.</aside>
+</section>
+
+<!-- 14 · Thank you + Q&A loop (from deck29) ······································ 4:55–5:00 -->
+      <section data-k="thanks" class="s-x s-thanks" data-section="Chick-Eye — Thank you" data-cam="close" data-dim>
+  <div class="msg">
+    <h2 class="display">Thank<br>you<span class="green">.</span></h2>
+    <div class="sign"><svg><use href="#mark" /></svg><div><div class="small-mono" style="color:var(--ink)">Chick-Eye · Smart Poultry Guardian</div><div class="small-mono green" style="margin-top:8px">Questions welcome</div></div></div>
+  </div>
+  <div class="player vf"><video src="media/qna_loop.mp4" data-autoplay autoplay muted loop playsinline preload="auto"></video></div>
+  <aside class="notes">[4:55–5:00] "A chicken can't call for help. Now, its farmer gets the call. Thank you." Leave this slide up during questions: the barn video loops by itself.</aside>
+</section>
+
+<!-- ======================================================================
+     APPENDIX · Q&A backup (after the 5:00 talk). Not presented unless asked.
+     The HUD counts these as A1…A6, so the main talk still reads "xx / 14".
+     ====================================================================== -->
+
+<!-- A1 · Divider ·························································· -->
+      <section class="s-div" data-appendix data-section="Appendix — Closing the gaps" data-cam="div6">
+  <div class="num-o" data-in>A</div>
+  <div class="inner"><div class="part" data-scramble>Appendix · For questions</div>
+    <h2><span class="mask"><span>Closing the gaps</span></span></h2>
+    <div class="toc" data-in><span><b>A2</b>Limits → fixes</span><span><b>A3</b>Learning loop</span><span><b>A4</b>Pilot protocol</span><span><b>A5</b>Barn-ready</span><span><b>A6</b>To market</span></div></div>
+  <aside class="notes">Backup only. Jump here with the slide number (A1 = slide 15) when a juror asks "what about…?"</aside>
+</section>
+
+<!-- A2 · Every limit has a plan (1 click: all fixes sweep in) ··························· -->
+      <section data-k="gaps" class="s-x s-gaps" data-appendix data-section="Appendix — Limits and fixes" data-cam="lim" data-dim>
+  <div class="frame">
+    <div class="eyebrow red" data-in data-scramble>Appendix · Honest limits</div>
+    <h2 class="display d-m" data-in>Every limit <em>has a plan.</em></h2>
+  </div>
+  <div class="gx" data-in>
+    <div class="gh"><span></span><span>Today</span><span></span><span>How we close it</span><span>Proof we will show</span></div>
+    <div class="gr" style="--i:0"><span class="ix">01</span><p class="lim"><b>Printed chicks, not live birds.</b> Vision on a real flock not yet run.</p><i class="ph-light ph-arrow-right ar"></i><p class="fix">Fine-tune on Zaghouan footage. “Down” needs pose <b>and</b> no motion for minutes: 64 % of healthy broilers sit still 30 s.</p><span class="pf">Target ≥ 90 % of alerts confirmed by the farmer</span></div>
+    <div class="gr" style="--i:1"><span class="ix">02</span><p class="lim"><b>−36 % fan energy is simulated.</b> House model not calibrated.</p><i class="ph-light ph-arrow-right ar"></i><p class="fix">Two weeks of T, RH, fan and kWh logs fit the model; then A vs C by half-day, order reversed daily.</p><span class="pf">A kWh meter, not the simulator</span></div>
+    <div class="gr" style="--i:2"><span class="ix">03</span><p class="lim"><b>−16.5 % deaths comes from literature.</b></p><i class="ph-light ph-arrow-right ar"></i><p class="fix">Two houses, one full cycle (≈ 6 weeks): one with Chick-Eye, one without.</p><span class="pf">Our own mortality difference</span></div>
+    <div class="gr" style="--i:3"><span class="ix">04</span><p class="lim"><b>Behaviour model drops on a new camera</b> (AP 0.51 → 0.24).</p><i class="ph-light ph-arrow-right ar"></i><p class="fix">Each confirm / reject in the app becomes a label; a short fine-tune per camera (A3).</p><span class="pf">Target AP ≥ 0.45 on the new camera</span></div>
+    <div class="gr" style="--i:4"><span class="ix">05</span><p class="lim"><b>Backup takeover tested on the bench only;</b> longest run 8.9 h.</p><i class="ph-light ph-arrow-right ar"></i><p class="fix">Backup server on the farm network; 14-day soak with a watchdog and repeated takeovers.</p><span class="pf">20 / 20 bench crashes, takeover ≤ 2 min</span></div>
+    <div class="gr" style="--i:5"><span class="ix">06</span><p class="lim"><b>≈ 4 fps, no night vision.</b></p><i class="ph-light ph-arrow-right ar"></i><p class="fix">AI accelerator, hardware video decode (26 % of the time today), infrared camera.</p><span class="pf">Target 12.5 fps at 720p, day and night</span></div>
+  </div>
+  <span class="fragment fx" data-fx="state" data-cls="closed"></span>
+  <aside class="notes">Show the limits first, then one click: every fix and its proof sweeps in.
+    "We label every number REAL, SIM or literature, so here is what is not proven yet, and exactly how the pilot proves it."
+    Sources: README "Scope and limits"; behaviour_v1_report (0.514 unseen videos, 0.24 unseen setup); experiments/SCORECARD (64 % of healthy broilers still 30 s; takeover ≈ 2 min); pi stage timing (decode 26 %). Targets (90 %, 0.45, 12.5 fps) are our targets, say so.</aside>
+</section>
+
+<!-- A3 · Farmer-in-the-loop learning ················································· -->
+      <section data-k="learn" class="s-x s-learn" data-appendix data-section="Appendix — Learning loop" data-cam="flow">
+  <div class="frame">
+    <div class="eyebrow" data-in data-scramble>Appendix · Vision that adapts to each barn</div>
+    <h2 class="display d-m" data-in>Every tap <em>is a label.</em></h2>
+  </div>
+  <div class="pts">
+    <div class="pt" data-in><i class="ph-light ph-hand-tap"></i><div><b>The farmer already answers</b><p>Confirm or reject the red box in the app: one tap, a labelled crop from <em>this</em> camera.</p><span class="chip g">Real · in the app</span></div></div>
+    <div class="pt" data-in><i class="ph-light ph-graduation-cap"></i><div><b>Learn per house, at night</b><p>A short fine-tune on that house’s crops closes the new-camera drop (0.51 → 0.24).</p><span class="chip b">Plan</span></div></div>
+    <div class="pt" data-in><i class="ph-light ph-flask"></i><div><b>Never ship blind</b><p>The new model runs in shadow next to the old one; it goes live only if it wins on that house’s labels.</p><span class="chip a">Shadow mode exists · gate is new</span></div></div>
+  </div>
+  <div class="orbit" data-in>
+    <div class="ring"></div><div class="ring dash"></div>
+    <div class="spin"><i class="comet"></i></div>
+    <div class="hub"><svg><use href="#mark" /></svg><span>One model<br>per barn</span></div>
+    <div class="on" style="--a:0;--d:0s"><i class="ph-light ph-bell-ringing"></i><b>Alert</b></div>
+    <div class="on" style="--a:1;--d:1.5s"><i class="ph-light ph-device-mobile"></i><b>Farmer taps</b></div>
+    <div class="on" style="--a:2;--d:3s"><i class="ph-light ph-database"></i><b>Label</b></div>
+    <div class="on" style="--a:3;--d:4.5s"><i class="ph-light ph-cpu"></i><b>Fine-tune</b></div>
+    <div class="on" style="--a:4;--d:6s"><i class="ph-light ph-flask"></i><b>Shadow test</b></div>
+    <div class="on" style="--a:5;--d:7.5s"><i class="ph-light ph-rocket-launch"></i><b>Deploy if better</b></div>
+  </div>
+  <aside class="notes">"Our weakest number is the behaviour model on a camera it has never seen. The fix is already half built: the farmer confirms or rejects every alert in the app. Each tap is a label from that exact camera. We fine-tune at night, test the new model in shadow next to the old one, and only deploy it if it wins on that house's own labels. The system gets better on every farm it is installed on."</aside>
+</section>
+
+<!-- A4 · Pilot protocol (1 click: SIM → FARM) ··········································· -->
+      <section data-k="pilot" class="s-x s-pilot" data-appendix data-section="Appendix — Pilot protocol" data-cam="road">
+  <div class="frame">
+    <div class="eyebrow" data-in data-scramble>Appendix · Zaghouan pilot, 2027</div>
+    <h2 class="display d-m" data-in>Simulated today. <em>Measured next.</em></h2>
+  </div>
+  <div class="tl" data-in>
+    <div class="track"><i></i></div>
+    <div class="ph" style="--p:0"><span class="dt">Day 0</span><b>Install</b><p>Kit, reference thermometer, kWh meter.</p></div>
+    <div class="ph" style="--p:1"><span class="dt">Weeks 1–2</span><b>Shadow</b><p>Watches, never acts. Farmer labels alerts; house model fitted.</p></div>
+    <div class="ph" style="--p:2"><span class="dt">Weeks 3–8</span><b>A vs C</b><p>Chick-Eye vs farmer thermostat by half-day, order reversed daily.</p></div>
+    <div class="ph" style="--p:3"><span class="dt">Cycle end</span><b>Report</b><p>kWh, deaths, alert precision, false alarms per day.</p></div>
+  </div>
+  <div class="kp">
+    <div class="k" data-in><span class="w">Fan energy</span><div class="fr"><span class="chip a">Sim</span><span class="v">−36 %</span></div><div class="to"><span class="chip g">Farm</span><span>kWh meter, A vs C</span></div></div>
+    <div class="k" data-in><span class="w">Deaths</span><div class="fr"><span class="chip a">Literature</span><span class="v">−16.5 %</span></div><div class="to"><span class="chip g">Farm</span><span>Two houses, one cycle</span></div></div>
+    <div class="k" data-in><span class="w">Odd-bird alerts</span><div class="fr"><span class="chip a">Printed chicks</span><span class="v">14 / 14</span></div><div class="to"><span class="chip g">Farm</span><span>Precision on farmer taps</span></div></div>
+    <div class="k" data-in><span class="w">Pi crash takeover</span><div class="fr"><span class="chip a">Sim</span><span class="v">≤ 129 s</span></div><div class="to"><span class="chip g">Farm</span><span>Pull the plug, time it</span></div></div>
+  </div>
+  <span class="fragment fx" data-fx="state" data-cls="real"></span>
+  <aside class="notes">"The pilot is designed to replace every SIM and literature label on our slides with a farm measurement. Two weeks of shadow mode, where the system watches but never acts, gives labels and calibrates the house model. Then six weeks of A versus C by half-day, order reversed each day, with a kWh meter." (click) "At the end of one cycle, these four numbers are ours, measured on the farm."
+    A vs C by half-day is the comparison already fixed in ROADMAP.md.</aside>
+</section>
+
+<!-- A5 · Barn-ready hardening (one click per card) ···································· -->
+      <section data-k="hard" class="s-x s-built5 s-hard5" data-appendix data-section="Appendix — Barn-ready" data-cam="layers">
+  <div class="frame">
+    <div class="eyebrow" data-in data-scramble>Appendix · Robustness</div>
+    <h2 class="display d-m" data-in>Built for a barn, <em>not a lab.</em></h2>
+  </div>
+  <div class="bgrid">
+    <div class="bc fragment"><div class="top"><i class="ph-light ph-cloud-check"></i><span class="chip b">Next</span></div><b>Remote takeover, built</b><p>When the Pi is silent, the agent runs on the cloud bridge; the ESP32 sends it <span class="hl">T + RH</span> by MQTT.</p></div>
+    <div class="bc fragment"><div class="top"><i class="ph-light ph-broom"></i><span class="chip b">Next</span></div><b>Dirty-lens alarm</b><p>Dust and ammonia film blur the lens. A sharpness drop sends <span class="hl">“clean the camera”</span>, not a false huddle.</p></div>
+    <div class="bc fragment"><div class="top"><i class="ph-light ph-battery-charging"></i><span class="chip g">In firmware</span></div><b>Power cut, still watching</b><p>ESP32 on its 3S pack with <span class="hl">battery low</span> and <span class="hl">power loss</span> alerts; a small UPS for the Pi.</p></div>
+    <div class="bc fragment"><div class="top"><i class="ph-light ph-shield-check"></i><span class="chip b">Next</span></div><b>Signed updates, rollback</b><p>Over-the-air for Pi and ESP32; a failed update boots the last good image. No trip to the farm.</p></div>
+    <div class="bc fragment"><div class="top"><i class="ph-light ph-lock-key"></i><span class="chip g">Real</span></div><b>The farm’s data stays the farm’s</b><p>Live video stays on the farm network; only alert clips leave it, for <span class="hl">members only</span>.</p></div>
+    <div class="bc fragment"><div class="top"><i class="ph-light ph-timer"></i><span class="chip a">Target</span></div><b>14 days unattended</b><p>Watchdog restarts and a daily health report in the app: the 8.9 h bench run becomes <span class="hl">two weeks</span> on the farm.</p></div>
+  </div>
+  <aside class="notes">One click per card. "A barn is dusty, has ammonia, loses power and has no technician. So: the remote takeover gets built, a dirty lens raises its own alarm instead of a false huddle, the ESP32 already reports battery and power loss, updates are signed with rollback, live video never leaves the farm, and the target is fourteen days with nobody touching it."
+    Real today: battery_low / battery_critical / power_loss in firmware; members-only images (docs/camera.md).</aside>
+</section>
+
+<!-- A6 · From prototype to product (non-technical) ·································· -->
+      <section data-k="gtm" class="s-x s-gtm" data-appendix data-section="Appendix — To market" data-cam="bmc">
+  <div class="frame">
+    <div class="eyebrow" data-in data-scramble>Appendix · Adoption and business</div>
+    <h2 class="display d-m" data-in>From prototype <em>to product.</em></h2>
+  </div>
+  <div class="cols">
+    <div class="shell fragment"><div class="core"><div class="hd"><i class="ph-light ph-piggy-bank"></i><b>Who pays</b></div>
+      <ul><li>Kit lease, then a <b>monthly subscription</b> per house.</li><li><b>Pay per cycle</b> for 1,000–5,000-bird farms: no big upfront cost.</li><li>Co-funding from <b>feed integrators</b> and <b>insurers</b>: they lose too when birds die.</li></ul></div></div>
+    <div class="shell fragment"><div class="core"><div class="hd"><i class="ph-light ph-users-three"></i><b>How farmers adopt</b></div>
+      <ul><li><b>SMS works on any phone</b>, no smartphone or internet needed.</li><li>App and manual in <b>Arabic and English</b>.</li><li>Install and training in <b>one visit</b>; a vet partner reviews odd-bird alerts.</li></ul></div></div>
+    <div class="shell fragment"><div class="core"><div class="hd"><i class="ph-light ph-rocket-launch"></i><b>How we scale</b></div>
+      <ul><li><b>Local assembly</b> of the kit keeps the price down.</li><li>A <b>multi-house dashboard</b> for integrators with many farms.</li><li>Next: <b>Maghreb</b> farms facing the same heat waves.</li></ul></div></div>
+  </div>
+  <div class="ms" data-in>
+    <span class="chip a">Proposed · 2027</span>
+    <div class="line"><i></i></div>
+    <div class="m" style="--m:0"><b>Q1</b><span>Zaghouan pilot</span></div>
+    <div class="m" style="--m:1"><b>Q2</b><span>Farm numbers · kit v2</span></div>
+    <div class="m" style="--m:2"><b>Q3</b><span>Paid pilots, 5 farms</span></div>
+    <div class="m" style="--m:3"><b>Q4</b><span>Subscription launch</span></div>
+  </div>
+  <aside class="notes">One click per column. "Who pays: a lease, then a subscription, or pay per cycle for small farms; integrators and insurers lose money when birds die, so they can co-fund. Adoption: SMS on any phone, Arabic, one install visit, and a vet partner. Scale: local assembly, a dashboard for integrators, then the Maghreb."
+    Lease + subscription and the 1,000–5,000-bird target are from the business slide; pay-per-cycle, co-funding, vet partner and the 2027 milestones are proposals, say so.</aside>
+</section>
+
+    </div>
+  </div>
+
+  <script type="module">
+    import "/src/main.js";
+    import "/src/first10.css";
+    import "/src/deck29.css";
+    import "/src/deck29.js";
+    import "/src/final5.css";
+    import "/src/final5.js";
+  </script>
+</body>
+</html>

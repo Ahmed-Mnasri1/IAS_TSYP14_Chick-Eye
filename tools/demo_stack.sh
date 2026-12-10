@@ -87,5 +87,11 @@ case "$1" in
       pid=$(running "$pat")
       printf '%-7s %-12s %s\n' "$name" "${pid:+pid $pid}" "$(tail -n 1 "$LOGS/$name.log" 2>/dev/null | cut -c1-110)"
     done ;;
-  *) echo "usage: $0 up|down|status|brain-down|brain-up"; exit 2 ;;
+  check)
+    # pre-flight before the jury: every piece up, fresh and talking (about 10 s)
+    EXPECTED=$EXPECTED BACKUP_HOST=$BACKUP_HOST BACKUP_PORT=$BACKUP_PORT       $SPG/venv/bin/python $SPG/tools/preflight.py --secrets $SPG/secrets.env ;;
+  reset)
+    # between rehearsals: a fresh start (no flagged bird, no huddle memory, fan back to normal), then check
+    bash "$0" down; sleep 2; bash "$0" up; echo "waiting 30 s for the camera to settle..."; sleep 30; bash "$0" check ;;
+  *) echo "usage: $0 up|down|status|brain-down|brain-up|check|reset"; exit 2 ;;
 esac

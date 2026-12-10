@@ -1,6 +1,6 @@
 # 🍓 Raspberry Pi 4B Subsystem Validation & Benchmarking Strategy
 
-> **Note (2026-11-28).** This was a test plan. Measured Pi 4 figures and how they relate (1.12 fps at 640 px with tracking; 0.2 fps is the chosen sampling rate on a fanless board) are in [`ERRATA.md`](../ERRATA.md#pi-4-speed-one-set-of-numbers). The scoring table that was here used an invented rubric and was removed; the official rubric is in [`docs/challenge/ias_challenge_tsyp14.md`](challenge/ias_challenge_tsyp14.md).
+> **Note (2026-11-28).** This was a test plan. Measured Pi 4 figures and how they relate (1.12 fps at 640 px with tracking; 0.2 fps is the chosen sampling rate on a fanless board) are in [`ERRATA.md`](../ERRATA.md#pi-4-speed-one-set-of-numbers). The scoring table that was here used an invented rubric and was removed; the official rubric is in `docs/challenge/ias_challenge_tsyp14.md`.
 
 > 📅 **Target:** IEEE TSYP14 Industry Applications Society (IAS) Challenge  
 > 🏷️ **Focus Area:** Edge AI Hardware Validation, Resource Profiling & Subsystem Isolation  
@@ -85,7 +85,7 @@ Running AI models on a developer laptop (x86_64 Core i7/i9) hides real-world emb
 
 ## 🏗️ Architectural Decoupling: The Contract-First Principle
 
-Under the project division of responsibilities ([`TASKS.md`](../TASKS.md)):
+Under the project division of responsibilities (the team task list):
 * **Ahmed owns:** Edge vision model, Behavioral Digital Twin, and the live vision publisher.
 * **Ala owns:** Edge decision agent, ESP32 firmware, and Flutter mobile app.
 * **The Boundary:** [`shared/schemas/vision.schema.json`](../shared/schemas/vision.schema.json).

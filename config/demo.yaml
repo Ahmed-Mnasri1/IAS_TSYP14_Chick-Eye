@@ -23,17 +23,22 @@ agent:
     comfort_nn_frac: 0.12       # 14 figures on the mat, angled Pi camera (2026-12-03): spread 0.33, huddled 0.66
     count_tolerance: 2           # touching figures can merge into one box: 12 of 14 still counts
     expected_birds: 14          # 14 printed figures in the box; farm.yaml keeps 5 for the simulator
+    pen_roi_frac: [0.03, 0.1, 0.97, 0.97]   # = the camera's --roi in tools/demo_stack.sh (the mat's outline)
+    wall_margin_frac: 0.08      # a figure centred this close to the mat's edge is "at the wall". TO CALIBRATE live
   l3:
     mode: active
     sustain_s: 10               # was 120
     huddling_sustain_s: 4       # was 300; 10 until 2026-12-04 (jury time is short: spread 0.35 vs huddled 0.66, no flicker)
     huddling_on: 0.48         # midway: spread ~0.33, touching figures ~0.60 (a 0.55 line flickered, 2026-12-03)
+    dispersion_on: 0.7          # 70 % of the figures against the mat's edges = "escaping heat". TO CALIBRATE live
+    dispersion_sustain_s: 4     # like the huddle: the jury sees it within seconds
     observation_off_s: 30
     demo:
       enabled: true
       require_temperature: false
       huddle_stages: 5          # all the way to stage 0 = minimum ventilation
       base_stage_floor: 3       # 60 % while the flock looks normal
+      spread_stages: 5          # figures pushed against the walls: the fan goes to full (cooling direction)
       huddle_alert: true        # one push with photo + clip each time the flock starts huddling
 
 safety:

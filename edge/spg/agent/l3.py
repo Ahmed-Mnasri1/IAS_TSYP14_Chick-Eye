@@ -43,7 +43,8 @@ class BehaviourLayer:
     def _reset(self) -> None:
         c = self.c
         self.panting = Debounce(c["sustain_s"], c["panting_off_s"])
-        self.dispersed = Debounce(c["sustain_s"], c["sustain_s"])
+        dispersion_s = c.get("dispersion_sustain_s") or c["sustain_s"]
+        self.dispersed = Debounce(dispersion_s, dispersion_s)
         self.huddled = Debounce(c["huddling_sustain_s"], c["sustain_s"])
 
     def _desired(self, s: dict, e: float, t: float, t_low: float, now: float) -> tuple[int, dict, list[str], str | None]:
@@ -63,6 +64,8 @@ class BehaviourLayer:
         heat_seen = self.panting.active or self.dispersed.active
         cold_side = e < -c["temperature_margin_c"] or t < t_low
         if heat_seen:
+            if self.dispersed.active and self.demo_on and not self.demo.get("require_temperature", True)                     and int(self.demo.get("spread_stages", 0)) > 0:
+                return int(self.demo["spread_stages"]), scores, ["L3_SPREAD_SEEN", "DEMO_VISION_ONLY"], None
             if score >= c["score_on"] and not cold_side:
                 return 1, scores, ["L3_HEAT_BEHAVIOUR_CONFIRMED"], None
             return 0, scores, ["L3_BEHAVIOUR_NOT_CONFIRMED"], "Birds behave as if hot, but the temperature does not confirm it."
@@ -121,7 +124,10 @@ class BehaviourLayer:
             pct = agent.stage_to_pct(final, tgt)
             dec.update(base_stage=base, stage=final, fan_pct=pct, level="L3-behaviour")
             cmd.update(stage=final, fan_pct=pct)
-            if "DEMO_VISION_ONLY" in reasons:
+            if "L3_SPREAD_SEEN" in reasons:
+                dec["explanation"] += (f" Camera: the birds press against the walls, escaping heat, so ventilation"
+                                       f" rises to stage {final} ({pct:.0f} %).")
+            elif "DEMO_VISION_ONLY" in reasons:
                 dec["explanation"] += (f" Camera: the flock is huddling, so ventilation drops to stage {final}"
                                        f" ({pct:.0f} %), never below minimum ventilation.")
             else:

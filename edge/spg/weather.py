@@ -104,6 +104,19 @@ class WeatherService:
         off = (self.forecast or {}).get("utc_offset_s", 0)
         return datetime.fromtimestamp(now, tz=timezone(timedelta(seconds=off)))
 
+    def outside_now(self, now: float) -> float | None:
+        """The air outside at this hour from today's forecast min/max (the time-to-danger twin's input)."""
+        f = self.forecast
+        if not f:
+            return None
+        local = self._local(now)
+        lo_hi = f["days"].get(local.date().isoformat())
+        if not lo_hi or None in lo_hi:
+            return None
+        from .agent.outlook import outside_from_forecast
+
+        return outside_from_forecast(lo_hi[0], lo_hi[1], local.hour + local.minute / 60.0)
+
     def report(self, now: float) -> dict | None:
         """Tomorrow's forecast and advisory, from the last forecast (None before the first one)."""
         f = self.forecast

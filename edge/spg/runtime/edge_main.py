@@ -16,10 +16,13 @@ Run against Mosquitto:
 from __future__ import annotations
 
 import argparse
+import logging
 import threading
 import time
+from typing import Callable
 
 from ..agent.monitor import ClimateMonitor
+from ..agent.outlook import ALARM_SCENARIO, DangerTwin
 from ..agent.l2 import make_agent, sqlite_loader
 from ..agent.huddle_alert import KEY as FLOCK_KEY, HuddleAlert
 from ..agent.l3 import BehaviourLayer
@@ -33,6 +36,8 @@ from ..timeutil import iso, parse_iso
 from .bus import Bus
 from .topics import Topics
 
+log = logging.getLogger(__name__)
+
 CLIMATE_EVENT_TYPES = ("heat_stress", "cold_stress", "high_humidity")
 
 # What a blocked camera means for the farmer (cv-feasibility/scripts/lens_watch.py reasons).
@@ -45,8 +50,9 @@ PI_BACK_S = 8.0        # backup: no telemetry / vision this long -> the Pi is in
 
 def _reason_words(dec: dict) -> str:
     """A fan decision's main reason, short enough for 20 LCD columns."""
-    r = ",".join(dec.get("reasons") or [])
-    for key, words in (("huddl", "flock huddling"), ("spread", "flock spread out"), ("pant", "flock panting"),
+    r = ",".join(dec.get("reasons") or []).lower()
+    for key, words in (("huddl", "flock huddling"), ("spread", "birds at the walls"), ("pant", "flock panting"),
+                       ("demo_baseline", "flock normal"),
                        ("felt", "felt temperature"), ("heat", "too warm"), ("cold", "too cold"),
                        ("humid", "humidity"), ("min", "min ventilation")):
         if key in r:
@@ -88,6 +94,13 @@ class EdgeRuntime:
                                           None if vision_any_count else expected_birds(cfg, zone))
         self.l3 = BehaviourLayer(cfg.agent, cfg.age_curve, mode=l3_mode)
         self.huddle = HuddleAlert(cfg.agent["l3"])     # demo only: a push with the clip when the flock huddles
+        # time to danger: the house twin asked "what if it failed now?" (spg/agent/outlook.py)
+        oc = cfg.agent.get("outlook") or {}
+        self.twin = DangerTwin.from_config(cfg, zone, self.stress) if oc.get("enabled") else None
+        self.outlook_period_s = float(oc.get("period_s", 60))
+        self.outside: Callable[[float], float | None] | None = None   # the weather service's outside_now
+        self.outlook: dict | None = None
+        self._outlook_at = float("-inf")
         self.em = EventManager(cfg.alarms, cfg.agent["recovery"]["window_s"])
         # A vs C trial schedule. Until L3 (Step 11) it only labels the decisions.
         self.schedule = schedule or ModeScheduler.from_config(cfg.agent.get("comparison"))
@@ -153,12 +166,45 @@ class EdgeRuntime:
             return    # the ESP32's echo of our own chick-down flag: the app already has the health alert
         tel = self.tel or {}
         if a["active"]:
+            text = a.get("detail", a["type"])
+            left = self._minutes_left(a["type"])
+            if left:
+                text += f" {left}"
             self.em.activate(self.zone, a["type"], now, source="controller",
                              observed={k: tel.get(k) for k in ("t_air_c", "rh_pct", "fan_pct", "fan_rpm",
                                                                "mains_ok", "mode")},
-                             cause=a["type"], text=a.get("detail", a["type"]), onset=parse_iso(a["ts"]))
+                             cause=a["type"], text=text, onset=parse_iso(a["ts"]))
         else:
             self.em.clear(self.zone, a["type"], now)
+
+    def _update_outlook(self, tel: dict, now: float) -> None:
+        if self.twin is None or now - self._outlook_at < self.outlook_period_s:
+            return
+        self._outlook_at = now
+        t_out, source = tel.get("t_out_c"), "probe"
+        if t_out is None and self.outside is not None:
+            try:
+                t_out, source = self.outside(now), "forecast"
+            except Exception:                      # a weather problem never stops the agent
+                t_out = None
+        try:
+            out = self.twin.outlook(tel, t_out=t_out, source=source)
+        except Exception as exc:                   # nor does a twin problem
+            log.warning("outlook failed: %s", exc)
+            out = None
+        self.outlook = None if out is None else {"ts": iso(now), **out}
+
+    def _minutes_left(self, alarm_type: str) -> str:
+        """A real failure's alert says how long the birds have, from the last outlook (SIM model)."""
+        scen = ALARM_SCENARIO.get(alarm_type)
+        if not scen or not self.outlook:
+            return ""
+        c = next((c for c in self.outlook["cases"] if c["scenario"] == scen), None)
+        if c is None:
+            return ""
+        if c["minutes"] is None:
+            return f"House model: no danger for {self.outlook['horizon_min']:.0f} min."
+        return f"House model: {c['kind']} stress in about {max(1, round(c['minutes']))} min if not fixed."
 
     def _on_vision(self, msg: dict, now: float) -> None:
         self._lens(msg.get("image_quality") or {}, now)
@@ -278,6 +324,9 @@ class EdgeRuntime:
                 snapshot = self.vision_ingest.snapshot(now)
                 behaviour = self.l3.step(dec, cmd, tel, snapshot, self.agent, now)
                 dec["why"] = explain(dec, self.agent, prev_stage)     # read-only: the app's "Why?"
+                self._update_outlook(tel, now)
+                if self.outlook is not None:
+                    dec["outlook"] = self.outlook
                 self.bus.publish(self.t.decision(self.zone), dec)
                 self._last_fan_pct, prev_fan = dec.get("fan_pct"), self._last_fan_pct
                 if cmd:
@@ -383,6 +432,7 @@ def main() -> None:
 
         ws = WeatherService(bus, cfg.farm["farm_id"], wcfg, a.zone, cache_path=a.weather_cache)
         threading.Thread(target=ws.run_forever, name="weather", daemon=True).start()
+        rt.outside = ws.outside_now        # the time-to-danger twin: outside air from the forecast
     if a.sim_clock:
         threading.Event().wait()      # everything happens in the clock handler
     else:

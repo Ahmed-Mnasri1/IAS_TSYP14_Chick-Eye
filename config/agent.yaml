@@ -80,6 +80,19 @@ l2:
   horizon_s: 420                # 7 min ahead
   max_lead_c: 1.0               # the prediction can never move the error by more than this
 
+outlook:
+  # Time to danger (spg/agent/outlook.py): the house twin replays each failure from the current reading.
+  # SIM: the house parameters (farm.yaml) are not fitted to a real house yet. experiments/e7_time_to_danger.py
+  enabled: true
+  period_s: 60                  # recomputed at most this often (each run is ~240 model steps per case)
+  horizon_min: 120
+  step_s: 30
+  heat_margin_c: 5.0            # = safety heat_emergency_margin_c (felt, not air): the birds' danger line
+  cold_margin_c: 4.0            # = safety cold_emergency_margin_c
+  scenarios: [as_is, fan_fails, heater_fails, power_cut]
+  assumed_t_out_c: null         # no probe and no forecast: no outlook (null) rather than a guess
+  warn_under_min: 30            # the jury screen / app highlight a case under this
+
 vision:
   # Contract v1 (docs/vision-contract.md): vision sends raw data, the edge computes the indices.
   # Provisional, to confirm at merge with Ahmed and to calibrate at Gate 2.
@@ -108,11 +121,13 @@ l3:
   score_on: 0.6
   temperature_margin_c: 0.5     # +1 needs error >= -margin, -1 needs error <= +margin
   observation_off_s: 300
+  dispersion_sustain_s: null    # birds at the walls must last this long; null = sustain_s
   demo:                         # jury demo only: config/demo.yaml turns it on (edge_main --demo). See l3.py.
     enabled: false
     require_temperature: true   # false: huddling seen by the camera acts without the temperature's agreement
     huddle_stages: 1            # stages removed while the flock huddles (never below minimum ventilation)
     base_stage_floor: 0         # stage the fan holds while the flock looks normal
+    spread_stages: 0            # stages added while the birds press against the walls (escaping heat), camera only
     huddle_alert: false         # true: a push with the camera's photo and clip each time the flock starts huddling
 
 comparison:

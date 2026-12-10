@@ -2,7 +2,7 @@
 
 For the first bench, before the Raspberry Pi: the ESP32 on the PC's USB port, the edge runtime on the
 PC, SMS through an Android phone. The commands are for PowerShell, from the repository root
-(`C:\Users\TUF GAMING\Desktop\tsyp`). Pins: `firmware/README.md`. Wiring: `docs/wiring/guide.md`.
+(where you cloned the repository). Pins: `firmware/README.md`. Wiring: `docs/wiring/guide.md`.
 Gate 1 itself: `docs/bench_gate1.md`.
 
 ## 1. The phone as SMS gateway (D10, the default SMS backend)

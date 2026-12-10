@@ -7,6 +7,7 @@ Three moments, all automatic:
 | Moment | Presenter does | What happens | Time |
 |---|---|---|---|
 | Huddle | Push the figures together in the middle of the pen, hand out of view | Fan drops to minimum (relay: on 1.2 s of every 6 s instead of 3.6 s), the app's fan % and **Why?** change | ~10–20 s |
+| Too hot | Push the figures against the edges of the mat (at least 10 of 14), hands out | Fan to **100 %**; the app's and the jury screen's **Why?** say "birds press against the walls". Back on the mat: 60 % again. Thresholds are first guesses: calibrate on the exhibit (`dispersion_on`, `wall_margin_frac` in `config/demo.yaml`) | 4 s + 10 s dwell |
 | Odd chicken | Take one figure away from the others and lay it on its side, hand out | Red box **FLIPPED** on the live view, urgent push "A chick is down" with the frame (bird boxed in red) in **Alerts** | ~2 s after the hand leaves, + 2 s report, + cloud |
 | Phone offline | Turn the farmer phone's **mobile data and Wi-Fi off** (keep the SIM on: no airplane mode), flip a chicken | No push can arrive, so nobody acknowledges it: the ESP32 texts `SPG zone 1 CRITICAL bird_down: chick down (flipped) …`. Acknowledged in the app within 20 s = no SMS | 2 s + 20 s + gateway ≈ **25 s** |
 | Internet cut | `bash tools/demo_internet.sh off` on the Pi | The ESP32 texts every number in `secrets.local.yaml`: `SPG zone 1 CRITICAL internet_lost: farm box offline …`, the screen shows `!! internet_lost / No internet SMS on` | ~10 s (bridge) + ≤10 s (heartbeat) + 10 s = **20–30 s** |
@@ -103,7 +104,7 @@ python cv-feasibility/scripts/pi_live_watch.py figures --demo --expected 14 --ro
     --mqtt-host 127.0.0.1 --mqtt-password "$SPG_VISION_PASSWORD" --bind 0.0.0.0
 ```
 
-(`edge_main` and `bridge.main` from `edge/` and `backend/` as in [demo live.md](../demo%20live.md); for
+(`edge_main` and `bridge.main` from `edge/` and `backend/` as `tools/demo_stack.sh` starts them; for
 the phone's live picture also start `edge_api.main --camera url:http://127.0.0.1:8090/raw.mjpg`.)
 
 `--expected` must be the number of figures in the pen (the edge expects `agent.vision.expected_birds: 14` from `config/demo.yaml`, ±2; `farm.yaml` keeps 5 for the simulator).
@@ -114,6 +115,18 @@ moves). The console then prints `n=14 … | #1:short 55 area 4900 …` every 2 s
 
 Live view for the jury: `http://<pi-ip>:8090/` (green boxes, red **FLIPPED** / **ISOLATED**).
 `--bind 0.0.0.0` opens it on the LAN without a token: use it only on the demo network.
+
+## Before going on stage: check, reset, jury screen (added 2026-12-10)
+
+- `bash ~/spg/tools/demo_stack.sh check` (9 s): broker, edge, cloud, ESP32, vision (figures counted),
+  camera API, backup server and internet, each OK / WARN / FAIL with what to do. `READY` = go.
+- `bash ~/spg/tools/demo_stack.sh reset` (~1 min) between rehearsals: a fresh stack (no flagged bird,
+  no huddle memory, fan back to the baseline), then the check.
+- Jury screen, on the projector: open
+  `http://<Pi Wi-Fi IP>:8080/jury#api=<SPG_API_TOKEN>&pi=<Pi Wi-Fi IP>:8080&backup=<PC hotspot IP>:8080`
+  (the token stays in the browser: the part after `#` is never sent). Live video with boxes, fan,
+  air and felt temperature, the decision's reason, birds counted, alerts of the last 3 hours, and
+  who is in charge. On `brain-down` it moves to the backup server by itself, and back after `brain-up`.
 
 ## Backup server on the PC (failover demo, added 2026-12-10, not yet rehearsed)
 

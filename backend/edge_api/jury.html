@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chick-Eye · live</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --bg:#0b0f0d; --card:#121a16; --line:#1f2b25; --ink:#e8f1ec; --dim:#8aa197; --green:#34d399;
+          --amber:#fbbf24; --red:#f87171; --blue:#60a5fa; }
+  * { box-sizing:border-box; margin:0; }
+  html,body { height:100%; background:var(--bg); color:var(--ink);
+              font:16px/1.35 "Inter","Segoe UI",system-ui,sans-serif; }
+  body { display:grid; grid-template-rows:auto 1fr; gap:14px; padding:18px 22px; }
+  header { display:flex; align-items:center; gap:18px; }
+  header h1 { font-size:26px; letter-spacing:.5px; }
+  header h1 b { color:var(--green); }
+  .badge { padding:6px 14px; border-radius:999px; font-weight:700; font-size:17px; letter-spacing:.4px;
+           border:1px solid var(--line); background:var(--card); }
+  .badge.pi { color:var(--green); border-color:#1e5a43; }
+  .badge.backup { color:#111; background:var(--amber); animation:pulse 1.2s infinite; }
+  .badge.off { color:#fff; background:#7f1d1d; }
+  .clock { margin-left:auto; color:var(--dim); font-variant-numeric:tabular-nums; font-size:20px; }
+  main { display:grid; grid-template-columns:minmax(0,1.75fr) minmax(360px,1fr); gap:16px; min-height:0; }
+  .video { position:relative; background:#000; border-radius:14px; overflow:hidden; border:1px solid var(--line); }
+  .video img { width:100%; height:100%; object-fit:contain; display:block; }
+  .video .tag { position:absolute; left:14px; top:12px; background:rgba(0,0,0,.65); padding:5px 12px;
+                border-radius:8px; font-weight:700; font-size:18px; }
+  .video .tag i { display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--red);
+                  margin-right:8px; animation:pulse 1.2s infinite; }
+  .video .novision { position:absolute; inset:auto 0 0 0; background:rgba(185,28,28,.9); text-align:center;
+                     font-size:30px; font-weight:800; padding:12px; display:none; }
+  .side { display:grid; grid-template-rows:auto auto auto auto 1fr; gap:14px; min-height:0; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
+  .card h2 { font-size:13px; text-transform:uppercase; letter-spacing:1.4px; color:var(--dim); margin-bottom:8px; }
+  .kpis { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .kpi .v { font-size:36px; font-weight:800; font-variant-numeric:tabular-nums; }
+  .kpi .l { color:var(--dim); font-size:14px; }
+  .fanbar { height:12px; background:#0a120e; border-radius:6px; overflow:hidden; margin-top:8px; }
+  .fanbar div { height:100%; width:0; background:linear-gradient(90deg,var(--green),var(--blue));
+                transition:width .8s ease; }
+  .why { margin-top:10px; color:var(--ink); font-size:16px; min-height:44px; }
+  .flock { display:flex; align-items:baseline; gap:16px; }
+  .flock .v { font-size:36px; font-weight:800; }
+  .flock .s { font-size:18px; font-weight:700; }
+  .alerts { overflow:hidden; }
+  .ev { display:grid; grid-template-columns:auto 1fr auto; gap:4px 10px; padding:9px 0; border-top:1px solid var(--line); }
+  .ev:first-of-type { border-top:0; }
+  .ev .dot { width:12px; height:12px; border-radius:50%; margin-top:6px; }
+  .ev .t { font-weight:700; font-size:18px; }
+  .ev .d { grid-column:2 / 4; color:var(--dim); font-size:14px; }
+  .ev .w { color:var(--dim); font-size:14px; font-variant-numeric:tabular-nums; }
+  .ev.active .t { color:#fff; }
+  .ev.active.critical { background:linear-gradient(90deg,rgba(248,113,113,.18),transparent); }
+  .ev.new { animation:flash 1s 3; }
+  .tt { display:grid; grid-template-columns:1fr auto; gap:3px 10px; font-size:17px; }
+  .tt .m { font-weight:800; font-variant-numeric:tabular-nums; text-align:right; }
+  .tt .soon { color:var(--red); } .tt .later { color:var(--amber); } .tt .safe { color:var(--dim); font-weight:400; }
+  .ok { color:var(--green); } .warn { color:var(--amber); } .bad { color:var(--red); } .dim { color:var(--dim); }
+  @keyframes pulse { 50% { opacity:.45; } }
+  @keyframes flash { 50% { background:rgba(251,191,36,.25); } }
+  #login { position:fixed; inset:0; display:none; place-items:center; background:var(--bg); }
+  #login form { display:grid; gap:10px; width:520px; }
+  #login input, #login button { font:inherit; padding:10px; border-radius:8px; border:1px solid var(--line);
+                                background:var(--card); color:var(--ink); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Chick-<b>Eye</b> · live</h1>
+  <span id="charge" class="badge">connecting…</span>
+  <span class="clock" id="clock"></span>
+</header>
+<main>
+  <section class="video">
+    <img id="cam" alt="live camera">
+    <span class="tag"><i></i>LIVE · <span id="fps">–</span></span>
+    <div class="novision" id="novision">NO VISION</div>
+  </section>
+  <section class="side">
+    <div class="card">
+      <h2>Climate · ESP32 <span id="esp" class="dim"></span></h2>
+      <div class="kpis">
+        <div class="kpi"><div class="v" id="fan">–</div><div class="l">fan</div></div>
+        <div class="kpi"><div class="v" id="tair">–</div><div class="l">air</div></div>
+        <div class="kpi"><div class="v" id="felt">–</div><div class="l">felt by the birds</div></div>
+      </div>
+      <div class="fanbar"><div id="fanbar"></div></div>
+      <div class="why" id="why"></div>
+    </div>
+    <div class="card">
+      <h2>Flock · camera</h2>
+      <div class="flock"><span class="v" id="birds">–</span><span class="s" id="flockstate"></span></div>
+    </div>
+    <div class="card" id="ttcard" style="display:none">
+      <h2>Time to danger · house twin <span class="dim">(SIM model)</span></h2>
+      <div class="tt" id="tt"></div>
+    </div>
+    <div class="card"><h2>In charge</h2><div id="chargetext" class="why" style="margin:0"></div></div>
+    <div class="card alerts"><h2>Alerts</h2><div id="events"></div></div>
+  </section>
+</main>
+<div id="login"><form id="lf">
+  <b>Chick-Eye live screen</b>
+  <input id="lf-api" placeholder="API token (SPG_API_TOKEN)">
+  <input id="lf-pi" placeholder="Pi address, e.g. 10.115.99.17:8080">
+  <input id="lf-backup" placeholder="Backup server address, e.g. 10.115.99.203:8080">
+  <button>Open</button>
+</form></div>
+<script>
+// The page carries no data: tokens and addresses come in the URL fragment (never sent to a server):
+//   /jury#api=<SPG_API_TOKEN>&pi=<pi host:port>&backup=<PC host:port>
+// When the server that serves the page stops answering, the page moves to the other one.
+const P = Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
+const ZONE = +(P.zone || 1), EXPECTED = +(P.expected || 14);
+const here = location.host, role = here === P.backup ? "backup" : "pi";
+const other = role === "pi" ? P.backup : P.pi;
+const NAMES = { health_alert:"Bird down", backup_in_charge:"Backup server in charge", camera_blocked:"Camera blocked",
+  internet_lost:"Internet lost", heat_stress:"Heat stress", cold_stress:"Cold stress", fan_stopped:"Fan stopped",
+  power_loss:"Power cut", edge_silent:"Pi silent", sensor_fault:"Sensor fault", huddling:"Flock huddling" };
+const COLORS = { critical:"var(--red)", high:"var(--amber)", medium:"var(--blue)", low:"var(--dim)" };
+const REASONS = { L3_HUDDLING_SEEN:"the flock huddles: cold, the fan slows down",
+  L3_HUDDLING_CONFIRMED:"the flock huddles: cold, the fan slows down",
+  L3_SPREAD_SEEN:"birds press against the walls: hot, the fan speeds up",
+  L3_HEAT_BEHAVIOUR_CONFIRMED:"birds pant or flee to the walls: hot, the fan speeds up",
+  FELT_T_ABOVE_THRESHOLD:"felt temperature above the band: fan up", FELT_T_BELOW_THRESHOLD:"felt temperature below the band: fan down",
+  HUMIDITY_EXTRA_VENT:"humid air: extra ventilation", COLD_MIN_VENT:"cold side: minimum ventilation, never chill",
+  DEMO_BASELINE:"flock normal: steady ventilation" };
+const $ = id => document.getElementById(id);
+let fails = 0, seen = new Set(), first = true;
+
+if (!P.api) { $("login").style.display = "grid";
+  $("lf-pi").value = P.pi || here;
+  $("lf").onsubmit = e => { e.preventDefault();
+    location.hash = new URLSearchParams({ api:$("lf-api").value, pi:$("lf-pi").value || here,
+                                          backup:$("lf-backup").value }).toString(); location.reload(); };
+}
+const H = { Authorization: "Bearer " + P.api };
+const get = p => fetch(p, { headers: H, cache: "no-store" }).then(r => { if (!r.ok) throw r.status; return r.json(); });
+const ago = ts => { const s = Math.max(0, (Date.now() - Date.parse(ts)) / 1000);
+  return s < 60 ? `${s.toFixed(0)} s ago` : s < 3600 ? `${(s / 60).toFixed(0)} min ago` : new Date(ts).toLocaleTimeString(); };
+
+function startVideo() { $("cam").src = `/zones/${ZONE}/camera/stream.mjpg?overlay=1&token=${encodeURIComponent(P.cam || P.api)}&t=${Date.now()}`; }
+$("cam").onerror = () => setTimeout(startVideo, 1500);
+
+function charge(state) {
+  const b = $("charge");
+  if (state === "off") { b.className = "badge off"; b.textContent = "SERVER NOT ANSWERING"; return; }
+  b.className = "badge " + role;
+  b.textContent = role === "pi" ? "RASPBERRY PI IN CHARGE" : "BACKUP SERVER IN CHARGE";
+  $("chargetext").innerHTML = role === "pi"
+    ? `<span class="ok">Pi on the farm</span>: vision, agent, alerts. Backup server ${P.backup ? "on standby" : "not set"}.`
+    : `<span class="warn">Pi's brain is down.</span> The backup server reads the Pi camera, runs the same agent and sends the alerts.`;
+}
+
+async function tick() {
+  try {
+    const [st, cs] = await Promise.all([get(`/zones/${ZONE}/state`), get(`/zones/${ZONE}/camera/status`)]);
+    fails = 0; charge("on");
+    const t = st.telemetry || {}, d = st.decision || {};
+    const fresh = st.online;
+    $("esp").textContent = fresh ? "· live" : "· board offline";
+    $("esp").className = fresh ? "ok" : "warn";
+    ["fan", "tair", "felt", "why"].forEach(id => $(id).style.opacity = fresh ? 1 : .35);   // old readings
+    const fan = d.fan_pct ?? t.fan_pct;
+    $("fan").textContent = fan == null ? "–" : `${Math.round(fan)} %`;
+    $("fanbar").style.width = `${fan || 0}%`;
+    $("tair").textContent = t.t_air_c == null ? "–" : `${t.t_air_c.toFixed(1)}°`;
+    $("felt").textContent = d.index == null ? "–" : `${d.index.toFixed(1)}°`;
+    const rs = (d.reasons || []).filter(r => REASONS[r]).map(r => REASONS[r]);
+    $("why").textContent = rs.length ? "Why: " + rs[0] : (d.explanation || "").split(". ")[0];
+    const v = cs.vision || {}, q = v.image_quality || {};
+    const n = v.bird_count;
+    $("birds").textContent = n == null ? "–" : `${n} / ${EXPECTED}`;
+    const huddle = (d.reasons || []).some(r => r.startsWith("L3_HUDDLING"));
+    const lens = !q.ok && ["covered", "dusty", "frozen"].includes(q.reason);
+    $("novision").style.display = lens ? "block" : "none";
+    $("novision").textContent = "NO VISION · " + (q.reason || "").toUpperCase();
+    $("flockstate").innerHTML = lens ? `<span class="bad">camera ${q.reason}</span>`
+      : huddle ? `<span class="warn">huddling</span>`
+      : (d.reasons || []).includes("L3_SPREAD_SEEN") ? `<span class="bad">at the walls (hot)</span>` : n ? `<span class="ok">normal</span>` : `<span class="dim">no birds in view</span>`;
+    $("fps").textContent = cs.online ? `${cs.fps} fps` : "offline";
+    const ol = d.outlook;
+    $("ttcard").style.display = ol ? "block" : "none";
+    if (ol) {
+      const WHAT = { as_is: "If nothing changes", fan_fails: "If the fan fails", heater_fails: "If the heater fails",
+                     power_cut: "If the power is cut" };
+      $("tt").innerHTML = ol.cases.map(c => {
+        const cls = c.minutes == null ? "safe" : c.minutes < 30 ? "soon" : "later";
+        const v = c.minutes == null ? `safe ${ol.horizon_min} min` : c.minutes < 1 ? `${c.kind} now`
+                : `${c.kind} in ${Math.round(c.minutes)} min`;
+        return `<span>${WHAT[c.scenario] || c.scenario}</span><span class="m ${cls}">${v}</span>`; }).join("");
+    }
+  } catch (e) { if (++fails >= 3) { charge("off"); maybeMove(); } }
+  try {
+    // the demo's own story: the last 3 hours (an alert left open days ago would only confuse the room)
+    const since = new Date(Date.now() - 3 * 3600e3).toISOString().replace(/\.\d+Z$/, "Z");
+    const evs = await get(`/events?zone=${ZONE}&limit=6&from=${since}`);
+    $("events").innerHTML = evs.map(e => {
+      const active = e.state.startsWith("ACTIVE"), isNew = !first && !seen.has(e.id + e.state);
+      return `<div class="ev ${active ? "active" : ""} ${e.priority} ${isNew ? "new" : ""}">
+        <span class="dot" style="background:${active ? COLORS[e.priority] : "#334"}"></span>
+        <span class="t">${NAMES[e.type] || e.type.replace(/_/g, " ")}${active ? "" : ' <span class="dim">· over</span>'}</span>
+        <span class="w">${ago(e.detected_at)}</span>
+        <span class="d">${((e.diagnosis || {}).text || "").slice(0, 110)}</span></div>`; }).join("") || '<span class="dim">none</span>';
+    evs.forEach(e => seen.add(e.id + e.state)); first = false;
+  } catch (e) { /* counted above */ }
+}
+
+// The other server: probe it without CORS (an opaque answer still proves it is up), then move there.
+async function maybeMove() {
+  if (!other) return;
+  try { await fetch(`http://${other}/health`, { mode: "no-cors", cache: "no-store" });
+        location.href = `http://${other}/jury${location.hash}`; } catch (e) { /* not up either: keep trying */ }
+}
+// On the backup server: once the Pi answers again for 15 s, go back to it.
+let piUp = 0;
+async function watchPi() {
+  if (role !== "backup" || !P.pi) return;
+  try { await fetch(`http://${P.pi}/health`, { mode: "no-cors", cache: "no-store" }); piUp += 1; } catch (e) { piUp = 0; }
+  if (piUp >= 5) location.href = `http://${P.pi}/jury${location.hash}`;
+}
+
+if (P.api) { startVideo(); tick(); setInterval(tick, 1000); setInterval(watchPi, 3000); }
+setInterval(() => $("clock").textContent = new Date().toLocaleTimeString(), 1000);
+</script>
+</body>
+</html>

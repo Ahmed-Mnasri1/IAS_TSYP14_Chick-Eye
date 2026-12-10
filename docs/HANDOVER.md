@@ -4,7 +4,7 @@ For Ala and Ahmed, to work on the project without an AI assistant. Every command
 PowerShell**, run from the repository root unless a step says `cd`:
 
 ```powershell
-cd "C:\Users\TUF GAMING\Desktop\tsyp"      # or wherever you cloned github.com/Ahmed-Mnasri1/IAS_TSYP14
+cd IAS_TSYP14      # wherever you cloned github.com/Ahmed-Mnasri1/IAS_TSYP14
 ```
 
 Commands call programs by their path (`edge\.venv\Scripts\python`), so you never need to "activate" a
@@ -336,10 +336,9 @@ other before changing a shared file or the vision contract.
 
 | Question | Look in |
 |---|---|
-| What is done, what is next, open decisions D1–D10 | `ROADMAP.md` |
 | Architecture, MQTT topics, data flow | `docs/architecture.md`, `docs/system-overview.md` |
 | Hardware bought, wiring, pins | `materiels/`, `docs/wiring/guide.md`, `firmware/include/spg_hardware.h` |
 | Alarm priorities | `config/alarms.yaml` |
 | Safety limits | `config/safety.yaml` (never weaken them without the bench tests) |
 | Age curve, targets | `config/age_curve.yaml` |
-| Full explanation in French | `docs/EXPLICATION_COMPLETE.md` |
+| What changed lately, key numbers | `README.md`, `experiments/REPORT.md` |
