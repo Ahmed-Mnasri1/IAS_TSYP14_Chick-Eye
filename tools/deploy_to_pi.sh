@@ -13,18 +13,19 @@ cd "$(dirname "$0")/.."
 ssh -o ConnectTimeout=8 "$PI" true || { echo "Pi not reachable at $PI"; exit 1; }
 
 echo "camera (~/chickeye/scripts)"
-scp -q cv-feasibility/scripts/{pi_live_watch,figure_detector,posture_watch,pose_classifier,huddle_watch,vision_publisher}.py \
-    "$PI":chickeye/scripts/
+scp -q cv-feasibility/scripts/{pi_live_watch,figure_detector,posture_watch,pose_classifier,huddle_watch,vision_publisher,lens_watch}.py \
+    edge/spg/runtime/failover.py "$PI":chickeye/scripts/
 echo "controller (~/spg/edge)"
 scp -q edge/spg/events.py "$PI":spg/edge/spg/
-scp -q edge/spg/runtime/edge_main.py "$PI":spg/edge/spg/runtime/
+scp -q edge/spg/runtime/{edge_main,serial_link,failover,topics}.py "$PI":spg/edge/spg/runtime/
 scp -q edge/spg/agent/{huddle_alert,l3,vision_ingest}.py "$PI":spg/edge/spg/agent/
 echo "cloud bridge + camera service (~/spg/backend)"
 scp -q backend/bridge/{outbox,firebase_bridge,push_text,check_key,add_member}.py "$PI":spg/backend/bridge/
 scp -q backend/edge_api/camera.py "$PI":spg/backend/edge_api/
 echo "config + stack script"
-scp -q config/{agent,demo,safety}.yaml "$PI":spg/config/
+scp -q config/{agent,alarms,demo,farm,safety}.yaml "$PI":spg/config/
 scp -q shared/schemas/{common,edge_heartbeat}.schema.json "$PI":spg/shared/schemas/
+scp -q edge/mosquitto/acl "$PI":spg/edge/mosquitto/        # the LCD display topic
 scp -q tools/demo_stack.sh "$PI":spg/tools/
 ssh "$PI" "sed -i 's/\r$//' ~/spg/tools/demo_stack.sh"     # Windows line endings break bash
 

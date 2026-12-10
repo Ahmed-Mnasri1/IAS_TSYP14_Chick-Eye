@@ -1,5 +1,7 @@
 #include "node.h"
 
+#include <algorithm>
+
 #include <ArduinoJson.h>
 
 #include <cmath>
@@ -108,6 +110,9 @@ void Node::on_line(const std::string& line, double mono) {
         ctl_.on_manual_command(m["zone"].as<int>(), m["mode"] | "", pct, m["user"] | "", mono);
     } else if (t == "alarm_ack") {
         if (m["zone"].as<int>() == nc_.zone) ctl_.on_alarm_ack(m["type"] | "");
+    } else if (t == "display") {
+        double ttl = std::min(std::max(m["ttl_s"].is<double>() ? m["ttl_s"].as<double>() : 8.0, 0.0), 60.0);
+        display_ = DisplayMessage{m["l1"] | "", m["l2"] | "", mono + ttl};
     }
 }
 

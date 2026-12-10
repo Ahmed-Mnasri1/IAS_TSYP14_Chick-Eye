@@ -35,6 +35,24 @@ from .topics import Topics
 
 CLIMATE_EVENT_TYPES = ("heat_stress", "cold_stress", "high_humidity")
 
+# What a blocked camera means for the farmer (cv-feasibility/scripts/lens_watch.py reasons).
+LENS_TEXT = {"covered": ("camera covered or in the dark", "NO VISION: covered"),
+             "dusty": ("camera lens dusty or blurred: clean it", "NO VISION: dusty"),
+             "frozen": ("camera picture frozen: check the camera", "NO VISION: frozen")}
+REMIND_S = 12.0        # a lasting state (no vision, backup server) comes back on the LCD this often
+PI_BACK_S = 8.0        # backup: no telemetry / vision this long -> the Pi is in charge again
+
+
+def _reason_words(dec: dict) -> str:
+    """A fan decision's main reason, short enough for 20 LCD columns."""
+    r = ",".join(dec.get("reasons") or [])
+    for key, words in (("huddl", "flock huddling"), ("spread", "flock spread out"), ("pant", "flock panting"),
+                       ("felt", "felt temperature"), ("heat", "too warm"), ("cold", "too cold"),
+                       ("humid", "humidity"), ("min", "min ventilation")):
+        if key in r:
+            return words
+    return (dec.get("reasons") or ["agent"])[0].replace("_", " ")
+
 
 def expected_birds(cfg: Config, zone: int) -> int:
     """Birds the camera should count: agent.vision.expected_birds when set (the demo box's printed
@@ -46,8 +64,20 @@ def expected_birds(cfg: Config, zone: int) -> int:
 class EdgeRuntime:
     def __init__(self, bus: Bus, cfg: Config, zone: int = 1, sim_clock: bool = False,
                  schedule: ModeScheduler | None = None, db_path: str | None = None,
-                 l3_mode: str | None = None, vision_any_count: bool = False):
+                 l3_mode: str | None = None, vision_any_count: bool = False, role: str = "pi"):
         self.bus, self.cfg, self.zone = bus, cfg, zone
+        # "pi": the farm box. "backup": the backup server, which takes over when the Pi's edge stops: the
+        # camera and the ESP32 link switch to its broker (runtime/failover.py), and its first message
+        # from them tells the farmer.
+        self.role = role
+        self.backup_announced = False
+        self.takeover_since: float | None = None   # backup: the Pi's camera / ESP32 link reached us at
+        self.takeover_from = ""
+        self.last_device_at = float("-inf")         # backup: last telemetry / vision from the Pi's side
+        self.bridge_live_at = -1e18                # backup: last status from a running bridge
+        self.lens: str | None = None          # camera blocked: covered / dusty / frozen
+        self._remind: dict[str, float] = {}
+        self._last_fan_pct: float | None = None
         self.t = Topics(cfg.farm["farm_id"])
         self.timing = cfg.timing
         self.stress = StressIndex(cfg.agent["stress_index"], cfg.age_curve.reference_rh_pct)
@@ -96,8 +126,19 @@ class EdgeRuntime:
     def _on_bridge_status(self, topic: str, msg: dict) -> None:
         with self._lock:
             self.cloud_ok = bool(msg.get("cloud_ok"))
+            if msg.get("ts"):                     # not the last will of a stopped bridge
+                self.bridge_live_at = time.time()
 
     def _handle(self, topic: str, msg: dict, now: float) -> None:
+        if self.role == "backup" and topic in (self.t.telemetry(self.zone), self.t.vision(self.zone)):
+            self.last_device_at = now
+        if self.role == "backup" and self.takeover_since is None and topic in (self.t.telemetry(self.zone),
+                                                                               self.t.vision(self.zone)):
+            self.takeover_since = now
+            self.takeover_from = "camera" if topic == self.t.vision(self.zone) else "ESP32 link"
+            self.lcd("BACKUP SERVER ON", "Pi edge offline", REMIND_S / 2)
+            self._remind["backup"] = now + REMIND_S
+            self.last_hb = float("-inf")            # our heartbeat reaches the ESP32 at once
         if topic == self.t.telemetry(self.zone):
             self.tel = msg
         elif topic == self.t.alarm(self.zone):
@@ -120,6 +161,7 @@ class EdgeRuntime:
             self.em.clear(self.zone, a["type"], now)
 
     def _on_vision(self, msg: dict, now: float) -> None:
+        self._lens(msg.get("image_quality") or {}, now)
         if not self.vision_ingest.update(msg, now):
             return
         tel = self.tel or {}
@@ -138,8 +180,72 @@ class EdgeRuntime:
                                     "snapshot_url": ha.get("snapshot_url")})
             if ha["type"] == "fallen" and not self.bird_down:
                 self.bird_down, self.last_hb = True, float("-inf")   # tell the ESP32 now: SMS if not acked
+            if ha["type"] in ("fallen", "isolated"):
+                self.lcd("CHICK DOWN!" if ha["type"] == "fallen" else "CHICK ISOLATED", "see the app now", 10)
         if msg.get("health_alerts"):
             self._flush_events(now)       # the push leaves now, not at the next loop
+
+    # ------------------------------------------------------------------ status LCD, camera, takeover
+    def lcd(self, l1: str, l2: str = "", ttl_s: float = 8) -> None:
+        """Ask the ESP32's status LCD to show two lines for ttl_s (over its usual pages)."""
+        self.bus.publish(self.t.display(self.zone), {"l1": l1[:20], "l2": l2[:20], "ttl_s": ttl_s}, qos=1)
+
+    def _reminders(self, now: float) -> None:
+        """States that last are shown again every REMIND_S, for half of it: the usual pages show between."""
+        due = []
+        if self.lens:
+            due.append(("lens", LENS_TEXT[self.lens][1], "clean / check camera"))
+        if self.role == "backup" and self.takeover_since is not None:
+            due.append(("backup", "BACKUP SERVER ON", "Pi edge offline"))
+        for key, l1, l2 in due:
+            if now >= self._remind.get(key, 0):
+                self._remind[key] = now + REMIND_S
+                self.lcd(l1, l2, REMIND_S / 2)
+
+    def _lens(self, q: dict, now: float) -> None:
+        reason = q.get("reason") if not q.get("ok", True) else None
+        reason = reason if reason in LENS_TEXT else None
+        if reason == self.lens:
+            return
+        self.lens = reason
+        if reason:
+            self.em.activate(self.zone, "camera_blocked", now, source="vision", observed={"reason": reason},
+                             cause=reason, text=f"No vision: {LENS_TEXT[reason][0]}. Birds are not watched "
+                                                "until the camera sees again.")
+            self._remind.pop("lens", None)
+            self._reminders(now)
+        else:
+            self.em.clear(self.zone, "camera_blocked", now)
+            self.lcd("Camera sees again", "vision back", 6)
+        self._flush_events(now)
+
+    def _announce_takeover(self, now: float) -> None:
+        """Backup server: the camera or the ESP32 link switched to us, so the Pi's edge is down. The push
+        waits for the bridge the backup server starts on takeover (a notify before it subscribes is lost),
+        at most 25 s."""
+        if self.backup_announced or self.takeover_since is None:
+            return
+        if self.bridge_live_at < self.takeover_since and now - self.takeover_since < 25:
+            return
+        self.backup_announced = True
+        self.em.activate(self.zone, "backup_in_charge", now, source="agent",
+                         observed={"first_from": self.takeover_from},
+                         cause="pi_edge_down",
+                         text="The Pi's edge stopped answering. The backup server took over: it reads the camera, "
+                              "drives the fan and sends the alerts. Check the Pi.")
+        self._flush_events(now)
+
+    def _pi_back(self, now: float) -> None:
+        """Backup server: the camera and the ESP32 link went quiet here, so they are back on the Pi. The
+        takeover alert returns to normal while our bridge still runs (the backup server stops it after
+        --idle-s, 20 s): left active, the app would show "backup in charge" for good."""
+        if self.takeover_since is None or now - self.last_device_at < PI_BACK_S:
+            return
+        if self.backup_announced:
+            self.em.clear(self.zone, "backup_in_charge", now)
+            self._flush_events(now)
+        self.takeover_since, self.backup_announced = None, False
+        self._remind.pop("backup", None)
 
     def _on_feedback(self, fb: dict, now: float) -> None:
         ev = self.em.feedback(fb["event_id"], fb["action"], fb.get("user", "farmer"), now, fb.get("comment"))
@@ -160,7 +266,9 @@ class EdgeRuntime:
                 self.last_hb = now
                 self.bus.publish(self.t.heartbeat, {"ts": iso(now), "alive": True, "cloud_ok": self.cloud_ok,
                                                     "bird_down": self.bird_down,
-                                                    "agent_level": self.agent.LEVEL.split("-")[0]}, qos=1, retain=True)
+                                                    "agent_level": self.agent.LEVEL.split("-")[0],
+                                                    "role": self.role}, qos=1, retain=True)
+            self._reminders(now)
             tel = self.tel
             if agent_alive and tel is not None and now - self.last_agent >= self.timing["agent_period_s"]:
                 self.last_agent = now
@@ -171,6 +279,7 @@ class EdgeRuntime:
                 behaviour = self.l3.step(dec, cmd, tel, snapshot, self.agent, now)
                 dec["why"] = explain(dec, self.agent, prev_stage)     # read-only: the app's "Why?"
                 self.bus.publish(self.t.decision(self.zone), dec)
+                self._last_fan_pct, prev_fan = dec.get("fan_pct"), self._last_fan_pct
                 if cmd:
                     self.bus.publish(self.t.cmd_agent(self.zone), cmd, qos=1)
                 for ch in self.monitor.update(tel, now) + behaviour:
@@ -181,12 +290,17 @@ class EdgeRuntime:
                         self.em.clear(self.zone, ch.type, now)
                 self._huddle_alert(snapshot, dec, tel, now)
                 if dec["changed"]:
+                    self.lcd(f"Fan {prev_fan:.0f}% > {dec['fan_pct']:.0f}%" if prev_fan is not None
+                             else f"Fan {dec['fan_pct']:.0f}%", _reason_words(dec), 8)
                     self.em.add_action_all(self.zone, now, f"fan stage {dec['stage']} ({dec['fan_pct']:.0f} %)",
                                            ",".join(dec["reasons"]), CLIMATE_EVENT_TYPES)
                     if self.huddle.active:
                         self.em.add_action(self.zone, "health_alert", now,
                                            f"fan stage {dec['stage']} ({dec['fan_pct']:.0f} %)",
                                            ",".join(dec["reasons"]), key=FLOCK_KEY)
+            if self.role == "backup":
+                self._announce_takeover(now)
+                self._pi_back(now)
             self.em.tick(now)
             self._flush_events(now)
 
@@ -247,6 +361,8 @@ def main() -> None:
     ap.add_argument("--no-weather", action="store_true", help="do not fetch the weather forecast")
     ap.add_argument("--weather-cache", default="data/weather.json",
                     help="last forecast on disk, kept for when the internet is down")
+    ap.add_argument("--role", choices=("pi", "backup"), default="pi",
+                    help="backup: the backup server, which tells the farmer when the camera / ESP32 link reach it")
     ap.add_argument("--demo", action="store_true",
                     help="jury demo: merge config/demo.yaml (camera huddling drives the fan, delays in seconds)")
     a = ap.parse_args()
@@ -258,7 +374,9 @@ def main() -> None:
     bus = MqttBus("spg-edge", a.host, a.port, a.user, a.password, sync=a.sim_clock,
                   will=(t.heartbeat, {"ts": iso(time.time()), "alive": False, "cloud_ok": False}))
     rt = EdgeRuntime(bus, cfg, a.zone, sim_clock=a.sim_clock, db_path=a.db, l3_mode=a.l3_mode,
-                     vision_any_count=a.vision_any_count)
+                     vision_any_count=a.vision_any_count, role=a.role)
+    if a.role == "backup":
+        print("BACKUP SERVER: waiting for the camera / ESP32 link to switch here", flush=True)
     wcfg = cfg.farm.get("weather") or {}
     if not a.sim_clock and not a.no_weather and wcfg.get("enabled"):
         from ..weather import WeatherService

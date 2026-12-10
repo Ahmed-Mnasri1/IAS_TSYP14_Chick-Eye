@@ -10,6 +10,7 @@
     "alive": {"type": "boolean"},
     "cloud_ok": {"type": "boolean"},
     "agent_level": {"type": "string"},
+    "role": {"enum": ["pi", "backup"], "description": "pi: the farm box; backup: the backup server running the farm while the Pi's edge is down"},
     "bird_down": {"type": "boolean", "description": "The camera saw a chick down (flipped) that the farmer has not acknowledged: the ESP32 texts it (alarm bird_down)."}
   }
 }

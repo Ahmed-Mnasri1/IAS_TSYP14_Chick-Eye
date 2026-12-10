@@ -13,6 +13,7 @@ farm:
     agent_period_s: 3           # was 30: one decision every 3 s
     vision_period_s: 2
     vision_stale_s: 15          # vision older than this is ignored: the fan returns to the baseline
+    edge_heartbeat_s: 3         # was 10: a hung edge is noticed in ~10 s by the camera and the ESP32 link
 
 agent:
   staging:

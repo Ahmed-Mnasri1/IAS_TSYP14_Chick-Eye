@@ -33,6 +33,10 @@ class Topics:
     def alarm_ack(self, z: int) -> str:
         return self.zone(z, "alarm_ack")
 
+    def display(self, z: int) -> str:
+        """Edge -> ESP32 status LCD: {"l1", "l2", "ttl_s"}, shown over the usual pages for ttl_s."""
+        return self.zone(z, "display")
+
     def decision(self, z: int) -> str:
         return self.zone(z, "agent/decision")
 

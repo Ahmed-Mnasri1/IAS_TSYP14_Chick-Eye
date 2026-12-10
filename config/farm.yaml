@@ -37,6 +37,7 @@ timing:
   agent_command_ttl_s: 120    # an agent command older than this is ignored (-> fallback thermostat)
   vision_period_s: 10         # expected vision publish period
   vision_stale_s: 60          # vision older than this is ignored by the agent
+  edge_heartbeat_s: 10        # edge -> ESP32 "alive"; the camera and the ESP32 link follow it to fail over
 
 cloud:
   # Firebase bridge. Real Spark project. Tests always use the emulator project demo-spg instead.

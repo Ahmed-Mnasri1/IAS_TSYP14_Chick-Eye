@@ -10,6 +10,8 @@ Three moments, all automatic:
 | Odd chicken | Take one figure away from the others and lay it on its side, hand out | Red box **FLIPPED** on the live view, urgent push "A chick is down" with the frame (bird boxed in red) in **Alerts** | ~2 s after the hand leaves, + 2 s report, + cloud |
 | Phone offline | Turn the farmer phone's **mobile data and Wi-Fi off** (keep the SIM on: no airplane mode), flip a chicken | No push can arrive, so nobody acknowledges it: the ESP32 texts `SPG zone 1 CRITICAL bird_down: chick down (flipped) …`. Acknowledged in the app within 20 s = no SMS | 2 s + 20 s + gateway ≈ **25 s** |
 | Internet cut | `bash tools/demo_internet.sh off` on the Pi | The ESP32 texts every number in `secrets.local.yaml`: `SPG zone 1 CRITICAL internet_lost: farm box offline …`, the screen shows `!! internet_lost / No internet SMS on` | ~10 s (bridge) + ≤10 s (heartbeat) + 10 s = **20–30 s** |
+| Camera blocked | Cover the lens with a hand or a cap (or a strip of matte tape for "dusty") for 10 s | Red banner **NO VISION** on the live view, push "Camera blocked" (high), the LCD shows `NO VISION: covered` / `clean / check camera` every 12 s. Uncover: `Camera sees again` | **8 s** of blocked view + report |
+| Pi brain down | On the PC: the backup server is running (below). On the Pi: `bash ~/spg/tools/demo_stack.sh brain-down` | Camera and ESP32 link switch to the PC: LCD `BACKUP SERVER ON / Pi edge offline`, critical push "Backup in charge", the app's Camera tab now plays from the PC, boxes and red flipped chick still work. `brain-up`: they go back to the Pi, and the alert turns to "returned" in the app (~20 s) | switch **≤ 3 s** after the broker stops (at once if only the edge dies) + bridge start ≈ 10–15 s for the push |
 
 Restore with `bash tools/demo_internet.sh on`. A chick flipped while the Pi has no internet is texted after 5 s.
 
@@ -112,6 +114,36 @@ moves). The console then prints `n=14 … | #1:short 55 area 4900 …` every 2 s
 
 Live view for the jury: `http://<pi-ip>:8090/` (green boxes, red **FLIPPED** / **ISOLATED**).
 `--bind 0.0.0.0` opens it on the LAN without a token: use it only on the demo network.
+
+## Backup server on the PC (failover demo, added 2026-12-10, not yet rehearsed)
+
+The Pi keeps its camera and its wire to the ESP32 (they cannot move), so "the Pi is down" means its
+**brain** stops: broker, edge, cloud bridge and camera API (`brain-down`). The camera program and the
+ESP32 link stay up, follow the edge's heartbeat (`edge/spg/runtime/failover.py`) and switch to the
+backup server's broker on the PC; the PC runs the same edge in backup role, the bridge and the API.
+
+Once on the PC:
+1. Install Mosquitto for Windows (mosquitto.org/download). The script starts its own broker on port
+   1884 (the "Mosquitto Broker" Windows service may keep 1883).
+2. `scp interstellar@192.168.137.192:spg/secrets.env secrets/backup.env` (same passwords as the Pi).
+3. Allow port 1884 (MQTT from the Pi) and 8080 (the app's camera) through the Windows firewall for
+   Python and Mosquitto, on the network the phone uses.
+
+Every time, in a PC terminal at the repository root (keep it open):
+
+```powershell
+edge/.venv/Scripts/python tools/backup_server.py --pi 192.168.137.192 --lan-url http://<PC address the phone reaches>:8080
+```
+
+It prints `BACKUP SERVER standby`. Then `brain-down` on the Pi prints `TAKEOVER` here within seconds;
+`brain-up` on the Pi, and ~20 s later `Pi back`. Add `--sms --sms-host <phone IP>` to also text the
+farmer from the PC (only when the PC is on the gateway phone's hotspot).
+
+The Pi must run the stack deployed on 2026-12-10 or later (`bash tools/deploy_to_pi.sh`): the camera and
+the link get `--mqtt-backup-host` / `--backup-host 192.168.137.1` from `demo_stack.sh`
+(`BACKUP_HOST=` empty turns failover off). The ESP32 needs the firmware of the same day for the LCD
+messages (env `esp32dev_lilygo_2wire_demo`); with the old firmware everything works but the LCD
+keeps its usual pages.
 
 ## The three-step story, with no PC (rehearsed 2026-12-04)
 

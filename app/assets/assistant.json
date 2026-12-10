@@ -7,12 +7,14 @@
     "heat_emergency": "critical",
     "cold_emergency": "critical",
     "edge_silent": "critical",
+    "backup_in_charge": "critical",
     "battery_critical": "critical",
     "sms_unavailable": "high",
     "internet_lost": "high",
     "heat_stress": "high",
     "battery_low": "high",
     "cold_stress": "high",
+    "camera_blocked": "high",
     "health_alert": "medium",
     "high_humidity": "medium",
     "sensor_degraded": "medium",
@@ -187,6 +189,26 @@
       "ar": [
         "فقد صندوق المزرعة اتصاله بالإنترنت: يحافظ المتحكم على تشغيل المروحة وتصل التنبيهات برسائل نصية.",
         "تحقّق من موجّه المزرعة أو نقطة الاتصال، ومن الرصيد."
+      ]
+    },
+    "backup_in_charge": {
+      "en": [
+        "The farm box's edge stopped: the backup server took over the camera, the fan and the alerts.",
+        "Check the farm box (power, cable, its programs). The camera and the controller go back to it by themselves."
+      ],
+      "ar": [
+        "توقّف برنامج صندوق المزرعة: تولّى الخادم الاحتياطي الكاميرا والمروحة والتنبيهات.",
+        "تحقّق من صندوق المزرعة (التغذية، السلك، برامجه). تعود الكاميرا والمتحكم إليه تلقائيًا."
+      ]
+    },
+    "camera_blocked": {
+      "en": [
+        "The camera cannot see the birds: its lens is covered, dusty or its picture is frozen.",
+        "Clean the lens with a dry cloth and check nothing hangs in front of it. Until then, check the birds yourself."
+      ],
+      "ar": [
+        "لا ترى الكاميرا الطيور: عدستها مغطاة أو متّسخة أو صورتها متجمّدة.",
+        "نظّف العدسة بقطعة قماش جافة وتأكّد أن لا شيء أمامها. وحتى ذلك الحين، افحص الطيور بنفسك."
       ]
     },
     "sms_unavailable": {

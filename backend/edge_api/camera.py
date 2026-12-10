@@ -29,6 +29,7 @@ import math
 import random
 import threading
 import time
+import urllib.request
 from collections import deque
 from dataclasses import dataclass, field
 from typing import Callable, Iterator, Protocol
@@ -42,6 +43,7 @@ CLIP_S = 10.0           # health-alert clips are 10 s at most
 CLIP_FPS = 2.0
 MAX_DETECTIONS = 300    # keeps the per-frame header small
 MAX_MEDIA_BYTES = 900_000   # a Firestore document holds 1 MiB
+SOI, EOI = bytes([0xFF, 0xD8]), bytes([0xFF, 0xD9])   # JPEG start and end markers
 
 
 @dataclass
@@ -222,9 +224,94 @@ class OpenCvSource:
         return self._last
 
 
+def iter_jpegs(stream, chunk: int = 65536, max_buffer: int = 8_000_000) -> Iterator[bytes]:
+    """The JPEG pictures of an MJPEG byte stream (multipart or bare), in order."""
+    buf = b""
+    while True:
+        data = stream.read(chunk) if not hasattr(stream, "read1") else stream.read1(chunk)
+        if not data:
+            return
+        buf += data
+        while True:
+            a = buf.find(SOI)
+            if a < 0:
+                buf = buf[-1:]
+                break
+            b = buf.find(EOI, a + 2)
+            if b < 0:
+                buf = buf[a:]
+                if len(buf) > max_buffer:      # not a JPEG stream: start again
+                    buf = b""
+                break
+            yield buf[a:b + 2]
+            buf = buf[b + 2:]
+
+
+class MjpegUrlSource:
+    """An http MJPEG stream (the Pi camera's /raw.mjpg), read by its own thread at the stream's own
+    pace, keeping only the newest picture. OpenCV read it only when the hub asked (4 fps) while the
+    camera sends 8 fps: the rest queued up in the socket (2 MB seen) and the app's live view was
+    seconds late. Here a picture is never older than one camera frame."""
+
+    kind = "url"
+    RETRY_S = 2.0
+
+    def __init__(self, url: str, width: int = 640, opener: Callable = urllib.request.urlopen,
+                 start: bool = True):
+        self.url, self.width, self._open = url, width, opener
+        self.native_wh = None
+        self._jpeg: bytes | None = None
+        self._seq = self._used = 0
+        self._lock = threading.Lock()
+        self._stop = threading.Event()
+        self.received = 0
+        if start:
+            threading.Thread(target=self._run, name="spg-mjpeg-in", daemon=True).start()
+
+    def _run(self) -> None:
+        while not self._stop.is_set():
+            try:
+                self.pump()
+            except Exception:
+                pass                            # the camera restarted: reopen
+            self._stop.wait(self.RETRY_S)
+
+    def pump(self) -> None:
+        """Read the stream until it ends (blocking)."""
+        with self._open(self.url, timeout=10) as r:
+            for jpeg in iter_jpegs(r):
+                with self._lock:
+                    self._jpeg, self._seq = jpeg, self._seq + 1
+                self.received += 1
+                if self._stop.is_set():
+                    return
+
+    def close(self) -> None:
+        self._stop.set()
+
+    def read(self, now: float) -> Frame | None:
+        with self._lock:
+            jpeg, seq = self._jpeg, self._seq
+        if jpeg is None or seq == self._used:
+            return None                         # nothing new: the hub keeps its frame (and its age)
+        self._used = seq
+        img = Image.open(io.BytesIO(jpeg))
+        if img.width > self.width:
+            img.draft("RGB", (self.width, self.width))   # decode at a reduced scale: cheap on the Pi
+            img = img.convert("RGB")
+            if img.width > self.width:
+                img = img.resize((self.width, round(img.height * self.width / img.width)))
+            out = io.BytesIO()
+            img.save(out, "JPEG", quality=75)    # no optimize pass: this runs at the live frame rate
+            jpeg = out.getvalue()
+        return Frame(jpeg, now, img.size, None)
+
+
 def make_source(spec: str) -> FrameSource:
     if spec == "synthetic":
         return SyntheticPen()
+    if spec.startswith(("url:http://", "url:https://")):
+        return MjpegUrlSource(spec[4:])
     return OpenCvSource(spec)
 
 

@@ -216,6 +216,9 @@ void loop() {
         x.time_synced = node->wall(now).has_value();
         x.sms_enabled = !cfg.sms_recipients.empty();
         spg::ScreenLines l = screen.render(node->last ? &*node->last : nullptr, x, now);
+        // the edge's message (fan change, chick down, no vision, backup server) over the usual pages, but
+        // never over a dead link: without the Pi the screen says so itself
+        if (auto d = node->display(now); d && node->link_up()) l = {spg::fit_line(d->l1), spg::fit_line(d->l2)};
         lcd.show(l.l1, l.l2);
     }
 #endif

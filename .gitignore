@@ -49,3 +49,6 @@ cv-feasibility/results/**/windows.npz
 /livrable 2/rapport_v3/overleaf_upload.zip
 /livrable 2/rapport_v3/figures/architecture_before_relabel.png
 cv-feasibility/figures_calib.json
+
+# backup server on the PC (tools/backup_server.py): broker passwords, logs, local databases
+data/backup_server/

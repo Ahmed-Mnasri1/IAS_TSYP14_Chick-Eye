@@ -374,3 +374,47 @@ def test_a_flagged_bird_is_red_until_the_farmer_acknowledges_then_red_again_if_f
     h.on_vision("t", vision_msg(clock.now, boxes=((100, 100, 40, 40, 5),)))   # stood up
     h.on_vision("t", flagged)                                   # flipped again
     assert hot_of(5) is True
+
+
+# ---------------------------------------------------------------------------------- live MJPEG input
+def _jpeg_bytes(w, h, shade):
+    import io as _io
+
+    from PIL import Image as _Image
+
+    out = _io.BytesIO()
+    _Image.new("RGB", (w, h), (shade, shade, shade)).save(out, "JPEG")
+    return out.getvalue()
+
+
+def test_mjpeg_url_source_keeps_only_the_newest_frame():
+    """The camera sends faster than the hub reads: the app must get the newest picture, not a queue."""
+    import io as _io
+    from contextlib import nullcontext
+
+    from edge_api.camera import MjpegUrlSource, iter_jpegs
+
+    frames = [_jpeg_bytes(1280, 960, 10 * k) for k in range(12)]
+    body = b"".join(b"--f\r\nContent-Type: image/jpeg\r\nContent-Length: %d\r\n\r\n" % len(j) + j + b"\r\n"
+                    for j in frames)
+    assert list(iter_jpegs(_io.BytesIO(body), chunk=1000)) == frames
+
+    src = MjpegUrlSource("http://pi:8090/raw.mjpg", opener=lambda url, timeout: nullcontext(_io.BytesIO(body)),
+                         start=False)
+    assert src.read(0.0) is None
+    src.pump()                                  # 12 pictures arrive between two reads
+    f = src.read(1.0)
+    assert f.wh == (640, 480) and src.received == 12
+    from PIL import Image as _Image
+    assert _Image.open(_io.BytesIO(f.jpeg)).getpixel((5, 5))[0] >= 105   # the 12th (shade 110), not the 1st
+    assert src.read(1.2) is None                # nothing new since: the hub keeps its frame and its age
+
+
+def test_url_specs_use_the_latest_frame_reader():
+    from edge_api.camera import MjpegUrlSource, make_source
+
+    src = make_source("url:http://127.0.0.1:9/raw.mjpg")
+    try:
+        assert isinstance(src, MjpegUrlSource) and src.kind == "url"
+    finally:
+        src.close()

@@ -10,6 +10,8 @@ topic write farm/+/zone/1/status
 topic read farm/+/zone/1/cmd/#
 topic read farm/+/zone/1/alarm_ack
 topic read farm/+/edge/heartbeat
+# what the edge asks the status LCD to show (fan changes, chick down, no vision, backup server)
+topic read farm/+/zone/1/display
 # simulation only (lockstep replays): the ESP32 sees the edge's clock acknowledgement
 topic read farm/+/sim/clock_ack
 
@@ -24,6 +26,7 @@ topic write farm/+/zone/+/cmd/agent
 topic write farm/+/zone/+/agent/decision
 topic write farm/+/zone/+/alarm_ack
 topic write farm/+/edge/heartbeat
+topic write farm/+/zone/+/display
 topic write farm/+/events
 topic write farm/+/notify
 # tomorrow's weather advisory (Open-Meteo), retained
@@ -46,6 +49,8 @@ topic write farm/+/sim/clock_ack
 user vision
 topic write farm/+/zone/+/vision
 topic write farm/+/zone/+/vision/cam/+
+# the edge's heartbeat: the camera follows it to the backup server when the Pi's edge stops (failover.py)
+topic read farm/+/edge/heartbeat
 
 # Multi-camera fusion on the Pi: every camera of a zone in, one zone-level picture and the floor map out.
 user fusion

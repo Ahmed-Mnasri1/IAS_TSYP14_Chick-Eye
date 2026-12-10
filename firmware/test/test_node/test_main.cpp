@@ -114,6 +114,21 @@ struct Rig {
 void setUp() {}
 void tearDown() {}
 
+void test_display_message_is_shown_for_its_ttl() {
+    Rig r;
+    r.node->start(0);
+    TEST_ASSERT_FALSE(r.node->display(1).has_value());
+    r.rx("display", R"({"l1":"BACKUP SERVER ON","l2":"Pi edge offline","ttl_s":6})", 10);
+    auto d = r.node->display(12);
+    TEST_ASSERT_TRUE(d.has_value());
+    TEST_ASSERT_EQUAL_STRING("BACKUP SERVER ON", d->l1.c_str());
+    TEST_ASSERT_EQUAL_STRING("Pi edge offline", d->l2.c_str());
+    TEST_ASSERT_FALSE(r.node->display(16.1).has_value());          // ttl over: the usual pages again
+    r.rx("display", R"({"l1":"x","l2":"y","ttl_s":9999})", 20);     // capped at 60 s
+    TEST_ASSERT_FALSE(r.node->display(81).has_value());
+    TEST_ASSERT_EQUAL(0, (int)r.node->frames_bad());
+}
+
 void test_iso_round_trip() {
     TEST_ASSERT_EQUAL_STRING("2026-11-26T12:00:00Z", iso_utc(*parse_iso_utc("2026-11-26T12:00:00Z")).c_str());
     TEST_ASSERT_DOUBLE_WITHIN(1e-9, PLACEMENT, *parse_iso_utc("2026-11-16T00:00:00+00:00"));
@@ -199,6 +214,7 @@ int main(int, char**) {
     RUN_TEST(test_iso_round_trip);
     RUN_TEST(test_start_boots_to_min_vent_and_announces_itself);
     RUN_TEST(test_telemetry_every_10_s_with_schema_fields);
+    RUN_TEST(test_display_message_is_shown_for_its_ttl);
     RUN_TEST(test_heartbeat_sets_the_clock_and_the_age);
     RUN_TEST(test_agent_commands_take_the_node_to_auto);
     RUN_TEST(test_corrupt_or_foreign_frames_are_ignored_and_counted);

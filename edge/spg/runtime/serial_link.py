@@ -8,7 +8,7 @@ Envelope: {"t": "<leaf topic>", "m": {...payload as in shared/schemas...}}
 The bridge runs on the Pi and speaks for the ESP32 on the broker (MQTT user esp32-z1), so the
 rest of the system (edge runtime, API, ACLs) is unchanged:
     serial -> MQTT: telemetry, alarm, status                         (farm/{id}/zone/{z}/<leaf>)
-    MQTT -> serial: cmd/agent, cmd/manual, alarm_ack (zone z), edge/heartbeat
+    MQTT -> serial: cmd/agent, cmd/manual, alarm_ack, display (zone z), edge/heartbeat
 
     python -m spg.runtime.serial_link --password <esp32-z1 pw>     # port: see default_port()
 
@@ -91,7 +91,8 @@ class SerialBridge:
         self._wlock = threading.Lock()
         self._stop = threading.Event()
         down = {topics.cmd_agent(zone): "cmd/agent", topics.cmd_manual(zone): "cmd/manual",
-                topics.alarm_ack(zone): "alarm_ack", topics.heartbeat: "heartbeat"}
+                topics.alarm_ack(zone): "alarm_ack", topics.heartbeat: "heartbeat",
+                topics.display(zone): "display"}
         for topic, leaf in down.items():
             bus.subscribe(topic, lambda _t, m, leaf=leaf: self.send(leaf, m))
 
@@ -135,12 +136,25 @@ def main() -> None:
     ap.add_argument("--mqtt-port", type=int, default=1883)
     ap.add_argument("--user", default="esp32-z1")
     ap.add_argument("--password", default=None)
+    ap.add_argument("--backup-host", default=None,
+                    help="backup server's broker: used while the Pi's edge is down (runtime/failover.py)")
+    ap.add_argument("--backup-port", type=int, default=None)
+    ap.add_argument("--failover-silent-s", type=float, default=30.0,
+                    help="no edge heartbeat this long -> backup (the edge's last will switches at once)")
     a = ap.parse_args()
     a.port = a.port or default_port()
     cfg = Config.load()
     t = Topics(cfg.farm["farm_id"])
-    bus = MqttBus(f"spg-serial-z{a.zone}", a.host, a.mqtt_port, a.user, a.password,
-                  will=(t.status(a.zone), {"online": False}))
+    will = (t.status(a.zone), {"online": False})
+    if a.backup_host:
+        from .failover import FailoverBus, FailoverPolicy
+
+        bus = FailoverBus(f"spg-serial-z{a.zone}", a.host, a.backup_host, watch_topic=t.heartbeat,
+                          port=a.mqtt_port, backup_port=a.backup_port, username=a.user, password=a.password,
+                          will=will, policy=FailoverPolicy(silent_after_s=a.failover_silent_s),
+                          log=lambda s: print(s, flush=True))
+    else:
+        bus = MqttBus(f"spg-serial-z{a.zone}", a.host, a.mqtt_port, a.user, a.password, will=will)
     with serial.Serial(a.port, a.baud, timeout=1) as ser:
         SerialBridge(ser, bus, t, a.zone).run()
 

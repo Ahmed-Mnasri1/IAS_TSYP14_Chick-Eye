@@ -1,7 +1,8 @@
 // The controller node: everything the ESP32 program does except touching hardware, so it runs
 // and is tested natively. main.cpp only connects it to the UART, the drivers and the watchdog.
 //
-//  * UART in (from the edge): cmd/agent, cmd/manual, alarm_ack, heartbeat  -> SafetyController
+//  * UART in (from the edge): cmd/agent, cmd/manual, alarm_ack, heartbeat  -> SafetyController;
+//    display {"l1","l2","ttl_s"} -> the status LCD shows those two lines for ttl_s (display only)
 //  * every tick_s (5 s): controller tick; telemetry every telemetry_s (10 s); alarm transitions
 //  * alarm transitions wait in an outbox while the edge heartbeat is missing; when it comes back
 //    every active alarm is re-sent (same rule as the Step 3 simulator, edge/spg/runtime)
@@ -18,6 +19,12 @@
 #include "safety.h"
 
 namespace spg {
+
+// Two lines the edge asked the LCD to show until `until` (mono seconds).
+struct DisplayMessage {
+    std::string l1, l2;
+    double until = 0;
+};
 
 struct NodeConfig {
     int zone = 1;
@@ -47,6 +54,11 @@ public:
     std::optional<double> last_tick() const { return last_tick_; }   // mono time of the last controller tick
     const SafetyController& controller() const { return ctl_; }
     std::optional<Outputs> last;                   // outputs of the last tick
+    // the edge's message for the LCD while it is due (fan change, chick down, no vision, backup server)
+    std::optional<DisplayMessage> display(double mono) const {
+        if (display_ && mono < display_->until) return display_;
+        return std::nullopt;
+    }
 
 private:
     void send_msg(const char* leaf, const std::string& payload_json);
@@ -59,6 +71,7 @@ private:
     std::optional<double> clock_offset_;           // wall = mono + offset
     std::optional<double> last_tick_, last_tel_, edge_seen_;
     bool link_up_ = false;
+    std::optional<DisplayMessage> display_;
     std::vector<AlarmTransition> outbox_;
     size_t ok_ = 0, bad_ = 0;
 };

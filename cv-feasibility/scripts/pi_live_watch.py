@@ -209,6 +209,20 @@ def vision_message_for_detections(detections: list[dict], width: int, height: in
     )
 
 
+def _load_failover():
+    """edge/spg/runtime/failover.py: next to this script on the Pi (deploy_to_pi.sh copies it), or from the
+    repository / the Pi's ~/spg tree."""
+    import importlib
+
+    here = Path(__file__).resolve().parent
+    for d in (here, here.parents[1] / "edge" / "spg" / "runtime", Path.home() / "spg" / "edge" / "spg" / "runtime"):
+        if (d / "failover.py").is_file():
+            if str(d) not in sys.path:
+                sys.path.insert(0, str(d))
+            return importlib.import_module("failover")
+    raise SystemExit("failover.py not found: copy edge/spg/runtime/failover.py next to this script")
+
+
 POSES = ("standing", "side", "back")
 DEFAULT_POSE_MODEL = Path(__file__).resolve().parent.parent / "model" / "pose_cls.onnx"
 
@@ -267,6 +281,14 @@ def main() -> None:
     ap.add_argument("--mqtt-port", type=int, default=1883)
     ap.add_argument("--mqtt-user", default="vision")
     ap.add_argument("--mqtt-password", default=os.environ.get("SPG_VISION_PASSWORD"))
+    ap.add_argument("--mqtt-backup-host", default=None,
+                    help="backup server's broker: the camera reports there while the Pi's edge is down "
+                         "(edge/spg/runtime/failover.py)")
+    ap.add_argument("--mqtt-backup-port", type=int, default=None, help="default: --mqtt-port")
+    ap.add_argument("--failover-silent-s", type=float, default=30.0,
+                    help="no edge heartbeat this long -> backup (the edge's last will switches at once)")
+    ap.add_argument("--lens-after", type=float, default=8.0,
+                    help="seconds a covered / dusty / frozen view must last before 'camera blocked' (0 = off)")
     ap.add_argument("--farm-id", default="zaghouan-01")
     ap.add_argument("--zone", type=int, default=1)
     ap.add_argument("--interval", type=float, default=10.0, help="seconds between MQTT reports")
@@ -318,13 +340,16 @@ def main() -> None:
         if not a.mqtt_password:
             raise SystemExit("set --mqtt-password or SPG_VISION_PASSWORD when --mqtt-host is used")
         try:
-            from paho.mqtt import client as mqtt
+            from paho.mqtt import client as mqtt  # noqa: F401
         except ImportError as exc:
             raise SystemExit("paho-mqtt is required for MQTT publishing: pip install paho-mqtt") from exc
-        mqtt_client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="spg-pi-live-watch")
-        mqtt_client.username_pw_set(a.mqtt_user, a.mqtt_password)
-        mqtt_client.connect(a.mqtt_host, a.mqtt_port, keepalive=30)
-        mqtt_client.loop_start()
+        failover = _load_failover()
+        # Both brokers are followed: the Pi's while its edge lives, the backup server's when it stops.
+        mqtt_client = failover.FailoverBus(
+            "spg-pi-live-watch", a.mqtt_host, a.mqtt_backup_host, watch_topic=f"farm/{a.farm_id}/edge/heartbeat",
+            port=a.mqtt_port, backup_port=a.mqtt_backup_port, username=a.mqtt_user, password=a.mqtt_password,
+            policy=failover.FailoverPolicy(silent_after_s=a.failover_silent_s),
+            log=lambda s: print(f"{time.strftime('%H:%M:%S')} {s}", flush=True))
 
     rx0, ry0, rx1, ry1 = (float(v) for v in a.roi.split(","))
     figures = a.weights == "figures"
@@ -379,6 +404,10 @@ def main() -> None:
     quiet_lost = figures and a.demo
     previous_gray = None
     pending_alerts: dict[str, dict] = {}    # raised since the last MQTT report, by figure
+    from lens_watch import REASONS, LensWatch
+
+    lens = LensWatch(after_s=a.lens_after) if a.lens_after > 0 else None
+    lens_state = None
     while True:
         seen, jpg = cam.wait(seen)
         if jpg is None:
@@ -408,16 +437,22 @@ def main() -> None:
                 dets.append({"box": [x1, y1, x2 - x1, y2 - y1], "conf": c,
                              "track_id": int(tid) if tid is not None else None})
 
+        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+        lens_changed = False
+        if lens is not None:
+            st = lens.update(gray, now)
+            if st != lens_state:
+                print(f"{time.strftime('%H:%M:%S')} LENS {REASONS.get(st, 'view ok again')}", flush=True)
+                lens_state, lens_changed = st, True
         # an alert does not wait for the next report: it leaves with the next frame (~0.2 s)
-        if mqtt_client is not None and (now >= next_publish or pending_alerts):
-            gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
-            quality = image_quality(previous_gray, gray)
+        if mqtt_client is not None and (now >= next_publish or pending_alerts or lens_changed):
+            quality = (lens.quality() if lens is not None else None) or image_quality(previous_gray, gray)
             previous_gray = gray
             hot = {int(k[1:]) for k in watch.flagged if k.startswith("t") and k[1:].isdigit()}
             message = vision_message_for_detections(dets, fw, fh, model_name, a.zone, quality,
                                                     health_alerts=list(pending_alerts.values()),
                                                     hot_ids=hot)
-            mqtt_client.publish(topic, json.dumps(message), qos=0)
+            mqtt_client.publish(topic, message, qos=0)
             for al in pending_alerts.values():
                 print(f"{time.strftime('%H:%M:%S')} SENT {al['type']} #{al['track_id']} to the edge", flush=True)
             pending_alerts.clear()
@@ -433,8 +468,9 @@ def main() -> None:
         if pose is not None and not occluded:
             pose.update(frame, dets, now)
         # while a hand is in the picture nothing is judged: the timers start when it leaves
-        alerts = watch.update(dets, frame, now, image_ok=not occluded)
-        huddle.update(dets, fw, fh, now, image_ok=not occluded)
+        seeing = not occluded and not lens_state        # a covered or dusty lens judges nothing
+        alerts = watch.update(dets, frame, now, image_ok=seeing)
+        huddle.update(dets, fw, fh, now, image_ok=seeing)
         for al in alerts:
             if al["_signal"] == "lost" and quiet_lost:
                 continue      # demo with printed figures: a hand or a nudge hides one, not a bird going down
@@ -505,9 +541,15 @@ def main() -> None:
         last = now
         fps_ema = 0.8 * fps_ema + 0.2 * (1 / dt) if dt > 0 else fps_ema
         hud = f"chickens {len(dets)}/{a.expected}   alert {n_red}   {fps_ema:.1f} fps" + ("   HAND" if occluded else "")             + (f"   {huddle.label(now)}" if huddle.label(now) else "")
+        if mqtt_client is not None and mqtt_client.active == "backup":
+            hud += "   BACKUP SERVER"
         cv2.rectangle(frame, (0, 0), (fw, 44), (0, 0, 0), -1)
         cv2.putText(frame, hud, (12, 31), cv2.FONT_HERSHEY_SIMPLEX, 0.95,
                     (0, 0, 255) if n_red else (255, 255, 255), 2)
+        if lens_state:
+            cv2.rectangle(frame, (0, fh // 2 - 40), (fw, fh // 2 + 40), (0, 0, 160), -1)
+            cv2.putText(frame, f"NO VISION: {REASONS[lens_state]}", (20, fh // 2 + 14), cv2.FONT_HERSHEY_SIMPLEX,
+                        1.2, (255, 255, 255), 3)
         ok, enc = cv2.imencode(".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, 80])
         if ok:
             hub.put(enc.tobytes())
