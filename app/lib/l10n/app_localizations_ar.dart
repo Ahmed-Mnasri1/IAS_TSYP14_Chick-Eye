@@ -587,6 +587,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get liveBadgeDemo => 'مباشر · تجريبي';
 
   @override
+  String get liveBadgeBackup => 'مباشر · الخادم الاحتياطي';
+
+  @override
+  String get liveFromBackup =>
+      'بث مباشر من الخادم الاحتياطي: صندوق المزرعة متوقف';
+
+  @override
   String get tryAgain => 'حاول مرة أخرى';
 
   @override

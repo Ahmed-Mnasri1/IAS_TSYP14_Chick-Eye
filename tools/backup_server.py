@@ -166,7 +166,8 @@ def main() -> None:
                              "--outbox", str(run / "outbox.sqlite"), "--camera-lan-url", lan_url], env, run)
     api = Proc("api", [PY, "-m", "edge_api.main", "--db", str(run / "spg.sqlite"), "--mqtt-port", str(a.port),
                        "--edge-password", sec["SPG_EDGE_PW"], "--bridge-password", sec["SPG_BRIDGE_PW"],
-                       "--http-host", "0.0.0.0", "--camera", f"url:http://{a.pi}:8090/raw.mjpg", "--camera-fps", "8"], env, run)
+                       "--http-host", "0.0.0.0", "--camera", f"url:http://{a.pi}:8090/raw.mjpg", "--camera-fps", "8",
+                       "--served-by", "backup"], env, run)
 
     broker.start()
     time.sleep(1.5)

@@ -143,6 +143,8 @@
   "l3Shadow": "أثر السلوك: مراقبة",
   "liveBadge": "مباشر",
   "liveBadgeDemo": "مباشر · تجريبي",
+  "liveBadgeBackup": "مباشر · الخادم الاحتياطي",
+  "liveFromBackup": "بث مباشر من الخادم الاحتياطي: صندوق المزرعة متوقف",
   "tryAgain": "حاول مرة أخرى",
   "behBirds": "الطيور المرئية",
   "behBirdsCaption": "حسب الكاميرا",

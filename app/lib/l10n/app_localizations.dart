@@ -956,6 +956,18 @@ abstract class AppLocalizations {
   /// **'LIVE · DEMO'**
   String get liveBadgeDemo;
 
+  /// No description provided for @liveBadgeBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'LIVE · BACKUP SERVER'**
+  String get liveBadgeBackup;
+
+  /// No description provided for @liveFromBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Live from the backup server: the farm box is down'**
+  String get liveFromBackup;
+
   /// No description provided for @tryAgain.
   ///
   /// In en, this message translates to:

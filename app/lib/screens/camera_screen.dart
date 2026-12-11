@@ -282,9 +282,9 @@ class _CameraScreenState extends State<CameraScreen> {
       return _FramedViewer(
         frame: f,
         showBoxes: _showBoxes,
-        badge: _LiveBadge(demo: _demo),
+        badge: _LiveBadge(demo: _demo, backup: _status?.fromBackup == true),
         caption: [
-          if (_demo) l.demoPen else l.liveFromFarm,
+          if (_demo) l.demoPen else if (_status?.fromBackup == true) l.liveFromBackup else l.liveFromFarm,
           // 'none': the edge has no boxes for this frame (stale vision, or a recording with its own
           // detections drawn in), so the count is unknown, not zero.
           if (f.boxesFrom != 'none') l.birdsSeen(f.detections.length),
@@ -353,7 +353,7 @@ class _CameraScreenState extends State<CameraScreen> {
         _Banner(
           key: const Key('vision_quality'),
           severity: Severity.warning,
-          icon: Icons.light_mode_outlined,
+          icon: Icons.visibility_off,
           text: l.qualityIgnored(reason),
           loud: true,
         ),
@@ -459,9 +459,10 @@ class _FullScreenFrame extends StatelessWidget {
 }
 
 class _LiveBadge extends StatefulWidget {
-  const _LiveBadge({required this.demo});
+  const _LiveBadge({required this.demo, this.backup = false});
 
   final bool demo;
+  final bool backup;   // served by the backup server: amber, says so
 
   @override
   State<_LiveBadge> createState() => _LiveBadgeState();
@@ -491,14 +492,21 @@ class _LiveBadgeState extends State<_LiveBadge> with SingleTickerProviderStateMi
   Widget build(BuildContext context) => Container(
         key: const Key('live_badge'),
         padding: const EdgeInsets.symmetric(horizontal: Insets.s, vertical: Insets.xs),
-        decoration: BoxDecoration(color: const Color(0xCCB91C1C), borderRadius: BorderRadius.circular(Corners.chip)),
+        decoration: BoxDecoration(
+            color: widget.backup ? const Color(0xE6B45309) : const Color(0xCCB91C1C),
+            borderRadius: BorderRadius.circular(Corners.chip)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           FadeTransition(
             opacity: _pulse,
             child: const Icon(Icons.circle, size: 10, color: Colors.white),
           ),
           const SizedBox(width: 6),
-          Text(widget.demo ? context.l.liveBadgeDemo : context.l.liveBadge,
+          Text(
+              widget.backup
+                  ? context.l.liveBadgeBackup
+                  : widget.demo
+                      ? context.l.liveBadgeDemo
+                      : context.l.liveBadge,
               style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, letterSpacing: 0.6)),
         ]),
       );
@@ -559,11 +567,14 @@ class _Banner extends StatelessWidget {
         padding: const EdgeInsets.all(Insets.m),
         decoration: BoxDecoration(color: tone.container, borderRadius: BorderRadius.circular(Corners.control)),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(icon, color: tone.onContainer),
+          Icon(icon, color: tone.onContainer, size: loud ? 30 : null),
           const SizedBox(width: Insets.m),
           Expanded(
             child: Text(loud ? text.toUpperCase() : text,
-                style: TextStyle(color: tone.onContainer, fontWeight: loud ? FontWeight.w900 : FontWeight.w600)),
+                style: loud
+                    ? TextStyle(
+                        color: tone.onContainer, fontWeight: FontWeight.w900, fontSize: 17, height: 1.25, letterSpacing: 0.3)
+                    : TextStyle(color: tone.onContainer, fontWeight: FontWeight.w600)),
           ),
         ]),
       ),

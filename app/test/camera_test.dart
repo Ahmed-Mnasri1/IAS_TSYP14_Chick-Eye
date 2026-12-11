@@ -50,6 +50,13 @@ Map<String, dynamic> withBehaviour(Map<String, dynamic> state, Map<String, dynam
       },
     };
 
+/// The backup server serving the camera (the farm box's edge is down).
+class BackupClient extends FakeClient {
+  @override
+  Future<CameraStatus?> status() async =>
+      CameraStatus(online: true, source: 'url', visionStale: false, l3Mode: 'shadow', servedBy: 'backup');
+}
+
 /// A farm-network client whose status check can fail for a while.
 class FlakyClient extends FakeClient {
   bool up = true;
@@ -318,6 +325,16 @@ void main() {
       await tester.pump(const Duration(seconds: 5));
       await tester.pump();
       expect(find.byKey(const Key('live_badge')), findsOneWidget);
+      await client.frames$.close();
+    });
+
+    testWidgets('served by the backup server: the live badge says so', (tester) async {
+      final client = BackupClient();
+      await pumpCamera(tester, LanRepo(db), client: (_) => client);
+      client.frames$.add(CameraFrame(ts: t0, size: const Size(640, 480), jpeg: jpeg1, detections: const []));
+      await tester.pumpAndSettle();
+      expect(find.text('LIVE · BACKUP SERVER'), findsOneWidget);
+      expect(find.textContaining('backup server: the farm box is down'), findsOneWidget);
       await client.frames$.close();
     });
 

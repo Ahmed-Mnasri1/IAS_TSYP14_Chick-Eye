@@ -379,6 +379,7 @@ class CameraHub:
     stale_s: float = 60.0                     # vision messages older than this are stale (contract v1)
     offline_after_s: float = 5.0
     l3_mode: str = "shadow"
+    served_by: str = "edge"                   # "backup": the backup server serves the camera (app badge)
     frame: Frame | None = None
     vision: VisionState = field(default_factory=VisionState)
     clip: deque = field(default_factory=lambda: deque(maxlen=int(CLIP_S * CLIP_FPS)))
@@ -492,7 +493,7 @@ class CameraHub:
                 "frame_ts": None if f is None else iso(f.ts), "frame_age_s": age,
                 "frame_wh": None if f is None else list(f.wh), "boxes": len(dets), "boxes_from": origin,
                 "vision": vision, "l3_mode": self.l3_mode, "fps": self.fps,
-                "snapshot_period_s": self.snapshot_period_s}
+                "snapshot_period_s": self.snapshot_period_s, "served_by": self.served_by}
 
     # ------------------------------------------------------------------ HTTP
     def part_headers(self, f: Frame) -> dict[str, str]:

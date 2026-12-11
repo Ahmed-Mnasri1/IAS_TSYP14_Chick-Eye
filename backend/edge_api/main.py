@@ -36,6 +36,8 @@ def main() -> None:
     ap.add_argument("--camera", default=None, help="synthetic | video:PATH | device:N | url:URL")
     ap.add_argument("--camera-fps", type=float, default=4.0)
     ap.add_argument("--snapshot-period", type=float, default=300.0, help="s between remote snapshots")
+    ap.add_argument("--served-by", default="edge", choices=["edge", "backup"],
+                    help="who serves this camera: the farm box's edge, or the backup server (shown in the app)")
     ap.add_argument("--cors", nargs="*", default=None, help="origins allowed to read the camera (web app)")
     a = ap.parse_args()
     token = os.environ.get("SPG_API_TOKEN")
@@ -55,7 +57,7 @@ def main() -> None:
         zone = int(cfg.farm["zones"][0]["id"])
         camera = CameraHub(make_source(a.camera), zone=zone, fps=a.camera_fps, snapshot_period_s=a.snapshot_period,
                            stale_s=float(cfg.timing["vision_stale_s"]),
-                           l3_mode=str((cfg.agent.get("l3") or {}).get("mode", "shadow")),
+                           l3_mode=str((cfg.agent.get("l3") or {}).get("mode", "shadow")), served_by=a.served_by,
                            publish=lambda leaf, m: ingest_bus.publish(t.zone(zone, leaf), m, qos=1))
         ingest_bus.subscribe(t.vision(zone), camera.on_vision)
         ingest_bus.subscribe(t.events, camera.on_event)

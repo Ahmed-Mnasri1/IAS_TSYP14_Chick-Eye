@@ -207,8 +207,12 @@ class CameraStatus {
     this.visionAge,
     this.quality,
     this.l3Mode,
+    this.servedBy = 'edge',
   });
 
+  /// "backup": the backup server is serving the camera, the farm box's edge is down.
+  final String servedBy;
+  bool get fromBackup => servedBy == 'backup';
   final bool online;
   final String source;
   final double? frameAge;
@@ -227,6 +231,7 @@ class CameraStatus {
       visionAge: v is Map ? _num(v['age_s']) : null,
       quality: v is Map ? ImageQuality.from(v['image_quality']) : null,
       l3Mode: d['l3_mode'] as String?,
+      servedBy: d['served_by'] as String? ?? 'edge',
     );
   }
 }

@@ -362,6 +362,8 @@
   "l3Shadow": "L3 shadow",
   "liveBadge": "LIVE",
   "liveBadgeDemo": "LIVE · DEMO",
+  "liveBadgeBackup": "LIVE · BACKUP SERVER",
+  "liveFromBackup": "Live from the backup server: the farm box is down",
   "tryAgain": "Try again",
   "behBirds": "Birds seen",
   "behBirdsCaption": "by the camera",

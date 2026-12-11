@@ -563,6 +563,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get liveBadgeDemo => 'LIVE · DEMO';
 
   @override
+  String get liveBadgeBackup => 'LIVE · BACKUP SERVER';
+
+  @override
+  String get liveFromBackup =>
+      'Live from the backup server: the farm box is down';
+
+  @override
   String get tryAgain => 'Try again';
 
   @override

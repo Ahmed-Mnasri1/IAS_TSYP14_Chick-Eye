@@ -21,7 +21,7 @@
 SPG=$HOME/spg
 CAM=$HOME/chickeye
 LOGS=$SPG/logs
-ROI=${DEMO_ROI:-0.12,0.38,0.82,0.99}   # the mat around the figures (2026-12-10 camera position)
+ROI=${DEMO_ROI:-0.12,0.52,0.82,1.0}   # the mat around the figures (2026-12-10 camera position)
 EXPECTED=${DEMO_EXPECTED:-14}
 BACKUP_HOST=${BACKUP_HOST-192.168.137.1}
 BACKUP_PORT=${BACKUP_PORT:-1884}     # the PC's own Mosquitto service keeps 1883
