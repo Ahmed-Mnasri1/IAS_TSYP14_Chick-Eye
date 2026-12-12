@@ -4,7 +4,7 @@
 
 **The birds tell us when they are too hot or too cold. We listen, and we act on the air.**
 
-*Team Chick-Eye · IEEE TSYP14 IAS Technical Challenge · partner farm: Zaghouan, Tunisia*
+*Team Chick-Eye · IEEE TSYP14 IAS Technical Challenge · partner farm: Zaghouan, Tunisia 🇹🇳*
 
 <img src="pitch/deck/public/media/hero_box.png" alt="The Chick-Eye demo box: a pen with chicks, a camera on top, and the Raspberry Pi, ESP32 and fan on the side" width="720" />
 
@@ -30,13 +30,13 @@ flowchart LR
     B -. "anything odd" .-> E["TELL<br/>app push · SMS with no internet"]
 ```
 
-1. **See.** A camera tracks every bird. It flags huddling (cold), birds at the walls and panting (heat),
+1. 👁️ **See.** A camera tracks every bird. It flags huddling (cold), birds at the walls and panting (heat),
    and a single bird acting strangely, such as one fallen on its back.
-2. **Explain.** Temperature and humidity give the *felt* temperature, the one the birds live in.
-3. **Act.** A Raspberry Pi agent sets the fan speed. The camera then checks that the birds settle.
-4. **Stay safe.** A separate ESP32 safety layer never trusts the Pi. It keeps minimum ventilation, runs
+2. 🧠 **Explain.** Temperature and humidity give the *felt* temperature, the one the birds live in.
+3. 🌀 **Act.** A Raspberry Pi agent sets the fan speed. The camera then checks that the birds settle.
+4. 🛡️ **Stay safe.** A separate ESP32 safety layer never trusts the Pi. It keeps minimum ventilation, runs
    its own thermostat if the Pi goes silent, and texts the farmer through a phone, even with no internet.
-5. **Tell the farmer.** An app in Arabic and English shows alerts, a red box on the odd bird with a short
+5. 📱 **Tell the farmer.** An app in Arabic and English shows alerts, a red box on the odd bird with a short
    clip, and manual control. It never names a disease. It says *"please check"*.
 
 ## 🏗️ How it is built
@@ -73,7 +73,7 @@ thresholds live in one place ([`config/`](config/)), shared by the Python edge a
 <td width="50%"><img src="docs/demo_frames/flip1.jpg" alt="Live camera view: 14 printed chicks tracked, one red box on a flipped chick, a blue outline around the huddle" /></td>
 <td>
 
-**From simulation to hardware**
+**🔩 From simulation to hardware**
 * ESP32 safety layer on a real board: DHT22 sensor, LCD and PWM fan. Its C++ matches the Python reference
   tick by tick.
 * Pi ↔ ESP32 serial link: 0 bad frames, 9 ms round trip.
@@ -103,8 +103,8 @@ thresholds live in one place ([`config/`](config/)), shared by the Python edge a
 
 ## 📊 Key numbers
 
-Every number carries a label. **REAL** = hardware or farm data. **SIM** = our code on a house model
-not yet fitted to a real farm. **EST** = estimate. The full table, with each claim and its check, is
+Every number carries a label. **🟢 REAL** = hardware or farm data. **🟡 SIM** = our code on a house model
+not yet fitted to a real farm. **🔵 EST** = estimate. The full table, with each claim and its check, is
 [`experiments/SCORECARD.md`](experiments/SCORECARD.md).
 
 | | Result | Label |
@@ -186,6 +186,6 @@ ssh <pi> 'bash ~/spg/tools/demo_stack.sh check'
 
 <div align="center">
 
-**Team Chick-Eye** · IEEE IAS SUP'COM Student Branch Chapter · TSYP14
+🐣 **Team Chick-Eye** · IEEE IAS SUP'COM Student Branch Chapter · TSYP14
 
 </div>
