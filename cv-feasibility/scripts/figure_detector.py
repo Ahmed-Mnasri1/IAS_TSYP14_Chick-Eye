@@ -53,7 +53,8 @@ class FigureDetector:
     ref_area: float | None = None   # one standing figure, full-frame px^2
     ref_short: float | None = None  # its short side, full-frame px
     ref_color: Any = None           # the figures' mean Lab colour (brightness weighted), learned with the size
-    color_tol: float = 22.0         # a blob further than this from ref_color is not a figure (a pen, a cable)
+    color_tol: float = 30.0         # a blob further than this from ref_color is not a figure (a pen, a cable);
+                                    # 22 rejected lit figures when the mat's lighting is uneven (2026-12-11)
     # perspective: a tilted camera sees near figures larger. sqrt(standing area) = a + b * y (frame px),
     # learned with the size; every area and short side is scaled to the ROI's middle row before use
     persp: Any = None               # (a, b) or None (camera straight down, or not learned yet)

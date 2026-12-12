@@ -44,7 +44,9 @@ def _firestore(project: str, key: str | None):
     import firebase_admin
     from firebase_admin import credentials, firestore as admin_firestore
 
-    app = firebase_admin.initialize_app(credentials.Certificate(key), {"projectId": project})
+    # httpTimeout: the SDK default is 120 s, so one stuck connection on a jittery hotspot held every
+    # push for 2 min (seen 2026-12-12). 10 s, then its own retry on a fresh connection.
+    app = firebase_admin.initialize_app(credentials.Certificate(key), {"projectId": project, "httpTimeout": 10})
     return admin_firestore.client(app), FcmMessenger(app)
 
 
@@ -59,9 +61,13 @@ def main() -> None:
     ap.add_argument("--zone", type=int, default=1)
     ap.add_argument("--camera-lan-url", default=os.environ.get("SPG_CAMERA_LAN_URL"),
                     help="the edge API as the phone sees it on the farm network, e.g. http://192.168.43.10:8080")
+    ap.add_argument("--demo", action="store_true",
+                    help="jury demo: merge config/demo.yaml (the zone state reaches the app every 10 s, not 60)")
     a = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     cfg = Config.load()
+    if a.demo:
+        cfg = cfg.with_overlay(cfg.config_dir / "demo.yaml")
     t = Topics(cfg.farm["farm_id"])
     project = choose_project(a.project, cfg.farm["cloud"]["project_id"], bool(os.environ.get("FIRESTORE_EMULATOR_HOST")))
     client, messenger = _firestore(project, a.key)

@@ -161,7 +161,7 @@ def main() -> None:
     broker = Proc("broker", [find_tool("mosquitto"), "-c", str(conf)], env, run)
     edge = Proc("edge", [PY, "-m", "spg.runtime.edge_main", "--demo", "--role", "backup", "--no-weather",
                          "--port", str(a.port), "--password", sec["SPG_EDGE_PW"]], env, run)
-    bridge = Proc("bridge", [PY, "-m", "bridge.main", "--host", "127.0.0.1", "--port", str(a.port),
+    bridge = Proc("bridge", [PY, "-m", "bridge.main", "--demo", "--host", "127.0.0.1", "--port", str(a.port),
                              "--key", str(REPO / "secrets" / "firebase-key.json"), "--password", sec["SPG_BRIDGE_PW"],
                              "--outbox", str(run / "outbox.sqlite"), "--camera-lan-url", lan_url], env, run)
     api = Proc("api", [PY, "-m", "edge_api.main", "--db", str(run / "spg.sqlite"), "--mqtt-port", str(a.port),

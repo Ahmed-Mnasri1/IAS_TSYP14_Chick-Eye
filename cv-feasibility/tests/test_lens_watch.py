@@ -66,3 +66,17 @@ def test_frozen_stream_is_flagged_but_a_still_pen_is_not():
     frozen = pen()
     state, _ = run(w, frozen, t, 10)       # the very same frame again and again
     assert state == "frozen"
+
+
+def test_hand_flickering_covered_and_dusty_is_flagged_after_8_s():
+    """A hand lets some light through: frames alternate dark and blurred. Seen 2026-12-11: ~15 s."""
+    w = LensWatch()
+    _, t = run(w, pen, 0, 25)                       # learn the clean view
+    dark = np.full((480, 640), 10, np.uint8)
+    flip = iter(range(10_000))
+    state, t = run(w, lambda: dark if next(flip) % 3 == 0 else dusty(), t, 7.5)
+    assert state is None
+    state, t = run(w, lambda: dark if next(flip) % 3 == 0 else dusty(), t, 1.0)
+    assert state in ("covered", "dusty")
+    state, _ = run(w, pen, t, 4)
+    assert state is None

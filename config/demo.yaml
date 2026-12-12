@@ -14,6 +14,8 @@ farm:
     vision_period_s: 2
     vision_stale_s: 15          # vision older than this is ignored: the fan returns to the baseline
     edge_heartbeat_s: 3         # was 10: a hung edge is noticed in ~10 s by the camera and the ESP32 link
+  cloud:
+    state_period_s: 10          # was 60: the app's "birds seen" and fan follow within ~10 s (bridge --demo)
 
 agent:
   staging:
@@ -58,6 +60,9 @@ safety:
     #  - internet_lost: pull the Pi's internet, the ESP32 texts about 10 s after the Pi notices
     #    (the bridge checks every 5 s).
     alarm_types: [bird_down, internet_lost]
+    # No SMS in the demo any more (2026-12-12): the gateway phone is not on the box's network, and the
+    # "SMS unavailable" alarm page took over the LCD. One year = never during a demo.
+    unavailable_alarm_after_s: 31536000
     if_unacked_after_s: 20
     if_app_unreachable_after_s: 5
     internet_lost_after_s: 10

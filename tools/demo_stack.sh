@@ -22,6 +22,7 @@ SPG=$HOME/spg
 CAM=$HOME/chickeye
 LOGS=$SPG/logs
 ROI=${DEMO_ROI:-0.12,0.52,0.82,1.0}   # the mat around the figures (2026-12-10 camera position)
+LENS_AFTER=${DEMO_LENS_AFTER:-3}   # seconds of covered/dusty/frozen view before "camera blocked" (camera default 8; 3 for the demo, 2026-12-12)
 EXPECTED=${DEMO_EXPECTED:-14}
 BACKUP_HOST=${BACKUP_HOST-192.168.137.1}
 BACKUP_PORT=${BACKUP_PORT:-1884}     # the PC's own Mosquitto service keeps 1883
@@ -45,13 +46,16 @@ procs() {
 broker|$SPG/edge/mosquitto|mosquitto -c mosquitto.conf|/usr/sbin/mosquitto -c mosquitto.conf
 serial|$SPG|spg.runtime.serial_link|$SPG/venv/bin/python -m spg.runtime.serial_link --port /dev/serial0 --mqtt-port 1883 --password $SPG_ESP_PW $LINK_BACKUP
 edge|$SPG|spg.runtime.edge_main|$SPG/venv/bin/python -m spg.runtime.edge_main --demo --port 1883 --password $SPG_EDGE_PW
-bridge|$SPG|bridge.main|env PYTHONPATH=$SPG/backend $SPG/venv/bin/python -m bridge.main --host 127.0.0.1 --port 1883 --key $SPG/secrets/firebase-key.json --password $SPG_BRIDGE_PW
-camera|$CAM|scripts/pi_live_watch.py|$CAM/venv/bin/python scripts/pi_live_watch.py figures --demo --expected $EXPECTED --roi $ROI --mqtt-host 127.0.0.1 --mqtt-password $SPG_VISION_PW --bind 0.0.0.0 --flip-hold 0.5 --pose-period 0.25 --pose-smooth 0.3 $CAM_BACKUP $DEMO_CAMERA_ARGS
+bridge|$SPG|bridge.main|env PYTHONPATH=$SPG/backend $SPG/venv/bin/python -m bridge.main --demo --host 127.0.0.1 --port 1883 --key $SPG/secrets/firebase-key.json --password $SPG_BRIDGE_PW
+camera|$CAM|scripts/pi_live_watch.py|$CAM/venv/bin/python scripts/pi_live_watch.py figures --demo --expected $EXPECTED --roi $ROI --mqtt-host 127.0.0.1 --mqtt-password $SPG_VISION_PW --bind 0.0.0.0 --flip-hold 0.5 --pose-period 0.25 --pose-smooth 0.3 --lens-after $LENS_AFTER $CAM_BACKUP $DEMO_CAMERA_ARGS
 api|$SPG|edge_api.main|env PYTHONPATH=$SPG/backend $SPG/venv/bin/python -m edge_api.main --db $SPG/data/spg.sqlite --edge-password $SPG_EDGE_PW --bridge-password $SPG_BRIDGE_PW --http-host 0.0.0.0 --camera url:http://127.0.0.1:8090/raw.mjpg --camera-fps 8
 EOF
 }
 
 running() { pgrep -f -- "$1" | grep -v "^$$\$" | head -n 1; }
+# stop a service; anything still there after 3 s is killed (the camera API waits for the app's open
+# live-video connection and never exits by itself, so brain-up then saw it "already running", 2026-12-12)
+stop() { pkill -f -- "$1" || return 1; for _ in 1 2 3 4 5 6; do [ -z "$(running "$1")" ] && return 0; sleep 0.5; done; pkill -9 -f -- "$1"; return 0; }
 
 case "$1" in
   up)
@@ -64,13 +68,13 @@ case "$1" in
   down)
     procs | tac | while IFS='|' read -r name dir pat cmd; do
       pid=$(running "$pat")
-      [ -n "$pid" ] && pkill -f -- "$pat" && echo "$name: stopped" || echo "$name: not running"
+      [ -n "$pid" ] && stop "$pat" && echo "$name: stopped" || echo "$name: not running"
     done ;;
   brain-down)
     procs | tac | while IFS='|' read -r name dir pat cmd; do
       case " $BRAIN " in *" $name "*) ;; *) continue ;; esac
       pid=$(running "$pat")
-      [ -n "$pid" ] && pkill -f -- "$pat" && echo "$name: stopped" || echo "$name: not running"
+      [ -n "$pid" ] && stop "$pat" && echo "$name: stopped" || echo "$name: not running"
     done
     echo "camera + ESP32 link still running: they switch to the backup server ($BACKUP_HOST) in a few seconds" ;;
   brain-up)

@@ -39,6 +39,31 @@
   100% { border-color: var(--hair-2); box-shadow: 0 0 0 26px rgba(62, 224, 143, 0); }
 }
 
+/* ---------- 09 (v3) · One alert, camera to phone ---------- */
+.s-path5 .track { position: absolute; left: 290px; right: 290px; top: 418px; height: 4px; }
+.s-path5 .rail { position: absolute; inset: 0; border-radius: 4px; background: linear-gradient(90deg, var(--green), var(--blue) 60%, var(--amber)); opacity: .35; }
+.s-path5 .pulse { position: absolute; top: -6px; left: 0; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: #e6efe9;
+  box-shadow: 0 0 14px 4px rgba(62, 224, 143, .8); animation: p5-run 3.2s cubic-bezier(.6, 0, .4, 1) infinite; }
+@keyframes p5-run { 0% { left: 0; opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
+.s-path5 .steps { position: absolute; left: 140px; right: 140px; top: 360px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; }
+.s-path5 .st { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.s-path5 .st .ic { width: 116px; height: 116px; display: grid; place-items: center; border-radius: 30px; border: 1.5px solid rgba(62, 224, 143, .45);
+  background: rgba(8, 14, 12, .92); box-shadow: 0 0 30px rgba(62, 224, 143, .12); }
+.s-path5 .st .ic i { font-size: 58px; color: var(--green); }
+.s-path5 .st .ic.sms { border-color: rgba(255, 181, 71, .55); } .s-path5 .st .ic.sms i { color: var(--amber); }
+.s-path5 .st.visible .ic { animation: f5-lock 0.9s var(--ease-out); }
+.s-path5 .n { margin-top: 18px; font-family: var(--f-mono); font-size: 15px; letter-spacing: .16em; color: var(--green); }
+.s-path5 .st b { margin-top: 6px; font-family: var(--f-display); font-stretch: 112%; font-size: 28px; font-weight: 720; line-height: 1.12; color: var(--ink); }
+.s-path5 .st p { margin: 10px 0 0; min-height: 56px; font-size: 20px; line-height: 1.4; color: var(--ink-2); }
+.s-path5 .pf { margin-top: 14px; white-space: nowrap; font-family: var(--f-mono); font-stretch: 87.5%; font-size: 15px; letter-spacing: .08em; text-transform: uppercase; color: var(--green);
+  padding: 8px 14px; border: 1px solid rgba(62, 224, 143, .4); border-radius: 999px; background: rgba(62, 224, 143, .06); }
+.s-path5 .also { position: absolute; left: 140px; right: 140px; bottom: 150px; padding-top: 22px; border-top: 1px solid var(--hair-2);
+  display: flex; align-items: center; gap: 18px; font-size: 24px; color: var(--ink-2); }
+.s-path5 .also b { color: var(--ink); font-weight: 650; }
+.s-path5 .also .chip { font-size: 14px; }
+.s-path5 .also .dim { margin-left: auto; font-family: var(--f-mono); font-size: 15px; letter-spacing: .1em; text-transform: uppercase; color: var(--blue); }
+.s-path5 .foot { position: absolute; left: 140px; bottom: 100px; font-size: 16px; color: var(--ink-3); }
+
 /* ---------- 10 · When the Pi crashes ---------- */
 .s-crash5 .wires { position: absolute; inset: 0; width: 1920px; height: 1080px; pointer-events: none; }
 .s-crash5 .w { fill: none; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 12 12; opacity: 0.12; stroke: var(--ink-3); transition: opacity .6s, stroke .6s; }

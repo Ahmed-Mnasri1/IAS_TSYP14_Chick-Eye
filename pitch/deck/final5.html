@@ -241,22 +241,24 @@
 </section>
 
 <!-- 09 · What we built in Phase 3 ········································ 2:38–3:08 -->
-      <section data-k="built" class="s-x s-built5" data-section="Part III — Built in Phase 3" data-cam="honest">
+      <section data-k="built" class="s-x s-built5 s-path5" data-section="Part III — Built in Phase 3" data-cam="honest">
   <div class="frame">
-    <div class="eyebrow" data-in data-scramble>Part III · Built and proven on the bench</div>
-    <h2 class="display d-m" data-in>Simulated before. <em>Running now.</em></h2>
+    <div class="eyebrow" data-in data-scramble>Part III · Built in Phase 3</div>
+    <h2 class="display d-m" data-in>One fallen chick. <em>Camera to phone.</em></h2>
   </div>
-  <div class="bgrid">
-    <div class="bc fragment"><div class="top"><i class="ph-light ph-cpu"></i><span class="chip g">Real</span></div><b>ESP32 safety layer on a real board</b><p>DHT22, LCD and PWM fan. Its C++ matches the Python reference tick by tick (51 tests).</p></div>
-    <div class="bc fragment"><div class="top"><i class="ph-light ph-plugs-connected"></i><span class="chip g">Real</span></div><b>Pi ↔ ESP32 link</b><p>UART, 0 bad frames, 12 / 12 commands acknowledged, <span class="hl">9 ms</span> round trip.</p></div>
-    <div class="bc fragment"><div class="top"><i class="ph-light ph-chat-text"></i><span class="chip g">Real</span></div><b>SMS with no internet</b><p>The ESP32 texts the farmer through a phone gateway: <span class="hl">bird down</span> and <span class="hl">internet cut</span>.</p></div>
-    <div class="bc fragment"><div class="top"><i class="ph-light ph-bird"></i><span class="chip g">Real · printed chicks</span></div><b>A fallen chick, in seconds</b><p>Pose classifier on 1,516 Pi crops: 100 % on held-out layouts, 14 / 14 chicks tracked at ~8 fps.</p></div>
-    <div class="bc fragment"><div class="top"><i class="ph-light ph-bell-ringing"></i><span class="chip g">Real</span></div><b>Faster alerts</b><p>Pushed on the next frame, before the upload. Red box stays until the farmer acknowledges.</p></div>
-    <div class="bc fragment"><div class="top"><i class="ph-light ph-person-simple-walk"></i><span class="chip b">Model</span></div><b>10 behaviours per bird</b><p>Eat, drink, rest, preen, pant… MobileNetV3, 5.9 MB, distilled for the Pi.</p></div>
+  <div class="track"><div class="rail"></div><div class="pulse"></div></div>
+  <div class="steps">
+    <div class="st fragment"><div class="ic"><i class="ph-light ph-video-camera"></i></div><span class="n">01</span><b>The camera sees it</b><p>A chick on its back, spotted among the flock.</p><span class="pf">100 % on new layouts*</span></div>
+    <div class="st fragment"><div class="ic"><i class="ph-light ph-cpu"></i></div><span class="n">02</span><b>The Pi flags it</b><p>Red box in the app within seconds, until the farmer acknowledges.</p><span class="pf">14 / 14 chicks · ~8 fps</span></div>
+    <div class="st fragment"><div class="ic"><i class="ph-light ph-plugs-connected"></i></div><span class="n">03</span><b>Cable to the ESP32</b><p>The Pi hands the alert to the safety board.</p><span class="pf">9 ms · 12 / 12 commands</span></div>
+    <div class="st fragment"><div class="ic"><i class="ph-light ph-shield-check"></i></div><span class="n">04</span><b>The ESP32 decides</b><p>Real board with its sensor, screen and fan.</p><span class="pf">51 firmware tests</span></div>
+    <div class="st fragment"><div class="ic sms"><i class="ph-light ph-device-mobile"></i></div><span class="n">05</span><b>SMS to the farmer</b><p>Even with the internet cut.</p><span class="pf">Sent and received</span></div>
   </div>
-  <aside class="notes">[2:38–3:08] One click per card, keep the rhythm.
-    "In Phase 3 we moved from simulation to hardware. The ESP32 safety layer runs on a real board with its sensor, screen and fan, and its C++ matches our Python reference tick by tick. The Pi talks to it over a serial link in 9 milliseconds. With no internet at all, the ESP32 texts the farmer: we proved it for a fallen bird and for an internet cut. On the demo box, a chick that falls is flagged in seconds and stays red until the farmer acknowledges it. And a 10-behaviour model per bird now runs on the Pi."
-    Honest: the flipped-chick classifier is trained on 3D-printed figures, not live birds. Behaviour model macro AP 0.514 on unseen videos, 0.24 on an unseen camera setup; panting keeps its own model.</aside>
+  <div class="also fragment"><span class="chip b">Also new</span> <span>The Pi now names <b>10 behaviours per bird</b>: eat, drink, rest, preen, pant…</span> <span class="dim">5.9 MB model</span></div>
+  <div class="foot">* trained and tested on 3D-printed chicks</div>
+  <aside class="notes">[2:38–3:08] One click per step: follow one alert from the camera to the farmer's phone.
+    "Here is what we built in Phase 3, followed through one alert. A chick falls on its back. The camera sees it: our pose classifier scored 100 % on layouts it never saw. The Pi flags it in the app within seconds, and the red box stays until the farmer acknowledges. The Pi hands the alert over a cable to the ESP32 in 9 milliseconds. The ESP32 is a real board with its sensor, screen and fan, covered by 51 firmware tests. And it texts the farmer, even with the internet cut; we sent and received both the chick-down and the internet-cut messages. Also new: the Pi now recognises 10 behaviours per bird."
+    Honest: the fallen-chick classifier is trained on 3D-printed figures, not live birds. Behaviour model macro AP 0.514 on unseen videos, 0.24 on an unseen camera setup; panting keeps its own model.</aside>
 </section>
 
 <!-- 09b · Live demo and video demo (from deck29) ············································ -->

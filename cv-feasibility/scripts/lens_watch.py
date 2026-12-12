@@ -69,10 +69,13 @@ class LensWatch:
         bad = self.classify(gray, now)
         if bad:
             self._good_since = None
-            if bad != self._bad:
-                self._bad, self._bad_since = bad, now
-            if self.state != bad and now - self._bad_since >= self.after_s:
-                self.state = bad
+            # timed from the first bad frame of any kind: a hand over the lens sits near the dark
+            # level and flickers covered/dusty, which restarted the clock and took ~15 s, not 8
+            if self._bad_since is None:
+                self._bad_since = now
+            self._bad = bad
+            if self.state is None and now - self._bad_since >= self.after_s:
+                self.state = bad              # kept until the view is good again (no covered/dusty flapping)
         else:
             self._bad = self._bad_since = None
             self._good_since = self._good_since if self._good_since is not None else now
