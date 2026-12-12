@@ -1,5 +1,5 @@
 """The wiring guide, the bench sketches, the README pin map, the Wokwi diagram, the shopping list and the
-firmware's hardware switches must agree with the parts we buy (materiels/, 2026-11-20)."""
+firmware's hardware switches must agree with the parts we buy (docs/hardware/, 2026-11-20)."""
 from __future__ import annotations
 
 import json
@@ -13,7 +13,7 @@ PINS_H = (ROOT / "firmware/tests_bench/include/bench_pins.h").read_text(encoding
 HW_H = (ROOT / "firmware/include/spg_hardware.h").read_text(encoding="utf-8")
 README = (ROOT / "firmware/README.md").read_text(encoding="utf-8")
 GUIDE = (ROOT / "docs/wiring/guide.md").read_text(encoding="utf-8")
-SHOPPING = (ROOT / "docs/shopping_list.md").read_text(encoding="utf-8")
+SHOPPING = (ROOT / "docs/hardware/shopping_list.md").read_text(encoding="utf-8")
 GATE1 = (ROOT / "docs/bench_gate1.md").read_text(encoding="utf-8")
 PIO = (ROOT / "firmware/platformio.ini").read_text(encoding="utf-8")
 DIAGRAM = json.loads((ROOT / "docs/wiring/wokwi/diagram.json").read_text(encoding="utf-8"))
@@ -102,9 +102,9 @@ def test_the_guide_points_to_the_wiring_page():
     assert not re.findall(r"!\[[^\]]*\]\(([^)]+\.png)\)", GUIDE)
 
 
-def test_the_corrected_wiring_map_is_in_materiels():
+def test_the_corrected_wiring_map_is_in_docs_hardware():
     for f in ("wiring_map.png", "wiring_map.svg", "parts_list.md"):
-        assert (ROOT / "materiels" / f).is_file()
+        assert (ROOT / "docs" / "hardware" / f).is_file()
 
 
 def test_every_bench_test_named_in_the_guide_exists():

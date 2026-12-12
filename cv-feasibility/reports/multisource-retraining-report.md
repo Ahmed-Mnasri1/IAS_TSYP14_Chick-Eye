@@ -1,6 +1,6 @@
 # 🌍🐔 Multi-source retraining: teaching the detector more than one farm
 
-*Chick-Eye · experiment report and next steps · 2026-11-11 · [experiments_colab.ipynb](experiments_colab.ipynb) Part 2 (Exp 5–8)*
+*Chick-Eye · experiment report and next steps · 2026-11-11 · [experiments_colab.ipynb](../notebooks/experiments_colab.ipynb) Part 2 (Exp 5–8)*
 
 ## 📌 Summary
 
@@ -30,7 +30,7 @@ xychart-beta
 
 ## 🎯 1. Why we retrained
 
-The 30-epoch PIO-only model was excellent on PIO (mAP50 0.95) but failed on other farms. On Big Broiler (Belgium) it showed four mistakes ([README](README.md#-longer-training-and-unseen-farms-colab-9-nov-2026), [results/bigbroiler_unseen/](results/bigbroiler_unseen/)):
+The 30-epoch PIO-only model was excellent on PIO (mAP50 0.95) but failed on other farms. On Big Broiler (Belgium) it showed four mistakes ([README](../README.md#-longer-training-and-unseen-farms-colab-9-nov-2026), [results/bigbroiler_unseen/](../results/bigbroiler_unseen/)):
 
 1. **Angled cameras:** mAP50 0.38. PIO is filmed straight down; a camera on a wall sees birds from the side.
 2. **Unusual-looking birds:** birds marked with coloured dye were missed.
@@ -71,13 +71,13 @@ flowchart LR
 | [ChickenDet](https://zenodo.org/records/20672799) (ChickenVerse) | CC BY-NC-SA 4.0 | train + val; **house F4 = test** | Several US farms, other litter and lighting |
 | [Big Broiler](https://datasets.ilabt.imec.be/broilertracking/) (imec / Ghent Univ.) | AGPL-3.0 | train + val by video; **091, 092–101 = test** | Dyed and older birds, angled views, edge-cut birds |
 
-Only the **fully labelled** Big Broiler clips are used (the others label only a few focal birds), sampled at 1 frame in 75 for training. Boxes marked "Out_Of_Sight" are dropped. Splits are defined in [scripts/multisource_data.py](scripts/multisource_data.py#L28-L38).
+Only the **fully labelled** Big Broiler clips are used (the others label only a few focal birds), sampled at 1 frame in 75 for training. Boxes marked "Out_Of_Sight" are dropped. Splits are defined in [scripts/multisource_data.py](../scripts/multisource_data.py#L28-L38).
 
 ### ⚙️ 2.2 Training
 
 | Setting | Value | Why |
 | --- | --- | --- |
-| Start from | [model/yolo11n_pio_30ep.pt](model/yolo11n_pio_30ep.pt) | Keep what it learned on PIO |
+| Start from | [model/yolo11n_pio_30ep.pt](../model/yolo11n_pio_30ep.pt) | Keep what it learned on PIO |
 | Epochs, batch, image size | 25, 16, 640 px | Fits one Colab session; training resumed once after a disconnect at epoch 19, with no visible effect |
 | Optimizer | AdamW, lr0 0.002, 1 warm-up epoch | Ultralytics default choice for this run length |
 | Colour jitter | `hsv_h 0.05, hsv_s 0.9, hsv_v 0.5` | Dyed and differently coloured birds |
@@ -85,7 +85,7 @@ Only the **fully labelled** Big Broiler clips are used (the others label only a 
 | Mosaic | on, off for the last 5 epochs | Creates birds cut by the image edge |
 | Time | About 65 min on a Colab GPU | |
 
-![Training curves](results/multisource/training/results.png)
+![Training curves](../results/multisource/training/results.png)
 
 **How to read it:** the top row is training, the bottom row is the combined validation set (PIO + ChickenDet + Big Broiler). The drop in training losses at epoch 21 is the point where mosaic switches off, which is expected. Validation mAP50-95 was **still rising at epoch 25** (0.685): more epochs would probably still help a little.
 
@@ -95,7 +95,7 @@ Only the **fully labelled** Big Broiler clips are used (the others label only a 
 
 ### 🔍 3.1 Detection on held-out data
 
-Same images, same settings (640 px, `max_det 1500`), old model vs new model ([results/multisource/multisource_comparison.json](results/multisource/multisource_comparison.json)).
+Same images, same settings (640 px, `max_det 1500`), old model vs new model ([results/multisource/multisource_comparison.json](../results/multisource/multisource_comparison.json)).
 
 | Test set | Truly unseen? | Model | Precision | Recall | mAP50 | mAP50-95 |
 | --- | :---: | --- | :---: | :---: | :---: | :---: |
@@ -113,7 +113,7 @@ Same images, same settings (640 px, `max_det 1500`), old model vs new model ([re
 
 ### 🎬 3.2 Tracking on video
 
-Detection + ByteTrack at 5 fps, with the Big Broiler labels drawn for comparison ([scripts/video_demo.py](scripts/video_demo.py)). Colours in the videos: **blue** = model box, **red** = flagged immobile, **green** = ground truth.
+Detection + ByteTrack at 5 fps, with the Big Broiler labels drawn for comparison ([scripts/video_demo.py](../scripts/video_demo.py)). Colours in the videos: **blue** = model box, **red** = flagged immobile, **green** = ground truth.
 
 | Clip | Model | Birds per frame (median) | Truth (median) | Mean count error | Track IDs created | Median track life | Real-time factor |
 | --- | --- | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -126,24 +126,24 @@ A real-time factor below 1 means faster than real time (0.92 = 180 s of video in
 
 **Clip 092, angled, at 30 s.** Left: old model, 1 bird found. Right: new model, 10 of 10.
 
-![Clip 092 before vs after](results/multisource/frames/092_before_vs_after_30s.jpg)
+![Clip 092 before vs after](../results/multisource/frames/092_before_vs_after_30s.jpg)
 
 **Clip 091, overhead, at 120 s.** Left: old model, 4 birds. Right: new model, 7 birds, while the labels say 5 (see 4.3).
 
-![Clip 091 before vs after](results/multisource/frames/091_before_vs_after_120s.jpg)
+![Clip 091 before vs after](../results/multisource/frames/091_before_vs_after_120s.jpg)
 
 ▶️ **Demo videos** (annotated, 1280 × 720, 5 fps):
 
 | Clip | Before (PIO only) | After (multi-source) |
 | --- | --- | --- |
-| 091 overhead, 180 s | [annotated.mp4](results/multisource/video_091_3_32_1920_008_0_10_before/annotated.mp4) | [annotated.mp4](results/multisource/video_091_3_32_1920_008_0_10_after/annotated.mp4) |
-| 092 angled, 60 s | [annotated.mp4](results/multisource/video_092_2_20_1920_011_1_01_before/annotated.mp4) | [annotated.mp4](results/multisource/video_092_2_20_1920_011_1_01_after/annotated.mp4) |
+| 091 overhead, 180 s | [annotated.mp4](../results/multisource/video_091_3_32_1920_008_0_10_before/annotated.mp4) | [annotated.mp4](../results/multisource/video_091_3_32_1920_008_0_10_after/annotated.mp4) |
+| 092 angled, 60 s | [annotated.mp4](../results/multisource/video_092_2_20_1920_011_1_01_before/annotated.mp4) | [annotated.mp4](../results/multisource/video_092_2_20_1920_011_1_01_after/annotated.mp4) |
 
 Each folder also holds `summary.json` and `timeseries.csv` (per-frame counts, immobility and zone activity).
 
 ### 🎚️ 3.3 Which confidence threshold gives the best count?
 
-Mean absolute count error per image for the **new** model, on 200 images per test set ([results/multisource/conf_threshold_count_mae.json](results/multisource/conf_threshold_count_mae.json)). Lower is better.
+Mean absolute count error per image for the **new** model, on 200 images per test set ([results/multisource/conf_threshold_count_mae.json](../results/multisource/conf_threshold_count_mae.json)). Lower is better.
 
 | Test set | conf 0.10 | 0.15 | 0.20 | 0.25 (current) | **0.35** |
 | --- | :---: | :---: | :---: | :---: | :---: |
@@ -168,7 +168,7 @@ The error falls at every step and is lowest at the highest value tested. The bes
 
 - **"Works on any angled camera."** The angled test shares its camera setup, pen and bird type with four training clips. The 0.974 measures *new recordings from a known camera*. This is the case a farm would face after a short local fine-tune, not a brand-new installation.
 - **"Tracking is solved."** The tracking gains are on small pens (8 to 11 birds). On the angled clip, 22 IDs for about 10 birds in 60 s still means about one ID break per bird per minute. The dense case (PIO, about 245 birds per frame) has **not been re-run** with the new model.
-- **"Per-bird tracking runs on the Pi."** On our **Raspberry Pi 4B** (measured 12 Nov 2026, [README](README.md#-benchmark-on-our-raspberry-pi-4-model-b)), this model with ByteTrack runs at **1.12 fps** at 640 px on dense PIO video. That is enough for flock indices but not for the 5 fps our tracking results used, and it needs cooling for continuous use.
+- **"Per-bird tracking runs on the Pi."** On our **Raspberry Pi 4B** (measured 12 Nov 2026, [README](../README.md#-benchmark-on-our-raspberry-pi-4-model-b)), this model with ByteTrack runs at **1.12 fps** at 640 px on dense PIO video. That is enough for flock indices but not for the 5 fps our tracking results used, and it needs cooling for continuous use.
 
 ### 🔎 4.3 Clip 091: the "overcount" is mostly a labelling gap
 
@@ -181,7 +181,7 @@ So the true count error on 091 is probably **lower than 1.66**, and the precisio
 
 ### 🛏️ 4.4 "Immobile" still doesn't mean "sick"
 
-With better tracks, the naive 30 s immobility rule now flags **6 of about 8 birds** on clip 091, because broilers rest most of the time. This confirms the earlier lesson ([README](README.md#-real-time-video-test-cctv-stream-not-still-images)): per-bird anomaly rules must be **relative** (immobile *while its zone is active*), over long windows (10 to 30 min), against age and hour baselines.
+With better tracks, the naive 30 s immobility rule now flags **6 of about 8 birds** on clip 091, because broilers rest most of the time. This confirms the earlier lesson ([README](../README.md#-real-time-video-test-cctv-stream-not-still-images)): per-bird anomaly rules must be **relative** (immobile *while its zone is active*), over long windows (10 to 30 min), against age and hour baselines.
 
 ### 📏 4.5 Method caveats
 
@@ -194,7 +194,7 @@ With better tracks, the naive 30 s immobility rule now flags **6 of about 8 bird
 
 ## 🗺️ 5. Decision for now
 
-**Adopt [model/yolo11n_multisource.pt](model/yolo11n_multisource.pt) as the default detector**, with `conf` raised from 0.25 to 0.35 until the higher thresholds are tested. It is better or equal on every test, with the same size and speed. Keep [model/yolo11n_pio_30ep.pt](model/yolo11n_pio_30ep.pt) as the reference "before" model.
+**Adopt [model/yolo11n_multisource.pt](../model/yolo11n_multisource.pt) as the default detector**, with `conf` raised from 0.25 to 0.35 until the higher thresholds are tested. It is better or equal on every test, with the same size and speed. Keep [model/yolo11n_pio_30ep.pt](../model/yolo11n_pio_30ep.pt) as the reference "before" model.
 
 **On the poster:** lead with F4 (truly unseen house, mAP50-95 0.635 → 0.779) and show the 092 before/after frame as the picture. Say plainly that the angled test reuses a known camera setup.
 
@@ -221,7 +221,7 @@ flowchart LR
 | --- | --- | --- | --- |
 | 1a | Extend the confidence sweep | Re-run the Exp 8 cell with `conf` 0.35, 0.45, 0.55, 0.65 | Best `conf` per set known; set it in `video_demo.py` and on the edge node |
 | 1b | Dense tracking with the new model | `video_test.py` on the same 180 s of PIO `0002.mp4` | Compare with 2,236 IDs (11n, 2 ep) and 896 IDs (11s, 30 ep); tracking report updated |
-| 1c ✅ | **Raspberry Pi 4B timing** (our board). **Done 12 Nov: 1.12 fps at 640 px, 1.47 at 480 px, with tracking, 225 birds; flock indices on the Pi, per-bird tracking off the Pi** | [scripts/pi_benchmark.py](scripts/pi_benchmark.py) with NCNN at 640 / 480 / 320 px, detection + ByteTrack, on dense PIO video ([README steps](README.md#-benchmark-on-our-raspberry-pi-4-model-b)) | Our own fps, RAM and temperature replace the Pi 5 benchmark figure; decision D4 (vision on the Pi or on the laptop) is settled |
+| 1c ✅ | **Raspberry Pi 4B timing** (our board). **Done 12 Nov: 1.12 fps at 640 px, 1.47 at 480 px, with tracking, 225 birds; flock indices on the Pi, per-bird tracking off the Pi** | [scripts/pi_benchmark.py](../scripts/pi_benchmark.py) with NCNN at 640 / 480 / 320 px, detection + ByteTrack, on dense PIO video ([README steps](../README.md#-benchmark-on-our-raspberry-pi-4-model-b)) | Our own fps, RAM and temperature replace the Pi 5 benchmark figure; decision D4 (vision on the Pi or on the laptop) is settled |
 | 1d | Check the 091 labelling gap | Re-score 091 keeping "Out_Of_Sight" boxes, or ignoring them in scoring | Precision on 091 with and without them |
 
 ### ② Honest generalisation test (one Colab session, about 2 h)
@@ -273,7 +273,7 @@ cv-feasibility/
     └── video_092_2_20_1920_011_1_01_after/
 ```
 
-**Reproduce:** open [experiments_colab.ipynb](experiments_colab.ipynb) on a Colab GPU, upload `model/yolo11n_pio_30ep.pt`, then *Run all* (Part 2 only; about 2 to 3 h including ~6 GB of downloads).
+**Reproduce:** open [experiments_colab.ipynb](../notebooks/experiments_colab.ipynb) on a Colab GPU, upload `model/yolo11n_pio_30ep.pt`, then *Run all* (Part 2 only; about 2 to 3 h including ~6 GB of downloads).
 
 ## 🙏 Attribution
 

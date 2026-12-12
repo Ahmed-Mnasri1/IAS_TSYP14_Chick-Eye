@@ -60,7 +60,7 @@ class PowerMonitor(Protocol):
 
 class BatteryMonitor(Protocol):
     """Voltage of the 12 V battery that feeds the fan and the controller (divider on an ADC pin).
-    Optional. On the battery-only pilot (materiels/, 2026-11-20) it replaces mains sensing."""
+    Optional. On the battery-only pilot (docs/hardware/, 2026-11-20) it replaces mains sensing."""
 
     def read_v(self) -> float | None:
         """Volts, or None if it cannot be read."""

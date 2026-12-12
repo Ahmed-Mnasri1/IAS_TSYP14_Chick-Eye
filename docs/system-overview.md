@@ -1,6 +1,6 @@
 # 🐣 Chick-Eye: the whole system on one page
 
-How the parts fit together, how they talk to each other, and what happens when something fails. For the details behind each box, see [architecture.md](../architecture.md), [docs/architecture.md](architecture.md) (MQTT and schemas) and [docs/vision-contract.md](vision-contract.md).
+How the parts fit together, how they talk to each other, and what happens when something fails. For the details behind each box, see [design/system-architecture.md](design/system-architecture.md), [docs/architecture.md](architecture.md) (MQTT and schemas) and [docs/vision-contract.md](vision-contract.md).
 
 **The loop in one sentence:** the cameras see how the flock behaves, the sensors say whether temperature and humidity explain it, the system corrects the climate within safe limits, and the cameras check that the birds recover.
 
@@ -248,7 +248,7 @@ flowchart LR
   BOX -. "same software,<br/>same MQTT contract" .-> BARN
 ```
 
-The demo box runs the same software and messages as the barn, with toy chicks and a 12 V fan instead of birds and barn fans. Interactive 3D model of the box: **[open it in 3D](https://claude.ai/artifact/Xx9aZABzKzrVvBdL5ae2n3)** · parts list: [prototype-list.md](../prototype-list.md).
+The demo box runs the same software and messages as the barn, with toy chicks and a 12 V fan instead of birds and barn fans. Interactive 3D model of the box: **[open it in 3D](https://claude.ai/artifact/Xx9aZABzKzrVvBdL5ae2n3)** · parts list: [docs/prototype/parts-list.md](../docs/prototype/parts-list.md).
 
 ---
 

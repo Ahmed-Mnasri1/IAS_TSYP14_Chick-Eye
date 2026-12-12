@@ -1,4 +1,4 @@
-// Pure helpers for the drivers of the battery-only pilot (materiels/, 2026-11-20), kept in the
+// Pure helpers for the drivers of the battery-only pilot (docs/hardware/, 2026-11-20), kept in the
 // library so the native tests cover them: DHT22 frame decoding and the battery divider.
 #pragma once
 

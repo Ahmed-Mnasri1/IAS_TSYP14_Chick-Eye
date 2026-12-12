@@ -1,6 +1,6 @@
 # Gate 1 bench test: safety validated, no animals
 
-**Status: not run. Fill in as you go.** Gate 1 must pass before any chick arrives (`design_system.md` §9).
+**Status: not run. Fill in as you go.** Gate 1 must pass before any chick arrives (`docs/design/pilot-pen-design.fr.md` §9).
 
 | | |
 |---|---|

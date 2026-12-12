@@ -399,7 +399,7 @@ void test_unreachable_sms_raises_an_alarm_and_regulation_goes_on() {
     TEST_ASSERT_FALSE(has_alarm(o, "sms_unavailable"));
 }
 
-// Battery-only build (materiels/): no mains sense, battery voltage measured.
+// Battery-only build (docs/hardware/): no mains sense, battery voltage measured.
 void test_without_mains_sense_mains_ok_is_null_and_no_power_loss() {
     Rig r;
     r.hal.power = nullptr;

@@ -106,7 +106,7 @@ vision:
   expected_birds: null          # birds the camera should count; null = the zone's bird_count (farm.yaml)
 
 l3:
-  # Behaviour correction around the base agent (design_system.md 5.3). Provisional (D9), fixed before the trials.
+  # Behaviour correction around the base agent (docs/design/pilot-pen-design.fr.md 5.3). Provisional (D9), fixed before the trials.
   mode: shadow                  # shadow = logged only (until Gate 2) | active = applied in C half-days
   sustain_s: 120                # a behaviour must last this long
   huddling_sustain_s: 300

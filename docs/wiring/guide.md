@@ -1,10 +1,10 @@
 # Guide de câblage : Smart Poultry Guardian (pilote sur batterie)
 
-Pour câbler le contrôleur de l'enclos pilote avec **les pièces achetées** ([`materiels/`](../../materiels/), carte de câblage corrigée [`materiels/wiring_map.png`](../../materiels/wiring_map.png), liste [`materiels/parts_list.md`](../../materiels/parts_list.md)), un sous-système à la fois, avec un test après chacun.
+Pour câbler le contrôleur de l'enclos pilote avec **les pièces achetées** ([`docs/hardware/`](../hardware/), carte de câblage corrigée [`docs/hardware/wiring_map.png`](../hardware/wiring_map.png), liste [`docs/hardware/parts_list.md`](../hardware/parts_list.md)), un sous-système à la fois, avec un test après chacun.
 
 **État : aucun de ces montages n'a encore été câblé sur du vrai matériel.** Le firmware et tous les croquis de test compilent pour l'ESP32 (5 configurations, 10 croquis), le schéma Wokwi n'a pas été exécuté. Note ce qui diffère au fur et à mesure.
 
-Ce guide suit le brochage de [`firmware/README.md`](../../firmware/README.md), l'interface matérielle `firmware/lib/spg_safety/src/hal.h`, les options de `firmware/include/spg_hardware.h` et la liste [`docs/shopping_list.md`](../shopping_list.md). Après le câblage, la validation complète est dans [`docs/bench_gate1.md`](../bench_gate1.md).
+Ce guide suit le brochage de [`firmware/README.md`](../../firmware/README.md), l'interface matérielle `firmware/lib/spg_safety/src/hal.h`, les options de `firmware/include/spg_hardware.h` et la liste [`docs/hardware/shopping_list.md`](../hardware/shopping_list.md). Après le câblage, la validation complète est dans [`docs/bench_gate1.md`](../bench_gate1.md).
 
 **Ce qui est câblé sur le pilote :** pack Li-ion 3S 12 V avec BMS, fusible, ventilateur 12 V PWM à 4 fils (sans relais), convertisseur 12 V → 5 V, ESP32-DevKitC, un SHT31 (I²C) et un DHT22, mesure de la tension du pack, Raspberry Pi 4 sur son power bank, liaison USB. **Pas de secteur, pas de relais, pas de DS18B20, pas de module GSM** : les SMS passent par le téléphone passerelle (D10). Les pièces facultatives sont en [annexe](#annexe-pièces-facultatives).
 
@@ -37,7 +37,7 @@ La carte de câblage d'origine avait ces problèmes. La carte corrigée et ce gu
 
 ## 1. Avant de commencer
 
-**Pièces :** voir [`docs/shopping_list.md`](../shopping_list.md).
+**Pièces :** voir [`docs/hardware/shopping_list.md`](../hardware/shopping_list.md).
 
 **Outils :** multimètre, tournevis fin (réglage du buck), pince à dénuder, plaque d'essai et fils Dupont, Wago 221 pour la masse commune.
 

@@ -5,12 +5,9 @@ __pycache__/
 .venv-gpu/
 venv/
 
-# Input documents written by others (teammates' proposals, challenge spec, third-party paper).
-# Remove a line here only if its author agrees to it being public.
-/IAS CHALLENGE — TSYP14.pdf
-/Smart-Poultry-Guardian.pdf
-/alaproposal.pdf
-/Poultry_Disease_Detection_Using_Machine_Learning_A.pdf
+# Local-only material (teammates' proposals, challenge spec, third-party paper, working notes,
+# old drafts): kept on our machines in _local/, never published.
+/_local/
 
 # Simulation outputs
 runs/
@@ -29,7 +26,7 @@ firmware/include/spg_secrets_local.h
 *.blend1
 
 # First draft of the wiring map (still shows the SIM800L): kept locally only
-materiels/_original/
+docs/hardware/_original/
 # Video build outputs (tools/video): web build, live run logs, frames
 /tools/video/work/
 /tools/video/node_modules/
@@ -37,7 +34,7 @@ materiels/_original/
 # Rendered videos are shared outside git (too big); the .srt files stay
 /video/*.mp4
 # Phase 2 deliverables: the video copies stay out of git
-/livrable 2/*.mp4
+/phase2/*.mp4
 
 # Downloaded datasets (MVBroTrack etc.): too big for git, fetched with cv-feasibility/scripts/fetch_mvbrotrack.py
 cv-feasibility/heldout/
@@ -45,27 +42,16 @@ cv-feasibility/heldout/
 # Pi-test crop windows: 100+ MB each, over the GitHub file limit
 cv-feasibility/results/**/windows.npz
 # Phase 2 report: the Overleaf upload copy and an old figure stay local (duplicates of rapport_v3)
-/livrable 2/rapport_v3/overleaf_upload/
-/livrable 2/rapport_v3/overleaf_upload.zip
-/livrable 2/rapport_v3/figures/architecture_before_relabel.png
+/phase2/rapport_v3/overleaf_upload/
+/phase2/rapport_v3/overleaf_upload.zip
+/phase2/rapport_v3/figures/architecture_before_relabel.png
 cv-feasibility/figures_calib.json
 
 # backup server on the PC (tools/backup_server.py): broker passwords, logs, local databases
 data/backup_server/
 
 # ---- Kept on our machines, not in the published repo (2026-12-10 clean-up) ----
-# Team working notes, superseded plans and drafts
-/urgent.md
-/TASKS.md
-/ROADMAP.md
-/newideas.html
-/problem.md
-/overview.md
-/anomaly-detection-plan.md
-/scenario.md
-/demo live.md
-/Smart-Poultry-Guardian-Pitch.pptx
-/ias_submission_phase2_report.pdf
+# Team working notes, superseded plans and drafts (root ones live in _local/, see the top)
 /docs/AUDIT_MAIN.md
 /docs/EXPLICATION_COMPLETE.md
 /docs/challenge/
@@ -94,10 +80,13 @@ data/backup_server/
 /pitch/deck/tools/assemble*.py
 /pitch/deck/vite.enhanced.config.js
 /pitch/deck/vite.technical.config.js
+# Deck build outputs and the zipped copy of pitch/Chick-Eye_Final_Presentation/
+/pitch/deck/dist*/
+/pitch/Chick-Eye_Final_Presentation.zip
 # Report drafts (the submitted rapport_phase2.pdf and its LaTeX source stay)
-/livrable 2/rapport_phase2_v2.pdf
-/livrable 2/rapport_phase2.docx
-/livrable 2/rapport_v2/
+/phase2/rapport_phase2_v2.pdf
+/phase2/rapport_phase2.docx
+/phase2/rapport_v2/
 # Poster template and working copies (the submitted poster/final.pdf stays)
 /poster/IAS_Challenge_TSYP14_Poster_Template-REV-1-1.pdf.pptx
 /poster/qrcode_*.png

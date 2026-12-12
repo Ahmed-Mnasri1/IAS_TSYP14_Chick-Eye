@@ -1,4 +1,4 @@
-// What is physically fitted on the controller. The defaults are the pilot (materiels/, 2026-11-20,
+// What is physically fitted on the controller. The defaults are the pilot (docs/hardware/, 2026-11-20,
 // updated 2026-11-28): 3S Li-ion 12 V pack + BMS, one DHT22 as the only probe, a 20x2 I2C status
 // LCD, a 4-pin PWM fan with no relay, no mains sense, no DS18B20, battery voltage measured. Other builds override these with
 // -D flags in firmware/platformio.ini (env esp32dev_full = the earlier mains-powered design).

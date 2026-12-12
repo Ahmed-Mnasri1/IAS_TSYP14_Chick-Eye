@@ -3,9 +3,9 @@
 For the pilot pen: 5 chicks, one zone (D1, provisional), one fan (D3, decided). Quantities are for one pen.
 "Spare" is what we suggest buying on top, because a part failing during the 2 weeks stops the trial.
 
-**What we buy (materiels/, 2026-11-20):** the pilot runs on a 12 V Li-ion battery, with no mains wiring.
-The corrected wiring map is [`materiels/wiring_map.png`](../materiels/wiring_map.png), the wiring guide
-[`docs/wiring/guide.md`](wiring/guide.md). The firmware's default build (`esp32dev`) matches this list.
+**What we buy (docs/hardware/, 2026-11-20):** the pilot runs on a 12 V Li-ion battery, with no mains wiring.
+The corrected wiring map is [`docs/hardware/wiring_map.png`](wiring_map.png), the wiring guide
+[`docs/wiring/guide.md`](../wiring/guide.md). The firmware's default build (`esp32dev`) matches this list.
 
 **SMS go through an Android phone used as SMS gateway (D10, decided 2026-11-12):** SMSGate in local-server mode,
 the ESP32 on the phone's Wi-Fi hotspot. Already tested: test SMS Delivered in about 1.5 s. No GSM module is bought.

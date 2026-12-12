@@ -1,7 +1,7 @@
 # 🎤 Chick-Eye · final pitch (Phase 3)
 
-The final is **5 minutes of pitch + 5 minutes of Q&A**. The deck is `deck/final5.html`, with 18 slides in
-four parts. Speaker notes on every slide give the words to say, the timing and the source of each number.
+The final is **5 minutes of pitch + 5 minutes of Q&A**. The deck is `deck/final5.html`, with 19 slides in
+four parts and a 6-slide appendix for the Q&A. Speaker notes on every slide give the words to say, the timing and the source of each number.
 
 ## ▶️ Present it
 
@@ -13,13 +13,14 @@ npm --prefix pitch/deck run dev
 Then open `http://localhost:5181/final5.html`. Keys: **→ / space** next build, **S** speaker notes, **F** full screen.
 Everything is local (fonts, icons, 3D models, videos), so it works offline.
 
-One offline file to share (images and videos inlined):
+`Chick-Eye_Final_Presentation/` is the same deck exported as one offline HTML file with its media (open
+`Chick-Eye_Presentation.html`). One offline file to share (images and videos inlined):
 
 ```powershell
 cd pitch/deck; npx vite build --config vite.final5.config.js; python tools/embed_media.py dist_final5/final5.html ../share/Chick-Eye_final5.html
 ```
 
-## 🗂️ The 19 slides
+## 🗂️ The 19 slides (+ appendix)
 
 | # | Slide | What it shows |
 |---:|---|---|
@@ -36,6 +37,7 @@ cd pitch/deck; npx vite build --config vite.final5.config.js; python tools/embed
 | 16 | Proposed enhancements | Water meter, weight from camera, air quality, night vision, pilot |
 | 17–18 | Business · Impact | Kit + subscription, payback, energy and welfare |
 | 19 | Thank you + Q&A loop | The demo video loops behind the questions |
+| A1–A6 | Appendix | Closing the gaps: limits and fixes, learning loop, pilot protocol, barn-ready hardware, go to market |
 
 The live demo and video demo add about a minute: the timings in the speaker notes are those of the 15-slide version.
 
@@ -52,7 +54,7 @@ fitted to a real house) or **Est** (estimate).
   detections, the fused floor map and a 3D twin of the flock. Render it with
   `cd pitch/video; npx hyperframes@0.9.16 render -o renders/chickeye_multicam_demo.mp4 -w 2`.
 * **Q&A loop:** the video behind the Q&A, in `qna_loop/`.
-* **X-ray twin loop (slide 14):** `film4/`, 12 s, seamless. Render it with
+* **X-ray twin loop (slide 15):** `film4/`, 12 s, seamless. Render it with
   `cd pitch/film4; npx hyperframes@0.9.16 render -o renders/chickeye_xray_twin_loop.mp4 -w 2`, then copy it to
   `deck/public/media/twin_xray.mp4`.
 

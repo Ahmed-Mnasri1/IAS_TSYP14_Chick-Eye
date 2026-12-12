@@ -93,7 +93,7 @@ Wait for `RIG READY` and sign in with `farmer@spg.test` / `farmer-pass-1` in the
   in Arabic in light and dark (26 images, `ar_*`), in Chrome at phone size, on the demo farm frozen at telling moments or a fake database (no farm or Firebase needed). Writes to
   `build/screenshots/`.
 
-The visual system (colours, type, spacing, screens) is in `design_system.md` §7.1.
+The visual system (colours, type, spacing, screens) is in `docs/design/pilot-pen-design.fr.md` §7.1.
 
 ## Real project
 

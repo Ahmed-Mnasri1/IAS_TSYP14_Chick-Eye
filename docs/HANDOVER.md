@@ -19,7 +19,7 @@ virtual environment. Longer explanations live in each part's README; this page i
 | Firestore rules and emulator tests | `firebase/` | Node.js | `backend/README.md` (Firebase bridge) |
 | Vision (Ahmed) | `cv-feasibility/` | Python | `cv-feasibility/README.md` |
 | All settings | `config/` | YAML | comments in each file |
-| Phase 2 report, slides, demo plan | `livrable 2/` | | `livrable 2/demo_plan.md` |
+| Phase 2 report, slides, demo plan | `phase2/` | | `phase2/demo_plan.md` |
 
 ---
 
@@ -30,7 +30,7 @@ virtual environment. Longer explanations live in each part's README; this page i
 | `config/secrets.local.yaml`, `firmware/include/spg_secrets_local.h` | real SMS numbers, hotspot and gateway passwords |
 | `secrets/`, `firebase-key*.json`, `*service-account*.json` | the Firebase admin key |
 | `edge/mosquitto/passwd` | MQTT passwords |
-| `*.mp4` in `video/` and `livrable 2/` | too big (the video is rebuilt, see §7) |
+| `*.mp4` in `video/` and `phase2/` | too big (the video is rebuilt, see §7) |
 
 All of them are in `.gitignore`. Before every commit, check what you are adding:
 
@@ -283,18 +283,18 @@ The message format is `docs/vision-contract.md`; the edge checks it (`edge\tests
 
 ## 6. Demo for the jury
 
-The full script, timings, checklist and backup plans are in **`livrable 2/demo_plan.md`**. In short:
+The full script, timings, checklist and backup plans are in **`phase2/demo_plan.md`**. In short:
 
 1. Install the release APK on two phones (§4.1). Arabic voice installed, battery > 80 %, Do Not Disturb.
 2. Mirror the phone to the projector (USB-C to HDMI, or `scrcpy` over USB).
 3. On stage: **Try the demo farm** → fan failure at 13:00 → Alerts → acknowledge → Control → **Why?**
    → Live (recovery, weather card) → Camera alert → menu → **العربية** → **Assistant** →
    "What should I do now?" → speaker button.
-4. Backup: `livrable 2/simulation_reelle_share.mp4` from 1:18 to 2:24 (not in git: keep it on the
+4. Backup: `phase2/simulation_reelle_share.mp4` from 1:18 to 2:24 (not in git: keep it on the
    laptop and a USB stick).
 
-Slides: `livrable 2/pitch_phase2.pptx` (speaker notes give the timing, 7:00 in total).
-Report: `livrable 2/rapport_phase2.docx` and `.pdf` (limit 5 to 7 pages: check the page count
+Slides: `phase2/pitch_phase2.pptx` (speaker notes give the timing, 7:00 in total).
+Report: `phase2/rapport_phase2.docx` and `.pdf` (limit 5 to 7 pages: check the page count
 after any change, File → Export → PDF in Word).
 
 ---
@@ -302,7 +302,7 @@ after any change, File → Export → PDF in Word).
 ## 7. Regenerate results and media
 
 ```powershell
-# D9 comparison (report Annex B and Figure 6) -> livrable 2\data\
+# D9 comparison (report Annex B and Figure 6) -> phase2\data\
 edge\.venv\Scripts\python edge\tools\compare_modes.py
 
 # Assistant advice copy for the app (after editing config\assistant.yaml)
@@ -337,7 +337,7 @@ other before changing a shared file or the vision contract.
 | Question | Look in |
 |---|---|
 | Architecture, MQTT topics, data flow | `docs/architecture.md`, `docs/system-overview.md` |
-| Hardware bought, wiring, pins | `materiels/`, `docs/wiring/guide.md`, `firmware/include/spg_hardware.h` |
+| Hardware bought, wiring, pins | `docs/hardware/`, `docs/wiring/guide.md`, `firmware/include/spg_hardware.h` |
 | Alarm priorities | `config/alarms.yaml` |
 | Safety limits | `config/safety.yaml` (never weaken them without the bench tests) |
 | Age curve, targets | `config/age_curve.yaml` |

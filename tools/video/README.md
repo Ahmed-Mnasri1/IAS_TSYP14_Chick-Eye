@@ -29,7 +29,7 @@ Clocks: the farm runs on simulated time (×8 to ×200). The bridge uses the farm
 `created_at` (stamped by the emulator in wall time) is moved onto it by its real delay, and the browser's clock
 is set to the farm's time (Playwright `clock.setFixedTime`), so the app's "2 min ago" and offline banner are right.
 
-Only the bought parts are drawn (`materiels/`, `docs/shopping_list.md`). The 3D scene is procedural (Three.js,
+Only the bought parts are drawn (`docs/hardware/`, `docs/hardware/shopping_list.md`). The 3D scene is procedural (Three.js,
 no downloaded models). `assets/logo.svg` is a placeholder mark: replace it with the real logo if there is one.
 
 ## Regenerate

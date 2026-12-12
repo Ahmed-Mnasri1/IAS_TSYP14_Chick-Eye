@@ -32,12 +32,12 @@ flowchart LR
 
 | # | Script | Role in one line | Main output |
 |---|---|---|---|
-| 1 | [configs/pio.yaml](configs/pio.yaml) | Tells YOLO where the data is and that there is one class | (used by 2 and 3) |
-| 2 | [scripts/dupcheck.py](scripts/dupcheck.py) | Checks the val set is not just copies of train images | `val_clean.txt` |
-| 3 | [scripts/train_pio.py](scripts/train_pio.py) | Teaches YOLO11n to see broilers, without overheating the laptop | `yolo11n_pio_epoch2.pt` |
-| 4 | [scripts/evaluate.py](scripts/evaluate.py) | Measures accuracy, counting error, the baseline and speed | `eval_results.json` |
-| 5 | [scripts/activity_speed.py](scripts/activity_speed.py) | Times the optical-flow "activity" index on CPU | console numbers |
-| 6 | [scripts/video_test.py](scripts/video_test.py) | The real-time pipeline on CCTV video | demo video, time series, summary |
+| 1 | [configs/pio.yaml](../configs/pio.yaml) | Tells YOLO where the data is and that there is one class | (used by 2 and 3) |
+| 2 | [scripts/dupcheck.py](../scripts/dupcheck.py) | Checks the val set is not just copies of train images | `val_clean.txt` |
+| 3 | [scripts/train_pio.py](../scripts/train_pio.py) | Teaches YOLO11n to see broilers, without overheating the laptop | `yolo11n_pio_epoch2.pt` |
+| 4 | [scripts/evaluate.py](../scripts/evaluate.py) | Measures accuracy, counting error, the baseline and speed | `eval_results.json` |
+| 5 | [scripts/activity_speed.py](../scripts/activity_speed.py) | Times the optical-flow "activity" index on CPU | console numbers |
+| 6 | [scripts/video_test.py](../scripts/video_test.py) | The real-time pipeline on CCTV video | demo video, time series, summary |
 
 ### 🤝 Who wrote what
 
@@ -261,7 +261,7 @@ xychart-beta
 ## 📏 5. `evaluate.py`: how good and how fast?
 
 ### 🎯 Role
-Produce the numbers behind the poster: **accuracy, counting error, the baseline and speed**, all saved in [results/eval_results.json](results/eval_results.json).
+Produce the numbers behind the poster: **accuracy, counting error, the baseline and speed**, all saved in [results/eval_results.json](../results/eval_results.json).
 
 ### 🛠️ Five tests in one script
 

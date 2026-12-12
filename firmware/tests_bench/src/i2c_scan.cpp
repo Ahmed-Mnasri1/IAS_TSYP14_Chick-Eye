@@ -1,4 +1,4 @@
-// Lists every device on the I2C bus. Pilot (materiels/): one SHT31 at 0x44. A second SHT31 at 0x45
+// Lists every device on the I2C bus. Pilot (docs/hardware/): one SHT31 at 0x44. A second SHT31 at 0x45
 // is optional (build esp32dev_full).
 #include <Wire.h>
 

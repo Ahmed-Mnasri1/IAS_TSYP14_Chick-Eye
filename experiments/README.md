@@ -1,6 +1,6 @@
 # experiments/: newideas.md, tested
 
-Six experiments that turn the ideas of [`newideas.md`](../newideas.md) into measurements.
+Six experiments that turn the ideas of [`newideas.md`](../docs/design/newideas.md) into measurements.
 Results: [REPORT.md](REPORT.md). Claim-by-claim verdicts: [SCORECARD.md](SCORECARD.md).
 
 | Script | Idea | Data | Runtime (laptop) |

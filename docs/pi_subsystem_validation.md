@@ -4,7 +4,7 @@
 
 > 📅 **Target:** IEEE TSYP14 Industry Applications Society (IAS) Challenge  
 > 🏷️ **Focus Area:** Edge AI Hardware Validation, Resource Profiling & Subsystem Isolation  
-> 🔗 **Companions:** [newideas.md](../newideas.md) · [vision-contract.md](../docs/vision-contract.md) · [latest_replay_report.md](../cv-feasibility/results/latest_replay_report.md)
+> 🔗 **Companions:** [newideas.md](../docs/design/newideas.md) · [vision-contract.md](../docs/vision-contract.md) · [latest_replay_report.md](../cv-feasibility/results/latest_replay_report.md)
 
 ---
 

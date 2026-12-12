@@ -1,9 +1,15 @@
-# 👁️🐔 Computer-vision feasibility test: broiler detection on a laptop
+# 👁️🐔 Vision: from the feasibility test to the Chick-Eye camera pipeline
+
+> [!NOTE]
+> This folder began as the Phase 1 feasibility test (the first sections below) and now holds the whole
+> vision subsystem: detector training, behaviour and panting models, Pi benchmarks, the live camera
+> publisher and the printed-chick demo detector. It keeps its name because the Pi deploy and many
+> scripts use the path. The map of the folder is in [📁 Files](#-files).
 
 This folder backs up the claim on our poster ([`../poster/final.pdf`](../poster/final.pdf)): **real-time flock analytics is feasible on low-cost hardware once the detector is fine-tuned on poultry images**. Use these numbers in the Phase 1 poster's "preliminary validation" panel.
 
 > [!TIP]
-> 📖 New to the code? [explainer.md](explainer.md) walks through every script with diagrams. Tracking experiments are in [tracking-experiments-report.md](tracking-experiments-report.md). Multi-source retraining results are in [multisource-retraining-report.md](multisource-retraining-report.md).
+> 📖 New to the code? [explainer.md](reports/explainer.md) walks through every script with diagrams. Tracking experiments are in [tracking-experiments-report.md](reports/tracking-experiments-report.md). Multi-source retraining results are in [multisource-retraining-report.md](reports/multisource-retraining-report.md).
 
 ```mermaid
 flowchart LR
@@ -100,7 +106,7 @@ python scripts/vision_publisher.py model/yolo11n_multisource.pt rtsp://camera-ur
 
 ## 🍓 Benchmark on our Raspberry Pi 4 Model B
 
-We now have a **Raspberry Pi 4 Model B (8 GB)**, the board budgeted in [design_system.md](../design_system.md). The ≈ 11 fps above is for a **Pi 5**; [scripts/pi_benchmark.py](scripts/pi_benchmark.py) measured our own board on 12 Nov 2026.
+We now have a **Raspberry Pi 4 Model B (8 GB)**, the board budgeted in [docs/design/pilot-pen-design.fr.md](../docs/design/pilot-pen-design.fr.md). The ≈ 11 fps above is for a **Pi 5**; [scripts/pi_benchmark.py](scripts/pi_benchmark.py) measured our own board on 12 Nov 2026.
 
 ### 📊 Result (12 Nov 2026, [results/pi4_benchmark/benchmark.json](results/pi4_benchmark/benchmark.json))
 
@@ -233,7 +239,7 @@ Also check the `throttled` line: anything other than `0x0` means the supply or t
 
 ## 🚀 Longer training and unseen farms (Colab, 9 Nov 2026)
 
-The 2-epoch laptop model above was retrained for **30 epochs on a Colab T4** ([experiments_colab.ipynb](experiments_colab.ipynb), Part 1), then tested on **Big Broiler** clips from farms it never saw (Belgium, imec / Ghent Univ.).
+The 2-epoch laptop model above was retrained for **30 epochs on a Colab T4** ([experiments_colab.ipynb](notebooks/experiments_colab.ipynb), Part 1), then tested on **Big Broiler** clips from farms it never saw (Belgium, imec / Ghent Univ.).
 
 | Model | PIO val mAP50 | PIO val mAP50-95 | Unseen overhead mAP50 | Unseen angled mAP50 |
 |---|:---:|:---:|:---:|:---:|
@@ -256,7 +262,7 @@ xychart-beta
 
 ## 🌍 Multi-source retraining (Colab, 11 Nov 2026)
 
-YOLO11n was retrained from the 30-epoch model on **PIO + ChickenDet (US farms) + Big Broiler (Belgium)** ([experiments_colab.ipynb](experiments_colab.ipynb), Part 2). Full write-up, demo videos and next steps: **[multisource-retraining-report.md](multisource-retraining-report.md)**.
+YOLO11n was retrained from the 30-epoch model on **PIO + ChickenDet (US farms) + Big Broiler (Belgium)** ([experiments_colab.ipynb](notebooks/experiments_colab.ipynb), Part 2). Full write-up, demo videos and next steps: **[multisource-retraining-report.md](reports/multisource-retraining-report.md)**.
 
 | Held-out test | mAP50 before → after | mAP50-95 before → after |
 |---|:---:|:---:|
@@ -270,34 +276,28 @@ YOLO11n was retrained from the 30-epoch model on **PIO + ChickenDet (US farms) +
 
 ## 📁 Files
 
-```
-cv-feasibility/
-├── README.md                 this file
-├── requirements.txt
-├── configs/pio.yaml          dataset config (edit `path`)
-├── scripts/
-│   ├── train_pio.py          gentle fine-tune with GPU temperature guard
-│   ├── evaluate.py           mAP, leakage-free mAP, counting error, zero-shot baseline, latency, example images
-│   ├── dupcheck.py           near-duplicate check between train and val; writes val_clean.txt
-│   ├── activity_speed.py     optical-flow / frame-difference activity index timing
-│   └── video_test.py         real-time CCTV test: detect + track + zone activity + immobility flags
-├── multisource-retraining-report.md   multi-source results, demo videos, next steps
-├── model/
-│   ├── yolo11n_pio_epoch2.pt fine-tuned broiler detector (5.5 MB)
-│   ├── yolo11n_pio_30ep.pt   PIO only, 30 epochs (Colab)
-│   └── yolo11n_multisource.pt  PIO + ChickenDet + Big Broiler (current default)
-└── results/
-    ├── multisource/          before/after scores, conf sweep, training run, 4 annotated demo videos
-    ├── eval_results.json     all numbers above
-    ├── eval_log.txt
-    ├── training_epochs.csv   per-epoch losses and metrics
-    ├── training_args.yaml
-    ├── training_log_summary.txt
-    ├── near_duplicate_check.txt
-    ├── activity_index_speed.txt
-    ├── predictions_test2025/ detections on the unseen 2025 flock (4 images)
-    └── video_test/           real-time video results (summary, time series, plot, annotated clip)
-```
+| Folder | What is inside |
+|---|---|
+| `configs/` | Dataset configs (`pio.yaml`: edit `path`; `pio_colab.yaml` for Colab) and the pilot zones |
+| `model/` | Trained weights: YOLO11n/s detectors (`yolo11n_multisource.pt` is the default), behaviour and panting students (`.onnx` for the Pi), the track-anomaly reference (`chickeye_track_anomaly_v1.npz`). The printed-chick pose model is in [`../models/pose_cls/`](../models/pose_cls/) |
+| `notebooks/` | Colab notebooks: training, behaviour, panting, individual anomaly, GPU tests. They run from the repository root, so their paths do not depend on where the notebook sits |
+| `reports/` | Write-ups: [explainer](reports/explainer.md) (every early script, with diagrams), [tracking](reports/tracking-experiments-report.md), [multi-source retraining](reports/multisource-retraining-report.md), [one-bird alerts](reports/individual-anomaly-assessment.md), [Pi video replay](reports/pi-video-replay-2026-11-15.md) |
+| `results/` | Every measured number: one folder per run (`pi_*` on the Raspberry Pi, `multisource/`, `panting_*`, `behaviour_*`, …), plus the Pi reports `pi4_cooled_report.md` and `latest_replay_report.md` |
+| `scripts/` | The code, grouped below |
+| `tests/` | `pytest` tests for the live-demo detectors, the twin, the publisher and the closed-loop engines |
+
+**Scripts, by job**
+
+| Job | Scripts |
+|---|---|
+| Train and score the detector | `train_pio.py`, `evaluate.py`, `dupcheck.py`, `multisource_data.py`, `bb_build_eval.py`, `bb_eval.py`, `bb_httpzip.py`, `fetch_mvbrotrack.py` |
+| Per-bird models (panting, behaviour) | `panting_data.py`, `panting_train.py`, `panting_quantize.py`, `panting_compare_v2.py`, `behaviour_data.py`, `behaviour_train.py`, `label_windows.py` |
+| Video and tracking | `video_test.py`, `video_demo.py`, `activity_speed.py`, `eval_identity.py`, `evaluate_redbox_recovery.py`, `evaluate_redbox_search.py`, `one_bird_quality.py`, `multicam_fusion_replay.py` |
+| Live camera → edge | `vision_publisher.py` (vision contract v1), `virtual_camera.py` (a video served as an IP camera) |
+| Per-bird twin on the Pi | `pilot_twin.py`, `pilot_twin_markcheck.py`, `twin_forecast.py`, `chickeye_twin_service.sh` + `chickeye-twin.service` (boot service) |
+| Raspberry Pi benchmarks | `pi_benchmark.py`, `pi_stage_timing.py`, `pi_live_replay.py`, `pi_live_latest_replay.py`, `pi_dual_camera_replay.py`, `pi_identity_track.py`, `pi_panting_bench.py`, `pi_behaviour_bench.py`, `pi_clip_bench.py`, `pi_hardware_validation.py`, `pi_cam_snap_detect.py`, and the `pi_*.sh` batch runs (soak, camera faults, cooled reruns, substream) |
+| Jury demo (printed chicks) | `pi_live_watch.py`, `figure_detector.py`, `pose_classifier.py`, `train_pose_classifier.py`, `posture_watch.py`, `huddle_watch.py`, `lens_watch.py`, `demo_calibrate.py` — runbook: [`../docs/DEMO_RUNBOOK.md`](../docs/DEMO_RUNBOOK.md) |
+| Innovation engines (tested in [`../experiments/`](../experiments/REPORT.md)) | `behavioral_digital_twin.py`, `behavioral_psychrometrics.py`, `closed_loop_verification.py`, `incident_ring_buffer.py`, `proxy_scorecard.py` |
 
 ## 🔁 Reproduce (Windows)
 

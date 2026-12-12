@@ -47,7 +47,7 @@ edge\.venv\Scripts\pio run -d firmware\tests_bench -e <sketch> -t upload --uploa
 edge\.venv\Scripts\pio device monitor -b 115200 -p COM5
 ```
 
-The parts are those of `materiels/` (battery pilot); wiring and the electrical warnings in `docs/wiring/guide.md`.
+The parts are those of `docs/hardware/` (battery pilot); wiring and the electrical warnings in `docs/wiring/guide.md`.
 
 | # | Part | Sketch | Pass |
 |---|---|---|---|

@@ -1,4 +1,4 @@
-"""The battery-only pilot (materiels/, 2026-11-20): no mains sense, no relay, no DS18B20, a 3S pack
+"""The battery-only pilot (docs/hardware/, 2026-11-20): no mains sense, no relay, no DS18B20, a 3S pack
 whose voltage the ESP32 measures. What the safety layer does without the optional parts."""
 import pytest
 

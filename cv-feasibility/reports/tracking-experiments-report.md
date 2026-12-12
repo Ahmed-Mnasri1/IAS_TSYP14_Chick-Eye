@@ -40,7 +40,7 @@ flowchart LR
 > The gate thresholds are proposals. Revise them once the Phase B baseline (B1) has been measured.
 
 > [!TIP]
-> 🆕 **First sign of progress (9 Nov, Colab):** with YOLO11s trained for 30 epochs, the same 180 s of 0002.mp4 gave **896 IDs** (was 2,236), a **median track life of 15.1 s** (was 5.8 s) and **28.3 %** of tracks over 60 s (was 11.5 %), with ByteTrack unchanged ([results/colab_30ep/video_y11s_30ep/summary.json](results/colab_30ep/video_y11s_30ep/summary.json)). A better detector alone almost tripled track life, but it is still far from the 60 s gate.
+> 🆕 **First sign of progress (9 Nov, Colab):** with YOLO11s trained for 30 epochs, the same 180 s of 0002.mp4 gave **896 IDs** (was 2,236), a **median track life of 15.1 s** (was 5.8 s) and **28.3 %** of tracks over 60 s (was 11.5 %), with ByteTrack unchanged ([results/colab_30ep/video_y11s_30ep/summary.json](../results/colab_30ep/video_y11s_30ep/summary.json)). A better detector alone almost tripled track life, but it is still far from the 60 s gate.
 
 ---
 
@@ -59,7 +59,7 @@ We start from a working detector and one tracking run; nothing here is about ide
 
 The videos carry a 40-byte vendor header ("IMKH"). Strip it before OpenCV can read them: `tail -c +41 in.mp4 > out.ps`.
 
-**Detector: YOLO11n fine-tuned 2 epochs on a laptop** ([model/yolo11n_pio_epoch2.pt](model/yolo11n_pio_epoch2.pt), numbers from [results/eval_results.json](results/eval_results.json)).
+**Detector: YOLO11n fine-tuned 2 epochs on a laptop** ([model/yolo11n_pio_epoch2.pt](../model/yolo11n_pio_epoch2.pt), numbers from [results/eval_results.json](../results/eval_results.json)).
 
 | Measure | Value |
 | --- | --- |
@@ -70,7 +70,7 @@ The videos carry a 40-byte vendor header ("IMKH"). Strip it before OpenCV can re
 
 Recall 0.805 means about one bird in five is missed in a given frame. Every miss is a chance for the tracker to drop that bird's ID.
 
-**Tracking run: [scripts/video_test.py](scripts/video_test.py)** on the first 180 s of 0002.mp4 ([results/video_test/summary.json](results/video_test/summary.json)). Settings: 5 fps sampling, imgsz 640, conf 0.25, Ultralytics ByteTrack with default settings.
+**Tracking run: [scripts/video_test.py](../scripts/video_test.py)** on the first 180 s of 0002.mp4 ([results/video_test/summary.json](../results/video_test/summary.json)). Settings: 5 fps sampling, imgsz 640, conf 0.25, Ultralytics ByteTrack with default settings.
 
 | Measure | Value |
 | --- | --- |
@@ -139,7 +139,7 @@ IDF1 and IDSW need hand-labelled identities (Step 0). Track lifetime needs no la
 
 Step 0 produces three 60 s test clips and hand-labelled identities for a small region of each; without them, no tracking result can be scored.
 
-1. **Environment.** Run on a cloud GPU: the setup cell of [test_colab.ipynb](test_colab.ipynb) (Colab) or the same code on Kaggle. Runs over 30 minutes go on Kaggle, or on Colab with the PC kept awake, because a dropped connection kills a Colab-in-VS-Code session.
+1. **Environment.** Run on a cloud GPU: the setup cell of [test_colab.ipynb](../notebooks/test_colab.ipynb) (Colab) or the same code on Kaggle. Runs over 30 minutes go on Kaggle, or on Colab with the PC kept awake, because a dropped connection kills a Colab-in-VS-Code session.
 2. **Get the whole video.** The 3-minute excerpt used so far is too short. Download all of `0002.mp4` (1.06 GB), then strip the header and remux it into a normal MP4:
 
    ```bash
@@ -339,7 +339,7 @@ Older TrackEval code uses `np.float` and `np.int`, removed in NumPy 1.24. If it 
 | B2 | conf 0.25 → 0.1 | Feeds ByteTrack the low-confidence boxes its second pass needs |
 | B3 | track_buffer 30 → 150 (scale with fps) | Keeps lost IDs through occlusions and flashes |
 | B4 | 5 fps (`stride=2`) → 10 fps (`stride=1`) | Smaller moves between frames make IoU matching easier |
-| B5 | Detector: YOLO11n 30 epochs, then YOLO11s 30 epochs ([experiments_colab.ipynb](experiments_colab.ipynb)) | Fewer missed birds = fewer broken tracks |
+| B5 | Detector: YOLO11n 30 epochs, then YOLO11s 30 epochs ([experiments_colab.ipynb](../notebooks/experiments_colab.ipynb)) | Fewer missed birds = fewer broken tracks |
 | B6 | imgsz 640 → 960 → 1280 | Small chicks in week 1 are easier to detect |
 | B7 | ByteTrack → BoT-SORT without Re-ID | Different association; check it is not worse |
 | B8 | BoT-SORT with Re-ID | Tests whether appearance helps at all on look-alike birds |

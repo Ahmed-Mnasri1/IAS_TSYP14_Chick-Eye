@@ -1,4 +1,4 @@
-// Virtual try of the pilot wiring (materiels/, 2026-11-20): same pins as firmware/README.md.
+// Virtual try of the pilot wiring (docs/hardware/, 2026-11-20): same pins as firmware/README.md.
 // See docs/wiring/guide.md, section 6. Wokwi stand-ins: MPU6050 for the SHT31 (I2C scan only),
 // LED for the fan PWM, clock generator for the tachometer, potentiometer for the battery divider.
 #include <DHTesp.h>

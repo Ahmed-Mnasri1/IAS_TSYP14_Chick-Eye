@@ -2,7 +2,7 @@
 
 **Interactive model: [open the demo box in 3D](https://claude.ai/artifact/Xx9aZABzKzrVvBdL5ae2n3)**
 
-The Chick-Eye demo box from [prototype-list.md](../../prototype-list.md), modelled in Blender. On the page you can:
+The Chick-Eye demo box from [docs/prototype/parts-list.md](../prototype/parts-list.md), modelled in Blender. On the page you can:
 - drag to look around, and scroll to zoom;
 - tap a part to see what it is and what it does;
 - play the demo script, or jump to a scene: intro, cold (huddling, heater on), hot (spreading, fan at 100 %), one odd chick, camera 2 lost, whole system.

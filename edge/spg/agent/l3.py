@@ -1,4 +1,4 @@
-"""L3 behaviour layer (design_system.md, 5.3): at most one stage around the base agent, in C half-days.
+"""L3 behaviour layer (docs/design/pilot-pen-design.fr.md, 5.3): at most one stage around the base agent, in C half-days.
 
 The camera never decides alone: a correction needs the temperature's agreement, and behaviour
 without it only produces an observation event. It never adds ventilation on the cold side.

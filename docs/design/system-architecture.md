@@ -8,7 +8,7 @@ points to a file. Anything that is a design proposal and not yet in the reposito
 mortality gain is claimed anywhere.
 
 **📚 Sources read for this document**
-- Problem framing: `poster/final.pdf` and the Phase 2 report (`livrable 2/rapport_phase2.pdf`).
+- Problem framing: `poster/final.pdf` and the Phase 2 report (`phase2/rapport_phase2.pdf`).
 - Posters: `poster/final.pdf`, plus the French project note in
   `poster/Régulation intelligente du climat d'un poulailler notre idée et notre projet.pdf`.
 - Existing docs: `docs/architecture.md`, `docs/vision-contract.md`.
@@ -706,7 +706,7 @@ flowchart LR
   EV --> APPX["App: clip, confirm/reject"]
 ```
 
-**How to read it:** detection and tracking already exist; everything marked *missing* is Ahmed's next work. The MQTT publisher is the single exit point, and from it the path splits in two: behaviour indices go to the L3 agent (the flock job), health alerts go to the event manager and the app (the single-chicken job). Since 9 Nov the edge computes the indices itself from raw boxes (contract v1, [docs/vision-contract.md](docs/vision-contract.md)).
+**How to read it:** detection and tracking already exist; everything marked *missing* is Ahmed's next work. The MQTT publisher is the single exit point, and from it the path splits in two: behaviour indices go to the L3 agent (the flock job), health alerts go to the event manager and the app (the single-chicken job). Since 9 Nov the edge computes the indices itself from raw boxes (contract v1, [docs/vision-contract.md](../vision-contract.md)).
 
 | Field | Required | Used by | If missing |
 |---|---|---|---|

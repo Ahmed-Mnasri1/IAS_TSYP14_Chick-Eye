@@ -2,7 +2,7 @@
 
 A wooden box that shows the whole Chick-Eye loop on a table: **cameras see the "flock", sensors explain why, the system acts on temperature, and the cameras check the result.** There are no live birds: yellow pompoms or toy chicks stand in for the chickens, and the detector is fine-tuned on them.
 
-This list is for the **demo box**. The pilot pen with 5 real chicks keeps its own list in [docs/shopping_list.md](docs/shopping_list.md), and its wiring in [docs/wiring/guide.md](docs/wiring/guide.md). Both use the same ESP32, sensors, fan and pins, so parts bought for one serve the other.
+This list is for the **demo box**. The pilot pen with 5 real chicks keeps its own list in [docs/hardware/shopping_list.md](../hardware/shopping_list.md), and its wiring in [docs/wiring/guide.md](../wiring/guide.md). Both use the same ESP32, sensors, fan and pins, so parts bought for one serve the other.
 
 > Status (13 Nov 2026): **proposal**. Nothing is bought yet. The heater (decision P1 below) must be agreed with Ala before buying it.
 
@@ -18,7 +18,7 @@ This list is for the **demo box**. The pilot pen with 5 real chicks keeps its ow
 
 **Not a heater-cooler (Peltier) module.** It draws 5 to 6 A at 12 V, needs a reversing driver and large heatsinks on both sides, and real barns do not use one. Fan plus heater is how barns work.
 
-**The camera never decides alone.** It proposes a bounded correction, the sensors confirm the cause, and the ESP32 enforces the safe limits, as in [design_system.md](design_system.md). If the Pi or a camera fails, the ESP32 keeps a basic thermostat running.
+**The camera never decides alone.** It proposes a bounded correction, the sensors confirm the cause, and the ESP32 enforces the safe limits, as in [docs/design/pilot-pen-design.fr.md](../design/pilot-pen-design.fr.md). If the Pi or a camera fails, the ESP32 keeps a basic thermostat running.
 
 ---
 
@@ -77,7 +77,7 @@ Same parts as the pilot list, except where marked.
 
 ## 🔌 3. Wiring changes from the pilot guide
 
-Everything else follows [docs/wiring/guide.md](docs/wiring/guide.md): SHT31 on GPIO21/22 (addresses 0x44 and 0x45), DS18B20 on GPIO13, fan PWM on GPIO25, tachometer on GPIO34, relay channel 1 on GPIO26.
+Everything else follows [docs/wiring/guide.md](../wiring/guide.md): SHT31 on GPIO21/22 (addresses 0x44 and 0x45), DS18B20 on GPIO13, fan PWM on GPIO25, tachometer on GPIO34, relay channel 1 on GPIO26.
 
 | Change | Pin | Note |
 |---|---|---|
@@ -86,9 +86,9 @@ Everything else follows [docs/wiring/guide.md](docs/wiring/guide.md): SHT31 on G
 | No GSM | GPIO16/17/18 and GPIO39 stay free | |
 
 
-**Interactive 3D model:** **[open the demo box in 3D](https://claude.ai/artifact/Xx9aZABzKzrVvBdL5ae2n3)**. Drag to look around, tap a part to see what it does, and play the demo script of section 5 scene by scene. The page's source is in [docs/prototype/web/](docs/prototype/web/).
+**Interactive 3D model:** **[open the demo box in 3D](https://claude.ai/artifact/Xx9aZABzKzrVvBdL5ae2n3)**. Drag to look around, tap a part to see what it does, and play the demo script of section 5 scene by scene. The page's source is in [docs/prototype/web/](web/).
 
-**3D animation:** [docs/prototype/](docs/prototype/) holds the Blender scene of the box (`chickeye_box.blend`), the script that builds it (`make_box_animation.py`) and the rendered video of the demo script in section 5.
+**3D animation:** [docs/prototype/](./) holds the Blender scene of the box (`chickeye_box.blend`), the script that builds it (`make_box_animation.py`) and the rendered video of the demo script in section 5.
 
 ---
 
@@ -97,7 +97,7 @@ Everything else follows [docs/wiring/guide.md](docs/wiring/guide.md): SHT31 on G
 1. Fix the webcams and the lights first. The model learns these exact views, so the corner angles are not a problem as long as the cameras do not move afterwards.
 2. Take **150 to 300 photos** from each webcam: chicks clustered, spread out, along the walls, one alone; lights on and dimmed; with and without a hand in the picture.
 3. Label one class, `chick`, with a box tool (Label Studio or Roboflow).
-4. Fine-tune from `cv-feasibility/model/yolo11n_multisource.pt` on Colab, then export to NCNN for the Pi, as in [cv-feasibility/README.md](cv-feasibility/README.md).
+4. Fine-tune from `cv-feasibility/model/yolo11n_multisource.pt` on Colab, then export to NCNN for the Pi, as in [cv-feasibility/README.md](../../cv-feasibility/README.md).
 5. Keep 20 % of the photos aside to measure the accuracy, and re-check the Pi speed with `cv-feasibility/scripts/pi_benchmark.py`.
 
 ---

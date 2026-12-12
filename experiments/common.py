@@ -56,7 +56,7 @@ ASSUMPTIONS = {
     "house_flocks_per_year": 6,
     "house_days_per_flock": 42,
     # Retrofit cost of SPG per house (8 PWM/VFD drive channels + Pi + ESP32 + sensors + camera),
-    # an estimate from docs/shopping_list.md scaled to 8 fans. Only used for a payback range.
+    # an estimate from docs/hardware/shopping_list.md scaled to 8 fans. Only used for a payback range.
     "retrofit_cost_tnd": [2500.0, 6000.0],
     # Farmer walk-through interval on a conventional farm (newideas.md: "2-6 hours").
     "manual_round_interval_h": [2.0, 6.0],

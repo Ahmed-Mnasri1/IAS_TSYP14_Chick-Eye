@@ -128,7 +128,8 @@ Corrections to the submitted poster and report: [`ERRATA.md`](ERRATA.md). Costs 
 
 | Folder | What is inside | Start here |
 |---|---|---|
-| 👁️ [`cv-feasibility/`](cv-feasibility/) | Vision: training, evaluation, Pi benchmarks, camera publisher | [README](cv-feasibility/README.md) |
+| 👁️ [`cv-feasibility/`](cv-feasibility/) | Vision: training, evaluation, Pi benchmarks, camera publisher, demo detector | [README](cv-feasibility/README.md) |
+| 🧩 [`models/`](models/) | The printed-chick pose classifier used by the live demo | |
 | 🧠 [`edge/`](edge/) | Edge agent, digital twin, safety reference, house simulator, scenarios | [README](edge/README.md) |
 | 🔌 [`firmware/`](firmware/) | ESP32 safety controller (C++, PlatformIO) and bench tests | [README](firmware/README.md) |
 | 📱 [`app/`](app/) | Flutter farmer app (Arabic, English) | [README](app/README.md) |
@@ -136,13 +137,14 @@ Corrections to the submitted poster and report: [`ERRATA.md`](ERRATA.md). Costs 
 | 🧪 [`experiments/`](experiments/) | E1–E7: closed loop, energy, psychrometrics, twins, failover, time to danger | [REPORT](experiments/REPORT.md) |
 | ⚙️ [`config/`](config/) | Farm, age curve, agent, safety, alarms, demo: one source for edge and firmware | |
 | 📜 [`shared/schemas/`](shared/schemas/) | JSON contracts between vision, edge, ESP32 and app | [vision contract](docs/vision-contract.md) |
-| 📚 [`docs/`](docs/) | Architecture, wiring, camera, economics, user manual, demo runbook | [system overview](docs/system-overview.md) |
+| 📚 [`docs/`](docs/) | System overview, architecture, hardware and wiring, demo runbook, user manual, design history | [index](docs/README.md) |
 | 🧰 [`tools/`](tools/) | Pi deploy, demo stack, backup server, preflight | [demo runbook](docs/DEMO_RUNBOOK.md) |
-| 🎤 [`pitch/`](pitch/), [`poster/`](poster/), [`livrable 2/`](livrable%202/) | Final deck, Phase 1 poster, Phase 2 report | [pitch](pitch/README.md) |
+| 🎤 [`poster/`](poster/) · [`phase2/`](phase2/) · [`pitch/`](pitch/) | The deliverables: Phase 1 poster, Phase 2 report and slides, Phase 3 final deck | [pitch](pitch/README.md) |
 
-Design documents: [`architecture.md`](architecture.md) (the full system design),
-[`design_system.md`](design_system.md) (the pilot pen, in French) and
-[`docs/architecture.md`](docs/architecture.md) (MQTT topics and schemas).
+Design documents: [`docs/system-overview.md`](docs/system-overview.md) (the whole system on one page),
+[`docs/architecture.md`](docs/architecture.md) (MQTT topics and schemas) and, for the history of the design,
+[`docs/design/`](docs/design/) (the first system architecture, the pilot pen design in French, the innovation
+brainstorm).
 
 ## 🚀 Run it
 

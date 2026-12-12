@@ -1,10 +1,10 @@
 # 🐔 PoultryMind AI / Smart Poultry Guardian 2.0: Strategic Innovation & Evaluation Blueprint
 
 > [!WARNING]
-> **Superseded brainstorm (2026-11-17).** Every idea below was built and tested on 2026-11-28 in [`experiments/`](experiments/REPORT.md). Several numbers here are **not** supported by those tests: thermal discomfort −45 % (measured: equal comfort), fault detection in 8–10 min (measured: 81–127 min, with zero false alarms), energy 12–18 % (measured in simulation: 36–39 %), "SIL-1" (no certification was done), and the score table in section 2, which uses an invented rubric, not the official one. Quote [`experiments/SCORECARD.md`](experiments/SCORECARD.md) and [`ERRATA.md`](ERRATA.md), never this page.
+> **Superseded brainstorm (2026-11-17).** Every idea below was built and tested on 2026-11-28 in [`experiments/`](../../experiments/REPORT.md). Several numbers here are **not** supported by those tests: thermal discomfort −45 % (measured: equal comfort), fault detection in 8–10 min (measured: 81–127 min, with zero false alarms), energy 12–18 % (measured in simulation: 36–39 %), "SIL-1" (no certification was done), and the score table in section 2, which uses an invented rubric, not the official one. Quote [`experiments/SCORECARD.md`](../../experiments/SCORECARD.md) and [`ERRATA.md`](../../ERRATA.md), never this page.
 
 > 📅 **Target:** IEEE TSYP14 IAS Challenge | **Partner Farm:** Zaghouan Broiler Facility  
-> 🔗 **Companions:** overview.md · problem.md · [architecture.md](architecture.md) · anomaly-detection-plan.md
+> 🔗 **Companion:** [system-architecture.md](system-architecture.md)
 
 ---
 
@@ -14,7 +14,7 @@ Most smart poultry projects stop at basic threshold monitoring: a thermostat che
 
 **PoultryMind AI (Smart Poultry Guardian 2.0)** transforms reactive monitoring into an **industrial-grade, predictive cyber-physical system** powered by **Chicken Behavioral Digital Twins** and **Closed-Loop Microclimate Regulation**.
 
-![Paradigm Shift](docs/diagrams/01_paradigm_shift.svg)
+![Paradigm Shift](../diagrams/01_paradigm_shift.svg)
 
 
 ---
@@ -23,7 +23,7 @@ Most smart poultry projects stop at basic threshold monitoring: a thermostat che
 
 These five high-impact innovations directly target the IEEE Industry Applications Society (IAS) judging criteria:
 
-![Top 5 Innovations](docs/diagrams/02_top5_recommendations.svg)
+![Top 5 Innovations](../diagrams/02_top5_recommendations.svg)
 
 
 ### 1️⃣ The "Closed-Loop Verification" Protocol *(Highest Score Impact)*
@@ -76,7 +76,7 @@ These five high-impact innovations directly target the IEEE Industry Application
 
 Instead of treating the flock as an anonymous crowd, the edge vision pipeline builds a living profile for tracked birds.
 
-![Digital Twin Lifecycle](docs/diagrams/03_digital_twin_lifecycle.svg)
+![Digital Twin Lifecycle](../diagrams/03_digital_twin_lifecycle.svg)
 
 
 ### 📐 Mathematical Formulation of the Anomaly Score ($A_i$)
@@ -104,7 +104,7 @@ $$A_i(t) = w_1 M_i(t) + w_2 F_i(t) + w_3 L_i(t) + w_4 S_i(t)$$
 
 The following diagram illustrates the complete hardware, firmware, edge intelligence, and mobile cloud topology:
 
-![End-to-End System Architecture](docs/diagrams/04_system_architecture.svg)
+![End-to-End System Architecture](../diagrams/04_system_architecture.svg)
 
 
 ---
@@ -113,7 +113,7 @@ The following diagram illustrates the complete hardware, firmware, edge intellig
 
 This sequence diagram depicts how an emerging heat stress incident is detected, mitigated, and verified:
 
-![Closed-Loop Sequence Diagram](docs/diagrams/05_closed_loop_sequence.svg)
+![Closed-Loop Sequence Diagram](../diagrams/05_closed_loop_sequence.svg)
 
 
 ---
@@ -122,7 +122,7 @@ This sequence diagram depicts how an emerging heat stress incident is detected, 
 
 To demonstrate academic rigor and save weeks of custom data collection, the project leverages these high-impact open datasets:
 
-![Curated Academic Datasets](docs/diagrams/06_academic_datasets.svg)
+![Curated Academic Datasets](../diagrams/06_academic_datasets.svg)
 
 
 ### 📋 Dataset Comparison Table
@@ -140,7 +140,7 @@ To demonstrate academic rigor and save weeks of custom data collection, the proj
 
 To ensure successful delivery before the competition deadlines, the project is structured into three progressive milestones:
 
-![3-Tier Roadmap](docs/diagrams/07_roadmap_tiers.svg)
+![3-Tier Roadmap](../diagrams/07_roadmap_tiers.svg)
 
 
 ---
@@ -166,7 +166,7 @@ The mobile experience translates high-dimensional sensor data into simple, actio
 
 To protect the project during jury evaluation and intellectual property scrutiny:
 
-![Patent Defense Matrix](docs/diagrams/08_patent_defense.svg)
+![Patent Defense Matrix](../diagrams/08_patent_defense.svg)
 
 
 ---

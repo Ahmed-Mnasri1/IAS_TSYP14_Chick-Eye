@@ -261,7 +261,7 @@
           "First, understanding: temperature, humidity and behaviour are considered together. Huddling in the cold means heat; spreading in the heat means ventilate; gathering in normal air? We don't act, we ask the farmer.
           Second, explanation: every decision carries a reason.
           Third, safety: the AI only proposes. Hard limits live in the ESP32 firmware, and if the AI or the Pi is off, a basic thermostat keeps running."
-          (Team doc had "Safety: ???" — this is filled from design_system.md and the firmware safety module.)
+          (Team doc had "Safety: ???" — this is filled from docs/design/pilot-pen-design.fr.md and the firmware safety module.)
         </aside>
       </section>
 
@@ -324,7 +324,7 @@
       <div class="fact fragment"><p class="note">Honest caveat: the angled-view jump (0.38 → 0.97) is on camera setups that were also in training. Next test: leave one setup out.</p></div>
     </div>
   </div>
-  <aside class="notes">"We retrained a small YOLO11n on three public broiler datasets. On a barn it never saw, it reaches 0.97 mAP50. The big jump on angled views is real but on setups seen in training, so our next test leaves one setup out." Source: cv-feasibility/multisource-retraining-report.md.</aside>
+  <aside class="notes">"We retrained a small YOLO11n on three public broiler datasets. On a barn it never saw, it reaches 0.97 mAP50. The big jump on angled views is real but on setups seen in training, so our next test leaves one setup out." Source: cv-feasibility/reports/multisource-retraining-report.md.</aside>
 </section>
 
       <section class="s-fusion" data-section="Part III — Multi-camera fusion" data-cam="fusion">
@@ -566,7 +566,7 @@
         <aside class="notes">
           Each click: the fault goes red, then the response turns it green or amber.
           Keep the rhythm: "A camera goes dark — the others still cover the floor. The Pi crashes — the ESP32 keeps a thermostat. The fan stops — alarm in twenty seconds, SMS if nobody answers. Power cut — alarm. No internet — everything that matters is local. And when the birds act strangely but the air is fine, we don't guess: the farmer decides."
-          (Team doc: "8 failure scenario ???" — filled from prototype-list.md §5 and the Phase 2 demo plan.)
+          (Team doc: "8 failure scenario ???" — filled from docs/prototype/parts-list.md §5 and the Phase 2 demo plan.)
         </aside>
       </section>
 

@@ -1,6 +1,6 @@
 """SIMULATION ONLY: thermostat vs L1 vs L1+L3 on every scenario, checked against the D9 criteria.
 
-    edge/.venv/Scripts/python edge/tools/compare_modes.py [--out "livrable 2/data"] [scenarios ...]
+    edge/.venv/Scripts/python edge/tools/compare_modes.py [--out "phase2/data"] [scenarios ...]
 
 Each scenario runs three times on the same seed, weather and faults:
   thermostat  the agent never answers (an `agent_crash` fault over the whole run), so the ESP32 safety
@@ -145,7 +145,7 @@ def plot(rows: list[dict], out: Path) -> None:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("scenario", nargs="*", help="default: every edge/scenarios/*.yaml")
-    ap.add_argument("--out", default=str(ROOT / "livrable 2" / "data"))
+    ap.add_argument("--out", default=str(ROOT / "phase2" / "data"))
     ap.add_argument("--hours", type=float, help="override duration_h (tests)")
     a = ap.parse_args(argv)
     paths = [Path(p) for p in a.scenario] or sorted((ROOT / "edge" / "scenarios").glob("*.yaml"))

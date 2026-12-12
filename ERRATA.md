@@ -1,6 +1,6 @@
 # Errata: poster (Phase 1) and technical report (Phase 2)
 
-The submitted files are not edited: `poster/final.pdf` and `livrable 2/rapport_phase2.pdf` stay as
+The submitted files are not edited: `poster/final.pdf` and `phase2/rapport_phase2.pdf` stay as
 submitted. This page lists what in them is wrong, ambiguous or superseded, with the figure to use
 from now on (in the final report, the pitch and the Q&A). Checked 2026-11-28.
 
@@ -29,5 +29,5 @@ Since 2026-11-29 the Pi has heatsinks and a fan ([`cv-feasibility/results/pi4_co
 
 ## Withdrawn
 
-`newideas.md` (2026-11-17) was a brainstorm. Several of its numbers are not supported by our
+[`docs/design/newideas.md`](docs/design/newideas.md) (2026-11-17) was a brainstorm. Several of its numbers are not supported by our
 experiments (TDH −45 %, fault detection in 8–10 min, "SIL-1"). Use [`experiments/SCORECARD.md`](experiments/SCORECARD.md) instead.

@@ -52,11 +52,11 @@ PATH="/c/msys64/ucrt64/bin:$PATH" ../edge/.venv/Scripts/pio test -e native   # 5
 
 **Nothing here has been wired or tested yet.** The step-by-step guide with diagrams is
 [`docs/wiring/guide.md`](../docs/wiring/guide.md), the corrected wiring map is
-[`materiels/wiring_map.png`](../materiels/wiring_map.png). Parts are in
-[`docs/shopping_list.md`](../docs/shopping_list.md), and the bench procedure is in
+[`docs/hardware/wiring_map.png`](../docs/hardware/wiring_map.png). Parts are in
+[`docs/hardware/shopping_list.md`](../docs/hardware/shopping_list.md), and the bench procedure is in
 [`docs/bench_gate1.md`](../docs/bench_gate1.md).
 
-The pilot runs on a battery (the parts bought on 2026-11-20, `materiels/`): no mains, no relay, no DS18B20,
+The pilot runs on a battery (the parts bought on 2026-11-20, `docs/hardware/`): no mains, no relay, no DS18B20,
 no SHT31 since 2026-11-28 (the DHT22 is the only probe), a 20×2 status LCD, no GSM module (SMS through the phone gateway, D10). What is fitted is chosen at build time in
 `include/spg_hardware.h`:
 

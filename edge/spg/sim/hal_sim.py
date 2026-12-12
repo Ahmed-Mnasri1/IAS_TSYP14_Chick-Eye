@@ -86,7 +86,7 @@ class SimPower:
 
 
 class SimBattery:
-    """The pilot's 3S Li-ion pack seen through the ESP32's divider (materiels/, 2026-11-20).
+    """The pilot's 3S Li-ion pack seen through the ESP32's divider (docs/hardware/, 2026-11-20).
     Optional: a scenario turns it on with `battery: {start_v, drain_v_per_h, fan_sag_v}`.
     Linear discharge plus the fan's load: illustrative, not a measured discharge curve."""
 

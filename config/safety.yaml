@@ -48,7 +48,7 @@ fan_monitor:
 
 power:
   loss_debounce_s: 2
-  # 12 V battery voltage, only when a battery monitor is fitted (the battery-only pilot, materiels/).
+  # 12 V battery voltage, only when a battery monitor is fitted (the battery-only pilot, docs/hardware/).
   # 3S Li-ion: 12.6 V full, about 11.1 V nominal. Its BMS cuts off only at 2.5-3.0 V per cell
   # (7.5-9 V), with no warning: the ESP32 warns much earlier.
   battery:

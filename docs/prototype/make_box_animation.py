@@ -1,4 +1,4 @@
-"""Builds and animates the Chick-Eye demo box in Blender (see prototype-list.md), then renders it.
+"""Builds and animates the Chick-Eye demo box in Blender (see docs/prototype/parts-list.md), then renders it.
 
 Two ways to run it, from the repo root:
 
@@ -16,7 +16,7 @@ Either way the scene is saved as docs/prototype/chickeye_box.blend.
 
 Story (24 fps, 26 s): intro with part labels, cold (huddling, heater on), hot (spreading, fan at 100 %),
 one odd chick (red box, app alert), camera 2 lost (camera 1 still covers), pull-back on the whole system.
-Toy chicks stand in for the birds, as in the real demo box. Dimensions follow prototype-list.md.
+Toy chicks stand in for the birds, as in the real demo box. Dimensions follow docs/prototype/parts-list.md.
 """
 import math
 import random

@@ -3,7 +3,7 @@
 //
 // Link to the edge (D5): Serial over the board's USB port (CP2102N), 115200 8N1, or UART2 with
 // SPG_LINK_UART2 (GPIO16/17, or SPG_LINK_RX_PIN/SPG_LINK_TX_PIN: GPIO13/33 on the LilyGO bench). What is fitted: include/spg_hardware.h (defaults = the pilot parts of
-// materiels/: one DHT22, status LCD, fan without relay, battery voltage, no mains sense, no DS18B20). Pins:
+// docs/hardware/: one DHT22, status LCD, fan without relay, battery voltage, no mains sense, no DS18B20). Pins:
 // the map in firmware/README.md, as constants in tests_bench/include/bench_pins.h (shared with the
 // bench sketches). Drivers: src/drivers.cpp and src/sms_drivers.cpp.
 // The SMS transport and the real numbers come from the git-ignored spg_secrets_local.h

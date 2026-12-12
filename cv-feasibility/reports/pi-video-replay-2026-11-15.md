@@ -54,4 +54,4 @@ The source video remains on the Pi at:
 
 `/home/interstellar/chickeye/heldout/Videos 2023/0004.mp4`
 
-The standalone replay tool is [`scripts/pi_live_replay.py`](scripts/pi_live_replay.py); usage instructions are in [`README.md`](README.md).
+The standalone replay tool is [`scripts/pi_live_replay.py`](../scripts/pi_live_replay.py); usage instructions are in [`README.md`](../README.md).

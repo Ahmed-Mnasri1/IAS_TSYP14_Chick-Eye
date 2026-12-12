@@ -138,7 +138,7 @@ const COST = [
 // The 29-slide deck counts the electronics only: no enclosure, printed flock or fan (809 TND).
 const DECK29 = document.body.dataset.deck === "29";
 const cost = () => (DECK29 ? COST.filter((c) => !/Enclosure|Fan ·/.test(c.k)) : COST);
-// cv-feasibility/multisource-retraining-report.md (mAP50, before → after the multi-source retrain)
+// cv-feasibility/reports/multisource-retraining-report.md (mAP50, before → after the multi-source retrain)
 const MODELS = {
   labels: ["PIO", ["ChickenDet F4", "unseen barn"], ["Big Broiler", "overhead"], ["Big Broiler", "angled*"]],
   before: [0.95, 0.963, 0.703, 0.378],

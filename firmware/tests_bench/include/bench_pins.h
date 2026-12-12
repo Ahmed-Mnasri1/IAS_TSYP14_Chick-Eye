@@ -4,7 +4,7 @@
 
 #include <Arduino.h>
 
-// Pilot parts (materiels/, 2026-11-20)
+// Pilot parts (docs/hardware/, 2026-11-20)
 constexpr int PIN_SDA = 21;       // SHT31, I2C, 3.3 V pull-ups only
 constexpr int PIN_SCL = 22;
 constexpr int PIN_DHT = 4;        // DHT22 data, 10 k pull-up to 3V3
