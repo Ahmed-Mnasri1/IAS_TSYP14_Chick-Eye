@@ -5863,130 +5863,208 @@ void main() {
 
 <!-- ======================================================================
      APPENDIX · Q&A backup (after the 5:00 talk). Not presented unless asked.
-     The HUD counts these as A1…A6, so the main talk still reads "xx / 14".
+     The HUD counts these as A1…A8, so the main talk still reads "xx / 14".
      ====================================================================== -->
 
 <!-- A1 · Divider ·························································· -->
-      <section class="s-div" data-appendix data-section="Appendix — Closing the gaps" data-cam="div6">
+      <section class="s-div" data-appendix data-section="Backup — For questions" data-cam="div6">
   <div class="num-o" data-in>A</div>
-  <div class="inner"><div class="part" data-scramble>Appendix · For questions</div>
-    <h2><span class="mask"><span>Closing the gaps</span></span></h2>
-    <div class="toc" data-in><span><b>A2</b>Limits → fixes</span><span><b>A3</b>Learning loop</span><span><b>A4</b>Pilot protocol</span><span><b>A5</b>Barn-ready</span><span><b>A6</b>To market</span></div></div>
-  <aside class="notes">Backup only. Jump here with the slide number (A1 = slide 15) when a juror asks "what about…?"</aside>
+  <div class="inner"><div class="part" data-scramble>Backup · For questions</div>
+    <h2><span class="mask"><span>Under the hood</span></span></h2>
+    <div class="toc ax-toc" data-in><span><b>A2</b>What the camera sees</span><span><b>A3</b>When something fails</span><span><b>A4</b>Distillation</span><span><b>A5</b>Digital twins</span><span><b>A6</b>Measured numbers</span><span><b>A7</b>MQTT security</span><span><b>A8</b>ESP32 safety</span></div></div>
+  <aside class="notes">Backup only (A1 = slide 19). Jump to the slide a juror's question needs: type its number and press Enter, or Esc for the overview.
+    A2 flock patterns and what we do · A3 failures and how we survive them · A4 how the behaviour model was made Pi-sized · A5 house twin and bird twin · A6 every measured number with its label · A7 MQTT security layers · A8 ESP32 safety limits.</aside>
 </section>
 
-<!-- A2 · Every limit has a plan (1 click: all fixes sweep in) ··························· -->
-      <section data-k="gaps" class="s-x s-gaps" data-appendix data-section="Appendix — Limits and fixes" data-cam="lim" data-dim>
+<!-- A2 · Scenario → action: flock patterns ··········································· -->
+      <section data-k="axscn" class="s-x ax ax-scn" data-appendix data-section="Backup — What the camera sees" data-cam="flow" data-dim>
   <div class="frame">
-    <div class="eyebrow red" data-in data-scramble>Appendix · Honest limits</div>
-    <h2 class="display d-m" data-in>Every limit <em>has a plan.</em></h2>
+    <div class="eyebrow" data-in data-scramble>Backup · Scenario → action</div>
+    <h2 class="display d-m" data-in>Camera sees it. <em>The system acts.</em></h2>
   </div>
-  <div class="gx" data-in>
-    <div class="gh"><span></span><span>Today</span><span></span><span>How we close it</span><span>Proof we will show</span></div>
-    <div class="gr" style="--i:0"><span class="ix">01</span><p class="lim"><b>Printed chicks, not live birds.</b> Vision on a real flock not yet run.</p><i class="ph-light ph-arrow-right ar"></i><p class="fix">Fine-tune on Zaghouan footage. “Down” needs pose <b>and</b> no motion for minutes: 64 % of healthy broilers sit still 30 s.</p><span class="pf">Target ≥ 90 % of alerts confirmed by the farmer</span></div>
-    <div class="gr" style="--i:1"><span class="ix">02</span><p class="lim"><b>−36 % fan energy is simulated.</b> House model not calibrated.</p><i class="ph-light ph-arrow-right ar"></i><p class="fix">Two weeks of T, RH, fan and kWh logs fit the model; then A vs C by half-day, order reversed daily.</p><span class="pf">A kWh meter, not the simulator</span></div>
-    <div class="gr" style="--i:2"><span class="ix">03</span><p class="lim"><b>−16.5 % deaths comes from literature.</b></p><i class="ph-light ph-arrow-right ar"></i><p class="fix">Two houses, one full cycle (≈ 6 weeks): one with Chick-Eye, one without.</p><span class="pf">Our own mortality difference</span></div>
-    <div class="gr" style="--i:3"><span class="ix">04</span><p class="lim"><b>Behaviour model drops on a new camera</b> (AP 0.51 → 0.24).</p><i class="ph-light ph-arrow-right ar"></i><p class="fix">Each confirm / reject in the app becomes a label; a short fine-tune per camera (A3).</p><span class="pf">Target AP ≥ 0.45 on the new camera</span></div>
-    <div class="gr" style="--i:4"><span class="ix">05</span><p class="lim"><b>Backup takeover tested on the bench only;</b> longest run 8.9 h.</p><i class="ph-light ph-arrow-right ar"></i><p class="fix">Backup server on the farm network; 14-day soak with a watchdog and repeated takeovers.</p><span class="pf">20 / 20 bench crashes, takeover ≤ 2 min</span></div>
-    <div class="gr" style="--i:5"><span class="ix">06</span><p class="lim"><b>≈ 4 fps, no night vision.</b></p><i class="ph-light ph-arrow-right ar"></i><p class="fix">AI accelerator, hardware video decode (26 % of the time today), infrared camera.</p><span class="pf">Target 12.5 fps at 720p, day and night</span></div>
+  <div class="ax-tbl">
+    <div class="ax-th"><span>The camera sees</span><span>It means</span><span>The system does</span><span>The farmer gets</span></div>
+    <div class="ax-tr" data-in><div class="sc"><i class="ph-light ph-arrows-in ic b"></i><div><b>Huddling in the centre</b><small>huddle index ≥ 0.6 for 5 min</small></div></div><p>Birds feel <span class="tb">cold</span></p><p><span class="act b">Fan −1 stage</span> if the temperature agrees</p><p>Shown in the app</p></div>
+    <div class="ax-tr" data-in><div class="sc"><i class="ph-light ph-arrows-out-cardinal ic r"></i><div><b>Spread at the walls, panting</b><small>walls ≥ 0.6 or panting ≥ 0.4, 2 min</small></div></div><p>Birds feel <span class="tr">hot</span></p><p><span class="act r">Fan +1 stage</span> never if the house is cold</p><p>Shown in the app</p></div>
+    <div class="ax-tr" data-in><div class="sc"><i class="ph-light ph-bowl-food ic g"></i><div><b>Crowding at the feeder</b><small>or drinker · equipment zone</small></div></div><p>Eating: <span class="tg">normal</span></p><p><span class="act n">No action</span> left out of the huddle score</p><p>Nothing to do</p></div>
+    <div class="ax-tr" data-in><div class="sc"><i class="ph-light ph-bird ic a"></i><div><b>One bird apart, not moving</b><small>bird twin score ≥ 0.70 for 60 s</small></div></div><p>That bird <span class="ta">may be sick</span></p><p><span class="act n">No fan change</span> health alert, once per bird per hour</p><p><span class="to">Push + clip</span></p></div>
+    <div class="ax-tr" data-in><div class="sc"><i class="ph-light ph-warning ic r"></i><div><b>A chick on its back</b><small>pose classifier, fallen for 2 s</small></div></div><p>It <span class="tr">can’t get up</span></p><p><span class="act r">Red box</span> until acknowledged, LCD alert</p><p><span class="to">Push, then SMS</span></p></div>
+    <div class="ax-foot" data-in><span class="chip g">Real · demo box</span> huddle → fan at minimum in about 10–15 s <span class="sep">·</span> <span class="chip a">Shadow</span> on a farm, the behaviour layer only logs its ±1 stage until the pilot validates it</div>
   </div>
-  <span class="fragment fx" data-fx="state" data-cls="closed"></span>
-  <aside class="notes">Show the limits first, then one click: every fix and its proof sweeps in.
-    "We label every number REAL, SIM or literature, so here is what is not proven yet, and exactly how the pilot proves it."
-    Sources: README "Scope and limits"; behaviour_v1_report (0.514 unseen videos, 0.24 unseen setup); experiments/SCORECARD (64 % of healthy broilers still 30 s; takeover ≈ 2 min); pi stage timing (decode 26 %). Targets (90 %, 0.45, 12.5 fps) are our targets, say so.</aside>
+  <aside class="notes">"The camera never drives the fan on its own: behaviour can move the fan one stage, and only when the temperature agrees. Huddling means cold, so one stage down; spreading to the walls or panting means hot, so one stage up. Birds crowding at the feeder are just eating, so they are left out of the scores. A single odd bird is a health question, not a climate question: it gets an alert with a clip, never a fan change. A chick on its back gets a red box and, if nobody acknowledges, an SMS."
+    Sources: config/agent.yaml (L1 stages, L3 thresholds, mode: shadow), edge/spg/agent/l3.py, vision_ingest.py (equipment zones), behavioral_digital_twin.py (A ≥ 0.70, 1 h cooldown), demo.yaml (demo timings: SMS after 20 s, 120 s by design). Demo: huddle to slow fan 10–15 s, printed chicks.</aside>
 </section>
 
-<!-- A3 · Farmer-in-the-loop learning ················································· -->
-      <section data-k="learn" class="s-x s-learn" data-appendix data-section="Appendix — Learning loop" data-cam="flow">
+<!-- A3 · Scenario → action: failures ················································ -->
+      <section data-k="axfail" class="s-x ax ax-fail" data-appendix data-section="Backup — When something fails" data-cam="lim" data-dim>
   <div class="frame">
-    <div class="eyebrow" data-in data-scramble>Appendix · Vision that adapts to each barn</div>
-    <h2 class="display d-m" data-in>Every tap <em>is a label.</em></h2>
+    <div class="eyebrow red" data-in data-scramble>Backup · Failure → response</div>
+    <h2 class="display d-m" data-in>Something breaks. <em>The birds stay safe.</em></h2>
   </div>
-  <div class="pts">
-    <div class="pt" data-in><i class="ph-light ph-hand-tap"></i><div><b>The farmer already answers</b><p>Confirm or reject the red box in the app: one tap, a labelled crop from <em>this</em> camera.</p><span class="chip g">Real · in the app</span></div></div>
-    <div class="pt" data-in><i class="ph-light ph-graduation-cap"></i><div><b>Learn per house, at night</b><p>A short fine-tune on that house’s crops closes the new-camera drop (0.51 → 0.24).</p><span class="chip b">Plan</span></div></div>
-    <div class="pt" data-in><i class="ph-light ph-flask"></i><div><b>Never ship blind</b><p>The new model runs in shadow next to the old one; it goes live only if it wins on that house’s labels.</p><span class="chip a">Shadow mode exists · gate is new</span></div></div>
+  <div class="ax-tbl">
+    <div class="ax-th"><span>What fails</span><span>How we notice</span><span>What happens</span><span>Measured</span></div>
+    <div class="ax-tr" data-in><div class="sc"><i class="ph-light ph-video-camera-slash ic a"></i><div><b>Camera covered</b><small>or dirty lens</small></div></div><p>Image check, frames stop</p><p>Vision ignored; temperature keeps control.</p><p><span class="m">8 s</span><span class="chip g">Real · bench</span></p></div>
+    <div class="ax-tr" data-in><div class="sc"><i class="ph-light ph-wifi-slash ic a"></i><div><b>Internet cut</b></div></div><p>Bridge checks every 5 s</p><p>Farm keeps running; ESP32 texts the farmer.</p><p><span class="m">20–30 s</span><span class="chip g">Real · SMS</span></p></div>
+    <div class="ax-tr" data-in><div class="sc"><i class="ph-light ph-cpu ic r"></i><div><b>Pi brain stops</b><small>backup server on</small></div></div><p>Heartbeat + last will</p><p>Camera + ESP32 move to the backup server.</p><p><span class="m">0.3 s</span><span class="chip g">Real · bench</span></p></div>
+    <div class="ax-tr" data-in><div class="sc"><i class="ph-light ph-cpu ic r"></i><div><b>Pi down, no backup</b></div></div><p>No command for 120 s</p><p>Own thermostat, fan ≥ minimum; SMS.</p><p><span class="m">≤ 129 s</span><span class="chip a">Sim · 20 / 20</span></p></div>
+    <div class="ax-tr" data-in><div class="sc"><i class="ph-light ph-thermometer-simple ic a"></i><div><b>Probe fails</b><small>temperature sensor</small></div></div><p>Range, frozen, too-fast jumps</p><p>Holds last fan %, never below minimum.</p><p><span class="m">60 s</span><span class="chip b">Firmware</span></p></div>
+    <div class="ax-tr" data-in><div class="sc"><i class="ph-light ph-fan ic r"></i><div><b>Fan stops</b></div></div><p>Tachometer &lt; 40 % for 20 s</p><p>Alarm: minutes left to heat stress, then SMS.</p><p><span class="m">20 s</span><span class="chip a">Sim</span></p></div>
   </div>
-  <div class="orbit" data-in>
-    <div class="ring"></div><div class="ring dash"></div>
-    <div class="spin"><i class="comet"></i></div>
-    <div class="hub"><svg><use href="#mark" /></svg><span>One model<br>per barn</span></div>
-    <div class="on" style="--a:0;--d:0s"><i class="ph-light ph-bell-ringing"></i><b>Alert</b></div>
-    <div class="on" style="--a:1;--d:1.5s"><i class="ph-light ph-device-mobile"></i><b>Farmer taps</b></div>
-    <div class="on" style="--a:2;--d:3s"><i class="ph-light ph-database"></i><b>Label</b></div>
-    <div class="on" style="--a:3;--d:4.5s"><i class="ph-light ph-cpu"></i><b>Fine-tune</b></div>
-    <div class="on" style="--a:4;--d:6s"><i class="ph-light ph-flask"></i><b>Shadow test</b></div>
-    <div class="on" style="--a:5;--d:7.5s"><i class="ph-light ph-rocket-launch"></i><b>Deploy if better</b></div>
-  </div>
-  <aside class="notes">"Our weakest number is the behaviour model on a camera it has never seen. The fix is already half built: the farmer confirms or rejects every alert in the app. Each tap is a label from that exact camera. We fine-tune at night, test the new model in shadow next to the old one, and only deploy it if it wins on that house's own labels. The system gets better on every farm it is installed on."</aside>
+  <aside class="notes">"Every failure has a detector and a fallback. A blocked camera is reported in 8 seconds and control continues on temperature. With no internet, the ESP32 texts the farmer itself. If the Pi's brain stops, the backup server takes over in 0.3 s. With no backup at all, the ESP32 falls back to its own thermostat: in 20 out of 20 simulated crashes the fan never dropped below minimum ventilation. A failed probe holds the last fan speed; a stopped fan raises an alarm with the time left before heat stress."
+    Sources: edge_main.py (camera_blocked), config/farm.yaml + safety.yaml (internet 5 s checks, SMS), failover.py + README (0.3 s, push +8.4 s), experiments/REPORT.md E5 (median 113 s, max 129 s), safety.yaml (sensor checks, fan tach 0.4× for 20 s), SCORECARD (fan stop → alarm 20 s, SMS 140 s, SIM).</aside>
 </section>
 
-<!-- A4 · Pilot protocol (1 click: SIM → FARM) ··········································· -->
-      <section data-k="pilot" class="s-x s-pilot" data-appendix data-section="Appendix — Pilot protocol" data-cam="road">
+<!-- A4 · Distillation ································································ -->
+      <section data-k="axdist" class="s-x ax ax-dist" data-appendix data-section="Backup — Distillation" data-cam="models" data-dim>
   <div class="frame">
-    <div class="eyebrow" data-in data-scramble>Appendix · Zaghouan pilot, 2027</div>
-    <h2 class="display d-m" data-in>Simulated today. <em>Measured next.</em></h2>
+    <div class="eyebrow" data-in data-scramble>Backup · Knowledge distillation</div>
+    <h2 class="display d-m" data-in>A big teacher, <em>a student that fits the Pi.</em></h2>
   </div>
-  <div class="tl" data-in>
-    <div class="track"><i></i></div>
-    <div class="ph" style="--p:0"><span class="dt">Day 0</span><b>Install</b><p>Kit, reference thermometer, kWh meter.</p></div>
-    <div class="ph" style="--p:1"><span class="dt">Weeks 1–2</span><b>Shadow</b><p>Watches, never acts. Farmer labels alerts; house model fitted.</p></div>
-    <div class="ph" style="--p:2"><span class="dt">Weeks 3–8</span><b>A vs C</b><p>Chick-Eye vs farmer thermostat by half-day, order reversed daily.</p></div>
-    <div class="ph" style="--p:3"><span class="dt">Cycle end</span><b>Report</b><p>kWh, deaths, alert precision, false alarms per day.</p></div>
+  <div class="dd">
+    <div class="pipe" data-in>
+      <div class="mdl t"><span class="lb">Teacher</span><b>EfficientNet-B0</b><span class="sp">112 px · trained on 36 barn videos</span></div>
+      <div class="arw"><span>soft labels</span><i class="ph-light ph-arrow-right"></i><span class="f">T = 2 · α = 0.5</span></div>
+      <div class="mdl s"><span class="lb">Student · on the Pi</span><b>MobileNetV3-small</b><span class="sp">96 px · 8 frames per bird · 10 behaviours</span><span class="big">5.9 <small>MB</small></span></div>
+    </div>
+    <div class="eq" data-in>Loss = (1 − α) · cross-entropy + α · T² · KL(teacher ‖ student)</div>
+    <div class="res">
+      <div class="rc" data-in><span class="chip g">Real · unseen videos</span><div class="vs"><span class="n green">0.514</span><span class="vsl">student<br>macro AP</span><span class="n dim">0.498</span><span class="vsl">teacher</span></div><p>The student slightly beats its teacher. Chance is 0.10.</p></div>
+      <div class="rc" data-in><span class="chip g">Real · Raspberry Pi 4</span><div class="vs"><span class="n">30 <small>ms</small></span><span class="vsl">per bird</span></div><p>10 birds in 0.32 s. Eat 0.84 · drink 0.83 AP.</p></div>
+      <div class="rc" data-in><span class="chip a">Honest limit</span><div class="vs"><span class="n amber">0.24</span><i class="ph-light ph-arrow-right ar"></i><span class="n green">0.53</span></div><p>New camera drops to 0.24; three labelled videos bring it back.</p></div>
+    </div>
+    <div class="also" data-in>
+      <span class="hd">Also made Pi-sized</span>
+      <span><b>YOLO11n detector</b> 5.3 MB, 640 → 320 px with NCNN: 3.98 fps</span>
+      <span><b>Fallen-chick classifier</b> 1,516 crops, 100 % on new layouts</span>
+      <span><b>INT8 tried, rejected</b> AP halved for 10 % speed</span>
+    </div>
   </div>
-  <div class="kp">
-    <div class="k" data-in><span class="w">Fan energy</span><div class="fr"><span class="chip a">Sim</span><span class="v">−36 %</span></div><div class="to"><span class="chip g">Farm</span><span>kWh meter, A vs C</span></div></div>
-    <div class="k" data-in><span class="w">Deaths</span><div class="fr"><span class="chip a">Literature</span><span class="v">−16.5 %</span></div><div class="to"><span class="chip g">Farm</span><span>Two houses, one cycle</span></div></div>
-    <div class="k" data-in><span class="w">Odd-bird alerts</span><div class="fr"><span class="chip a">Printed chicks</span><span class="v">14 / 14</span></div><div class="to"><span class="chip g">Farm</span><span>Precision on farmer taps</span></div></div>
-    <div class="k" data-in><span class="w">Pi crash takeover</span><div class="fr"><span class="chip a">Sim</span><span class="v">≤ 129 s</span></div><div class="to"><span class="chip g">Farm</span><span>Pull the plug, time it</span></div></div>
-  </div>
-  <span class="fragment fx" data-fx="state" data-cls="real"></span>
-  <aside class="notes">"The pilot is designed to replace every SIM and literature label on our slides with a farm measurement. Two weeks of shadow mode, where the system watches but never acts, gives labels and calibrates the house model. Then six weeks of A versus C by half-day, order reversed each day, with a kWh meter." (click) "At the end of one cycle, these four numbers are ours, measured on the farm."
-    A vs C by half-day is the comparison already fixed in ROADMAP.md.</aside>
+  <aside class="notes">"A big model that watches behaviour is too slow for a Raspberry Pi, so we used knowledge distillation. A large teacher, EfficientNet-B0, learns the ten behaviours first. The small student, MobileNetV3-small, is trained to copy the teacher's softened probabilities as well as the true labels. The result is 5.9 MB, runs at about 30 ms per bird on the Pi, and on videos it never saw it even scores slightly above its teacher: 0.514 against 0.498 macro AP. The honest limit: on a camera setup it never saw, it drops to 0.24, and three labelled videos from that setup bring it back to 0.53."
+    Sources: cv-feasibility/results/behaviour_v1_report.md (36 videos split by video, 8,192 test windows, Colab T4 77.5 min), behaviour_train.py (T = 2, α = 0.5), pi4_cooled_report.md (INT8 0.295 → 0.16), multisource report (YOLO 0.970 mAP50 unseen house), models/pose_cls/pose_cls.json (666/666 and 850/850). Panting AP is only 0.10: panting keeps its own model.</aside>
 </section>
 
-<!-- A5 · Barn-ready hardening (one click per card) ···································· -->
-      <section data-k="hard" class="s-x s-built5 s-hard5" data-appendix data-section="Appendix — Barn-ready" data-cam="layers">
+<!-- A5 · Digital twins ······························································· -->
+      <section data-k="axtwin" class="s-x ax ax-twin" data-appendix data-section="Backup — Digital twins" data-cam="models" data-dim>
   <div class="frame">
-    <div class="eyebrow" data-in data-scramble>Appendix · Robustness</div>
-    <h2 class="display d-m" data-in>Built for a barn, <em>not a lab.</em></h2>
+    <div class="eyebrow" data-in data-scramble>Backup · Digital twins</div>
+    <h2 class="display d-m" data-in>Two twins: <em>the house and every bird.</em></h2>
   </div>
-  <div class="bgrid">
-    <div class="bc fragment"><div class="top"><i class="ph-light ph-cloud-check"></i><span class="chip b">Next</span></div><b>Remote takeover, built</b><p>When the Pi is silent, the agent runs on the cloud bridge; the ESP32 sends it <span class="hl">T + RH</span> by MQTT.</p></div>
-    <div class="bc fragment"><div class="top"><i class="ph-light ph-broom"></i><span class="chip b">Next</span></div><b>Dirty-lens alarm</b><p>Dust and ammonia film blur the lens. A sharpness drop sends <span class="hl">“clean the camera”</span>, not a false huddle.</p></div>
-    <div class="bc fragment"><div class="top"><i class="ph-light ph-battery-charging"></i><span class="chip g">In firmware</span></div><b>Power cut, still watching</b><p>ESP32 on its 3S pack with <span class="hl">battery low</span> and <span class="hl">power loss</span> alerts; a small UPS for the Pi.</p></div>
-    <div class="bc fragment"><div class="top"><i class="ph-light ph-shield-check"></i><span class="chip b">Next</span></div><b>Signed updates, rollback</b><p>Over-the-air for Pi and ESP32; a failed update boots the last good image. No trip to the farm.</p></div>
-    <div class="bc fragment"><div class="top"><i class="ph-light ph-lock-key"></i><span class="chip g">Real</span></div><b>The farm’s data stays the farm’s</b><p>Live video stays on the farm network; only alert clips leave it, for <span class="hl">members only</span>.</p></div>
-    <div class="bc fragment"><div class="top"><i class="ph-light ph-timer"></i><span class="chip a">Target</span></div><b>14 days unattended</b><p>Watchdog restarts and a daily health report in the app: the 8.9 h bench run becomes <span class="hl">two weeks</span> on the farm.</p></div>
+  <div class="tw2">
+    <div class="tc" data-in>
+      <div class="hd"><i class="ph-light ph-barn"></i><div><b>House twin</b><span>Time to danger</span></div><span class="chip a">Sim</span></div>
+      <p class="how">Every 60 s it replays a heat and moisture model of the house <b>2 hours ahead</b> and asks four what-ifs:</p>
+      <div class="wi"><span>As is</span><span>Fan fails</span><span>Heater fails</span><span>Power cut</span></div>
+      <svg class="chart" viewBox="0 0 700 150" aria-hidden="true">
+        <line x1="0" y1="34" x2="700" y2="34" class="dg"/><text x="6" y="24" class="tl r">danger · felt +5 °C</text>
+        <line x1="150" y1="14" x2="150" y2="146" class="nw"/><text x="158" y="144" class="tl">now</text>
+        <path d="M0 112 C 40 108, 80 116, 150 112" class="past"/>
+        <path d="M150 112 L 700 112" class="asis"/><text x="560" y="104" class="tl g">as is</text>
+        <path d="M150 112 C 300 100, 420 60, 520 34 S 650 6, 700 0" class="ff"/><text x="190" y="84" class="tl a">fan fails</text>
+        <circle cx="520" cy="34" r="8" class="hit"/><text x="532" y="62" class="tl r b">13 min</text>
+      </svg>
+      <p class="how sm">Minutes left before felt temperature leaves the safe band (+5 °C / −4 °C).</p>
+      <div class="kp3">
+        <div><span class="n">11–13 <small>min</small></span><span>warning before danger</span></div>
+        <div><span class="n">≈ 90 <small>%</small></span><span>of 900 failures caught</span></div>
+        <div><span class="n">2–2.5 <small>min</small></span><span>median timing error</span></div>
+      </div>
+      <p class="ft">Still 85–89 % caught when the house model is 30 % wrong.</p>
+    </div>
+    <div class="tc" data-in>
+      <div class="hd"><i class="ph-light ph-bird"></i><div><b>Bird twin</b><span>Each bird against its own flock</span></div><span class="chip b">Real tracks + sim</span></div>
+      <div class="fx">A = 0.45 <em>M</em> + 0.10 <em>F</em> + 0.25 <em>L</em> + 0.20 <em>S</em></div>
+      <div class="legend"><span><em>M</em> moves less than the flock</span><span><em>F</em> skips feeder and drinker</span><span><em>L</em> lies down longer</span><span><em>S</em> stays apart from the others</span></div>
+      <svg class="flock" viewBox="0 0 700 150" aria-hidden="true">
+        <g class="fl"><circle cx="60" cy="50" r="7"/><circle cx="85" cy="78" r="7"/><circle cx="110" cy="40" r="7"/><circle cx="120" cy="100" r="7"/><circle cx="150" cy="65" r="7"/><circle cx="170" cy="30" r="7"/><circle cx="185" cy="92" r="7"/><circle cx="205" cy="55" r="7"/><circle cx="230" cy="110" r="7"/><circle cx="245" cy="75" r="7"/><circle cx="260" cy="38" r="7"/><circle cx="280" cy="95" r="7"/><circle cx="300" cy="60" r="7"/><circle cx="320" cy="30" r="7"/><circle cx="335" cy="105" r="7"/><circle cx="355" cy="72" r="7"/><circle cx="375" cy="45" r="7"/><circle cx="390" cy="98" r="7"/><circle cx="410" cy="62" r="7"/><circle cx="430" cy="35" r="7"/><circle cx="445" cy="88" r="7"/><circle cx="95" cy="118" r="7"/><circle cx="160" cy="120" r="7"/><circle cx="270" cy="125" r="7"/><circle cx="350" cy="128" r="7"/></g>
+        <circle cx="600" cy="95" r="9" class="odd"/><circle cx="600" cy="95" r="26" class="ring"/>
+        <text x="500" y="34" class="tl r b">odd bird</text><text x="500" y="56" class="tl">still · apart</text>
+      </svg>
+      <div class="cmp">
+        <div><span class="n red">64 %</span><span>healthy birds a plain “still for 30 s” rule would flag</span></div>
+        <div><span class="n green">28×</span><span>fewer false alerts with the twin (3.4 vs 94 per 100 bird-hours)</span></div>
+      </div>
+      <p class="ft">Compared with the flock, so a resting flock does not raise alarms.</p>
+    </div>
   </div>
-  <aside class="notes">One click per card. "A barn is dusty, has ammonia, loses power and has no technician. So: the remote takeover gets built, a dirty lens raises its own alarm instead of a false huddle, the ESP32 already reports battery and power loss, updates are signed with rollback, live video never leaves the farm, and the target is fourteen days with nobody touching it."
-    Real today: battery_low / battery_critical / power_loss in firmware; members-only images (docs/camera.md).</aside>
+  <aside class="notes">"We use two twins. The house twin is a small heat and moisture model of the building. Every minute it plays the next two hours forward under four what-ifs: nothing changes, the fan fails, the heater fails, the power is cut. It tells the farmer how many minutes are left before the birds are in danger: about 11 to 13 minutes on average, and it caught about nine failures in ten out of 900 simulated ones, still 85 to 89 % when the house model is 30 % wrong. The bird twin scores each bird against its own flock: moving less, skipping the feeder, lying longer, staying apart. On real tracks of 130 healthy birds, a naive 'not moving for 30 seconds' rule would flag 64 % of them; the twin raises 28 times fewer false alerts."
+    Sources: edge/spg/agent/outlook.py, experiments/results/e7_time_to_danger (94.8 / 89.1 / 94.5 % exact house; 87.5 / 84.6 / 89.1 % at ±30 %; median error 2–2.5 min), behavioral_digital_twin.py, experiments/REPORT.md (64 % naive; 3.4 vs 94 per 100 bird-h; recall 63 %). House parameters are assumed, not fitted: SIM. Recall 63 %: lethargy is not caught yet.</aside>
 </section>
 
-<!-- A6 · From prototype to product (non-technical) ·································· -->
-      <section data-k="gtm" class="s-x s-gtm" data-appendix data-section="Appendix — To market" data-cam="bmc">
+<!-- A6 · Measured numbers ···························································· -->
+      <section data-k="axnum" class="s-x ax ax-num" data-appendix data-section="Backup — Measured numbers" data-cam="models" data-dim>
   <div class="frame">
-    <div class="eyebrow" data-in data-scramble>Appendix · Adoption and business</div>
-    <h2 class="display d-m" data-in>From prototype <em>to product.</em></h2>
+    <div class="eyebrow" data-in data-scramble>Backup · Every number has a label</div>
+    <h2 class="display d-m" data-in>What we measured, <em>and how.</em></h2>
   </div>
-  <div class="cols">
-    <div class="shell fragment"><div class="core"><div class="hd"><i class="ph-light ph-piggy-bank"></i><b>Who pays</b></div>
-      <ul><li>Kit lease, then a <b>monthly subscription</b> per house.</li><li><b>Pay per cycle</b> for 1,000–5,000-bird farms: no big upfront cost.</li><li>Co-funding from <b>feed integrators</b> and <b>insurers</b>: they lose too when birds die.</li></ul></div></div>
-    <div class="shell fragment"><div class="core"><div class="hd"><i class="ph-light ph-users-three"></i><b>How farmers adopt</b></div>
-      <ul><li><b>SMS works on any phone</b>, no smartphone or internet needed.</li><li>App and manual in <b>Arabic and English</b>.</li><li>Install and training in <b>one visit</b>; a vet partner reviews odd-bird alerts.</li></ul></div></div>
-    <div class="shell fragment"><div class="core"><div class="hd"><i class="ph-light ph-rocket-launch"></i><b>How we scale</b></div>
-      <ul><li><b>Local assembly</b> of the kit keeps the price down.</li><li>A <b>multi-house dashboard</b> for integrators with many farms.</li><li>Next: <b>Maghreb</b> farms facing the same heat waves.</li></ul></div></div>
+  <div class="ng">
+    <div class="nt" data-in><span class="n green">0.97</span><b>mAP50, detection</b><p>House never seen in training</p><span class="chip g">Real · data</span></div>
+    <div class="nt" data-in><span class="n">3.98 <small>fps</small></span><b>Detect + track on Pi 4</b><p>≈ 225 birds per frame, 320 px</p><span class="chip g">Real · Pi</span></div>
+    <div class="nt" data-in><span class="n">242 <small>ms</small></span><b>Per frame on the Pi</b><p>Detect 41 % · track 27 % · decode 26 %</p><span class="chip g">Real · Pi</span></div>
+    <div class="nt" data-in><span class="n">8.9 <small>h</small></span><b>Unattended, no crash</b><p>Memory flat · 77 °C peak, no throttling</p><span class="chip g">Real · Pi</span></div>
+    <div class="nt" data-in><span class="n green">94 <small>%</small></span><b>Fusion precision</b><p>4 cameras, 7 cm mean position error</p><span class="chip g">Real · data</span></div>
+    <div class="nt" data-in><span class="n">9 <small>ms</small></span><b>Pi ↔ ESP32 round trip</b><p>0 frames lost on the cable</p><span class="chip g">Real · bench</span></div>
+    <div class="nt" data-in><span class="n">0.3 <small>s</small></span><b>Switch to backup server</b><p>Farmer pushed 8.4 s later</p><span class="chip g">Real · bench</span></div>
+    <div class="nt" data-in><span class="n">51</span><b>Firmware tests</b><p>220,000 ticks match the Python reference</p><span class="chip b">Code</span></div>
+    <div class="nt" data-in><span class="n">≈ 1.5 <small>s</small></span><b>SMS through the gateway</b><p>Bird down ≈ 25 s end to end in the demo</p><span class="chip g">Real · SMS</span></div>
+    <div class="nt" data-in><span class="n">100 <small>%</small></span><b>Fallen-chick classifier</b><p>1,516 crops, unseen layouts</p><span class="chip a">Real · printed chicks</span></div>
+    <div class="nt" data-in><span class="n amber">−36 <small>%</small></span><b>Fan energy</b><p>Felt-temperature control vs on/off</p><span class="chip a">Sim</span></div>
+    <div class="nt" data-in><span class="n amber">20 / 20</span><b>Pi crashes survived</b><p>Fan never below minimum ventilation</p><span class="chip a">Sim</span></div>
   </div>
-  <div class="ms" data-in>
-    <span class="chip a">Proposed · 2027</span>
-    <div class="line"><i></i></div>
-    <div class="m" style="--m:0"><b>Q1</b><span>Zaghouan pilot</span></div>
-    <div class="m" style="--m:1"><b>Q2</b><span>Farm numbers · kit v2</span></div>
-    <div class="m" style="--m:2"><b>Q3</b><span>Paid pilots, 5 farms</span></div>
-    <div class="m" style="--m:3"><b>Q4</b><span>Subscription launch</span></div>
+  <aside class="notes">Point at the label of any number a juror questions. REAL = hardware or real data; SIM = our control code on a house model not yet calibrated on a farm; printed chicks = 3D-printed figures, not live birds.
+    Sources: multisource retraining report (0.970), pi4_cooled_report.md (3.98 fps; 64 / 100 / 66 ms stages), pi4_cooled_rerun_report.md (31,919 s, RSS 596–613 MiB, peak 77.4 °C), multicam-fusion-mvbrotrack.md (94.1 %, 7.0 cm), docs/wiring/guide.md (9 ms, 0 lost), README (0.3 s, 8.4 s), firmware/README.md (51 cases, 220,000 ticks), ROADMAP (SMS 1.5 s), pose_cls.json, REPORT.md E2/E5.</aside>
+</section>
+
+<!-- A7 · MQTT security layers ························································ -->
+      <section data-k="axsec" class="s-x ax ax-sec" data-appendix data-section="Backup — MQTT security" data-cam="layers" data-dim>
+  <div class="frame">
+    <div class="eyebrow blue" data-in data-scramble>Backup · Security</div>
+    <h2 class="display d-m" data-in>Six locks <em>between a hacker and the fan.</em></h2>
   </div>
-  <aside class="notes">One click per column. "Who pays: a lease, then a subscription, or pay per cycle for small farms; integrators and insurers lose money when birds die, so they can co-fund. Adoption: SMS on any phone, Arabic, one install visit, and a vet partner. Scale: local assembly, a dashboard for integrators, then the Maghreb."
-    Lease + subscription and the 1,000–5,000-bird target are from the business slide; pay-per-cycle, co-funding, vet partner and the 2027 milestones are proposals, say so.</aside>
+  <div class="lk">
+    <div class="ly" data-in style="--i:0"><span class="no">01</span><i class="ph-light ph-lock-key"></i><div><b>Broker on the Pi only</b><p>Listens on 127.0.0.1, no anonymous login, one password per device.</p></div></div>
+    <div class="ly" data-in style="--i:1"><span class="no">02</span><i class="ph-light ph-list-checks"></i><div><b>Access list per topic</b><p>Only the agent may write <code>cmd/agent</code>, only the bridge <code>cmd/manual</code>. Anything not listed is refused.</p></div></div>
+    <div class="ly" data-in style="--i:2"><span class="no">03</span><i class="ph-light ph-plugs-connected"></i><div><b>The ESP32 is not on the network</b><p>Cable only. Every frame has a CRC; a command for another zone, a replayed one (old sequence number) or an expired one is dropped.</p></div></div>
+    <div class="ly" data-in style="--i:3"><span class="no">04</span><i class="ph-light ph-funnel"></i><div><b>Every message is checked</b><p>JSON schemas: a malformed vision message or command is rejected before it reaches the agent.</p></div></div>
+    <div class="ly" data-in style="--i:4"><span class="no">05</span><i class="ph-light ph-users-three"></i><div><b>The app never speaks MQTT</b><p>It writes to the cloud; the bridge accepts a command only from a farmer of that farm, for that zone, less than 60 s old.</p></div></div>
+    <div class="ly" data-in style="--i:5"><span class="no">06</span><i class="ph-light ph-key"></i><div><b>Tokens and secrets</b><p>Edge API needs a 16+ character token; the camera has its own read-only token. Passwords and SMS numbers never enter git.</p></div></div>
+  </div>
+  <div class="last" data-in><i class="ph-light ph-shield-check"></i><p>And if all six fail: a hacked Pi can only choose a fan speed <b>inside the ESP32's limits</b>.</p><span class="chip a">Next: TLS on the farm network, signed updates</span></div>
+  <aside class="notes">"Security is in layers. The MQTT broker only listens inside the Pi, with a password per device and no anonymous access. An access list says exactly who may publish what: only the agent sends fan commands, only the cloud bridge sends the farmer's manual commands. The ESP32 is not even on the network: it is on a cable, every frame has a checksum, and it drops commands for another zone, replays and expired commands. Messages are checked against schemas. The phone app never talks MQTT: the bridge checks that the sender is a farmer of that farm, the right zone, and that the command is fresh. And even if someone took the Pi, the ESP32's safety limits still bound what the fan can do."
+    Sources: edge/mosquitto/mosquitto.conf + acl, shared/schemas/, serial link (CRC16, 2048 B), controller/safety.py (zone, seq, TTL), backend/bridge/firebase_bridge.py (role, zone, schema, 60 s), firebase/firestore.rules, backend/edge_api/api.py (compare_digest), firmware/README.md (secrets). Honest: no TLS inside the farm yet and no signed commands; flood control limits pushes to 3 per zone per 10 min.</aside>
+</section>
+
+<!-- A8 · ESP32 safety layer ·························································· -->
+      <section data-k="axsafe" class="s-x ax ax-safe" data-appendix data-section="Backup — ESP32 safety" data-cam="layers" data-dim>
+  <div class="frame">
+    <div class="eyebrow" data-in data-scramble>Backup · Safety layer</div>
+    <h2 class="display d-m" data-in>The ESP32 <em>always has the last word.</em></h2>
+  </div>
+  <div class="ax-sf">
+    <div class="ax-src" data-in>
+      <span class="hd">Who asks</span>
+      <div class="ax-s"><i class="ph-light ph-cpu"></i>Agent on the Pi</div>
+      <div class="ax-s"><i class="ph-light ph-desktop-tower"></i>Backup server</div>
+      <div class="ax-s"><i class="ph-light ph-device-mobile"></i>Farmer, manual</div>
+      <div class="ax-s dim"><i class="ph-light ph-thermometer"></i>Own thermostat<small>if no fresh command for 120 s</small></div>
+    </div>
+    <div class="ax-flt">
+      <span class="hd" data-in>Every tick, 5 s, in this order</span>
+      <div class="ax-f" data-in style="--i:0"><span class="no">1</span><div><b>Clamp</b><p>Never below 20 % (minimum ventilation); top speed by age: 30 % on day 0, 100 % from day 21.</p></div></div>
+      <div class="ax-f" data-in style="--i:1"><span class="no b">2</span><div><b>Cold lockout</b><p>Air below target − 1 °C → minimum ventilation, even in manual.</p></div></div>
+      <div class="ax-f" data-in style="--i:2"><span class="no r">3</span><div><b>Heat emergency</b><p>Above target + 5 °C or 35 °C → fan 100 %.</p></div></div>
+      <div class="ax-f" data-in style="--i:3"><span class="no a">4</span><div><b>Smooth changes</b><p>At most 30 % per minute.</p></div></div>
+    </div>
+    <div class="ax-out" data-in><i class="ph-light ph-fan"></i><b>Fan</b></div>
+  </div>
+  <div class="ax-wd">
+    <div data-in><i class="ph-light ph-thermometer-simple"></i><b>Probe checks</b><span>range, frozen, jumps, two probes disagree</span></div>
+    <div data-in><i class="ph-light ph-gauge"></i><b>Fan tachometer</b><span>stopped or stuck on</span></div>
+    <div data-in><i class="ph-light ph-battery-warning"></i><b>Battery</b><span>low 11.1 V · critical 10.5 V · power loss</span></div>
+    <div data-in><i class="ph-light ph-timer"></i><b>Watchdogs</b><span>restart if stuck 10 s / 30 s</span></div>
+    <div data-in><i class="ph-light ph-chat-text"></i><b>SMS on its own</b><span>no internet, no Pi, fan stopped…</span></div>
+  </div>
+  <aside class="notes">"Whoever asks, the agent, the backup server or the farmer by hand, every command goes through the same four checks on the ESP32, every five seconds. It never goes below minimum ventilation and never above what the birds' age allows. If the air is cold, it locks to minimum even in manual mode. If it is too hot, it goes to full speed. And it never changes faster than 30 % a minute. If no fresh command arrives for two minutes, it runs its own thermostat. It also checks its own probes, the fan's tachometer and the battery, has two watchdogs, and texts the farmer by itself."
+    Sources: config/safety.yaml, edge/spg/controller/safety.py (reference; the C++ matches it tick for tick, 51 tests), config/age_curve.yaml, firmware/src/main.cpp (watchdogs 10 s / 30 s). Fallback thermostat: +1…+5 °C → 30…100 %, 1 °C hysteresis. Not done yet: hardware pull-down so a dead ESP32 means full fan.</aside>
 </section>
 
     </div>
@@ -6085,5 +6163,148 @@ function r(){if(!v.duration)return;var x=v.currentTime<v.duration/2?2:1;if(v.pla
 })();
 </script>
 
+<style>
+/* --- backup slides A2–A8 (12 Dec) --- */
+.s-div .ax-toc{flex-wrap:wrap;max-width:1400px;row-gap:22px}.s-div .ax-toc span{flex:0 0 260px}
+.ax{--card:#0a1410e6;--hairc:#e6efe91f}
+.ax .chip{font-size:13px;padding:7px 13px}
+.ax .green{color:var(--green)}.ax .amber{color:var(--amber)}.ax .red{color:var(--red)}.ax .dim{color:var(--ink-3)}
+
+/* A2 / A3 · scenario tables */
+.ax .ax-tbl{position:absolute;left:140px;right:140px;top:330px;display:flex;flex-direction:column;gap:12px}
+.ax-scn .ax-th,.ax-scn .ax-tr{display:grid;grid-template-columns:480px 250px 1fr 210px;gap:24px;gap:30px;align-items:center}
+.ax-fail .ax-th,.ax-fail .ax-tr{display:grid;grid-template-columns:400px 330px 1fr 300px;gap:30px;align-items:center}
+.ax .ax-th{padding:0 28px 4px;font-family:var(--f-mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3)}
+.ax .ax-tr{padding:18px 28px;border:1px solid var(--hairc);border-radius:20px;background:var(--card)}
+.ax-scn .ax-tbl{gap:10px}.ax-scn .ax-tr{min-height:88px;padding:8px 28px}.ax-scn .ax-tr .sc b{font-size:25px}.ax-scn .ax-tr .ic{width:56px;height:56px;font-size:30px}.ax-scn .ax-tr p{font-size:21px}.ax-scn .ax-tr p:nth-child(2){font-size:22px}.ax-scn .act{font-size:20px}.ax-fail .ax-tr{min-height:84px;padding:8px 28px}.ax-fail .ax-tr p{font-size:21px}.ax-fail .ax-tbl{gap:10px}.ax-fail .ax-tr .ic{width:54px;height:54px;font-size:30px}.ax-fail .ax-tr .sc b{font-size:25px}
+.ax .ax-tr .sc{display:flex;align-items:center;gap:20px}
+.ax .ax-tr .sc b{display:block;font-family:var(--f-display);font-stretch:112%;font-size:27px;font-weight:700;color:#fff;line-height:1.1}
+.ax .ax-tr .sc small{display:block;margin-top:6px;font-family:var(--f-mono);font-size:14px;letter-spacing:.04em;color:var(--ink-3)}
+.ax .ax-tr .ic{flex:none;width:62px;height:62px;border-radius:16px;display:grid;place-items:center;font-size:34px;border:1.5px solid currentColor;background:#ffffff08}
+.ax .ic.b{color:var(--blue)}.ax .ic.r{color:var(--red)}.ax .ic.g{color:var(--green)}.ax .ic.a{color:var(--amber)}
+.ax .ax-tr p{margin:0;font-size:22px;line-height:1.35;color:var(--ink-2)}
+.ax .ax-tr p:nth-child(2){color:var(--ink);font-size:23px}
+.ax .tb{color:var(--blue);font-weight:650}.ax .tr{color:var(--red);font-weight:650}.ax .tg{color:var(--green);font-weight:650}.ax .ta{color:var(--amber);font-weight:650}
+.ax .act{display:inline-block;margin-right:8px;padding:3px 12px;border-radius:9px;font-family:var(--f-display);font-stretch:108%;font-weight:700;font-size:21px;color:#fff;border:1.5px solid}
+.ax .act.b{border-color:var(--blue);background:#5aa8ff26}.ax .act.r{border-color:var(--red);background:#ff5b4a26}.ax .act.n{border-color:var(--ink-3);background:#ffffff0d}
+.ax .to{color:var(--amber);font-weight:650}
+.ax-fail .ax-tr p:last-child{display:flex;flex-direction:row;align-items:center;gap:12px}
+.ax-fail .m{font-family:var(--f-display);font-stretch:112%;font-weight:760;font-size:32px;white-space:nowrap;color:#fff;line-height:1}
+.ax-scn .ax-foot{margin-top:8px;display:flex;align-items:center;gap:14px;font-size:21px;color:var(--ink-2)}
+.ax-scn .ax-foot .sep{color:var(--ink-3)}
+
+/* A4 · distillation */
+.ax-dist .dd{position:absolute;left:140px;right:140px;top:330px}
+.ax-dist .pipe{display:grid;grid-template-columns:1fr 300px 1fr;align-items:center;gap:20px}
+.ax-dist .mdl{position:relative;padding:26px 32px;border-radius:24px;border:1.5px solid var(--hairc);background:var(--card);min-height:150px;box-sizing:border-box}
+.ax-dist .mdl.t{border-color:#5aa8ff80}.ax-dist .mdl.s{border-color:#3ee08f99;box-shadow:0 0 40px #3ee08f1f}
+.ax-dist .mdl .lb{display:block;font-family:var(--f-mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--blue)}
+.ax-dist .mdl.s .lb{color:var(--green)}
+.ax-dist .mdl b{display:block;margin-top:8px;font-family:var(--f-display);font-stretch:112%;font-size:40px;font-weight:760;color:#fff}
+.ax-dist .mdl .sp{display:block;margin-top:6px;font-size:21px;color:var(--ink-2)}
+.ax-dist .mdl .big{position:absolute;right:30px;top:24px;font-family:var(--f-display);font-stretch:112%;font-size:52px;font-weight:780;color:var(--green)}
+.ax-dist .mdl .big small{font-size:24px}
+.ax-dist .arw{display:flex;flex-direction:column;align-items:center;gap:4px;font-family:var(--f-mono);font-size:15px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.ax-dist .arw i{font-size:64px;color:var(--green)}
+.ax-dist .arw .f{color:var(--amber)}
+.ax-dist .eq{margin:22px auto 0;width:max-content;padding:10px 24px;border-radius:12px;border:1px dashed var(--hairc);font-family:var(--f-mono);font-size:19px;color:var(--ink-2)}
+.ax-dist .res{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:26px}
+.ax-dist .rc{padding:22px 28px;border-radius:22px;border:1px solid var(--hairc);background:var(--card)}
+.ax-dist .vs{display:flex;align-items:center;gap:16px;margin-top:14px}
+.ax-dist .vs .n{font-family:var(--f-display);font-stretch:112%;font-size:58px;font-weight:780;line-height:1;color:#fff}
+.ax-dist .vs .n small{font-size:26px}
+.ax-dist .vs .n.dim{font-size:40px;color:var(--ink-3)}
+.ax-dist .vs .vsl{font-family:var(--f-mono);font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);line-height:1.4}
+.ax-dist .vs .ar{font-size:36px;color:var(--ink-3)}
+.ax-dist .rc p{margin:12px 0 0;font-size:21px;color:var(--ink-2);line-height:1.35}
+.ax-dist .also{display:flex;align-items:center;gap:28px;margin-top:22px;padding:16px 26px;border-radius:16px;border:1px solid var(--hairc);background:#ffffff05;font-size:19px;color:var(--ink-2)}
+.ax-dist .also .hd{font-family:var(--f-mono);font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--green);white-space:nowrap}
+.ax-dist .also b{color:#fff;font-weight:650;margin-right:6px}
+
+/* A5 · twins */
+.ax-twin .tw2{position:absolute;left:140px;right:140px;top:330px;display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.ax-twin .tc{padding:30px 36px;border-radius:26px;border:1px solid var(--hairc);background:var(--card);min-height:600px;box-sizing:border-box;display:flex;flex-direction:column}
+.ax-twin .hd{display:flex;align-items:center;gap:18px}
+.ax-twin .hd>i{font-size:52px;color:var(--green)}
+.ax-twin .hd b{display:block;font-family:var(--f-display);font-stretch:112%;font-size:38px;font-weight:760;color:#fff;line-height:1}
+.ax-twin .hd span{display:block;margin-top:6px;font-family:var(--f-mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.ax-twin .hd .chip{margin-left:auto;align-self:center}
+.ax-twin .how{margin:20px 0 0;font-size:22px;line-height:1.4;color:var(--ink-2)}
+.ax-twin .how b{color:#fff}
+.ax-twin .wi{display:flex;gap:12px;margin-top:14px}
+.ax-twin .wi span{flex:1;text-align:center;padding:10px 0;border-radius:12px;border:1px solid #ffb54766;background:#ffb5471a;font-weight:650;font-size:20px;color:#fff}
+.ax-twin .kp3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:auto;padding-top:22px}
+.ax-twin .kp3 div,.ax-twin .cmp div{display:flex;flex-direction:column;gap:6px}
+.ax-twin .n{font-family:var(--f-display);font-stretch:112%;font-size:50px;font-weight:780;color:#fff;line-height:1}
+.ax-twin .n small{font-size:24px}
+.ax-twin .kp3 span:last-child,.ax-twin .cmp span:last-child{font-size:19px;color:var(--ink-2);line-height:1.3}
+.ax-twin .ft{margin:18px 0 0;padding-top:14px;border-top:1px solid var(--hairc);font-size:19px;color:var(--ink-3)}
+.ax-twin .fx{margin-top:22px;padding:16px 22px;border-radius:14px;background:#5aa8ff14;border:1px solid #5aa8ff55;font-family:var(--f-mono);font-size:26px;color:#fff;text-align:center}
+.ax-twin .fx em,.ax-twin .legend em{font-style:normal;color:var(--blue);font-weight:700}
+.ax-twin .legend{display:grid;grid-template-columns:1fr 1fr;gap:10px 20px;margin-top:16px;font-size:20px;color:var(--ink-2)}
+.ax-twin .cmp{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:auto;padding-top:22px}
+
+/* A6 · numbers */
+.ax-num .ng{position:absolute;left:140px;right:140px;top:320px;display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.ax-num .nt{position:relative;padding:20px 24px;border-radius:20px;border:1px solid var(--hairc);background:var(--card);min-height:184px;box-sizing:border-box;display:flex;flex-direction:column}
+.ax-num .nt .n{font-family:var(--f-display);font-stretch:112%;font-size:54px;font-weight:780;line-height:1;color:#fff}
+.ax-num .nt .n small{font-size:24px}
+.ax-num .nt b{margin-top:10px;font-size:22px;font-weight:650;color:#fff}
+.ax-num .nt p{margin:4px 0 0;font-size:18px;color:var(--ink-2);line-height:1.3}
+.ax-num .nt .chip{position:absolute;right:16px;top:16px}
+
+/* A7 · security */
+.ax-sec .lk{position:absolute;left:140px;right:140px;top:330px;display:grid;grid-template-columns:1fr 1fr;gap:16px 24px}
+.ax-sec .ly{display:grid;grid-template-columns:52px 56px 1fr;align-items:center;gap:16px;padding:18px 26px;border-radius:20px;border:1px solid var(--hairc);background:linear-gradient(90deg,#5aa8ff14,transparent 60%),var(--card);min-height:120px;box-sizing:border-box}
+.ax-sec .ly .no{font-family:var(--f-mono);font-size:22px;font-weight:700;color:var(--blue)}
+.ax-sec .ly>i{font-size:44px;color:var(--blue)}
+.ax-sec .ly b{display:block;font-family:var(--f-display);font-stretch:110%;font-size:26px;font-weight:720;color:#fff}
+.ax-sec .ly p{margin:6px 0 0;font-size:19.5px;line-height:1.35;color:var(--ink-2)}
+.ax-sec code{font-family:var(--f-mono);font-size:16px;color:var(--green);background:#3ee08f14;padding:1px 6px;border-radius:6px}
+.ax-sec .last{position:absolute;left:140px;right:140px;bottom:112px;display:flex;align-items:center;gap:18px;padding:16px 28px;border-radius:18px;border:1.5px solid #3ee08f80;background:#3ee08f12}
+.ax-sec .last i{font-size:40px;color:var(--green)}
+.ax-sec .last p{margin:0;font-size:24px;color:#fff}
+.ax-sec .last b{color:var(--green)}
+.ax-sec .last .chip{margin-left:auto}
+
+/* A8 · safety */
+.ax-safe .ax-sf{position:absolute;left:140px;right:140px;top:325px;height:510px;display:grid;grid-template-columns:330px 1fr 190px;gap:30px;align-items:stretch}
+.ax-safe .hd{display:block;margin-bottom:12px;font-family:var(--f-mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3)}
+.ax-safe .ax-src{display:flex;flex-direction:column;gap:14px;justify-content:flex-start}
+.ax-safe .ax-src .ax-s{display:flex;align-items:center;gap:14px;padding:16px 20px;border-radius:16px;border:1px solid var(--hairc);background:var(--card);font-size:22px;font-weight:600;color:#fff}
+.ax-safe .ax-src .ax-s i{font-size:32px;color:var(--blue)}
+.ax-safe .ax-src .ax-s.dim{flex-wrap:wrap;border-style:dashed;color:var(--ink-2)}
+.ax-safe .ax-src .ax-s.dim i{color:var(--amber)}
+.ax-safe .ax-src .ax-s small{flex-basis:100%;margin-left:46px;font-size:16px;font-weight:400;color:var(--ink-3)}
+.ax-safe .ax-flt{display:flex;flex-direction:column;justify-content:space-between;gap:12px;padding:20px 24px;border-radius:24px;border:1.5px solid #3ee08f80;background:#3ee08f0d;box-shadow:0 0 50px #3ee08f14}
+.ax-safe .ax-flt .hd{color:var(--green);margin-bottom:2px}
+.ax-safe .ax-f{display:grid;grid-template-columns:52px 1fr;align-items:center;gap:18px;padding:16px 20px;border-radius:14px;background:var(--card);border:1px solid var(--hairc)}
+.ax-safe .ax-f .no{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;font-family:var(--f-display);font-weight:780;font-size:24px;color:#06100c;background:var(--green)}
+.ax-safe .ax-f .no.b{background:var(--blue)}.ax-safe .ax-f .no.r{background:var(--red)}.ax-safe .ax-f .no.a{background:var(--amber)}
+.ax-safe .ax-f b{display:block;font-family:var(--f-display);font-stretch:110%;font-size:25px;font-weight:720;color:#fff}
+.ax-safe .ax-f p{margin:3px 0 0;font-size:19.5px;color:var(--ink-2);line-height:1.3}
+.ax-safe .ax-out{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border-radius:24px;border:1.5px solid var(--hairc);background:var(--card)}
+.ax-safe .ax-out i{font-size:96px;color:var(--green);animation:f5-spin 2.2s linear infinite}
+.ax-safe .ax-out b{font-family:var(--f-display);font-stretch:112%;font-size:32px;font-weight:760;color:#fff}
+.ax-safe .ax-wd{position:absolute;left:140px;right:140px;bottom:110px;display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.ax-safe .ax-wd div{display:grid;grid-template-columns:40px 1fr;column-gap:12px;align-items:center;padding:14px 18px;border-radius:16px;border:1px solid var(--hairc);background:var(--card)}
+.ax-safe .ax-wd i{grid-row:span 2;font-size:34px;color:var(--amber)}
+.ax-safe .ax-wd b{font-size:20px;font-weight:650;color:#fff}
+.ax-safe .ax-wd span{font-size:16px;color:var(--ink-3);line-height:1.3}
+/* A5 visuals */
+.ax-twin .chart,.ax-twin .flock{display:block;width:100%;height:150px;margin-top:16px}
+.ax-twin .chart .dg{stroke:var(--red);stroke-width:2;stroke-dasharray:6 6;opacity:.8}
+.ax-twin .chart .nw{stroke:var(--ink-3);stroke-width:1.5;stroke-dasharray:3 5}
+.ax-twin .chart .past{fill:none;stroke:var(--ink-2);stroke-width:3}
+.ax-twin .chart .asis{fill:none;stroke:var(--green);stroke-width:3;stroke-dasharray:8 8}
+.ax-twin .chart .ff{fill:none;stroke:var(--amber);stroke-width:4}
+.ax-twin .chart .hit{fill:var(--red)}
+.ax-twin .tl{font-family:var(--f-mono);font-size:15px;fill:var(--ink-3);letter-spacing:.06em}
+.ax-twin .tl.r{fill:var(--red)}.ax-twin .tl.g{fill:var(--green)}.ax-twin .tl.a{fill:var(--amber)}.ax-twin .tl.b{font-size:18px;font-weight:700}
+.ax-twin .how.sm{margin-top:8px;font-size:19px;color:var(--ink-3)}
+.ax-twin .flock .fl circle{fill:#e6efe9b3}
+.ax-twin .flock .odd{fill:var(--red)}
+.ax-twin .flock .ring{fill:none;stroke:var(--red);stroke-width:2;stroke-dasharray:4 5}
+</style>
 </body>
 </html>
