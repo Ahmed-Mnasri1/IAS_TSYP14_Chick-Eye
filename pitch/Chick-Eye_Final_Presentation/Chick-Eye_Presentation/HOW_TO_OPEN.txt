@@ -1,0 +1,13 @@
+Chick-Eye - final presentation (TSYP14 IAS Challenge, 19 slides + appendix)
+
+1. Unzip the whole folder (keep the "media" folder next to the HTML file).
+2. Double-click Chick-Eye_Presentation.html. Chrome or Edge recommended. No internet needed.
+3. Press F for full screen.
+
+Keys
+  Right arrow / Space   next slide or next build
+  Left arrow            back
+  S                     speaker notes window (timings and what to say)
+  Esc / O               overview of all slides
+
+Slides 12-13 (live demo, video demo) and 15 (digital twin) play videos by themselves.
