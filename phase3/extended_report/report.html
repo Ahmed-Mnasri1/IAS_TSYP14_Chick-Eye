@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Smart Poultry Guardian · Extended Report</title>
+<style>
+@page { size: A4; margin: 0; }
+:root {
+  --ink: #15211b; --mute: #4c5d54; --line: #cfdad3; --soft: #eef4f0; --green: #0f6e45; --green2: #0e5a39;
+  --amber: #b4570d; --red: #b3261e; --sim: #8a5a00; --blue: #3d5a80;
+  --head: "Bahnschrift", "Segoe UI Semibold", "Arial Narrow", sans-serif;
+  --body: "Segoe UI", "Calibri", Arial, sans-serif;
+  --mono: "Cascadia Mono", Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #fff; color: var(--ink); }
+body { font-family: var(--body); font-size: 9.5pt; line-height: 1.47; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+a { color: var(--green); text-decoration: none; }
+a.src { font-family: var(--mono); font-size: 7.4pt; color: var(--blue); border-bottom: 0.5pt dotted var(--blue); white-space: nowrap; }
+.page { width: 210mm; height: 297mm; padding: 13mm 17mm 16mm; position: relative; overflow: hidden; break-after: page; display: flex; flex-direction: column; gap: 3.6mm; }
+.page:last-child { break-after: auto; }
+.page > * { flex-shrink: 0; }
+.run { display: flex; justify-content: space-between; font-family: var(--head); font-size: 7.6pt; color: var(--mute); border-bottom: 0.6pt solid var(--line); padding-bottom: 1.6mm; letter-spacing: 0.02em; }
+.run b { color: var(--green2); font-weight: 600; }
+.foot { position: absolute; bottom: 7.5mm; left: 17mm; right: 17mm; display: flex; justify-content: space-between; font-size: 7.3pt; color: var(--mute); border-top: 0.6pt solid var(--line); padding-top: 1.6mm; }
+h1 { font-family: var(--head); font-size: 30pt; line-height: 1.02; margin: 0; color: var(--green2); letter-spacing: -0.01em; }
+.sub { font-family: var(--head); font-size: 13pt; color: var(--ink); margin: 0; font-weight: 400; line-height: 1.3; }
+.kicker { font-family: var(--head); font-size: 9pt; letter-spacing: 0.22em; text-transform: uppercase; color: var(--amber); }
+h2 { font-family: var(--head); font-size: 14.5pt; color: var(--green2); margin: 1.5mm 0 0; display: flex; gap: 2.6mm; align-items: baseline; border-bottom: 1.2pt solid var(--green); padding-bottom: 1.2mm; }
+h2 .n { color: var(--amber); font-size: 11.5pt; }
+h2 .new { margin-left: auto; font-size: 7.4pt; letter-spacing: 0.1em; color: #fff; background: var(--amber); padding: 0.4mm 2mm; border-radius: 1mm; align-self: center; }
+h3 { font-family: var(--head); font-size: 10.6pt; margin: 1mm 0 0; color: var(--ink); }
+p { margin: 0; text-align: justify; hyphens: auto; }
+p + p { margin-top: 1.8mm; }
+.meta { font-size: 8.4pt; color: var(--mute); }
+.chips { display: flex; gap: 1.8mm; flex-wrap: wrap; }
+.chip { font-family: var(--head); font-size: 7.8pt; border: 0.7pt solid var(--green); color: var(--green); padding: 0.5mm 2.4mm; border-radius: 10mm; }
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.4mm; }
+.kpi { background: var(--soft); border-top: 1.8pt solid var(--green); padding: 2.4mm 2.6mm 2.2mm; }
+.kpi.n3 { border-top-color: var(--amber); background: #fbf3ea; }
+.kpi .v { font-family: var(--head); font-size: 17pt; font-weight: 700; color: var(--green2); line-height: 1.05; }
+.kpi.n3 .v { color: var(--amber); }
+.kpi .k { font-size: 7.6pt; line-height: 1.32; color: var(--ink); margin-top: 1mm; }
+.tag { font-family: var(--mono); font-size: 6.5pt; padding: 0 0.9mm; border-radius: 1mm; border: 0.5pt solid currentColor; white-space: nowrap; vertical-align: 0.4pt; font-weight: 400; }
+.tag.r { color: var(--green); } .tag.s { color: var(--sim); } .tag.e { color: var(--mute); } .tag.l { color: var(--blue); } .tag.p { color: #7a3fa0; } .tag.n { color: #fff; background: var(--amber); border-color: var(--amber); }
+.abstract { border-left: 2.4pt solid var(--amber); padding: 1mm 0 1mm 4mm; }
+figure { margin: 0; }
+figure img { width: 100%; display: block; border-radius: 1mm; }
+figcaption { font-size: 7.8pt; color: var(--mute); margin-top: 1.4mm; line-height: 1.38; }
+figcaption b { color: var(--ink); }
+table { width: 100%; border-collapse: collapse; font-size: 8.3pt; line-height: 1.36; font-variant-numeric: tabular-nums; }
+th { font-family: var(--head); font-weight: 600; text-align: left; background: var(--green2); color: #fff; padding: 1.3mm 1.8mm; font-size: 7.9pt; }
+td { padding: 1.15mm 1.8mm; border-bottom: 0.5pt solid var(--line); vertical-align: top; }
+tr:nth-child(even) td { background: #f7faf8; }
+td.c, th.c { text-align: center; } td.r, th.r { text-align: right; }
+td.ours { background: #e3f1e9 !important; font-weight: 600; }
+tr.new td:first-child { box-shadow: inset 2pt 0 0 var(--amber); }
+.yes { color: var(--green); font-weight: 700; } .no { color: var(--red); font-weight: 700; } .part { color: var(--amber); font-weight: 700; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+.two > *, .t64 > *, .t46 > * { min-width: 0; }
+.t64 { display: grid; grid-template-columns: 1.2fr 1fr; gap: 5mm; }
+.t46 { display: grid; grid-template-columns: 1fr 1.25fr; gap: 5mm; }
+.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; }
+.bl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.4mm; }
+.bl div { font-size: 8.2pt; border: 0.6pt solid var(--line); padding: 1.8mm 2.2mm; line-height: 1.38; }
+.bl b { color: var(--red); font-family: var(--head); }
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.6mm; }
+.cards > div { border: 0.6pt solid var(--line); border-top: 1.8pt solid var(--green); padding: 2mm 2.6mm; font-size: 8.3pt; line-height: 1.4; }
+.cards > div.a { border-top-color: var(--amber); }
+.cards > div.rd { border-top-color: var(--red); }
+.cards b.t { font-family: var(--head); font-size: 9.4pt; display: block; color: var(--green2); margin-bottom: 0.8mm; }
+.cards > div.a b.t { color: var(--amber); } .cards > div.rd b.t { color: var(--red); }
+.box { background: var(--soft); padding: 2.4mm 3.2mm; font-size: 8.7pt; line-height: 1.45; border-radius: 1mm; }
+.box b:first-child { font-family: var(--head); color: var(--green2); }
+.box.am { background: #fbf3ea; } .box.am b:first-child { color: var(--amber); }
+ul { margin: 0; padding-left: 4.4mm; } li { margin-bottom: 1mm; }
+.refs { font-size: 7.3pt; line-height: 1.38; columns: 2; column-gap: 6mm; }
+.refs div { break-inside: avoid; margin-bottom: 0.8mm; }
+svg text { font-family: "Segoe UI", Arial, sans-serif; }
+.legend { font-size: 7.6pt; color: var(--mute); display: flex; gap: 3.5mm; flex-wrap: wrap; }
+.legend i { display: inline-block; width: 2.8mm; height: 2.8mm; vertical-align: -0.4mm; margin-right: 1mm; }
+.grow { flex: 1; }
+.toc { display: grid; grid-template-columns: 1fr 1fr; gap: 0 7mm; font-size: 8.8pt; }
+.toc div { display: flex; gap: 2mm; border-bottom: 0.5pt dotted var(--line); padding: 0.9mm 0; }
+.toc .n { font-family: var(--head); color: var(--amber); width: 6mm; }
+.toc .pg { margin-left: auto; color: var(--mute); font-variant-numeric: tabular-nums; }
+.toc .nw { font-family: var(--mono); font-size: 6.2pt; color: var(--amber); border: 0.5pt solid var(--amber); border-radius: 1mm; padding: 0 0.8mm; align-self: center; }
+.flow { display: flex; align-items: stretch; gap: 0; }
+.flow > .st { flex: 1; border: 0.7pt solid var(--green); border-radius: 1.4mm; padding: 2mm 2.4mm; background: #fff; font-size: 8pt; line-height: 1.38; }
+.flow > .st b { font-family: var(--head); font-size: 9.4pt; display: block; color: var(--green2); }
+.flow > .ar { width: 6mm; display: flex; align-items: center; justify-content: center; color: var(--mute); font-size: 13pt; }
+.flow > .st.t { background: var(--soft); }
+.flow > .st.rd { border-color: var(--red); background: #fdf0ee; } .flow > .st.rd b { color: var(--red); }
+.flow > .st.am { border-color: var(--amber); background: #fbf3ea; } .flow > .st.am b { color: var(--amber); }
+.sf { display: grid; grid-template-columns: 34mm 6mm 1fr 6mm 30mm; align-items: center; }
+.sf .col { display: flex; flex-direction: column; gap: 1.8mm; }
+.sf .src { border: 0.6pt solid var(--line); border-radius: 1.2mm; padding: 1.6mm 2.2mm; font-size: 8.2pt; font-weight: 600; }
+.sf .src small { display: block; font-weight: 400; color: var(--mute); font-size: 7.3pt; }
+.sf .src.d { border-style: dashed; }
+.sf .flt { border: 1pt solid var(--green); border-radius: 1.6mm; padding: 2mm 2.6mm; background: #f4faf6; display: flex; flex-direction: column; gap: 1.6mm; }
+.sf .flt .hd { font-family: var(--head); font-size: 7.6pt; letter-spacing: 0.12em; color: var(--green); }
+.sf .f { display: grid; grid-template-columns: 6.5mm 1fr; gap: 2.4mm; align-items: center; background: #fff; border: 0.5pt solid var(--line); border-radius: 1mm; padding: 1.4mm 2mm; font-size: 8.1pt; line-height: 1.32; }
+.sf .f i { font-style: normal; font-family: var(--head); font-weight: 700; color: #fff; border-radius: 1mm; text-align: center; font-size: 10pt; line-height: 6.5mm; height: 6.5mm; }
+.sf .f b { font-family: var(--head); }
+.sf .out { border: 1pt solid var(--green); border-radius: 1.6mm; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: var(--head); font-size: 12pt; color: var(--green2); background: var(--soft); text-align: center; }
+.sf .out small { font-family: var(--body); font-size: 7.3pt; color: var(--mute); margin-top: 1mm; padding: 0 2mm; }
+.sf .arr { text-align: center; color: var(--mute); font-size: 13pt; }
+.locks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.4mm; }
+.locks > div { border: 0.6pt solid var(--line); border-left: 2pt solid var(--green); padding: 1.8mm 2.4mm; font-size: 8.1pt; line-height: 1.38; border-radius: 0 1mm 1mm 0; }
+.locks b { font-family: var(--head); font-size: 9pt; color: var(--green2); display: block; }
+.locks b span { color: var(--amber); margin-right: 1.4mm; }
+.verdict { font-family: var(--head); font-size: 7.4pt; font-weight: 700; letter-spacing: 0.04em; }
+.v-pass { color: var(--green); } .v-part { color: var(--amber); } .v-fail { color: var(--red); } .v-nm { color: var(--mute); }
+.cover-hero { position: relative; }
+.cover-hero img { border-radius: 2mm; }
+.cover-hero .badge { position: absolute; left: 4mm; bottom: 4mm; background: rgba(14,90,57,0.92); color: #fff; font-family: var(--head); font-size: 8pt; padding: 1.2mm 3mm; border-radius: 1mm; letter-spacing: 0.04em; }
+.frames { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.4mm; }
+.frames figure img { aspect-ratio: 4 / 3; object-fit: cover; }
+.frames figcaption { font-size: 7.6pt; }
+.frames figcaption b { font-family: var(--head); color: var(--green2); }
+.leg-labels { display: flex; gap: 4mm; flex-wrap: wrap; font-size: 8pt; color: var(--mute); }
+.safe .sf .f { font-size: 8.9pt; padding: 2.4mm 2.6mm; }
+.safe .sf .src { font-size: 9pt; padding: 2.6mm 2.6mm; }
+.safe .sf .flt { gap: 2.4mm; padding: 2.6mm 3mm; }
+.safe .locks > div { font-size: 8.8pt; padding: 2.6mm 3mm; }
+.safe .cards > div { font-size: 8.6pt; padding: 2.6mm 2.6mm; }
+.big td { padding: 1.7mm 1.8mm; }
+</style>
+</head>
+<body>
+
+<!-- ============================== PAGE 1 · COVER ============================== -->
+<section class="page" style="gap:4.6mm">
+  <div class="run"><span>IEEE IAS · TSYP14 Technical Challenge · Phase 3: MVP and proof of concept</span><span>Team Chick-Eye</span></div>
+  <div style="margin-top:3mm">
+    <div class="kicker">Extended report · builds on the Phase 2 technical report</div>
+    <h1 style="margin-top:2mm">Smart Poultry Guardian</h1>
+    <p class="sub" style="margin-top:2mm">A camera that reads the birds, a controller that acts on what they feel, a safety layer that never trusts the AI, and a backup that takes over when the computer fails</p>
+  </div>
+  <div class="meta">Team Chick-Eye, IEEE IAS SUP'COM Student Branch Chapter · Field partner: broiler farm, Zaghouan (Tunisia) · 12 December 2026 · Repository: <a href="https://github.com/Ahmed-Mnasri1/IAS_TSYP14">github.com/Ahmed-Mnasri1/IAS_TSYP14</a></div>
+  <div class="chips"><span class="chip">Resilient industrial systems</span><span class="chip">Efficient &amp; sustainable</span><span class="chip">Digitalised</span><span class="chip">Edge AI · IoT · closed-loop control</span></div>
+
+  <figure class="cover-hero">
+    <img src="img/hero.jpg" alt="The Chick-Eye demo box">
+    <span class="badge">THE MVP · the demo box: pen, camera, Raspberry Pi 4, ESP32 safety layer, fan, phone</span>
+  </figure>
+
+  <div class="kpis">
+    <div class="kpi"><div class="v">0.97</div><div class="k">mAP50 bird detection on a poultry house never seen in training <span class="tag r">REAL</span></div></div>
+    <div class="kpi"><div class="v">3.98 fps</div><div class="k">detection + tracking of ~225 birds on a plain Raspberry Pi 4 <span class="tag r">REAL</span></div></div>
+    <div class="kpi"><div class="v">8.9 h</div><div class="k">unattended edge run, no crash, memory flat <span class="tag r">REAL</span></div></div>
+    <div class="kpi"><div class="v">−36 %</div><div class="k">fan energy vs an on/off thermostat at equal comfort <span class="tag s">SIM</span></div></div>
+    <div class="kpi n3"><div class="v">0.3 s</div><div class="k">for the camera and ESP32 to switch to the backup server when the Pi stops <span class="tag r">REAL</span></div></div>
+    <div class="kpi n3"><div class="v">20–30 s</div><div class="k">from internet loss to an SMS sent by the ESP32 itself <span class="tag r">REAL</span></div></div>
+    <div class="kpi n3"><div class="v">85–89 %</div><div class="k">of dangerous failures foreseen by the house twin, model 30 % wrong <span class="tag s">SIM</span></div></div>
+    <div class="kpi n3"><div class="v">≈ 809 TND</div><div class="k">parts for the whole working prototype <span class="tag e">EST</span></div></div>
+  </div>
+  <div class="leg-labels"><span><span class="tag r">REAL</span> measured on farm video or our hardware</span><span><span class="tag s">SIM</span> our control code in a simulated house</span><span><span class="tag p">PRINT</span> 3D-printed chicks</span><span><span class="tag e">EST</span> estimate</span><span><span class="tag l">LIT</span> literature</span><span style="margin-left:auto"><span class="kpi-key" style="display:inline-block;width:3mm;height:3mm;background:#fbf3ea;border-top:1.8pt solid var(--amber);vertical-align:-0.5mm"></span> new in Phase 3</span></div>
+  <div class="foot"><span>Smart Poultry Guardian · Extended report</span><span>1 / 17</span></div>
+</section>
+
+<!-- ============================== PAGE 2 · SUMMARY ============================== -->
+<section class="page">
+  <div class="run"><span>Smart Poultry Guardian · <b>Summary and what changed since Phase 2</b></span><span>Team Chick-Eye</span></div>
+  <h2>Summary</h2>
+  <div class="abstract">
+    <p>Broiler houses are regulated on one air-temperature probe, while the birds, which show stress first, are checked by hand a few times a day and never at night. <b>Smart Poultry Guardian closes that loop.</b> Edge vision on a Raspberry Pi 4 measures how the flock and each bird behave. An agent combines it with temperature and humidity into a <i>felt</i> temperature and chooses a ventilation stage. An independent ESP32 safety layer applies it within hard limits, and a bilingual app explains every decision to the farmer.</p>
+    <p>The Phase 2 report proved each part separately. <b>Phase 3 turns them into a minimum viable product that works end to end on real hardware</b>: a demo box where the camera drives the fan, a fallen chick reaches the farmer's phone in seconds, an SMS leaves with no internet, and a backup server takes over in 0.3 s when the Pi's brain stops. A digital twin of the house now says how many minutes are left before a failure harms the birds. Every number in this report carries its label and a link to the file it comes from.</p>
+  </div>
+
+  <h2>From Phase 2 to Phase 3</h2>
+  <table>
+    <thead><tr><th style="width:22%">Area</th><th style="width:36%">End of Phase 2 (1 Dec 2026)</th><th>Phase 3: MVP and proof of concept (12 Dec 2026)</th></tr></thead>
+    <tbody>
+      <tr><td><b>Hardware</b></td><td>Bench parts tested one by one</td><td>A complete demo box: pen, camera, Pi 4, LilyGO ESP32, DHT22, LCD, fan, battery, phone gateway, wired and running from power-on <span class="tag r">REAL</span></td></tr>
+      <tr><td><b>Camera → fan</b></td><td>Shown in simulation</td><td>Live: a huddle slows the fan in about 10–15 s; birds at the walls speed it up <span class="tag p">PRINT</span></td></tr>
+      <tr><td><b>A bird down</b></td><td>Twin alert on public video</td><td>A fallen chick is boxed in red in ~1–2 s, stays red until acknowledged, then is texted <span class="tag p">PRINT</span></td></tr>
+      <tr><td><b>No internet</b></td><td>SMS path designed</td><td>The ESP32 texts the farmer itself: internet lost in 20–30 s, bird down in ≈ 25 s <span class="tag r">REAL</span></td></tr>
+      <tr><td><b>Pi failure</b></td><td>ESP32 thermostat fallback (≤ 129 s, SIM)</td><td>Plus a <b>backup server</b>: camera and ESP32 switch in 0.3 s, farmer pushed in 8.4 s <span class="tag r">REAL</span></td></tr>
+      <tr><td><b>Foresight</b></td><td>—</td><td><b>Time to danger</b>: the house twin replays four what-ifs every minute <span class="tag s">SIM</span></td></tr>
+      <tr><td><b>Camera health</b></td><td>Image-quality gate on the indices</td><td>Covered or dirty lens → "no vision" alert in 8 s on the app and the LCD <span class="tag r">REAL</span></td></tr>
+      <tr><td><b>Operations</b></td><td>Manual start</td><td>One-command deploy, auto-start at boot, a preflight check, and a jury screen <span class="tag r">REAL</span></td></tr>
+    </tbody>
+  </table>
+
+  <h2>Contents</h2>
+  <div class="toc">
+    <div><span class="n">1</span>Industrial problem and AS-IS<span class="pg">3</span></div>
+    <div><span class="n">9</span>The MVP hardware<span class="nw">NEW</span><span class="pg">10</span></div>
+    <div><span class="n">2</span>State of the art and the gap<span class="pg">4</span></div>
+    <div><span class="n">10</span>Safety layer and security<span class="pg">11</span></div>
+    <div><span class="n">3</span>Solution exploration and choice<span class="pg">4</span></div>
+    <div><span class="n">11</span>Resilience: failures and the backup server<span class="nw">NEW</span><span class="pg">12</span></div>
+    <div><span class="n">4</span>TO-BE architecture<span class="pg">5</span></div>
+    <div><span class="n">12</span>Digital twin: time to danger<span class="nw">NEW</span><span class="pg">13</span></div>
+    <div><span class="n">5</span>The decision loop<span class="pg">6</span></div>
+    <div><span class="n">13</span>Proof of concept: the live demo<span class="nw">NEW</span><span class="pg">14</span></div>
+    <div><span class="n">6</span>Vision pipeline<span class="pg">7</span></div>
+    <div><span class="n">14</span>Validation scorecard<span class="pg">15</span></div>
+    <div><span class="n">7</span>Behaviour, distillation and the bird twin<span class="pg">8</span></div>
+    <div><span class="n">15</span>Impact and business model<span class="pg">16</span></div>
+    <div><span class="n">8</span>The Raspberry Pi as an edge node<span class="pg">9</span></div>
+    <div><span class="n">16</span>Limits, roadmap and references<span class="pg">17</span></div>
+  </div>
+  <div class="foot"><span>Smart Poultry Guardian · Extended report</span><span>2 / 17</span></div>
+</section>
+
+<!-- ============================== PAGE 3 · PROBLEM ============================== -->
+<section class="page">
+  <div class="run"><span>Smart Poultry Guardian · <b>Industrial problem and AS-IS process</b></span><span>Team Chick-Eye</span></div>
+  <h2><span class="n">1</span>Industrial problem</h2>
+  <p>A broiler house raises thousands of chicks to market weight in about six weeks, and climate is the first driver of their growth and survival. Tunisia produced 132,000 t of broiler meat in 2020, 63 % of its poultry meat; 78 % of its farms raise fewer than 10,000 birds per cycle <span class="tag l">LIT</span> [2,3]. In the 2026 summer heat waves the sector lost about 13 % of national poultry output, with total losses in some units of Nabeul and Zaghouan <span class="tag l">LIT</span> [2,3].</p>
+  <p>On our partner farm, a thermostat switches fans, pads and heaters on one air temperature; the farmer walks the house 2–4 times a day, never at night, so problems are seen 2–6 h after they start [5]. If the fans stop, chicks suffer within minutes [4]. The industrial need is a low-cost retrofit that <b>watches the birds continuously, acts on the climate safely, and stays operational when power, network or computer fail</b>.</p>
+
+  <div class="kpis" style="grid-template-columns:repeat(4,1fr)">
+    <div class="kpi"><div class="v">132 kt</div><div class="k">broiler meat, Tunisia 2020: 63 % of its poultry meat <span class="tag l">LIT</span></div></div>
+    <div class="kpi"><div class="v">≈ 13 %</div><div class="k">of national poultry output lost in the summer 2026 heat waves <span class="tag l">LIT</span></div></div>
+    <div class="kpi"><div class="v">0</div><div class="k">checks at night on the partner farm; 2–4 rounds by day</div></div>
+    <div class="kpi"><div class="v">2–6 h</div><div class="k">before anyone sees a stressed flock or a stopped fan</div></div>
+  </div>
+
+  <h2><span class="n">2</span>AS-IS process mapping</h2>
+  <figure>
+    <img src="img/asis.jpg" alt="AS-IS swimlane">
+    <figcaption><b>Figure 1. AS-IS process</b> (Phase 1 poster, farmer interview, Aviagen guidance [1,5]). Four lanes, five steps from disturbance to correction. Red marks are the bottlenecks the TO-BE process must remove.</figcaption>
+  </figure>
+  <div class="bl">
+    <div><b>B1 · Blind controller.</b> One probe against a fixed age setpoint; it never sees panting, huddling or a bird down.</div>
+    <div><b>B2 · Humidity ignored.</b> At +2.5 °C, birds feel +2.5 °C at 40 % RH but about +8 °C at 85 % RH <span class="tag s">SIM</span>.</div>
+    <div><b>B3 · Human-only watch.</b> 2–4 rounds a day, none at night: stress is seen 2–6 h late.</div>
+    <div><b>B4 · No cause, no check.</b> The cause is guessed, the fix is never verified, a stopped fan or a power cut is found late.</div>
+  </div>
+  <div class="box"><b>How to read this report.</b> Sections 1–5 follow the challenge methodology from the problem to the chosen solution and summarise the Phase 2 report. Sections 6–8 cover the vision and the edge computer. Sections 9–13 are the Phase 3 work: the MVP hardware, the safety and security layers, resilience with the backup server, the time-to-danger twin and the live proof of concept. Sections 14–16 give the validation scorecard, the impact and the roadmap. Links in <span style="font-family:var(--mono);font-size:7.4pt;color:var(--blue)">blue mono</span> open the file in the repository.</div>
+  <div class="grow"></div>
+  <div class="foot"><span>Smart Poultry Guardian · Extended report</span><span>3 / 17</span></div>
+</section>
+
+<!-- ============================== PAGE 4 · RESEARCH ============================== -->
+<section class="page">
+  <div class="run"><span>Smart Poultry Guardian · <b>Research, exploration and comparative analysis</b></span><span>Team Chick-Eye</span></div>
+  <h2><span class="n">2</span>State of the art and the gap</h2>
+  <p><b>Science.</b> Heat-stressed broilers pant, spread their wings, move to the walls and eat less; cold birds huddle [6]. Deep learning detects these signs: we reviewed 82 YOLO-based poultry studies (2024–2026) and 20 open datasets, with per-bird behaviour recognition up to about 90 % and multi-object tracking up to 0.89 IDF1 in the lab [7–10]. Thermal-stress indices that combine temperature and humidity are established for broilers [17]. <b>Industry.</b> Commercial controllers stage fans on indoor temperature with power-fail alarms; camera products monitor flock activity but do not drive the climate [13]. <b>Patents.</b> The closest, US 11,744,223 B2, sets air-outlet valves from the presence and posture a camera sees per pen area [12]. <b>Standards.</b> EU 2007/43/EC and 98/58/EC [14], WOAH Code ch. 7.10 (huddling and panting as welfare indicators) [15], and ANSI/ISA-18.2 / IEC 62682 for alarm management [16], which our event layer implements.</p>
+  <table>
+    <thead><tr><th>Who does what today</th><th class="c">Sees bird behaviour</th><th class="c">Reads T + RH</th><th class="c">Acts on fans</th><th class="c">Checks birds recovered</th><th class="c">Survives a failure</th></tr></thead>
+    <tbody>
+      <tr><td>Research papers (82 YOLO studies)</td><td class="c yes">✓</td><td class="c no">✗</td><td class="c no">✗</td><td class="c no">✗</td><td class="c no">✗ lab rigs</td></tr>
+      <tr><td>Climate controllers</td><td class="c no">✗</td><td class="c yes">✓</td><td class="c yes">✓</td><td class="c no">✗</td><td class="c part">~ alarm only</td></tr>
+      <tr><td>Camera monitoring products</td><td class="c yes">✓</td><td class="c part">~</td><td class="c no">✗</td><td class="c no">✗</td><td class="c part">~ cloud</td></tr>
+      <tr><td>The farmer on foot</td><td class="c part">~ by day</td><td class="c part">~ thermometer</td><td class="c yes">✓ by hand</td><td class="c part">~ next round</td><td class="c no">✗ at night</td></tr>
+      <tr><td class="ours">Smart Poultry Guardian</td><td class="c ours yes">✓</td><td class="c ours yes">✓ felt T</td><td class="c ours yes">✓ bounded</td><td class="c ours yes">✓ same camera</td><td class="c ours yes">✓ backup + ESP32</td></tr>
+    </tbody>
+  </table>
+  <p><b>The gap.</b> Research stops at a label ("huddling", "panting"); controllers act but are blind to the birds; nobody closes the loop from what the camera sees, through temperature and humidity, to a safe ventilation step, and back to the camera to check that the birds recovered.</p>
+
+  <h2><span class="n">3</span>Solution exploration and choice</h2>
+  <div class="cards">
+    <div class="rd"><b class="t">A · Smarter controller</b>Add humidity, staging and remote alarms to the thermostat. Cheap and safe, but still blind to the birds: B1 and B3 stay.</div>
+    <div class="a"><b class="t">B · Camera alerts only</b>A camera tells the farmer when the flock looks stressed. Removes B3, but the farmer still has to diagnose and act by hand: B2 and B4 stay.</div>
+    <div><b class="t">C · Closed loop (selected)</b>Camera indices, cross-checked with felt temperature, choose a bounded ventilation step; an independent guardian keeps every safety function; the camera verifies recovery. Removes B1–B4.</div>
+  </div>
+  <div class="t64">
+    <table>
+      <thead><tr><th>Criterion (from B1–B4)</th><th class="c">Weight</th><th class="c">A</th><th class="c">B</th><th class="c">C</th></tr></thead>
+      <tbody>
+        <tr><td>Sees bird stress (B1, B3)</td><td class="c">30 %</td><td class="c">1</td><td class="c">4</td><td class="c">5</td></tr>
+        <tr><td>Fixes T &amp; RH itself (B2, B4)</td><td class="c">20 %</td><td class="c">4</td><td class="c">2</td><td class="c">5</td></tr>
+        <tr><td>Safety and reliability</td><td class="c">20 %</td><td class="c">4</td><td class="c">4</td><td class="c">3</td></tr>
+        <tr><td>Cost for a small farm</td><td class="c">15 %</td><td class="c">4</td><td class="c">3</td><td class="c">3</td></tr>
+        <tr><td>Feasible by Dec 2026</td><td class="c">15 %</td><td class="c">5</td><td class="c">4</td><td class="c">3</td></tr>
+        <tr><td><b>Weighted score / 5</b></td><td class="c">100 %</td><td class="c">3.25</td><td class="c">3.45</td><td class="c ours">4.00</td></tr>
+      </tbody>
+    </table>
+    <div class="box"><b>Decision.</b> C ranks first even when any single weight is tripled. Its weak point is safety, so C is built <i>on top of</i> A: the safety layer and a plain thermostat run on their own, and the AI can only <i>request</i> a bounded change. Phase 3 raised the safety score of C with a backup server and an SMS path that need neither the Pi nor the internet. Pilot scope: one pen, the fan as the actuator (heating stays on the farm's thermostat), SMS through a phone instead of a GSM module.</div>
+  </div>
+  <div class="foot"><span>Smart Poultry Guardian · Extended report</span><span>4 / 17</span></div>
+</section>
+
+<!-- ============================== PAGE 5 · ARCHITECTURE ============================== -->
+<section class="page">
+  <div class="run"><span>Smart Poultry Guardian · <b>Solution development: the TO-BE architecture</b></span><span>Team Chick-Eye</span></div>
+  <h2><span class="n">4</span>TO-BE architecture</h2>
+  <figure>
+    <svg viewBox="0 0 720 440" width="100%" role="img" aria-label="TO-BE architecture">
+      <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#4c5d54"/></marker>
+      <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#b3261e"/></marker>
+      <marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#b4570d"/></marker></defs>
+      <rect x="2" y="2" width="174" height="436" rx="7" fill="#f7faf8" stroke="#cfdad3"/>
+      <text x="89" y="19" text-anchor="middle" font-size="9.5" font-weight="700" fill="#4c5d54" letter-spacing="1">PEN (FIELD)</text>
+      <rect x="12" y="30" width="154" height="66" rx="5" fill="#fff" stroke="#0f6e45"/>
+      <text x="89" y="49" text-anchor="middle" font-size="11.5" font-weight="700" fill="#15211b">Camera, top view</text>
+      <text x="89" y="66" text-anchor="middle" font-size="9.6" fill="#4c5d54">720p, 12.5 fps substream</text>
+      <text x="89" y="81" text-anchor="middle" font-size="9.6" fill="#4c5d54">several views → one map</text>
+      <rect x="12" y="110" width="154" height="50" rx="5" fill="#fff" stroke="#0f6e45"/>
+      <text x="89" y="130" text-anchor="middle" font-size="11.5" font-weight="700" fill="#15211b">T / RH probes</text>
+      <text x="89" y="148" text-anchor="middle" font-size="9.6" fill="#4c5d54">validated and fused</text>
+      <rect x="12" y="174" width="154" height="50" rx="5" fill="#fff" stroke="#0f6e45"/>
+      <text x="89" y="194" text-anchor="middle" font-size="11.5" font-weight="700" fill="#15211b">Fan</text>
+      <text x="89" y="212" text-anchor="middle" font-size="9.6" fill="#4c5d54">the only actuator</text>
+      <rect x="12" y="238" width="154" height="50" rx="5" fill="#fff" stroke="#0f6e45"/>
+      <text x="89" y="258" text-anchor="middle" font-size="11.5" font-weight="700" fill="#15211b">Battery, status LCD</text>
+      <text x="89" y="276" text-anchor="middle" font-size="9.6" fill="#4c5d54">runs through a power cut</text>
+      <rect x="12" y="312" width="154" height="114" rx="5" fill="#fbf3ea" stroke="#b4570d" stroke-dasharray="4 3"/>
+      <text x="89" y="331" text-anchor="middle" font-size="10" font-weight="700" fill="#b4570d">MVP demo box</text>
+      <text x="89" y="349" text-anchor="middle" font-size="9.3" fill="#4c5d54">pen with 14 printed chicks</text>
+      <text x="89" y="364" text-anchor="middle" font-size="9.3" fill="#4c5d54">Pi camera, Raspberry Pi 4</text>
+      <text x="89" y="379" text-anchor="middle" font-size="9.3" fill="#4c5d54">LilyGO ESP32, DHT22</text>
+      <text x="89" y="394" text-anchor="middle" font-size="9.3" fill="#4c5d54">20×2 LCD, 12 V fan, relay</text>
+      <text x="89" y="409" text-anchor="middle" font-size="9.3" fill="#4c5d54">3 × 18650, gateway phone</text>
+
+      <rect x="198" y="2" width="328" height="158" rx="7" fill="#eaf5ee" stroke="#0f6e45" stroke-width="1.8"/>
+      <text x="362" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#0e5a39">Raspberry Pi 4 edge · Python · MQTT bus</text>
+      <rect x="206" y="30" width="102" height="122" rx="4" fill="#fff" stroke="#0f6e45"/>
+      <text x="257" y="47" text-anchor="middle" font-size="11" font-weight="700" fill="#15211b">Vision</text>
+      <g font-size="9.2" fill="#4c5d54" text-anchor="middle">
+        <text x="257" y="64">YOLO11n detector</text><text x="257" y="78">ByteTrack IDs</text><text x="257" y="92">10-behaviour model</text>
+        <text x="257" y="106">per-bird twin</text><text x="257" y="120">multi-camera fusion</text><text x="257" y="134">camera health check</text>
+      </g>
+      <rect x="314" y="30" width="102" height="122" rx="4" fill="#fff" stroke="#0f6e45"/>
+      <text x="365" y="47" text-anchor="middle" font-size="11" font-weight="700" fill="#15211b">Agent</text>
+      <g font-size="9.2" fill="#4c5d54" text-anchor="middle">
+        <text x="365" y="64">felt temperature</text><text x="365" y="78">L1 rules (default)</text><text x="365" y="92">L2 predictive</text>
+        <text x="365" y="106">L3 behaviour ±1</text><text x="365" y="120">"Why?" per decision</text>
+        <text x="365" y="134" fill="#b4570d" font-weight="700">time-to-danger twin</text>
+      </g>
+      <rect x="422" y="30" width="96" height="122" rx="4" fill="#fff" stroke="#0f6e45"/>
+      <text x="470" y="47" text-anchor="middle" font-size="11" font-weight="700" fill="#15211b">Events, data</text>
+      <g font-size="9.2" fill="#4c5d54" text-anchor="middle">
+        <text x="470" y="64">ISA-18.2 alarms</text><text x="470" y="78">5-s evidence clips</text><text x="470" y="92">SQLite log</text>
+        <text x="470" y="106">local API</text><text x="470" y="120">weather forecast</text>
+        <text x="470" y="134" fill="#b4570d" font-weight="700">jury screen</text>
+      </g>
+
+      <rect x="198" y="222" width="196" height="166" rx="7" fill="#fdf0ee" stroke="#b3261e" stroke-width="1.8"/>
+      <text x="296" y="243" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b3261e">ESP32 safety layer</text>
+      <text x="296" y="259" text-anchor="middle" font-size="8.8" fill="#b3261e" letter-spacing="0.6">SAFETY OWNER · C++</text>
+      <g font-size="9.8" fill="#15211b" text-anchor="middle">
+        <text x="296" y="280">sensor validation, hard limits</text><text x="296" y="296">never below minimum ventilation</text>
+        <text x="296" y="312">own thermostat if no command 120 s</text><text x="296" y="328">alarms, battery watch, SMS</text>
+      </g>
+      <text x="296" y="350" text-anchor="middle" font-size="9.2" fill="#4c5d54">1:1 port of the Python reference,</text>
+      <text x="296" y="364" text-anchor="middle" font-size="9.2" fill="#4c5d54">220,000 simulated ticks identical</text>
+
+      <rect x="410" y="222" width="116" height="140" rx="7" fill="#fbf3ea" stroke="#b4570d" stroke-width="1.8" stroke-dasharray="6 3"/>
+      <text x="468" y="241" text-anchor="middle" font-size="11" font-weight="700" fill="#b4570d">Backup server</text>
+      <text x="468" y="256" text-anchor="middle" font-size="8.6" fill="#b4570d" letter-spacing="0.6">STANDBY · NEW</text>
+      <g font-size="9.2" fill="#15211b" text-anchor="middle">
+        <text x="468" y="276">a cheap PC on the</text><text x="468" y="290">farm network</text>
+        <text x="468" y="308">same agent, bridge</text><text x="468" y="322">and camera API</text>
+        <text x="468" y="340">takes over in 0.3 s</text><text x="468" y="354" fill="#4c5d54">if the Pi's brain stops</text>
+      </g>
+
+      <rect x="556" y="2" width="162" height="150" rx="7" fill="#f7faf8" stroke="#0f6e45"/>
+      <text x="637" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="#15211b">Firebase bridge</text>
+      <g font-size="9.6" fill="#4c5d54" text-anchor="middle">
+        <text x="637" y="44">Firestore state, history</text><text x="637" y="60">FCM push alerts</text><text x="637" y="76">offline outbox</text>
+        <text x="637" y="98">role rules: only the</text><text x="637" y="113">farmer may acknowledge</text><text x="637" y="128">or take manual control</text>
+      </g>
+      <rect x="556" y="180" width="162" height="140" rx="7" fill="#fff" stroke="#0f6e45" stroke-width="1.8"/>
+      <text x="637" y="200" text-anchor="middle" font-size="12" font-weight="700" fill="#15211b">Farmer app</text>
+      <g font-size="9.6" fill="#4c5d54" text-anchor="middle">
+        <text x="637" y="220">Flutter, English / Arabic</text><text x="637" y="236">live felt temperature</text><text x="637" y="252">alerts with red box and clip</text>
+        <text x="637" y="268">acknowledge / false alarm</text><text x="637" y="284">"Why?", manual control</text><text x="637" y="300">live camera view</text>
+      </g>
+      <rect x="556" y="348" width="162" height="56" rx="7" fill="#fdf0ee" stroke="#b3261e"/>
+      <text x="637" y="370" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b3261e">Phone SMS gateway</text>
+      <text x="637" y="388" text-anchor="middle" font-size="9.6" fill="#15211b">no Pi or internet needed</text>
+
+      <g stroke="#4c5d54" stroke-width="1.5" fill="none">
+        <path d="M166 63 H204" marker-end="url(#a)"/>
+        <path d="M166 135 H182 V262 H196" marker-end="url(#a)"/>
+        <path d="M196 310 H176 V199 H168" marker-end="url(#a)"/>
+        <path d="M250 220 V162" marker-end="url(#a)"/>
+        <path d="M340 162 V220" marker-end="url(#a)"/>
+        <path d="M528 77 H554" marker-end="url(#a)" marker-start="url(#a)"/>
+        <path d="M637 154 V178" marker-end="url(#a)" marker-start="url(#a)"/>
+      </g>
+      <g stroke="#b4570d" stroke-width="1.5" fill="none" stroke-dasharray="5 4">
+        <path d="M468 220 V164" marker-end="url(#aa)"/>
+        <path d="M408 292 H396" marker-end="url(#aa)"/>
+        <path d="M528 290 H554" marker-end="url(#aa)"/>
+      </g>
+      <path d="M296 390 V420 H637 V406" stroke="#b3261e" stroke-width="1.5" stroke-dasharray="5 4" fill="none" marker-end="url(#ar)"/>
+      <g font-size="9" fill="#4c5d54" font-style="italic">
+        <text x="256" y="190">readings, 10 s</text>
+        <text x="346" y="210">fan request (expires 120 s)</text>
+        <text x="528" y="68">HTTPS</text>
+        <text x="474" y="192" fill="#b4570d">heartbeat</text>
+        <text x="330" y="434" fill="#b3261e">SMS over the phone's Wi-Fi when the Pi or the internet is down</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 2. TO-BE architecture of the MVP.</b> Three layers with one safety owner, plus the Phase 3 backup server (amber, dashed). Every service on the Pi talks through an authenticated MQTT broker (one user and ACL per device), so any service can restart without the others noticing. The Pi and the ESP32 talk over a serial link in CRC16-checked JSON frames. Two independent paths reach the farmer. Source: <a class="src" href="https://github.com/Ahmed-Mnasri1/IAS_TSYP14/blob/main/docs/system-overview.md">docs/system-overview.md</a>, <a class="src" href="https://github.com/Ahmed-Mnasri1/IAS_TSYP14/blob/main/docs/architecture.md">docs/architecture.md</a></figcaption>
+  </figure>
+  <div class="two">
+    <div>
+      <h3>Three layers, one safety owner</h3>
+      <p><b>ESP32 safety layer.</b> The only device wired to the fan. It validates the probes, clamps every request to the age curve, never lets the fan go below minimum ventilation, and runs its own thermostat if no fresh command arrives for 120 s. It watches the battery and texts the farmer through an Android phone used as an SMS gateway, with or without the Pi.</p>
+    </div>
+    <div>
+      <h3 style="visibility:hidden">.</h3>
+      <p><b>Raspberry Pi edge.</b> Vision, the decision agent, the time-to-danger twin, an ISA-18.2 event manager, a SQLite log and a local API. <b>Cloud and app.</b> A bridge mirrors state and events to Firestore with an offline outbox and pushes alerts; the Flutter app shows live data, alerts with picture and clip, history and manual control, in English and Arabic. <b>Backup server.</b> Waits on standby and runs the same code when the Pi's brain stops (§11).</p>
+    </div>
+  </div>
+  <h3>Components and the contracts between them</h3>
+  <table>
+    <thead><tr><th style="width:17%">Component</th><th style="width:19%">Runs on</th><th style="width:24%">Built with</th><th style="width:26%">Talks through</th><th class="r">Tests</th></tr></thead>
+    <tbody>
+      <tr><td><b>Vision</b></td><td>Raspberry Pi 4</td><td>Python, NCNN / ONNX</td><td>MQTT, vision contract v1</td><td class="r">57</td></tr>
+      <tr><td><b>Edge agent</b></td><td>Raspberry Pi 4 (backup PC)</td><td>Python, SQLite</td><td>MQTT, 13 JSON schemas</td><td class="r">454</td></tr>
+      <tr><td><b>Safety layer</b></td><td>LilyGO ESP32</td><td>C++, PlatformIO</td><td>UART, CRC16 frames</td><td class="r">51</td></tr>
+      <tr><td><b>Cloud bridge, API</b></td><td>Pi / backup PC</td><td>Python, Firebase</td><td>HTTPS, Firestore rules</td><td class="r">95</td></tr>
+      <tr><td><b>Farmer app</b></td><td>Android phone</td><td>Flutter (EN / AR)</td><td>Firestore, FCM push</td><td class="r">176</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:8.4pt;color:var(--mute)">Thresholds live in one place, <a class="src" href="https://github.com/Ahmed-Mnasri1/IAS_TSYP14/blob/main/config/">config/</a>, shared by the Python edge and the C++ firmware. Contracts: <a class="src" href="https://github.com/Ahmed-Mnasri1/IAS_TSYP14/blob/main/shared/schemas/">shared/schemas/</a>, <a class="src" href="https://github.com/Ahmed-Mnasri1/IAS_TSYP14/blob/main/docs/vision-contract.md">docs/vision-contract.md</a></p>
+  <div class="foot"><span>Smart Poultry Guardian · Extended report</span><span>5 / 17</span></div>
+</section>
+
+<!-- ============================== PAGE 6 · DECISION LOOP ============================== -->
+<section class="page">
+  <div class="run"><span>Smart Poultry Guardian · <b>The decision loop</b></span><span>Team Chick-Eye</span></div>
+  <h2><span class="n">5</span>The decision loop: see, understand, act, check</h2>
+  <div class="flow">
+    <div class="st"><b>1 · See</b>The camera tracks every bird: huddling (cold), birds at the walls and panting (heat), one odd bird.</div>
+    <div class="ar">→</div>
+    <div class="st t"><b>2 · Understand</b>Temperature and humidity give the <i>felt</i> temperature, compared with the band for the birds' age.</div>
+    <div class="ar">→</div>
+    <div class="st"><b>3 · Act</b>The agent requests a fan stage; the ESP32 applies it inside its hard limits.</div>
+    <div class="ar">→</div>
+    <div class="st t"><b>4 · Check</b>The same camera checks that the flock settles; the farmer sees the reason.</div>
+  </div>
+
+  <figure>
+      <img src="img/e3.png" alt="Psychrometric map">
+      <figcaption><b>Figure 3. Why felt temperature</b> <span class="tag s">SIM</span>. Left: where a temperature-only thermostat under-ventilates (red), 22.6 % of the T/RH envelope. Middle: the same 22.5 °C feels +2.5 °C at 40 % RH and +8 °C at 85 % RH. Source: <a class="src" href="https://github.com/Ahmed-Mnasri1/IAS_TSYP14/blob/main/experiments/REPORT.md">experiments/REPORT.md</a> (E3)</figcaption>
+  </figure>
+  <h3>Three layers decide, the ESP32 has the last word</h3>
+  <div class="three">
+    <div class="box"><p><b>L1 · felt-temperature rules (default).</b> Stages the fan on the felt temperature against the age band, with hysteresis and a minimum dwell. Every decision carries its rule and figures; the app turns them into one sentence, e.g. "60 % because 26.3 °C is within the band 24.2–27.0 °C (age 11 d)".</p></div>
+    <div class="box"><p><b>L2 · predictive.</b> Fits the pen's thermal response daily and acts on the error expected 7 min ahead. Built and tested; kept off until it shows a gain on farm data.</p></div>
+    <div class="box am"><p><b>L3 · behaviour.</b> Lets the flock move the fan by at most one stage, never on behaviour alone, never more air for cold birds. It runs in <b>shadow mode</b> on a farm (logs only) until the pilot validates it; a demo profile lets the camera drive the fan live on the box. Code: <a class="src" href="https://github.com/Ahmed-Mnasri1/IAS_TSYP14/blob/main/edge/spg/agent/l3.py">l3.py</a></p></div>
+  </div>
+
+  <h3>What the camera sees, and what the system does</h3>
+  <table>
+    <thead><tr><th style="width:28%">The camera sees</th><th style="width:15%">It means</th><th style="width:34%">The system does</th><th>The farmer gets</th></tr></thead>
+    <tbody>
+      <tr><td><b>Huddling in the centre</b><br><small>huddle index ≥ 0.6 for 5 min</small></td><td>Birds feel cold</td><td><b>Fan −1 stage</b>, only if the temperature agrees</td><td>Shown in the app</td></tr>
+      <tr><td><b>Spread at the walls, panting</b><br><small>walls ≥ 0.6 or panting ≥ 0.4, 2 min</small></td><td>Birds feel hot</td><td><b>Fan +1 stage</b>, never if the house is cold</td><td>Shown in the app</td></tr>
+      <tr><td><b>Crowding at the feeder or drinker</b><br><small>dense group inside an equipment zone</small></td><td>Eating: normal</td><td><b>No action</b>: equipment zones are left out of the huddle score</td><td>Nothing to do</td></tr>
+      <tr><td><b>One bird apart, not moving</b><br><small>bird twin score ≥ 0.70 for 60 s</small></td><td>It may be sick</td><td><b>No fan change</b>: health alert, once per bird per hour</td><td>Push with red box and clip</td></tr>
+      <tr class="new"><td><b>A chick on its back</b><br><small>pose classifier, fallen for 2 s</small></td><td>It cannot get up</td><td><b>Red box</b> until acknowledged, LCD alert</td><td>Push, then SMS if nobody answers</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:8.4pt;color:var(--mute)">Thresholds and modes: <a class="src" href="https://github.com/Ahmed-Mnasri1/IAS_TSYP14/blob/main/config/agent.yaml">config/agent.yaml</a>, demo timings <a class="src" href="https://github.com/Ahmed-Mnasri1/IAS_TSYP14/blob/main/config/demo.yaml">config/demo.yaml</a>. On the demo box the camera acts on huddling alone within seconds; on a farm the thermometer must agree and the behaviour must last minutes.</p>
+  <div class="foot"><span>Smart Poultry Guardian · Extended report</span><span>6 / 17</span></div>
+</section>
+
+<!-- ============================== PAGE 7 · VISION ============================== -->
+<section class="page">
+  <div class="run"><span>Smart Poultry Guardian · <b>The vision pipeline</b></span><span>Team Chick-Eye</span></div>
+  <h2><span class="n">6</span>The vision pipeline on the edge</h2>
+  <p>Every second, the Pi runs five stages on the camera's 720p substream. Each model was trained on public farm datasets, split by whole video so that test footage is never seen in training, then exported for CPU inference (NCNN, ONNX). Code and reports: <a class="src" href="https://github.com/Ahmed-Mnasri1/IAS_TSYP14/blob/main/cv-feasibility/README.md">cv-feasibility/README.md</a></p>
+  <table>
+    <thead><tr><th style="width:18%">Stage</th><th style="width:40%">Model / method</th><th>Output</th></tr></thead>
+    <tbody>
+      <tr><td>1 · Detect</td><td>YOLO11n, 2.6 M parameters, 5.3 MB; fine-tuned on PIO + ChickenDet + Big Broiler (3 countries)</td><td>A box on every bird; counts and zone shares</td></tr>
+      <tr><td>2 · Track</td><td>ByteTrack, tuned for a top view</td><td>A stable ID per bird</td></tr>
+      <tr><td>3 · Behaviour</td><td>MobileNetV3-small student distilled from an EfficientNet-B0 teacher (§7)</td><td>10 behaviours per bird</td></tr>
+      <tr><td>4 · Flock indices</td><td>Nearest-neighbour geometry, optical flow, image-quality gate</td><td>Huddling, at-walls, activity; suppressed on bad images</td></tr>
+      <tr><td>5 · Twin and fusion</td><td>Per-bird relative scores; multi-camera floor map</td><td>Odd-bird alerts with clip; one count across views</td></tr>
+    </tbody>
+  </table>
+  <div class="t64">
+    <figure>
+      <img src="img/detect.jpg" alt="Detections on an unseen flock">
+      <figcaption><b>Figure 4.</b> YOLO11n on a flock it never saw (PIO "Test 2025"): every box is a bird. The share of birds per zone feeds the huddling and spread indices <span class="tag r">REAL</span>.</figcaption>
+    </figure>
+    <figure>
+      <div class="legend"><span><i style="background:#9fb7aa"></i>PIO only</span><span><i style="background:#0f6e45"></i>Multi-source</span></div>
+      <svg viewBox="0 0 400 170" width="100%" role="img" aria-label="mAP50 before and after retraining">
+        <g font-size="9" fill="#4c5d54"><text x="22" y="22" text-anchor="end">1.0</text><text x="22" y="72" text-anchor="end">0.5</text><text x="22" y="122" text-anchor="end">0</text></g>
+        <g stroke="#cfdad3"><line x1="28" y1="18" x2="396" y2="18"/><line x1="28" y1="68" x2="396" y2="68"/><line x1="28" y1="118" x2="396" y2="118"/></g>
+        <g>
+          <rect x="40" y="23" width="34" height="95" fill="#9fb7aa"/><rect x="76" y="23.2" width="34" height="94.8" fill="#0f6e45"/>
+          <rect x="132" y="21.7" width="34" height="96.3" fill="#9fb7aa"/><rect x="168" y="21" width="34" height="97" fill="#0f6e45"/>
+          <rect x="224" y="47.7" width="34" height="70.3" fill="#9fb7aa"/><rect x="260" y="38.5" width="34" height="79.5" fill="#0f6e45"/>
+          <rect x="316" y="80.2" width="34" height="37.8" fill="#9fb7aa"/><rect x="352" y="20.6" width="34" height="97.4" fill="#0f6e45"/>
+        </g>
+        <g font-size="8.5" fill="#15211b" text-anchor="middle">
+          <text x="57" y="19">.950</text><text x="93" y="19">.948</text><text x="149" y="18">.963</text><text x="185" y="17">.970</text>
+          <text x="241" y="44">.703</text><text x="277" y="35">.795</text><text x="333" y="76">.378</text><text x="369" y="17">.974</text>
+        </g>
+        <g font-size="8.6" fill="#4c5d54" text-anchor="middle">
+          <text x="75" y="132">PIO val</text><text x="75" y="143">seen type</text>
+          <text x="167" y="132">ChickenDet F4</text><text x="167" y="143">unseen house</text>
+          <text x="259" y="132">Big Broiler 001</text><text x="259" y="143">overhead</text>
+          <text x="351" y="132">Big Broiler 002–101</text><text x="351" y="143">angled</text>
+        </g>
+      </svg>
+      <figcaption><b>Figure 5.</b> mAP50 on held-out data before and after multi-source retraining <span class="tag r">REAL</span>. Source: <a class="src" href="https://github.com/Ahmed-Mnasri1/IAS_TSYP14/blob/main/cv-feasibility/results/">cv-feasibility/results/</a></figcaption>
+    </figure>
+  </div>
+  <div class="t46">
+    <figure>
+      <img src="img/fusion.jpg" alt="Four cameras fused into one floor map" style="max-height:62mm;object-fit:contain;background:#000">
+      <figcaption><b>Figure 6. Many eyes, one decision.</b> Four synchronised cameras (top) merged into one floor map (bottom): 203 boxes → 108 birds, precision 94 %, recall 79 %, 7 cm mean position error <span class="tag r">REAL</span>. Source: <a class="src" href="https://github.com/Ahmed-Mnasri1/IAS_TSYP14/blob/main/docs/multi-camera.md">docs/multi-camera.md</a></figcaption>
+    </figure>
+    <div>
+      <h3>Detection and tracking on held-out data <span class="tag r">REAL</span></h3>
+      <table>
+        <thead><tr><th style="width:42%">Test</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td>Unseen house (ChickenDet F4)</td><td>mAP50 <b>0.970</b>, mAP50-95 0.779, precision 0.947, recall 0.930</td></tr>
+          <tr><td>Angled clip, 10 birds, 60 s</td><td>Birds seen 1 → <b>10</b>; count error 9.4 → 0.31</td></tr>
+          <tr><td>Overhead pen, 180 s</td><td>Recall <b>0.998</b>; 37 → 11 track IDs</td></tr>
+          <tr><td>Dense house, 245 birds</td><td>Track IDs 2,236 → 896 with a larger detector</td></tr>
+        </tbody>
+      </table>
+      <div class="box" style="margin-top:2.4mm"><b>Why fine-tuning matters.</b> Off the shelf, a general detector's "bird" class finds <b>0.1 %</b> of the chickens. After fine-tuning on three countries' farms, the same 5.3 MB network finds nearly all of them and stays fast enough for the Pi.</div>
+    </div>
+  </div>
+  <div class="foot"><span>Smart Poultry Guardian · Extended report</span><span>7 / 17</span></div>
+</section>
+
+<!-- ============================== PAGE 8 · BEHAVIOUR ============================== -->
+<section class="page">
+  <div class="run"><span>Smart Poultry Guardian · <b>Behaviour, distillation and the bird twin</b></span><span>Team Chick-Eye</span></div>
+  <h2><span class="n">7</span>Behaviour of each bird: a big teacher, a student that fits the Pi</h2>
+  <p>A model that watches behaviour is too slow for a Raspberry Pi, so we used <b>knowledge distillation</b>. A large teacher learns the ten behaviours first; a small student is trained to copy the teacher's softened probabilities as well as the true labels. Training script and report: <a class="src" href="https://github.com/Ahmed-Mnasri1/IAS_TSYP14/blob/main/cv-feasibility/results/behaviour_v1_report.md">behaviour_v1_report.md</a></p>
+  <div class="flow">
+    <div class="st t"><b>Teacher</b>EfficientNet-B0, 112 px, trained on 36 barn videos split by whole video</div>
+    <div class="ar">→</div>
+    <div class="st"><b>Soft labels</b>temperature T = 2, α = 0.5<br><span style="font-family:var(--mono);font-size:7.4pt">L = (1−α)·CE + α·T²·KL(teacher‖student)</span></div>
+    <div class="ar">→</div>
+    <div class="st t"><b>Student · on the Pi</b>MobileNetV3-small, 96 px, 8 frames per bird, 10 behaviours, <b>5.9 MB</b></div>
+  </div>
+  <div class="t64">
+    <table>
+      <thead><tr><th>Behaviour (8,192 test windows)</th><th class="r">AP</th><th class="r">Chance</th><th class="r">× chance</th></tr></thead>
+      <tbody>
+        <tr><td>Eating · drinking</td><td class="r"><b>0.84 · 0.83</b></td><td class="r">0.17 · 0.13</td><td class="r">4.8 · 6.3</td></tr>
+        <tr><td>Walking</td><td class="r">0.69</td><td class="r">0.10</td><td class="r">6.9</td></tr>
+        <tr><td>Dust bathing (welfare-positive)</td><td class="r">0.62</td><td class="r">0.009</td><td class="r"><b>71</b></td></tr>
+        <tr><td>Feather pecking (injurious)</td><td class="r">0.32</td><td class="r">0.021</td><td class="r"><b>15</b></td></tr>
+        <tr><td>Rest · forage · preen</td><td class="r">0.54 · 0.48 · 0.46</td><td class="r">0.24 · 0.15 · 0.12</td><td class="r">2.2–3.9</td></tr>
+        <tr><td><b>Average of 10 classes</b> (student)</td><td class="r"><b>0.514</b></td><td class="r">≈ 0.10</td><td class="r">≈ 5</td></tr>
+      </tbody>
+    </table>
+    <div>
+      <p><b>The student beats its teacher</b>: 0.514 against 0.498 macro AP on 7 videos never used in training <span class="tag r">REAL</span>, and runs at <b>30 ms per bird</b> on the Pi (10 birds in 0.32 s).</p>
+      <p><b>Honest limit.</b> On a camera setup it never saw, the average falls to 0.24; three labelled videos from that camera bring it back to 0.53. The pilot therefore includes a short labelling step. Panting AP is only 0.10, so heat stress keeps its own dedicated model.</p>
+      <p><b>INT8 tried, rejected.</b> Quantising halved the AP (0.295 → 0.16) for a 10 % speed gain.</p>
+    </div>
+  </div>
+
+  <h2><span class="n">7.2</span>The per-bird digital twin</h2>
+  <div class="t46">
+    <div>
+      <p>Each tracked bird keeps a rolling profile scored <b>against its flock at the same moment</b>:</p>
+      <div class="box" style="text-align:center;font-family:var(--mono);font-size:10pt;margin:2mm 0">A = 0.45 M + 0.10 F + 0.25 L + 0.20 S</div>
+      <p style="font-size:8.6pt"><b>M</b> moves less than the flock (off while the whole zone rests, so sleep is not an alarm) · <b>F</b> skips feeder and drinker · <b>L</b> lies down longer · <b>S</b> stays apart from the others. A score ≥ 0.70 held for 60 s raises an alert with the bird's box and a 5-s clip from a RAM ring buffer. Code: <a class="src" href="https://github.com/Ahmed-Mnasri1/IAS_TSYP14/blob/main/cv-feasibility/scripts/behavioral_digital_twin.py">behavioral_digital_twin.py</a></p>
+    </div>
+    <div class="kpis" style="grid-template-columns:1fr 1fr;align-content:start">
+      <div class="kpi"><div class="v">64 %</div><div class="k">of 130 healthy birds that a plain "still for 30 s" rule would flag <span class="tag r">REAL</span></div></div>
+      <div class="kpi"><div class="v">28×</div><div class="k">fewer false alerts with the twin: 3.4 vs 94 per 100 bird-hours <span class="tag s">SIM</span></div></div>
+      <div class="kpi"><div class="v">90 %</div><div class="k">of isolated birds found; 100 % of odd postures <span class="tag s">SIM</span></div></div>
+      <div class="kpi"><div class="v">0 %</div><div class="k">of lethargic birds found: the weak spot, honest <span class="tag s">SIM</span></div></div>
+    </div>
+  </div>
+  <figure style="display:grid;grid-template-columns:58% 1fr;gap:4mm;align-items:end">
+    <img src="img/redbox.jpg" alt="One bird flagged on real barn footage">
+    <figcaption><b>Figure 7. What the farmer receives.</b> Real barn footage (MVBroTrack): one bird boxed in red for staying still and apart while the flock moves. The frame and a short clip go to the farmer's phone with the reason. The tracks are real; the alert card in the video demo is a concept preview, not a farm measurement. Method and numbers: <a class="src" href="https://github.com/Ahmed-Mnasri1/IAS_TSYP14/blob/main/experiments/REPORT.md">experiments/REPORT.md</a> (E4)</figcaption>
+  </figure>
+  <div class="foot"><span>Smart Poultry Guardian · Extended report</span><span>8 / 17</span></div>
+</section>
+
+<!-- ============================== PAGE 9 · PI ============================== -->
+<section class="page">
+  <div class="run"><span>Smart Poultry Guardian · <b>The Raspberry Pi as an industrial edge node</b></span><span>Team Chick-Eye</span></div>
+  <h2><span class="n">8</span>The Raspberry Pi 4 as an edge node, no accelerator</h2>
+  <figure>
+    <img src="img/strip.jpg" alt="The same bird in four Pi configurations">
+    <figcaption><b>Figure 8.</b> The same labelled bird at the same moment, boxed by the Pi in four configurations (left to right: 1080p stream at 480 px and 320 px input; 360p substream at 480 px and 320 px). Boxes, IDs and confidences are the Pi's own logged outputs <span class="tag r">REAL</span>.</figcaption>
+  </figure>
+  <table>
+    <thead><tr><th>Pi configuration (held-out overhead clip)</th><th class="r">Updates / s</th><th class="r">Bird boxed (60 s)</th><th class="r">Same ID after 30 s</th><th class="r">After 60 s</th></tr></thead>
+    <tbody>
+      <tr><td>1080p stream, 480 px input</td><td class="r">0.86</td><td class="r">39 / 39</td><td class="r">40 / 45</td><td class="r">29 / 36</td></tr>
+      <tr><td>1080p stream, 320 px input</td><td class="r">1.17</td><td class="r">54 / 54</td><td class="r">41 / 43</td><td class="r">29 / 37</td></tr>
+      <tr><td>360p substream, 480 px input</td><td class="r">3.58</td><td class="r">177 / 177</td><td class="r"><b>43 / 43</b></td><td class="r">36 / 39</td></tr>
+      <tr><td><b>360p substream, 320 px input</b></td><td class="r"><b>6.64</b></td><td class="r"><b>324 / 324</b></td><td class="r"><b>44 / 44</b></td><td class="r"><b>38 / 41</b></td></tr>
+    </tbody>
+  </table>
+
+      <h3>Where the time goes, per frame <span class="tag r">REAL</span></h3>
+      <svg viewBox="0 0 400 92" style="width:100%;height:40mm" width="100%" role="img" aria-label="Pi time per frame">
+        <rect x="0" y="16" width="104" height="30" fill="#9fb7aa"/><rect x="104" y="16" width="164" height="30" fill="#0f6e45"/>
+        <rect x="268" y="16" width="108" height="30" fill="#3d5a80"/><rect x="376" y="16" width="24" height="30" fill="#cfdad3"/>
+        <g font-size="10.5" fill="#fff" font-weight="700" text-anchor="middle"><text x="52" y="36">26 %</text><text x="186" y="36">41 %</text><text x="322" y="36">27 %</text></g>
+        <g font-size="9.4" fill="#15211b" text-anchor="middle"><text x="52" y="62">decode</text><text x="186" y="62">detect (YOLO11n)</text><text x="322" y="62">track (ByteTrack)</text><text x="388" y="62">other</text></g>
+        <text x="0" y="10" font-size="8.8" fill="#4c5d54">one frame ≈ 250 ms at 320 px → 3.98 fps with ~225 birds, cooled Pi 4B</text>
+        <text x="0" y="84" font-size="8.8" fill="#4c5d54">Next speed-up: a Hailo accelerator for detection (the largest share)</text>
+      </svg>
+  <div class="t64">
+    <table>
+      <thead><tr><th style="width:42%">Test on the Pi 4</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>Live stream, 1 sample/s, 10 min</td><td><b>597 / 600</b> samples with tracking, twin, clip buffer and messages</td></tr>
+        <tr><td>Two cameras at once</td><td>600 / 600 frame pairs, 55.5 °C</td></tr>
+        <tr><td>Evidence clip (5 s, 640×360)</td><td>1.6 MB of RAM, exported in 0.27 s, 0.52 MB per alert</td></tr>
+        <tr><td>Camera reboot, freeze, outage</td><td>Back <b>within 1 s</b>; freeze detected in 5.7 s</td></tr>
+        <tr><td>Power pulled and restored</td><td>Service restarts by itself 18.5 s after boot</td></tr>
+        <tr><td>Unattended run</td><td><b>8.9 h</b>, 28,814 samples, no crash, a 34-min network outage recovered alone, memory 596–613 MiB, 77 °C peak, 0 throttling</td></tr>
+      </tbody>
+    </table>
+      <div class="box" style=""><b>Cooling matters.</b> A small fan and heatsinks made the same Pi 1.7–2× faster and removed every thermal pause (75 °C fanless → 53 °C peak). Source: <a class="src" href="https://github.com/Ahmed-Mnasri1/IAS_TSYP14/blob/main/cv-feasibility/results/pi4_cooled_report.md">pi4_cooled_report.md</a></div>
+  </div>
+  <div class="box am"><b>Phase 3 on the Pi.</b> The edge now ships as one stack started at boot (<a class="src" href="https://github.com/Ahmed-Mnasri1/IAS_TSYP14/blob/main/tools/demo_stack.sh">tools/demo_stack.sh</a>), deployed in one command (<a class="src" href="https://github.com/Ahmed-Mnasri1/IAS_TSYP14/blob/main/tools/deploy_to_pi.sh">tools/deploy_to_pi.sh</a>), and checked before going on stage: <span style="font-family:var(--mono);font-size:7.8pt">demo_stack.sh check</span> tests the broker, camera, ESP32, cloud and backup server, then prints READY. The live view runs without lag and the app receives updates faster.</div>
+  <div class="foot"><span>Smart Poultry Guardian · Extended report</span><span>9 / 17</span></div>
+</section>
+
+<!-- ============================== PAGE 10 · HARDWARE ============================== -->
+<section class="page">
+  <div class="run"><span>Smart Poultry Guardian · <b>The MVP hardware</b></span><span>Team Chick-Eye</span></div>
+  <h2><span class="n">9</span>The MVP hardware: from parts to a working box<span class="new">NEW IN PHASE 3</span></h2>
+  <figure>
+    <img src="img/wiring.jpg" alt="How the demo box is wired">
+    <figcaption><b>Figure 9. How the demo box is wired</b> (top view, colours match the schematic). A 3 × 18650 pack (12.6 V) feeds a 3 A fuse, a buck converter to 5 V for the LilyGO ESP32, and the 12 V fan through a relay. The DHT22 and the 20×2 LCD sit on 3V3; three jumpers link the ESP32 to the Pi's UART; the Pi has its own power bank and camera. Schematic: <a class="src" href="https://github.com/Ahmed-Mnasri1/IAS_TSYP14/blob/main/docs/wiring/final_circuit.png">docs/wiring/final_circuit.png</a>, guide: <a class="src" href="https://github.com/Ahmed-Mnasri1/IAS_TSYP14/blob/main/docs/wiring/guide.md">docs/wiring/guide.md</a></figcaption>
+  </figure>
+  <div class="two">
+    <div>
+      <h3>What each part does</h3>
+      <table>
+        <thead><tr><th style="width:36%">Part</th><th>Role in the MVP</th></tr></thead>
+        <tbody>
+          <tr><td>Raspberry Pi 4B, 8 GB, fan</td><td>Vision, agent, twin, events, API</td></tr>
+          <tr><td>Pi camera (CSI)</td><td>Top view of the pen, 14 printed chicks</td></tr>
+          <tr><td>LilyGO ESP32</td><td>Safety layer, fan, LCD, SMS path</td></tr>
+          <tr><td>DHT22</td><td>Temperature and humidity</td></tr>
+          <tr><td>12 V fan + relay</td><td>The actuator, run in time slices</td></tr>
+          <tr><td>20×2 LCD (I²C)</td><td>Status on the box: T, RH, fan, alarms</td></tr>
+          <tr><td>3 × 18650, buck, fuse</td><td>Runs through a mains cut</td></tr>
+          <tr><td>Android phone</td><td>Hotspot and SMS gateway</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top:2mm;font-size:8.4pt"><b>Prototype parts ≈ 809 TND</b> <span class="tag e">EST</span>; a kit for a 10,000-bird house ≈ 2,300 TND <span class="tag e">EST</span>. Lists: <a class="src" href="https://github.com/Ahmed-Mnasri1/IAS_TSYP14/blob/main/docs/hardware/parts_list.md">parts_list.md</a></p>
+    </div>
+    <div>
+      <h3>The link between the Pi and the ESP32 <span class="tag r">REAL</span></h3>
+      <p>A serial cable (UART, 3 jumpers), not Wi-Fi: the ESP32 is not on the network at all. Each JSON frame carries a CRC16, a sequence number, a zone and an expiry; anything else is dropped. Measured on the bench: <b>0 bad frames, 9 ms round trip</b>.</p>
+      <h3>Firmware that matches its reference</h3>
+      <p>The ESP32's C++ is a one-to-one port of the Python safety reference. <b>51 native tests</b> replay every simulated scenario, more than <b>220,000 controller ticks</b>, and must match exactly. Source: <a class="src" href="https://github.com/Ahmed-Mnasri1/IAS_TSYP14/blob/main/firmware/README.md">firmware/README.md</a></p>
+      <h3>Electrical review before buying</h3>
+      <p style="font-size:8.6pt">Sensors moved to 3V3, a 3 A fuse instead of 10 A, a battery divider so the ESP32 warns before the pack is empty (11.1 V low, 10.5 V critical), and a DevKit diode so two 5 V supplies never meet.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Smart Poultry Guardian · Extended report</span><span>10 / 17</span></div>
+</section>
+
+<!-- ============================== PAGE 11 · SAFETY + SECURITY ============================== -->
+<section class="page safe" style="gap:6.4mm">
+  <div class="run"><span>Smart Poultry Guardian · <b>Safety layer and security</b></span><span>Team Chick-Eye</span></div>
+  <h2><span class="n">10</span>The ESP32 always has the last word</h2>
+  <p>Whoever asks for a fan speed, the request goes through the same four limits, in the same order, every 5 s. The AI can only <i>request</i>; it can never make the pen unsafe. Code: <a class="src" href="https://github.com/Ahmed-Mnasri1/IAS_TSYP14/blob/main/edge/spg/controller/safety.py">edge/spg/controller/safety.py</a> (reference) and <a class="src" href="https://github.com/Ahmed-Mnasri1/IAS_TSYP14/blob/main/firmware/">firmware/</a> (C++ port).</p>
+  <div class="sf">
+    <div class="col">
+      <div class="src">Agent on the Pi</div>
+      <div class="src">Backup server</div>
+      <div class="src">Farmer, manual</div>
+      <div class="src d">Own thermostat<small>if no fresh command for 120 s</small></div>
+    </div>
+    <div class="arr">→</div>
+    <div class="flt">
+      <div class="hd">EVERY TICK, 5 S, IN THIS ORDER</div>
+      <div class="f"><i style="background:#0f6e45">1</i><span><b>Clamp.</b> Never below 20 % (minimum ventilation); top speed by age: 30 % on day 0, 100 % from day 21.</span></div>
+      <div class="f"><i style="background:#3d5a80">2</i><span><b>Cold lockout.</b> Air below target − 1 °C → minimum ventilation, even in manual.</span></div>
+      <div class="f"><i style="background:#b3261e">3</i><span><b>Heat emergency.</b> Above target + 5 °C or 35 °C → fan 100 %.</span></div>
+      <div class="f"><i style="background:#b4570d">4</i><span><b>Smooth changes.</b> At most 30 % per minute.</span></div>
+    </div>
+    <div class="arr">→</div>
+    <div class="out">Fan<small>the only output</small></div>
+  </div>
+  <div class="cards" style="grid-template-columns:repeat(5,1fr);gap:2mm">
+    <div><b class="t">Probe checks</b>Range, frozen value, too-fast jumps, two probes that disagree</div>
+    <div><b class="t">Fan tachometer</b>Stopped or stuck: alarm if &lt; 40 % for 20 s</div>
+    <div><b class="t">Battery</b>Low 11.1 V, critical 10.5 V, mains loss</div>
+    <div><b class="t">Watchdogs</b>Restart if stuck 10 s (loop) / 30 s (task)</div>
+    <div class="rd"><b class="t">SMS on its own</b>No internet, no Pi, fan stopped, bird down</div>
+  </div>
+
+  <h2><span class="n">10.2</span>Security: six locks between an attacker and the fan</h2>
+  <div class="locks">
+    <div><b><span>01</span>Broker on the Pi only</b>Listens on 127.0.0.1, no anonymous login, one password per device.</div>
+    <div><b><span>02</span>Access list per topic</b>Only the agent may write <span style="font-family:var(--mono);font-size:7.4pt">cmd/agent</span>, only the bridge <span style="font-family:var(--mono);font-size:7.4pt">cmd/manual</span>. Anything not listed is refused.</div>
+    <div><b><span>03</span>ESP32 off the network</b>Cable only. CRC on every frame; wrong zone, replayed (old sequence) or expired commands are dropped.</div>
+    <div><b><span>04</span>Every message checked</b>13 JSON schemas: a malformed vision message or command is rejected before it reaches the agent.</div>
+    <div><b><span>05</span>The app never speaks MQTT</b>It writes to the cloud; the bridge accepts a command only from a farmer of that farm, for that zone, less than 60 s old.</div>
+    <div><b><span>06</span>Tokens and secrets</b>The edge API needs a 16+ character token; the camera has its own read-only token. Passwords and SMS numbers never enter git.</div>
+  </div>
+  <div class="box am"><b>And if all six fail.</b> A hacked Pi can only choose a fan speed inside the ESP32's limits. <b>Not done yet, said plainly:</b> TLS on the farm network and signed firmware updates. Config: <a class="src" href="https://github.com/Ahmed-Mnasri1/IAS_TSYP14/blob/main/edge/mosquitto/">edge/mosquitto/</a>, schemas: <a class="src" href="https://github.com/Ahmed-Mnasri1/IAS_TSYP14/blob/main/shared/schemas/">shared/schemas/</a>, rules: <a class="src" href="https://github.com/Ahmed-Mnasri1/IAS_TSYP14/blob/main/firebase/">firebase/</a></div>
+  <div class="foot"><span>Smart Poultry Guardian · Extended report</span><span>11 / 17</span></div>
+</section>
+
+<!-- ============================== PAGE 12 · RESILIENCE ============================== -->
+<section class="page" style="gap:3.4mm">
+  <div class="run"><span>Smart Poultry Guardian · <b>Resilience</b></span><span>Team Chick-Eye</span></div>
+  <h2><span class="n">11</span>Something breaks. The birds stay safe.<span class="new">NEW IN PHASE 3</span></h2>
+  <p>Every failure has a detector and a fallback. Phase 3 measured them on the demo box instead of only in simulation, and added the backup server.</p>
+  <table>
+    <thead><tr><th style="width:21%">What fails</th><th style="width:23%">How we notice</th><th style="width:36%">What happens</th><th>Measured</th></tr></thead>
+    <tbody>
+      <tr class="new"><td><b>Camera covered or dirty</b></td><td>Image check, frames stop</td><td>Vision ignored, temperature keeps control; "no vision" on app and LCD</td><td><b>8 s</b> <span class="tag r">REAL</span></td></tr>
+      <tr class="new"><td><b>Internet cut</b></td><td>Bridge checks every 5 s</td><td>The farm keeps running; the ESP32 texts the farmer</td><td><b>20–30 s</b> <span class="tag r">REAL</span></td></tr>
+      <tr class="new"><td><b>Pi brain stops</b>, backup on</td><td>Heartbeat + MQTT last will</td><td>Camera and ESP32 link move to the backup server</td><td><b>0.3 s</b> <span class="tag r">REAL</span></td></tr>
+      <tr><td><b>Pi down, no backup</b></td><td>No command for 120 s</td><td>ESP32 thermostat, fan ≥ minimum; SMS</td><td><b>≤ 129 s</b>, 20/20 <span class="tag s">SIM</span></td></tr>
+      <tr><td><b>Probe fails</b></td><td>Range, frozen, too-fast jumps</td><td>Holds the last fan speed, never below minimum</td><td>60 s, firmware</td></tr>
+      <tr><td><b>Fan stops</b></td><td>Tachometer &lt; 40 % for 20 s</td><td>Alarm with minutes left to heat stress (§12), then SMS</td><td><b>20 s</b> <span class="tag s">SIM</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3>The backup server, step by step <span class="tag r">REAL</span> (Pi + PC bench, 10 Dec 2026)</h3>
+  <svg viewBox="0 0 620 170" style="width:100%;height:43mm" role="img" aria-label="Failover timeline">
+    <defs><marker id="t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#4c5d54"/></marker></defs>
+    <line x1="10" y1="80" x2="612" y2="80" stroke="#4c5d54" stroke-width="1.5" marker-end="url(#t)"/>
+    <rect x="10" y="68" width="110" height="24" fill="#e3f1e9"/>
+    <rect x="120" y="68" width="370" height="24" fill="#fbf3ea"/>
+    <rect x="490" y="68" width="112" height="24" fill="#e3f1e9"/>
+    <g font-size="10.5" font-weight="700" text-anchor="middle">
+      <text x="62" y="84" fill="#0e5a39">Pi in charge</text>
+      <text x="330" y="84" fill="#b4570d">BACKUP SERVER IN CHARGE</text>
+      <text x="546" y="84" fill="#0e5a39">Pi again</text>
+    </g>
+    <g font-size="10.5">
+      <circle cx="120" cy="80" r="6" fill="#b3261e"/>
+      <text x="120" y="40" text-anchor="middle" font-weight="700" fill="#b3261e">0 s · Pi brain stops</text>
+      <text x="120" y="55" text-anchor="middle" fill="#4c5d54">broker, edge, bridge down</text>
+      <circle cx="138" cy="80" r="6" fill="#0f6e45"/>
+      <text x="132" y="116" font-weight="700" fill="#0f6e45">0.3 s · camera + ESP32 switch</text>
+      <text x="132" y="131" fill="#4c5d54">LCD: BACKUP SERVER ON</text>
+      <circle cx="250" cy="80" r="6" fill="#b4570d"/>
+      <text x="268" y="40" text-anchor="middle" font-weight="700" fill="#b4570d">8.4 s · farmer pushed</text>
+      <text x="268" y="55" text-anchor="middle" fill="#4c5d54">"Backup in charge"</text>
+      <circle cx="490" cy="80" r="6" fill="#0f6e45"/>
+      <text x="490" y="40" text-anchor="middle" font-weight="700" fill="#0f6e45">Pi returns</text>
+      <text x="490" y="55" text-anchor="middle" fill="#4c5d54">everything goes back by itself</text>
+      <text x="470" y="116" text-anchor="middle" fill="#4c5d54">same agent, same alerts,</text>
+      <text x="470" y="131" text-anchor="middle" fill="#4c5d54">live video in the app</text>
+    </g>
+    <text x="10" y="162" font-size="9.4" fill="#4c5d54" font-style="italic">Not to scale. If no server answers at all, the ESP32 alone keeps minimum ventilation and its own thermostat (row 4 above).</text>
+  </svg>
+  <div class="t46">
+    <div>
+      <p><b>Why the backup is connected in normal times.</b> The Pi's camera and its cable to the ESP32 cannot move to another computer, so "the Pi is down" means its <i>brain</i> stops. The camera program and the ESP32 link stay up, keep a connection open to the backup server and watch the edge's heartbeat; that is why the switch takes 0.3 s instead of minutes. The backup does nothing while it waits.</p>
+      <p style="font-size:8.4pt">Code: <a class="src" href="https://github.com/Ahmed-Mnasri1/IAS_TSYP14/blob/main/tools/backup_server.py">tools/backup_server.py</a>, <a class="src" href="https://github.com/Ahmed-Mnasri1/IAS_TSYP14/blob/main/edge/spg/runtime/failover.py">edge/spg/runtime/failover.py</a>; runbook: <a class="src" href="https://github.com/Ahmed-Mnasri1/IAS_TSYP14/blob/main/docs/DEMO_RUNBOOK.md">docs/DEMO_RUNBOOK.md</a></p>
+    </div>
+    <figure>
+      <img src="img/e5.png" alt="ESP32 takeover after a crash" style="max-height:38mm;object-fit:contain">
+      <figcaption><b>Figure 10. Without any backup</b> <span class="tag s">SIM</span>: in 20 simulated Pi crashes the ESP32 was in charge in median 113 s (max 129 s) and the fan never went below minimum. Source: <a class="src" href="https://github.com/Ahmed-Mnasri1/IAS_TSYP14/blob/main/experiments/REPORT.md">REPORT.md</a> (E5)</figcaption>
+    </figure>
+  </div>
+  <h3>What the farmer sees on the box, the phone and by SMS <span class="tag r">REAL</span></h3>
+  <table>
+    <thead><tr><th style="width:24%">Event</th><th style="width:14%">Where</th><th>Message (as sent by the system)</th></tr></thead>
+    <tbody>
+      <tr><td>Pi brain stops</td><td>LCD · push</td><td><span style="font-family:var(--mono);font-size:7.8pt">BACKUP SERVER ON / Pi edge offline</span> · critical push "Backup in charge"</td></tr>
+      <tr><td>Internet cut</td><td>SMS · LCD</td><td><span style="font-family:var(--mono);font-size:7.8pt">SPG zone 1 CRITICAL internet_lost: farm box offline …</span></td></tr>
+      <tr><td>Chick down, nobody answers</td><td>SMS</td><td><span style="font-family:var(--mono);font-size:7.8pt">SPG zone 1 CRITICAL bird_down: chick down (flipped) …</span></td></tr>
+      <tr><td>Camera covered</td><td>LCD · push · app</td><td><span style="font-family:var(--mono);font-size:7.8pt">NO VISION: covered / clean / check camera</span> · push "Camera blocked" · "Camera sees again"</td></tr>
+    </tbody>
+  </table>
+  <div class="foot"><span>Smart Poultry Guardian · Extended report</span><span>12 / 17</span></div>
+</section>
+
+<!-- ============================== PAGE 13 · TWIN ============================== -->
+<section class="page big" style="gap:6mm">
+  <div class="run"><span>Smart Poultry Guardian · <b>Digital twin of the house: time to danger</b></span><span>Team Chick-Eye</span></div>
+  <h2><span class="n">12</span>A digital twin that sees failures coming<span class="new">NEW IN PHASE 3</span></h2>
+  <p>At each decision (at most once a minute), the edge replays a heat and moisture model of the pen <b>two hours ahead</b> from the live T and RH, under four what-ifs: nothing changes, the fan fails, the heater fails, the power is cut. It returns the minutes until the birds' felt temperature leaves the safe band (+5 °C heat, −4 °C cold), or "safe". The answer appears in the decision, on the jury screen and inside real alarms: <i>"House model: heat stress in about 12 min if not fixed"</i>. Code: <a class="src" href="https://github.com/Ahmed-Mnasri1/IAS_TSYP14/blob/main/edge/spg/agent/outlook.py">edge/spg/agent/outlook.py</a></p>
+  <figure>
+    <svg viewBox="0 0 640 190" style="width:100%;height:48mm" role="img" aria-label="Time to danger example">
+      <g stroke="#cfdad3"><line x1="90" y1="14" x2="630" y2="14"/><line x1="90" y1="160" x2="630" y2="160"/></g>
+      <line x1="90" y1="40" x2="630" y2="40" stroke="#b3261e" stroke-width="1.6" stroke-dasharray="6 4"/>
+      <text x="96" y="33" font-size="12" fill="#b3261e" font-weight="700">danger · felt +5 °C</text>
+      <line x1="90" y1="132" x2="630" y2="132" stroke="#0f6e45" stroke-width="1.8" stroke-dasharray="6 4"/>
+      <text x="560" y="124" font-size="12" fill="#0f6e45" font-weight="700">as is: safe</text>
+      <path d="M90 132 H140" stroke="#4c5d54" stroke-width="2.2" fill="none"/>
+      <path d="M140 132 C230 130 290 80 365 40 S 520 16 630 15" stroke="#b4570d" stroke-width="2.8" fill="none"/>
+      <line x1="140" y1="14" x2="140" y2="160" stroke="#4c5d54" stroke-dasharray="2 3"/>
+      <circle cx="365" cy="40" r="6" fill="#b3261e"/>
+      <text x="374" y="64" font-size="14" fill="#b3261e" font-weight="700">13 min left</text>
+      <text x="150" y="78" font-size="12" fill="#b4570d" font-weight="700">if the fan fails now</text>
+      <g font-size="11" fill="#4c5d54" text-anchor="middle"><text x="140" y="178">now</text><text x="365" y="178">+13 min</text><text x="620" y="178">+30 min</text></g>
+      <text x="20" y="90" font-size="11" fill="#4c5d54" transform="rotate(-90 20 90)" text-anchor="middle">felt temperature</text>
+    </svg>
+    <figcaption><b>Figure 11. One reading, one what-if.</b> On the pilot pen, a fan failure now would put the birds in heat stress in 13 min, while "as is" stays safe. A 10,000-bird house is slower; the twin replays its own model rather than a fixed rule.</figcaption>
+  </figure>
+  <div class="t64">
+    <div>
+      <h3>How it was tested <span class="tag s">SIM</span> vs a wrong house</h3>
+      <p>The twin predicts the configured house; the "truth" is a different house: five parameters (thermal mass, envelope losses, fan flow, infiltration, moisture buffer) each off by up to ±30 %, and an outside air that drifts from the forecast. Each row is 300 failures after 2 h of normal control, on a random age, day and hour. Source: <a class="src" href="https://github.com/Ahmed-Mnasri1/IAS_TSYP14/blob/main/experiments/results/e7_time_to_danger/README.md">E7 README</a></p>
+    </div>
+      <div class="kpis" style="grid-template-columns:1fr;gap:2mm">
+        <div class="kpi n3"><div class="v">85–89 %</div><div class="k">of dangerous failures caught, house 30 % wrong</div></div>
+        <div class="kpi n3"><div class="v">2–2.5 min</div><div class="k">median timing error</div></div>
+        <div class="kpi n3"><div class="v">100 %</div><div class="k">right kind of danger (heat or cold)</div></div>
+      </div>
+  </div>
+  <table style="font-size:9pt">
+    <thead><tr><th>Failure</th><th class="c">House error</th><th class="r">Danger caught</th><th class="r">Missed</th><th class="r">False danger</th><th class="r">Median timing error</th><th class="r">Median true time</th></tr></thead>
+    <tbody>
+      <tr><td>Fan fails</td><td class="c">0 %</td><td class="r"><b>94.8 %</b></td><td class="r">3</td><td class="r">6</td><td class="r">0.5 min</td><td class="r">13 min</td></tr>
+      <tr><td>Heater fails</td><td class="c">0 %</td><td class="r"><b>89.1 %</b></td><td class="r">16</td><td class="r">13</td><td class="r">1.5 min</td><td class="r">11.5 min</td></tr>
+      <tr><td>Power cut</td><td class="c">0 %</td><td class="r"><b>94.5 %</b></td><td class="r">9</td><td class="r">12</td><td class="r">1.0 min</td><td class="r">13 min</td></tr>
+      <tr><td>Fan fails</td><td class="c">±30 %</td><td class="r"><b>87.5 %</b></td><td class="r">8</td><td class="r">5</td><td class="r">2.0 min</td><td class="r">11 min</td></tr>
+      <tr><td>Heater fails</td><td class="c">±30 %</td><td class="r"><b>84.6 %</b></td><td class="r">24</td><td class="r">15</td><td class="r">2.0 min</td><td class="r">10.5 min</td></tr>
+      <tr><td>Power cut</td><td class="c">±30 %</td><td class="r"><b>89.1 %</b></td><td class="r">20</td><td class="r">19</td><td class="r">2.5 min</td><td class="r">12.5 min</td></tr>
+    </tbody>
+  </table>
+  <div class="two">
+    <div class="box"><b>A bug this experiment found.</b> The first version assumed 60 % RH outside and missed most fan-failure dangers: with the fan stopped, moisture drives the felt temperature. Working the outside humidity out from the inside reading brought fan failures from 0/6 to 95 % caught.</div>
+    <div class="box am"><b>Not a real-house result.</b> The pen's model is not fitted yet (no outside probe); the heater's power is an assumption. On a farm the twin is fitted from two weeks of logs first, and every number on this page is measured again.</div>
+  </div>
+  <div class="foot"><span>Smart Poultry Guardian · Extended report</span><span>13 / 17</span></div>
+</section>
+
+<!-- ============================== PAGE 14 · POC ============================== -->
+<section class="page">
+  <div class="run"><span>Smart Poultry Guardian · <b>Proof of concept: the live demo</b></span><span>Team Chick-Eye</span></div>
+  <h2><span class="n">13</span>Proof of concept: the TO-BE process, live on the box<span class="new">NEW IN PHASE 3</span></h2>
+  <p>The demo box runs the whole chain in front of the jury, with no PC: camera → Pi → agent → ESP32 → fan, and alerts → cloud → phone, or SMS when the phone cannot be reached. The chicks are <b>14 3D-printed figures</b> on a dark mat, so the Pi uses a colour detector built for them; everything after the detector (indices, alerts, MQTT contract, app) is the same code as for real birds.</p>
+  <div class="frames">
+    <figure><img src="img/spread.jpg" alt="Spread"><figcaption><b>Spread, comfortable.</b> 14/14 chicks tracked at 2 fps, spread 0.28: the fan runs at its normal 60 %.</figcaption></figure>
+    <figure><img src="img/huddle.jpg" alt="Huddle"><figcaption><b>Huddle = cold.</b> The blue outline marks the huddle (index 0.64 &gt; 0.55): the fan drops to minimum in about 10–15 s.</figcaption></figure>
+    <figure><img src="img/flip.jpg" alt="Flipped chick"><figcaption><b>A chick down.</b> One figure on its back, away from the flock: red box FLIPPED in ~1–2 s, push "A chick is down".</figcaption></figure>
+  </div>
+  <table>
+    <thead><tr><th style="width:17%">Moment</th><th style="width:32%">Presenter does</th><th style="width:36%">What happens, by itself</th><th class="r">Time</th></tr></thead>
+    <tbody>
+      <tr><td><b>Huddle</b></td><td>Pushes the figures together in the middle</td><td>Fan to minimum (20 %); the app's fan % and "Why?" change</td><td class="r">10–15 s <span class="tag p">PRINT</span></td></tr>
+      <tr><td><b>Too hot</b></td><td>Pushes 10+ figures against the edges</td><td>Fan to 100 %; "Why?" says the birds press against the walls</td><td class="r">≈ 14 s <span class="tag p">PRINT</span></td></tr>
+      <tr><td><b>Odd chicken</b></td><td>Lays one figure on its back, apart</td><td>Red box on the live view, urgent push with the photo</td><td class="r">~2 s <span class="tag p">PRINT</span></td></tr>
+      <tr><td><b>Phone offline</b></td><td>Turns the farmer phone's data off</td><td>Nobody acknowledges: the ESP32 texts "bird_down"</td><td class="r">≈ 25 s <span class="tag r">REAL</span></td></tr>
+      <tr><td><b>Internet cut</b></td><td>Cuts the box's internet</td><td>The ESP32 texts "internet_lost"; the LCD shows it</td><td class="r">20–30 s <span class="tag r">REAL</span></td></tr>
+      <tr><td><b>Camera blocked</b></td><td>Covers the lens for 10 s</td><td>Red banner NO VISION, push, LCD message; clears when uncovered</td><td class="r">8 s <span class="tag r">REAL</span></td></tr>
+      <tr><td><b>Pi brain down</b></td><td>Stops the Pi's edge</td><td>Backup server takes over; LCD and push say so</td><td class="r">0.3 s <span class="tag r">REAL</span></td></tr>
+    </tbody>
+  </table>
+  <figure style="display:grid;grid-template-columns:70% 1fr;gap:4mm;align-items:end">
+    <img src="img/phones.jpg" alt="The farmer app">
+    <figcaption><b>Figure 12. The farmer app.</b> A critical alert with acknowledge, confirm or false alarm; live felt temperature against the age band; the one-sentence "Why?" behind a fan speed; the reasoning and the flock seen by the camera. Phase 3 added the live camera tab (served by the Pi or the backup) and the red box that stays until acknowledged. Runbook: <a class="src" href="https://github.com/Ahmed-Mnasri1/IAS_TSYP14/blob/main/docs/DEMO_RUNBOOK.md">DEMO_RUNBOOK.md</a></figcaption>
+  </figure>
+  <div class="box"><b>The fallen-chick classifier.</b> Trained on 1,516 crops of the printed figures; 100 % correct on layouts it never saw (666/666 and 850/850). A flip inside a tight huddle is not judged, to avoid false alarms. <b>Honest:</b> this proves the alert and safety chain, not the vision's accuracy on live birds; that is the barn results of §6–7.</div>
+  <div class="foot"><span>Smart Poultry Guardian · Extended report</span><span>14 / 17</span></div>
+</section>
+
+<!-- ============================== PAGE 15 · SCORECARD ============================== -->
+<section class="page" style="gap:4.6mm">
+  <div class="run"><span>Smart Poultry Guardian · <b>Validation scorecard</b></span><span>Team Chick-Eye</span></div>
+  <h2><span class="n">14</span>Validation scorecard: every number with its label</h2>
+  <p>We validate on four levels: <b>public farm video</b> held out from training, <b>our own hardware</b> (Pi 4, ESP32, phone), a <b>deterministic simulator</b> that injects faults into the real control code, and the <b>demo box</b>. The tables below include the checks that failed: a claim we could not support is not quoted anywhere else.</p>
+  <table style="font-size:9.4pt;line-height:1.75">
+    <thead><tr><th style="width:36%">Claim</th><th style="width:38%">Measured</th><th class="c">Label</th><th class="c">Verdict</th></tr></thead>
+    <tbody>
+      <tr><td>Detect birds on an unseen house</td><td>mAP50 0.970, 5.3 MB model</td><td class="c"><span class="tag r">REAL</span></td><td class="c verdict v-pass">PASS</td></tr>
+      <tr><td>Real time on a plain Pi 4</td><td>3.98 fps, ~225 birds, 320 px</td><td class="c"><span class="tag r">REAL</span></td><td class="c verdict v-pass">PASS</td></tr>
+      <tr><td>Run unattended</td><td>8.9 h, no crash, memory flat</td><td class="c"><span class="tag r">REAL</span></td><td class="c verdict v-pass">PASS</td></tr>
+      <tr class="new"><td>Backup server takes over</td><td>switch 0.3 s, push 8.4 s, back by itself</td><td class="c"><span class="tag r">REAL</span></td><td class="c verdict v-pass">PASS</td></tr>
+      <tr class="new"><td>SMS with no internet</td><td>internet lost 20–30 s; bird down ≈ 25 s</td><td class="c"><span class="tag r">REAL</span></td><td class="c verdict v-pass">PASS</td></tr>
+      <tr class="new"><td>Covered camera reported</td><td>8 s, app and LCD</td><td class="c"><span class="tag r">REAL</span></td><td class="c verdict v-pass">PASS</td></tr>
+      <tr class="new"><td>Fallen chick found</td><td>100 % on unseen layouts, ~1–2 s</td><td class="c"><span class="tag p">PRINT</span></td><td class="c verdict v-pass">PASS</td></tr>
+      <tr><td>Alarm when a fan or power fails (&lt; 120 s)</td><td>fan 20 s (SMS 140 s), power 5 s (SMS 35 s)</td><td class="c"><span class="tag s">SIM</span></td><td class="c verdict v-pass">PASS</td></tr>
+      <tr><td>ESP32 takes over a crashed Pi</td><td>median 113 s, max 129 s, fan ≥ minimum 20/20</td><td class="c"><span class="tag s">SIM</span></td><td class="c verdict v-pass">PASS</td></tr>
+      <tr><td>Fan energy vs on/off (12–18 % target)</td><td>−36.4 % to −39.2 %</td><td class="c"><span class="tag s">SIM</span></td><td class="c verdict v-pass">PASS</td></tr>
+      <tr class="new"><td>Time to danger foreseen</td><td>85–89 % caught, house 30 % wrong</td><td class="c"><span class="tag s">SIM</span></td><td class="c verdict v-pass">PASS</td></tr>
+      <tr><td>Bird twin false alerts vs naive rule</td><td>3.4 vs 94 per 100 bird-hours (28×)</td><td class="c"><span class="tag s">SIM</span></td><td class="c verdict v-pass">PASS</td></tr>
+      <tr><td>Farmer told the Pi died (&lt; 120 s)</td><td>median 91–109 s, max 124 s</td><td class="c"><span class="tag s">SIM</span></td><td class="c verdict v-part">PARTIAL</td></tr>
+      <tr><td>Comfort while the ESP32 runs alone</td><td>65.3 % in band vs 75.5 % normally</td><td class="c"><span class="tag s">SIM</span></td><td class="c verdict v-part">PARTIAL</td></tr>
+      <tr><td>Bird twin recall</td><td>63 % overall; lethargic birds 0 %</td><td class="c"><span class="tag s">SIM</span></td><td class="c verdict v-part">PARTIAL</td></tr>
+      <tr><td>"Fan spins, air does not move" in 8–10 min</td><td>median 81–127 min</td><td class="c"><span class="tag s">SIM</span></td><td class="c verdict v-fail">FAIL</td></tr>
+      <tr><td>Thermal discomfort −45 % (early claim)</td><td>+1.4 % over the year at equal comfort</td><td class="c"><span class="tag s">SIM</span></td><td class="c verdict v-fail">FAIL</td></tr>
+      <tr><td>Flock recovers &lt; 8 min after a correction</td><td>needs real birds</td><td class="c">—</td><td class="c verdict v-nm">NOT MEASURED</td></tr>
+    </tbody>
+  </table>
+  <div class="two">
+    <div class="kpis" style="grid-template-columns:repeat(4,1fr)">
+      <div class="kpi"><div class="v">454</div><div class="k">edge tests</div></div>
+      <div class="kpi"><div class="v">51</div><div class="k">firmware tests</div></div>
+      <div class="kpi"><div class="v">176</div><div class="k">app tests</div></div>
+      <div class="kpi"><div class="v">95</div><div class="k">backend tests</div></div>
+    </div>
+    <p style="font-size:8.6pt">About <b>780 automated tests</b> guard the code. Full table, with each claim and its check: <a class="src" href="https://github.com/Ahmed-Mnasri1/IAS_TSYP14/blob/main/experiments/SCORECARD.md">experiments/SCORECARD.md</a>; method and limits: <a class="src" href="https://github.com/Ahmed-Mnasri1/IAS_TSYP14/blob/main/experiments/REPORT.md">experiments/REPORT.md</a>; corrections to the poster and Phase 2 report: <a class="src" href="https://github.com/Ahmed-Mnasri1/IAS_TSYP14/blob/main/ERRATA.md">ERRATA.md</a></p>
+  </div>
+  <div class="foot"><span>Smart Poultry Guardian · Extended report</span><span>15 / 17</span></div>
+</section>
+
+<!-- ============================== PAGE 16 · IMPACT ============================== -->
+<section class="page">
+  <div class="run"><span>Smart Poultry Guardian · <b>Impact assessment and business model</b></span><span>Team Chick-Eye</span></div>
+  <h2><span class="n">15</span>Impact assessment</h2>
+  <p>Reference house: 10,000 broilers, 5–6 flocks a year, 8 fans of 1.1 kW. Money and environment figures are kept apart by source: what the monitoring kit brings, and what variable-speed fans bring. Source: <a class="src" href="https://github.com/Ahmed-Mnasri1/IAS_TSYP14/blob/main/docs/economics.md">docs/economics.md</a></p>
+  <table>
+    <thead><tr><th style="width:15%">Dimension</th><th style="width:42%">Indicator</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr><td rowspan="3"><b>Technical</b></td><td>Time to tell the farmer about a stopped fan</td><td><b>25 s</b> push, 140 s SMS <span class="tag s">SIM</span> instead of 2–6 h <span class="tag l">LIT</span></td></tr>
+      <tr><td>Watch coverage</td><td>24 h a day, nights included, instead of 2–4 rounds by day</td></tr>
+      <tr><td>Resilience</td><td>Backup server in 0.3 s <span class="tag r">REAL</span>; safe without Pi (≤ 129 s <span class="tag s">SIM</span>), without internet (SMS <span class="tag r">REAL</span>), through a power cut (battery)</td></tr>
+      <tr><td rowspan="3"><b>Economic</b></td><td>Monitoring kit for one house</td><td>≈ 2,300 TND <span class="tag e">EST</span>; prototype parts ≈ 809 TND</td></tr>
+      <tr><td>Deaths avoided if mortality falls 16.5 % as in [11]</td><td>up to ≈ 4,400 TND per year; payback ≈ 6 months <span class="tag e">EST</span></td></tr>
+      <tr><td>Fan electricity with variable-speed fans</td><td>−8,700 kWh per year, <b>2,970–4,110 TND per year</b> <span class="tag s">SIM</span></td></tr>
+      <tr><td rowspan="3"><b>Environmental</b></td><td>CO₂ avoided (0.467 kg/kWh, Tunisian grid)</td><td><b>4.1 t per year</b> <span class="tag s">SIM</span></td></tr>
+      <tr><td>Birds not lost</td><td>≈ 410 per year: ≈ 825 kg of live weight <span class="tag e">EST</span></td></tr>
+      <tr><td>Equipment wear</td><td>≈ 25,000 fan motor starts avoided per year <span class="tag s">SIM</span></td></tr>
+      <tr><td><b>Social, welfare</b></td><td>Animal welfare and the farmer's work</td><td>WOAH ch. 7.10 welfare signs watched continuously; alerts in Arabic; no night rounds</td></tr>
+    </tbody>
+  </table>
+  <div class="box am"><b>Read the two money benefits separately.</b> The energy saving comes from variable-speed fans, not from the camera; it needs a drive per fan, not yet quoted. For a 2-year payback the drives must cost less than ≈ 5,000–8,000 TND for the house. The camera's value is fewer birds lost and earlier alerts.</div>
+
+  <h2><span class="n">15.2</span>Business model</h2>
+  <div class="cards">
+    <div><b class="t">A kit, then a subscription</b>Sell or lease the kit (≈ 2,300 TND for a 10,000-bird house), then an optional monthly subscription per house for the cloud, app and updates.</div>
+    <div><b class="t">First customers</b>Farms of 1,000 to 5,000 birds: 78 % of Tunisian farms raise fewer than 10,000 birds, without the budget for commercial controllers.</div>
+    <div><b class="t">Retrofit, not replace</b>Works next to the farm's thermostat and fans; heating stays on the farm's own controller. The pilot starts in Zaghouan on 21 Dec 2026.</div>
+  </div>
+
+  <h3>How the project answers the three focus areas and the UN goals</h3>
+  <table>
+    <thead><tr><th style="width:20%">Focus area</th><th style="width:42%">What Smart Poultry Guardian brings</th><th>Evidence</th></tr></thead>
+    <tbody>
+      <tr><td><b>Resilient</b></td><td>Independent safety owner, backup server, fallback thermostat, battery, SMS without internet</td><td>0.3 s takeover, SMS 20–30 s <span class="tag r">REAL</span>; 20/20 crashes safe <span class="tag s">SIM</span></td></tr>
+      <tr><td><b>Efficient &amp; sustainable</b></td><td>Variable-speed ventilation on felt temperature; fewer birds lost; less wear</td><td>−36 % fan energy, 4.1 t CO₂ per house per year <span class="tag s">SIM</span></td></tr>
+      <tr><td><b>Digitalised</b></td><td>Edge AI on a low-cost board, data contracts, digital twins, explained decisions, bilingual app</td><td>4 models on the Pi; 13 JSON schemas; ≈ 780 tests</td></tr>
+      <tr><td><b>UN SDGs</b></td><td>2 Zero hunger · 7 Clean energy · 9 Industry and innovation · 13 Climate action</td><td>Food not lost, fan energy, a low-cost digital retrofit, CO₂</td></tr>
+    </tbody>
+  </table>
+  <div class="foot"><span>Smart Poultry Guardian · Extended report</span><span>16 / 17</span></div>
+</section>
+
+<!-- ============================== PAGE 17 · LIMITS ============================== -->
+<section class="page">
+  <div class="run"><span>Smart Poultry Guardian · <b>Limits, roadmap and references</b></span><span>Team Chick-Eye</span></div>
+  <h2><span class="n">16</span>Strengths, honest limits and roadmap</h2>
+  <div class="two">
+    <div>
+      <p><b>Where the project is strong.</b> A complete, working chain from pixels to a fan speed and a phone alert, now on real hardware; four vision models measured on the same low-cost board that runs the control; safety designed in layers and proven by fault injection and on the bench; a backup that takes over in a third of a second; every figure traceable to a log, a test or a source.</p>
+      <p><b>Honest limits.</b> No test on live chicks yet: barn results come from public farm video, and the demo uses printed figures. Panting alerts are still too frequent; behaviour models lose accuracy on an unseen camera until a few videos are labelled; the house twin is not fitted to a real house; control, energy and economic figures are simulated or estimated until farm data exist; TLS and signed updates are not done.</p>
+    </div>
+    <table>
+      <thead><tr><th style="width:24%">Next</th><th>Goal</th></tr></thead>
+      <tbody>
+        <tr><td><b>Pilot</b> · 21 Dec</td><td>Camera in Zaghouan; label ~200 frames and a few videos; fit the house twin from two weeks of logs; L3 in shadow</td></tr>
+        <tr><td><b>A/C trial</b></td><td>10 days with and without the agent: mortality, time in band, energy and false alarms measured on the farm</td></tr>
+        <tr><td><b>New signals</b></td><td>Water-flow meter (birds drink less before they look sick); ammonia and CO₂ sensors</td></tr>
+        <tr><td><b>Scale</b></td><td>Hailo accelerator for whole-house per-bird tracking; infrared cameras for nights; variable-speed drives</td></tr>
+        <tr><td><b>Harden</b></td><td>TLS on the farm network, signed firmware updates, a PWM fan driver in place of the relay</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Where to find everything in the repository</h3>
+  <table>
+    <thead><tr><th style="width:24%">Folder</th><th>What is inside</th></tr></thead>
+    <tbody>
+      <tr><td><a class="src" href="https://github.com/Ahmed-Mnasri1/IAS_TSYP14/blob/main/cv-feasibility/">cv-feasibility/</a></td><td>Vision: training, evaluation, Pi benchmarks, camera publisher, demo detector</td></tr>
+      <tr><td><a class="src" href="https://github.com/Ahmed-Mnasri1/IAS_TSYP14/blob/main/edge/">edge/</a></td><td>Edge agent, digital twins, safety reference, house simulator, scenarios</td></tr>
+      <tr><td><a class="src" href="https://github.com/Ahmed-Mnasri1/IAS_TSYP14/blob/main/firmware/">firmware/</a></td><td>ESP32 safety controller (C++, PlatformIO) and bench tests</td></tr>
+      <tr><td><a class="src" href="https://github.com/Ahmed-Mnasri1/IAS_TSYP14/blob/main/app/">app/</a> · <a class="src" href="https://github.com/Ahmed-Mnasri1/IAS_TSYP14/blob/main/backend/">backend/</a></td><td>Flutter farmer app; edge API, cloud bridge, push, jury screen</td></tr>
+      <tr><td><a class="src" href="https://github.com/Ahmed-Mnasri1/IAS_TSYP14/blob/main/experiments/">experiments/</a></td><td>E1–E7: closed loop, energy, psychrometrics, twins, failover, time to danger</td></tr>
+      <tr><td><a class="src" href="https://github.com/Ahmed-Mnasri1/IAS_TSYP14/blob/main/docs/">docs/</a> · <a class="src" href="https://github.com/Ahmed-Mnasri1/IAS_TSYP14/blob/main/tools/">tools/</a></td><td>Architecture, wiring, demo runbook, user manual; deploy, demo stack, backup server</td></tr>
+      <tr><td><a class="src" href="https://github.com/Ahmed-Mnasri1/IAS_TSYP14/blob/main/phase2/">phase2/</a> · <a class="src" href="https://github.com/Ahmed-Mnasri1/IAS_TSYP14/blob/main/pitch/">pitch/</a></td><td>Phase 2 report and slides; Phase 3 final presentation</td></tr>
+    </tbody>
+  </table>
+
+  <h3>References</h3>
+  <div class="refs">
+    <div>[1] Aviagen, <i>Ross Broiler Handbook</i>, 2025; <i>Broiler Management in Hot Weather</i>, 2016.</div>
+    <div>[2] I. Nouira, Business News (Tunis), 25 Aug. 2026. [3] W. Belhaj, Webdo, 8 Sep. 2026.</div>
+    <div>[4] B. Malone, <i>Catastrophic mortality plan for broiler farms</i>, Univ. of Delaware.</div>
+    <div>[5] Interview, partner broiler farm, Zaghouan, Oct. 2026.</div>
+    <div>[6] L. J. Lara, M. H. Rostagno, <i>Animals</i>, vol. 3, pp. 356–369, 2013.</div>
+    <div>[7] Y. Ma et al., <i>Animals</i> 15, 2025; W. Elmessery et al., <i>Agriculture</i> 13, 2023.</div>
+    <div>[8] M. Kashiha et al., <i>Biosyst. Eng.</i>, 2013; T. Ehsan et al., arXiv:2401.12176.</div>
+    <div>[9] Y. Guo et al., <i>J. Agric. Eng.</i>, vol. 57, no. 3, 2110, 2026.</div>
+    <div>[10] M. I. A. Agung et al., <i>IAES IJ-AI</i>, vol. 14, no. 4, 2025.</div>
+    <div>[11] K. F. Daniel et al., <i>Animals</i>, vol. 14, 3430, 2024.</div>
+    <div>[12] US 11,744,223 B2 (Zhejiang Univ., 2023); US 11,350,610 B2; US 10,321,665 B2.</div>
+    <div>[13] Big Dutchman, Vento III; Fancom, eYeNamic: product documentation.</div>
+    <div>[14] Council Directives 2007/43/EC (Annexes I–II) and 98/58/EC (Annex §13).</div>
+    <div>[15] WOAH, <i>Terrestrial Animal Health Code</i>, ch. 7.10.</div>
+    <div>[16] ANSI/ISA-18.2; IEC 62682, <i>Management of alarm systems for the process industries</i>.</div>
+    <div>[17] Z. Zhou et al., <i>Poult. Sci.</i>, vol. 104, no. 8, 105371, 2025.</div>
+    <div>[18] K. Boniche et al., PIO dataset, <i>Sci. Data</i>, 2026; ChickenDet (ChickenVerse), Zenodo 20672799.</div>
+    <div>[19] Big Broiler and MVBroTrack datasets, imec / Ghent University.</div>
+    <div>[20] Ultralytics YOLO11; Y. Zhang et al., ByteTrack, ECCV 2022.</div>
+    <div>[21] G. Hinton, O. Vinyals, J. Dean, <i>Distilling the knowledge in a neural network</i>, arXiv:1503.02531, 2015.</div>
+    <div>[22] Team Chick-Eye, <i>Smart Poultry Guardian, Phase 2 technical report</i>, 1 Dec. 2026 (<a href="https://github.com/Ahmed-Mnasri1/IAS_TSYP14/blob/main/phase2/rapport_phase2.pdf">phase2/</a>).</div>
+    <div>[23] Result files behind every figure: cv-feasibility/results/, experiments/, docs/economics.md, ERRATA.md (repository above).</div>
+  </div>
+  <div class="grow"></div>
+  <div class="box" style="text-align:center"><b>Team Chick-Eye</b> · IEEE IAS SUP'COM Student Branch Chapter · TSYP14 · <a href="https://github.com/Ahmed-Mnasri1/IAS_TSYP14">github.com/Ahmed-Mnasri1/IAS_TSYP14</a></div>
+  <div class="foot"><span>Smart Poultry Guardian · Extended report</span><span>17 / 17</span></div>
+</section>
+</body>
+</html>

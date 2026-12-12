@@ -139,7 +139,7 @@ Corrections to the submitted poster and report: [`ERRATA.md`](ERRATA.md). Costs 
 | [`shared/schemas/`](shared/schemas/) | JSON contracts between vision, edge, ESP32 and app | [vision contract](docs/vision-contract.md) |
 | [`docs/`](docs/) | System overview, architecture, hardware and wiring, demo runbook, user manual, design history | [index](docs/README.md) |
 | [`tools/`](tools/) | Pi deploy, demo stack, backup server, preflight | [demo runbook](docs/DEMO_RUNBOOK.md) |
-| [`poster/`](poster/) · [`phase2/`](phase2/) · [`pitch/`](pitch/) | The deliverables: Phase 1 poster, Phase 2 report and slides, Phase 3 final deck | [pitch](pitch/README.md) |
+| [`poster/`](poster/) · [`phase2/`](phase2/) · [`phase3/`](phase3/) · [`pitch/`](pitch/) | The deliverables: Phase 1 poster, Phase 2 report and slides, Phase 3 extended report and final deck | [extended report](phase3/Chick-Eye_Extended_Report.pdf) |
 
 Design documents: [`docs/system-overview.md`](docs/system-overview.md) (the whole system on one page),
 [`docs/architecture.md`](docs/architecture.md) (MQTT topics and schemas) and, for the history of the design,
