@@ -1,4 +1,4 @@
-"""Build experiments/SCORECARD.md from the result files of E1-E6.
+"""Build experiments/SCORECARD.md from the result files of E1-E7.
 
 Each newideas.md claim is checked against what the experiments measured. Verdicts are computed
 here from the JSON results, never typed by hand: PASS, FAIL, PARTIAL, or NOT MEASURED.
@@ -143,6 +143,15 @@ def main() -> int:
                  f"{r640['ram_mb']} MB RAM, {r640['push_ms_median']} ms/frame, export {r640['export_s']} s, "
                  f"{bw['per_alert_mb']} MB per alert; 5 alerts/day = {bw['reduction_factor_5_alerts']:.0f}x less data "
                  f"than streaming", v(r640["ram_mb"] < 50 and r640["export_s"] < 1.0), "REAL VIDEO, laptop"))
+    # 15. Time to danger (E7): the house twin's countdown against a house it gets wrong by up to 30 %
+    e7 = load("e7_time_to_danger/e7_results.json")["results"]
+    wrong = {k.split("@")[0]: r for k, r in e7.items() if k.endswith("@30%")}
+    caught = [r["danger_caught_pct"] for r in wrong.values()]
+    err = [r["abs_error_min_median"] for r in wrong.values()]
+    rows.append(("Time to danger: house twin foresees a fan / heater / power failure", "most dangers caught, timing within minutes",
+                 ", ".join(f"{k.replace('_', ' ')} {r['danger_caught_pct']} % caught" for k, r in wrong.items())
+                 + f" (house model 30 % wrong); median timing error {min(err)}-{max(err)} min",
+                 v(min(caught) >= 80 and max(err) <= 5), "SIM vs SIM"))
     rows.append(("CRT (flock re-disperses < 8 min after actuation)", "< 8 min",
                  "needs real birds: the simulator's behaviour curves are invented", v(None), "-"))
 

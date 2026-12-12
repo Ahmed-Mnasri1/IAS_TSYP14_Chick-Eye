@@ -1,8 +1,8 @@
 # Scorecard: newideas.md claims vs measurements
 
-Generated 2026-11-28 by `experiments/build_scorecard.py` from `experiments/results/*`. Verdicts are computed from the result files. SIM = simulation of the real control code with an uncalibrated house model; REAL = real farm data; SEMI-SYNTH = synthetic flock calibrated on real tracks.
+Generated 2026-12-12 by `experiments/build_scorecard.py` from `experiments/results/*`. Verdicts are computed from the result files. SIM = simulation of the real control code with an uncalibrated house model; REAL = real farm data; SEMI-SYNTH = synthetic flock calibrated on real tracks.
 
-**8 PASS out of 16 checks.** Read the FAIL and PARTIAL rows before quoting any number.
+**9 PASS out of 17 checks.** Read the FAIL and PARTIAL rows before quoting any number.
 
 | Claim | Target | Measured | Verdict | Evidence |
 |---|---|---|:---:|---|
@@ -21,6 +21,7 @@ Generated 2026-11-28 by `experiments/build_scorecard.py` from `experiments/resul
 | Behavioural twin A_i (relative mode) false alerts | far below the naive rule | 3.4 vs 94.0 per 100 bird-hours (28x fewer) | **PASS** | SEMI-SYNTH |
 | Behavioural twin recall (abnormal birds found) | all three symptom types | 63 % overall; by type {'lethargic': 0.0, 'isolated': 0.9, 'posture': 1.0} | **PARTIAL** | SEMI-SYNTH |
 | 5 s evidence clip on the edge | light enough for a Pi | 1.99 MB RAM, 1.0 ms/frame, export 0.089 s, 0.9 MB per alert; 5 alerts/day = 3067x less data than streaming | **PASS** | REAL VIDEO, laptop |
+| Time to danger: house twin foresees a fan / heater / power failure | most dangers caught, timing within minutes | fan fails 87.5 % caught, heater fails 84.6 % caught, power cut 89.1 % caught (house model 30 % wrong); median timing error 2.0-2.5 min | **PASS** | SIM vs SIM |
 | CRT (flock re-disperses < 8 min after actuation) | < 8 min | needs real birds: the simulator's behaviour curves are invented | **NOT MEASURED** | - |
 
 Details, method and limits: [REPORT.md](REPORT.md).

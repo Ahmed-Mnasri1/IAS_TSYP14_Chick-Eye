@@ -7,7 +7,7 @@ The Chick-Eye demo box from [docs/prototype/parts-list.md](../prototype/parts-li
 - tap a part to see what it is and what it does;
 - play the demo script, or jump to a scene: intro, cold (huddling, heater on), hot (spreading, fan at 100 %), one odd chick, camera 2 lost, whole system.
 
-This is a proposal: nothing is built yet, and the heater depends on decision P1 in the parts list.
+This 3D model was the proposal. The box has since been built for the jury demo, with a fan and no heater: see the wiring in [docs/wiring/](../wiring/) and the demo in [docs/DEMO_RUNBOOK.md](../DEMO_RUNBOOK.md). `chickeye_chicken_standing.stl` is a standing chick figure (it used to sit in `cv-feasibility/results/`).
 
 ## How to open the files
 

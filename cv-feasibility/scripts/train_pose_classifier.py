@@ -7,7 +7,7 @@ names start with the HHMMSS of the frame, so the arrangement (round) a crop belo
 Crops of one arrangement are near-copies, so the model is judged on arrangements it never saw:
 two folds (train on some rounds, test on the others), then a final model on everything.
 
-    .venv-gpu/Scripts/python scripts/train_pose_classifier.py results/poses --out ../models/pose_cls
+    .venv-gpu/Scripts/python scripts/train_pose_classifier.py datasets/printed_chick_poses --out ../models/pose_cls
 """
 from __future__ import annotations
 
