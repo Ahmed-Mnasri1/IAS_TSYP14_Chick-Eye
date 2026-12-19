@@ -128,7 +128,7 @@ Live view for the jury: `http://<pi-ip>:8090/` (green boxes, red **FLIPPED** / *
   air and felt temperature, the decision's reason, birds counted, alerts of the last 3 hours, and
   who is in charge. On `brain-down` it moves to the backup server by itself, and back after `brain-up`.
 
-## Backup server on the PC (failover demo, added 2026-12-10, not yet rehearsed)
+## Backup server on the PC (failover demo, added and rehearsed 2026-12-10)
 
 The Pi keeps its camera and its wire to the ESP32 (they cannot move), so "the Pi is down" means its
 **brain** stops: broker, edge, cloud bridge and camera API (`brain-down`). The camera program and the
@@ -205,9 +205,15 @@ It prints exactly what the edge computes: `huddling 0.0 spread` → `huddling 0.
 - No push: the phone's internet; the alert is still in the Pi console (`SENT fallen #10 to the edge`).
 - No SMS: the gateway phone's hotspot and app; the ESP32 screen says `SMS off` if no number was flashed.
 
-## Not verified here
+## What was verified, and where
 
-Built and tested on the PC: the detector and alert rule (synthetic overhead video + your Pi photos), the
-edge/app path (unit tests), the `internet_lost` alarm (Python and C++ tests, both firmware builds
-compile). **Not yet run on the box**: the real camera height and light, the relay cycle on the real
-fan, the SMS through the gateway phone. Rehearse all three before the jury.
+First built and tested on the PC: the detector and alert rule (synthetic overhead video and photos
+from the Pi), the edge/app path (unit tests), the `internet_lost` alarm (Python and C++ tests, both
+firmware builds compile). Then run on the box: the camera, the three-step story and both SMS
+(`bird_down`, `internet_lost`) on 2026-12-04; the Pi crash with a flipped chick during the backup
+server's takeover on 2026-12-10. This is a table exhibit with printed figures: it shows the alert and
+safety chain, not the vision's accuracy on live birds.
+
+The fan can also run on an IBT-2 (BTS7960) H-bridge instead of the relay, for real speed control:
+env `esp32dev_lilygo_ibt2_demo` (wiring in the comment above it in `firmware/platformio.ini`). Its
+minimum duty (`SPG_FAN_MIN_DUTY`, 25 %) is a default until the fan's stall point is measured.

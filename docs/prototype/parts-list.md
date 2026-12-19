@@ -4,7 +4,9 @@ A wooden box that shows the whole Chick-Eye loop on a table: **cameras see the "
 
 This list is for the **demo box**. The pilot pen with 5 real chicks keeps its own list in [docs/hardware/shopping_list.md](../hardware/shopping_list.md), and its wiring in [docs/wiring/guide.md](../wiring/guide.md). Both use the same ESP32, sensors, fan and pins, so parts bought for one serve the other.
 
-> Status (13 Nov 2026): **proposal**. Nothing is bought yet. The heater (decision P1 below) must be agreed with Ala before buying it.
+> Status (13 Nov 2026): **proposal**, kept as written. The box was then built differently for the jury
+> demo: 14 3D-printed chicks on a dark mat, one Pi Camera, a DHT22, one 12 V fan and **no heater**. For
+> what was built, see [`../wiring/guide.md`](../wiring/guide.md) and [`../DEMO_RUNBOOK.md`](../DEMO_RUNBOOK.md).
 
 ---
 
@@ -86,7 +88,7 @@ Everything else follows [docs/wiring/guide.md](../wiring/guide.md): SHT31 on GPI
 | No GSM | GPIO16/17/18 and GPIO39 stay free | |
 
 
-**Interactive 3D model:** **[open the demo box in 3D](https://claude.ai/artifact/Xx9aZABzKzrVvBdL5ae2n3)**. Drag to look around, tap a part to see what it does, and play the demo script of section 5 scene by scene. The page's source is in [docs/prototype/web/](web/).
+**Interactive 3D model:** [`web/index.html`](web/index.html) (open it in a browser). Drag to look around, tap a part to see what it does, and play the demo script of section 5 scene by scene. The page's source is in [docs/prototype/web/](web/).
 
 **3D animation:** [docs/prototype/](./) holds the Blender scene of the box (`chickeye_box.blend`), the script that builds it (`make_box_animation.py`) and the rendered video of the demo script in section 5.
 

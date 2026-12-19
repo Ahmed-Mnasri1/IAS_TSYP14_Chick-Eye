@@ -8,7 +8,7 @@ cd edge
 py -3.11 -m venv .venv
 .venv/Scripts/python -m pip install -e ".[dev,mqtt]" # Linux/macOS: .venv/bin/python
 
-.venv/Scripts/python -m pytest -q                     # ~5 min; MQTT tests need Mosquitto
+.venv/Scripts/python -m pytest -q                     # ~17 min; MQTT tests need Mosquitto
 SPG_MQTT_ALL=1 .venv/Scripts/python -m pytest -q      # + all 10 scenario replays over MQTT (~10 min more)
 .venv/Scripts/python -m spg.sim.run scenarios/warm_day_regulation.yaml
 .venv/Scripts/python -m spg.sim.run scenarios/*.yaml --no-save

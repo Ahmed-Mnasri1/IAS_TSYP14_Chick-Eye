@@ -1,7 +1,7 @@
 # firmware: ESP32 safety controller (PlatformIO)
 
 C++ port of `edge/spg/controller/safety.py`, the tested Python reference. The native tests replay
-every controller tick of every scenario and require the two to agree. Real drivers are ROADMAP Step 12.
+every controller tick of every scenario and require the two to agree. The real-board drivers are in `src/drivers.cpp` and `src/sms_drivers.cpp`.
 
 | Path | Role |
 |---|---|
@@ -48,9 +48,9 @@ PATH="/c/msys64/ucrt64/bin:$PATH" ../edge/.venv/Scripts/pio test -e native   # 5
 | `test_node` | framing in/out, telemetry every 10 s with the schema fields, clock and age from the heartbeat, corrupt and foreign frames ignored, alarm outbox and re-send |
 | `test_link` | CRC check value, golden frames (shared with Python), corruption, CRLF, over-long lines, loop watchdog |
 
-## Wiring (Step 12, prepared without hardware)
+## Wiring
 
-**Nothing here has been wired or tested yet.** The step-by-step guide with diagrams is
+The bench prototype (LilyGO board, `esp32dev_lilygo_2wire*` envs) was wired and run for the jury demo; the pilot-pen build (`esp32dev`) has not been run with chicks yet. The step-by-step guide with diagrams is
 [`docs/wiring/guide.md`](../docs/wiring/guide.md), the corrected wiring map is
 [`docs/hardware/wiring_map.png`](../docs/hardware/wiring_map.png). Parts are in
 [`docs/hardware/shopping_list.md`](../docs/hardware/shopping_list.md), and the bench procedure is in
@@ -68,6 +68,8 @@ no SHT31 since 2026-11-28 (the DHT22 is the only probe), a 20×2 status LCD, no 
 | `esp32dev_sht31` | SHT31 as s1 and the DHT22 as s2, fused, LCD | If an SHT31 is fitted again |
 | `esp32dev_2wire` | Pilot parts with a 2-wire fan switched on its ground: PWM not inverted, no tachometer (no `fan_stopped`) | A fan with only + and − |
 | `esp32dev_lilygo_2wire` | LilyGO board, DHT22 on GPIO27, LCD on GPIO25/26, fan on GPIO32, 2-wire fan, link to the Pi on UART2 on GPIO13/33 (RX from Pi pin 8, TX to Pi pin 10, GND on Pi pin 14) | The bench prototype (its Pi's USB ports are faulty, so the USB cable goes to the PC) |
+| `esp32dev_lilygo_2wire_demo` | Same as `esp32dev_lilygo_2wire`, no battery measurement, demo thresholds (`config/demo.yaml`), fan on a relay cycled every 6 s | **The jury exhibit** ([`docs/DEMO_RUNBOOK.md`](../docs/DEMO_RUNBOOK.md)) |
+| `esp32dev_lilygo_ibt2_demo` | Same, with an IBT-2 (BTS7960) H-bridge in place of the relay: 20 kHz PWM, real speed control | The jury exhibit with speed control (wiring in `platformio.ini`) |
 | `esp32dev_lilygo` | Pilot parts on a LilyGO: DHT22 on GPIO27, LCD on GPIO25/26, fan PWM on GPIO32 | A LilyGO ESP32 board, where GPIO4 may drive the board's screen |
 | `esp32dev_full` | Two SHT31, relay, PC817 mains sense, DS18B20, battery, PWM wired straight | The earlier mains design, a bigger farm |
 | `esp32dev_sim800l` | Pilot parts, SMS through a SIM800L | Later option only: not bought, not wired |

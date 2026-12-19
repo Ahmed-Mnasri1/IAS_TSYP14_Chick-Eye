@@ -87,7 +87,7 @@ Two extra student runs with the same teacher and split (results in
 
 ## Next step
 
-Label pilot footage (urgent.md plan A, days 6–10), fine-tune the student on it starting from these
+Label pilot footage (the team's pilot plan, days 6–10), fine-tune the student on it starting from these
 weights, and choose the threshold on pilot validation days. Reproduce:
 
 ```powershell

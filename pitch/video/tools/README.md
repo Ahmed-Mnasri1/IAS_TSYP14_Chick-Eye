@@ -5,7 +5,7 @@ Run from `pitch/video`. Inputs are in `cv-feasibility/` (MVBroTrack sample 1 and
 | Script / step | Makes |
 |---|---|
 | `prep_twin.py` | `assets/twin_data.js`: 5 Hz ground-truth tracks, picks the stillest central bird |
-| `chicken_geo.py` (Blender, headless) | `assets/chicken_geo.js` from `pitch/deck/public/models/chicken.glb` |
+| `chicken_geo.py` (Blender, headless) | `assets/chicken_geo.js` from `pitch/deck/src/assets/models/chicken.glb` |
 | `build_three.sh` | `assets/lib/three.iife.js`, deterministic (seeded random, no frame loop) |
 | `build_twin3d.sh` | `assets/twin3d.mp4`: the 3D twin rendered alone (WebGL is lost when it shares the page with videos) |
 | ffmpeg (see below) | `views_grid.mp4`, `fusion_minis.mp4`: camera tiles pre-composited so the render stays light on RAM |

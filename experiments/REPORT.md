@@ -144,8 +144,8 @@ the camera: at the same 30 °C / 40 % air, a flock fully panting and at the wall
 
 **Part A, real data.** MVBroTrack sample 1: ground-truth floor positions of 130 healthy broilers, 30 s.
 Birds move in only **7.9 %** of 1-s steps; **64 %** never leave a 5-cm disc for 30 s, 82 % for 5 s.
-The "immobile 30 s" rule therefore flags most of a healthy flock (the 6-of-8 problem reported in
-`urgent.md`). Any single-bird rule must be *relative* to the flock.
+The "immobile 30 s" rule therefore flags most of a healthy flock (the 6-of-8 problem we first saw
+on our own recording). Any single-bird rule must be *relative* to the flock.
 
 **Part B, semi-synthetic.** 50 birds, 120 min at 1 frame/s (the Pi 4 rate), real density (nearest
 neighbour 18.5 cm vs 21.7 cm real), motion fitted to Part A, a 15-min collective rest, 2 px detector

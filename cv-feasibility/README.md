@@ -6,7 +6,7 @@
 > publisher and the printed-chick demo detector. It keeps its name because the Pi deploy and many
 > scripts use the path. The map of the folder is in [📁 Files](#-files).
 
-This folder backs up the claim on our poster ([`../poster/final.pdf`](../poster/final.pdf)): **real-time flock analytics is feasible on low-cost hardware once the detector is fine-tuned on poultry images**. Use these numbers in the Phase 1 poster's "preliminary validation" panel.
+This folder backs up the claim on our poster ([`../poster/final.pdf`](../poster/final.pdf)): **real-time flock analytics is feasible on low-cost hardware once the detector is fine-tuned on poultry images**. The first sections are the Phase 1 numbers used on the poster; corrections to the poster are in [`../ERRATA.md`](../ERRATA.md).
 
 > [!TIP]
 > 📖 New to the code? [explainer.md](reports/explainer.md) walks through every script with diagrams. Tracking experiments are in [tracking-experiments-report.md](reports/tracking-experiments-report.md). Multi-source retraining results are in [multisource-retraining-report.md](reports/multisource-retraining-report.md).
@@ -107,6 +107,9 @@ python scripts/vision_publisher.py model/yolo11n_multisource.pt rtsp://camera-ur
 ## 🍓 Benchmark on our Raspberry Pi 4 Model B
 
 We now have a **Raspberry Pi 4 Model B (8 GB)**, the board budgeted in [docs/design/pilot-pen-design.fr.md](../docs/design/pilot-pen-design.fr.md). The ≈ 11 fps above is for a **Pi 5**; [scripts/pi_benchmark.py](scripts/pi_benchmark.py) measured our own board on 12 Nov 2026.
+
+> [!NOTE]
+> This section is the first, fanless run. With heatsinks and a fan (29 Nov) the same test gives **1.86 / 2.74 / 3.98 fps** at 640 / 480 / 320 px, peak 53 °C: see [results/pi4_cooled_report.md](results/pi4_cooled_report.md) and the 8.9 h unattended run in [results/pi4_cooled_rerun_report.md](results/pi4_cooled_rerun_report.md). Those are the Pi 4 figures to quote.
 
 ### 📊 Result (12 Nov 2026, [results/pi4_benchmark/benchmark.json](results/pi4_benchmark/benchmark.json))
 
@@ -329,12 +332,14 @@ venv\Scripts\python scripts/activity_speed.py frameA.jpg frameB.jpg
 - Pin `numpy==2.2.6` for ultralytics 8.3.40.
 - Set `max_det` above 1,000: PIO frames hold up to 1,151 birds, and the default of 300 silently caps recall.
 
-## Limitations (say them on the poster)
+## Limitations
 
-- Only 2 epochs, and a single dataset from one country. A Tunisian house (camera height, lighting, dust, breed) will need local fine-tuning.
+- The Phase 1 model had only 2 epochs and a single dataset from one country. The multi-source model (three datasets, above) does better on a house it never saw, but a Tunisian house (camera height, lighting, dust, breed) will still need local fine-tuning.
 - Detection ≠ behaviour ≠ health. These tests prove the **sensing layer** and real-time operation on video. Immobility, huddling and heat-stress *anomaly rules* still have to be baselined and validated on video with event labels (Phase 2, Zaghouan footage). The naive 30-s immobility rule is deliberately shown failing.
-- Timing is on a laptop. Edge-board timing is taken from the Ultralytics benchmark, not measured here.
+- The first timings were on a laptop. Our own Raspberry Pi 4 was measured afterwards (section above and `results/pi4_*`); the Pi 5 figure is Ultralytics', not ours.
 
 ## Attribution
 
-Images in `results/predictions_test2025/` are derived from the PIO dataset (Boniche, Cruz, Rangel, Hidalgo-Rodríguez, Gómez-Donoso; CC-BY-4.0). The model in `model/` was fine-tuned on PIO.
+Images in `results/predictions_test2025/` are derived from the PIO dataset (Boniche, Cruz, Rangel, Hidalgo-Rodríguez, Gómez-Donoso; CC-BY-4.0). The first model in `model/` was fine-tuned on PIO.
+
+The multi-source detector was also trained on [ChickenDet](https://zenodo.org/records/20672799) (ChickenVerse, CC BY-NC-SA 4.0: non-commercial, share-alike) and [Big Broiler](https://datasets.ilabt.imec.be/broilertracking/) (imec / Ghent University, AGPL-3.0); the multi-camera tests use MVBroTrack from the same imec site. Frames shown from these datasets keep their licences. See [reports/multisource-retraining-report.md](reports/multisource-retraining-report.md).

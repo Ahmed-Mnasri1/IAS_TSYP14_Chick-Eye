@@ -1,6 +1,6 @@
 # Handover: build, run, test, deploy and demo Smart Poultry Guardian
 
-For Ala and Ahmed, to work on the project without an AI assistant. Every command is for **Windows
+Written for the team (Ala and Ahmed), and usable by anyone who clones the repository. Every command is for **Windows
 PowerShell**, run from the repository root unless a step says `cd`:
 
 ```powershell
@@ -82,10 +82,10 @@ If `py -3.11` fails with "Failed to launch ...python.exe", call Python by its fu
 
 Run all of this before every push to `main`. Times are on our laptop.
 
-| Suite | Command | Expected (26 Nov 2026) | Time |
+| Suite | Command | Expected (edge and backend rerun 19 Dec 2026; others 26 Nov) | Time |
 |---|---|---|---|
-| Edge | `cd edge; .venv\Scripts\python -m pytest -q; cd ..` | 371 passed | ~17 min |
-| Backend | `edge\.venv\Scripts\python -m pytest -q backend\tests` | 86 passed, 5 skipped | ~4 min |
+| Edge | `cd edge; .venv\Scripts\python -m pytest -q; cd ..` | 458 passed | ~17 min |
+| Backend | `edge\.venv\Scripts\python -m pytest -q backend\tests` | 96 passed, 5 skipped | ~5 min |
 | App | `cd app; flutter analyze; flutter test; cd ..` | no issues, 176 passed | ~2 min |
 | Firestore rules | `cd firebase; npm test; cd ..` | exit 0, 10 tests | ~1 min |
 | Firmware (PC) | see below | 51 test cases pass | ~2 min |

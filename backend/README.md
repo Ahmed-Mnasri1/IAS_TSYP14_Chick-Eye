@@ -1,6 +1,6 @@
 # backend: edge API (SQLite + FastAPI), then the Firebase bridge
 
-## Edge API (`edge_api/`, done: ROADMAP Step 4)
+## Edge API (`edge_api/`)
 
 Runs on the edge box next to Mosquitto and the edge runtime (`edge/spg/runtime`).
 
@@ -13,7 +13,7 @@ Runs on the edge box next to Mosquitto and the edge runtime (`edge/spg/runtime`)
 | `edge_api/camera.py` | Camera tab: frame sources (recording, USB, network, drawn pen), boxes from the vision messages, MJPEG with per-frame boxes, 10 s clip buffer, snapshots and alert media on the bus. Read-only camera token. See `docs/camera.md` |
 
 Every route except `/health` needs `Authorization: Bearer $SPG_API_TOKEN` (≥ 16 characters).
-Farmer accounts and roles come with Firebase Auth (Step 7).
+Farmer accounts and roles come from Firebase Auth (see the bridge below).
 
 | Route | |
 |---|---|
@@ -34,7 +34,7 @@ SPG_API_TOKEN=<random> ../edge/.venv/Scripts/python -m edge_api.main --db data/s
     --edge-password <edge pw> --bridge-password <bridge pw>      # http://127.0.0.1:8080/docs
 ```
 
-## Firebase bridge (`bridge/`, done on the emulator: ROADMAP Step 7)
+## Firebase bridge (`bridge/`)
 
 Connects the farm to Firestore and FCM. No Cloud Functions (Spark plan). It uses the `bridge` MQTT user.
 

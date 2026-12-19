@@ -6,6 +6,8 @@
 
 *Team Chick-Eye · IEEE TSYP14 IAS Technical Challenge · partner farm: Zaghouan, Tunisia 🇹🇳*
 
+### 🥉 3rd place in the IAS Challenge at TSYP 14
+
 <img src="pitch/deck/public/media/hero_box.png" alt="The Chick-Eye demo box: a pen with chicks, a camera on top, and the Raspberry Pi, ESP32 and fan on the side" width="720" />
 
 </div>
@@ -92,7 +94,7 @@ thresholds live in one place ([`config/`](config/)), shared by the Python edge a
   the live reading: *what if the fan, the heater or the power failed now?* A real fan alarm then says
   *"heat stress in about 13 min if not fixed"*. Tested on 900 simulated failures in a house the twin
   gets wrong by up to ±30 %: it saw **85–89 %** of the dangerous ones coming, with a median timing error
-  of **2 min** (SIM). → [`edge/spg/agent/outlook.py`](edge/spg/agent/outlook.py),
+  of **2–2.5 min** (SIM). → [`edge/spg/agent/outlook.py`](edge/spg/agent/outlook.py),
   [E7 results](experiments/results/e7_time_to_danger/README.md)
 * **Camera covered or dusty?** "No vision" alert in 8 s on the app and the LCD, cleared when the lens
   is clean.
@@ -116,10 +118,10 @@ not yet fitted to a real farm. **🔵 EST** = estimate. The full table, with eac
 | Fallen printed chick | 100 % on held-out layouts; 14/14 figures tracked at ~8 fps on the Pi | REAL (printed) |
 | Backup takeover | switch 0.3 s, push 8.4 s, back to the Pi ~10 s after it returns | REAL (bench) |
 | SMS with no internet | fallen bird and internet cut texted by the ESP32 | REAL (bench) |
-| Time to danger | 85–89 % of dangerous failures foreseen, ±2 min median error | SIM |
+| Time to danger | 85–89 % of dangerous failures foreseen, 2–2.5 min median timing error | SIM |
 | Pi crash, ESP32 alone | in charge in ≤ 129 s, fan never below minimum (20/20 runs) | SIM |
 | Fan energy | **−36 %** vs an on/off thermostat at equal comfort | SIM |
-| Automated tests | about 780: edge 454, firmware 51, app 176, backend 95 | code |
+| Automated tests | about 780: edge 458, backend 96, app 176, firmware 51 | code |
 
 Corrections to the submitted poster and report: [`ERRATA.md`](ERRATA.md). Costs and payback:
 [`docs/economics.md`](docs/economics.md).
@@ -168,7 +170,7 @@ ssh <pi> 'bash ~/spg/tools/demo_stack.sh check'
 * Full install, test and deploy guide: [`docs/HANDOVER.md`](docs/HANDOVER.md)
 * Jury demo, step by step: [`docs/DEMO_RUNBOOK.md`](docs/DEMO_RUNBOOK.md)
 * Farmer's manual, in English and Arabic: [`docs/USER_MANUAL.md`](docs/USER_MANUAL.md)
-* Wiring: [`docs/wiring/guide.md`](docs/wiring/guide.md)
+* Wiring, in French: [`docs/wiring/guide.md`](docs/wiring/guide.md)
 
 ## ⚖️ Scope and honest limits
 

@@ -2,6 +2,12 @@
 
 **Status: frozen on the control side on 2026-11-09, provisional. To confirm at merge with Ahmed.**
 
+> **Update (December 2026):** the contract was adopted as written. The vision publishers
+> (`cv-feasibility/scripts/vision_publisher.py` and, on the Pi, `pi_live_watch.py`) send `detections`,
+> `frame_wh` and `image_quality`, and vision runs on the Pi rather than on a laptop. The "to confirm
+> at merge" list below is kept as the record of the open points at that date; `panting_fraction` is
+> still sent as null.
+
 Vision sends only what it measures, per zone. The edge computes the behaviour indices. The vision
 model therefore stays independent of the control logic.
 

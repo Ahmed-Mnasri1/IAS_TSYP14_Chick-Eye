@@ -4,7 +4,22 @@ How the parts fit together, how they talk to each other, and what happens when s
 
 **The loop in one sentence:** the cameras see how the flock behaves, the sensors say whether temperature and humidity explain it, the system corrects the climate within safe limits, and the cameras check that the birds recover.
 
-> State on 13 Nov 2026. ✅ built and tested · 🧪 built, tested in the simulator only · 🔧 written, not yet run on hardware · 📋 planned
+> The diagrams and tables below are the design as of 13 Nov 2026 (status marks: ✅ built and tested ·
+> 🧪 built, tested in the simulator only · 🔧 written, not yet run on hardware · 📋 planned). The
+> architecture, the MQTT topics and the failure logic are still the ones in the code. **What was built
+> differs in the hardware** (December 2026):
+>
+> | Design below (13 Nov) | As built for the jury demo and the pilot |
+> |---|---|
+> | 2 × SHT31 + DS18B20 reference | One DHT22 (T + RH); the SHT31 build stays as an option (`esp32dev_sht31`) |
+> | 12 V fan + PTC heater, relays | One 12 V fan, no heater: heating stays on the farm's own system |
+> | 12 V power sense, ESP32 on a UPS | 3S Li-ion pack; no mains sense in the pilot build |
+> | Pi ↔ ESP32 over USB serial | UART on the Pi's GPIO pins (same `<json>*CRC16` frames), 9 ms round trip |
+> | 2 USB webcams | One Pi Camera at an angle above the demo pen (the Pi benchmarks replayed recorded barn video) |
+> | Pi down → ESP32 thermostat only | Same, plus a backup PC that runs the same edge and takes over in 0.3 s ([`tools/backup_server.py`](../tools/backup_server.py)) |
+>
+> Current wiring: [`wiring/guide.md`](wiring/guide.md) (in French) and [`wiring/final_circuit.png`](wiring/final_circuit.png);
+> firmware builds: [`firmware/README.md`](../firmware/README.md).
 
 ---
 
@@ -105,7 +120,7 @@ flowchart LR
 
 **How to read it:** data flows from the poultry house at the top to the farmer at the bottom. The ESP32 is the only part that touches the fan and the heater. Everything on the Pi talks through the MQTT broker, so each service can stop or restart without the others noticing. Two separate paths reach the farmer: app pushes through the cloud, and SMS through a phone the ESP32 reaches directly over Wi-Fi, which still works when the Pi and the internet are both down.
 
-**Where vision runs (decision D4, still provisional):** on the Pi it handles flock indices at about 1 frame per second (benchmarked: 1.12 fps at 640 px with tracking). Following single chicks needs about 5 fps: a laptop, or later a Raspberry Pi 5 with a Hailo accelerator. Either way it publishes the same MQTT message.
+**Where vision runs (decision D4):** on the Pi. Without cooling it measured 1.12 fps at 640 px with tracking (12 Nov); with heatsinks and a fan, 1.86 / 2.74 / 3.98 fps at 640 / 480 / 320 px on about 225 birds ([`../cv-feasibility/results/pi4_cooled_report.md`](../cv-feasibility/results/pi4_cooled_report.md)). That is enough for flock indices. Following single chicks in a dense barn needs about 5 fps: a laptop, or later a Raspberry Pi 5 with an accelerator. Either way it publishes the same MQTT message.
 
 ---
 
@@ -248,7 +263,7 @@ flowchart LR
   BOX -. "same software,<br/>same MQTT contract" .-> BARN
 ```
 
-The demo box runs the same software and messages as the barn, with toy chicks and a 12 V fan instead of birds and barn fans. Interactive 3D model of the box: **[open it in 3D](https://claude.ai/artifact/Xx9aZABzKzrVvBdL5ae2n3)** · parts list: [docs/prototype/parts-list.md](../docs/prototype/parts-list.md).
+The demo box runs the same software and messages as the barn, with toy chicks and a 12 V fan instead of birds and barn fans. Interactive 3D model of the proposed box: [`prototype/web/index.html`](prototype/web/index.html) (download it and open it in a browser) · parts list: [prototype/parts-list.md](prototype/parts-list.md).
 
 ---
 

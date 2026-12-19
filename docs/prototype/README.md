@@ -1,6 +1,6 @@
 # 🧊 Demo box in 3D
 
-**Interactive model: [open the demo box in 3D](https://claude.ai/artifact/Xx9aZABzKzrVvBdL5ae2n3)**
+**Interactive model: [`web/index.html`](web/index.html)**. Download the `web/` folder and open `index.html` in a browser (it loads three.js from a CDN, so it needs internet).
 
 The Chick-Eye demo box from [docs/prototype/parts-list.md](../prototype/parts-list.md), modelled in Blender. On the page you can:
 - drag to look around, and scroll to zoom;
@@ -13,7 +13,7 @@ This 3D model was the proposal. The box has since been built for the jury demo, 
 
 | You have | Open | How |
 |---|---|---|
-| Only a browser | The link above | Nothing to install. Colours, animation, part names |
+| Only a browser | `web/index.html` | Nothing to install. Colours, animation, part names |
 | GitHub | `chickeye_box.stl` | Click it on GitHub: it shows as a 3D model you can rotate. No colours, no animation |
 | A `.glb` file | `web/chickeye_box.glb` | Drag it onto [gltf-viewer.donmccurdy.com](https://gltf-viewer.donmccurdy.com/) or [3dviewer.net](https://3dviewer.net/). Windows 11 no longer ships a 3D viewer, so double-clicking it does nothing |
 | Blender | `chickeye_box.blend` | Install [Blender](https://www.blender.org/download/) **5.3 or later** (free), then File › Open. It was saved with 5.3; older versions may refuse it |

@@ -1,7 +1,7 @@
 # Per-bird twin for the pilot pen: first results
 
 **2026-11-29.** Code: [`scripts/pilot_twin.py`](../../scripts/pilot_twin.py) (the twin) and
-[`scripts/pilot_twin_markcheck.py`](../../scripts/pilot_twin_markcheck.py) (this check). Plan: `urgent.md`, plan A.
+[`scripts/pilot_twin_markcheck.py`](../../scripts/pilot_twin_markcheck.py) (this check).
 
 Each pilot chick carries a livestock-marker colour on its back. The colour is the bird's identity, so
 the twin needs no re-identification model and no tracker. A bird hidden behind another keeps its

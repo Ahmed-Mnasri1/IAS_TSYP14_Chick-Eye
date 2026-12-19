@@ -28,7 +28,7 @@ Sources (`python -m edge_api.main --camera ...`):
 
 | `--camera` | What |
 |---|---|
-| `video:../cv-feasibility/results/video_test/demo_tracking.mp4` | Ahmed's recording in a loop, at its own frame rate: the fake live stream until the camera is bought. Its frames already have his boxes drawn in; the app's boxes come from his publisher's messages |
+| `video:../cv-feasibility/results/video_test/demo_tracking.mp4` | A recorded barn video in a loop, at its own frame rate: the stand-in live stream used before the Pi Camera was fitted. Its frames already have his boxes drawn in; the app's boxes come from his publisher's messages |
 | `synthetic` | A drawn pen with the pilot's 5 chicks, which huddle, spread, or keep one still. Exact boxes and track ids |
 | `device:0` | A USB camera (UVC), on the Pi or the laptop |
 | `url:rtsp://...` or `url:http://laptop:8090/stream.mjpg` | A camera or stream on the machine that runs the vision (D4: the laptop) |
